@@ -73,9 +73,10 @@
     position: relative;
     display: inline-flex;
     width: fit-content;
-    padding: 0.8rem 1.2rem;
-    border-radius: $radius-md;
+    padding: 1.6rem 2.2rem 1.2rem;
+    border-radius: 2.2rem;
     background-color: $surface;
+    box-shadow: 0 14px 30px -22px rgba($brand-800, 1);
 
     img {
       display: block;

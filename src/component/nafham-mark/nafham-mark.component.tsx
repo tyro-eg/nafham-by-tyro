@@ -1,57 +1,162 @@
-import { FC } from 'react';
+import { FC, useId } from 'react';
 
+import { NAFHAM_LOGO_PATH } from './nafham-logo-path';
 import './nafham-mark.styles.scss';
 
 interface NafhamMarkProps {
-  /** How tall the name is: the top bar, a panel, or a big moment */
+  /** How tall the logo is: the top bar, a panel, or a big moment */
   size?: 'sm' | 'md' | 'lg';
-  /** "by Tyro" under the name, as on the logo */
-  byline?: boolean;
-  /** On a coloured panel: its own white tile, so the name stays on white */
+  /** On a coloured panel: its own white tile, so the logo stays on white */
   tile?: boolean;
   className?: string;
 }
 
+const WIDTH = 2368;
+const HEIGHT = 1216;
+
+/** How deep the side is, in how many layers, and whether it casts a shadow */
+const FINISH = {
+  sm: { depth: 38, layers: 14, from: '#14799f', to: '#2baedc', ground: 0 },
+  md: { depth: 78, layers: 30, from: '#0f6f95', to: '#27a9d8', ground: 0 },
+  lg: { depth: 78, layers: 30, from: '#0f6f95', to: '#27a9d8', ground: 0.26 },
+} as const;
+
+const mix = (from: string, to: string, t: number) =>
+  `#${[1, 3, 5]
+    .map((i) =>
+      Math.round(
+        parseInt(from.slice(i, i + 2), 16) * (1 - t) +
+          parseInt(to.slice(i, i + 2), 16) * t,
+      )
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+
 /**
- * The name in Arabic (24 Nov 2026): نفهم in thick, round, joined letters with
- * the logo's wave under it, baby blue with a deeper blue edge (3D), always on
- * white. Text, not a picture, so it is sharp at any size. The same word in
- * both languages: it is the brand's own spelling.
+ * The Nafham logo in 3D (24 Nov 2026): the logo's own shape, baby blue on
+ * white, in the "glossy bubble" finish. The top face is rounded and lit from
+ * the top left; the side is the same shape stacked in deeper blues; the big
+ * size casts a soft shadow on the ground. A vector, so it is sharp at any
+ * size. The same logo in both languages.
  */
 const NafhamMark: FC<NafhamMarkProps> = ({
   size = 'md',
-  byline = false,
   tile = false,
   className,
-}) => (
-  <span
-    className={`nafham-mark nafham-mark--${size}${tile ? ' nafham-mark--tile' : ''} ${className ?? ''}`}
-    role="img"
-    aria-label="Nafham"
-  >
-    <span className="nafham-mark__word" lang="ar" aria-hidden="true">
-      نفهم
-    </span>
-    <svg
-      className="nafham-mark__wave"
-      viewBox="0 0 200 22"
-      preserveAspectRatio="none"
-      aria-hidden="true"
+}) => {
+  const id = useId().replace(/:/g, '');
+  const { depth, layers, from, to, ground } = FINISH[size];
+  const step = depth / layers;
+
+  return (
+    <span
+      className={`nafham-mark nafham-mark--${size}${tile ? ' nafham-mark--tile' : ''} ${className ?? ''}`}
+      role="img"
+      aria-label="Nafham by Tyro"
     >
-      <path
-        d="M4 12 C 30 0, 50 22, 78 11 S 128 0, 152 11 S 186 20, 196 8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
-    {byline && (
-      <span className="nafham-mark__by" aria-hidden="true">
-        by Tyro
-      </span>
-    )}
-  </span>
-);
+      <svg
+        viewBox={`-20 -20 ${WIDTH + 40} ${HEIGHT + depth + (ground ? 150 : 30)}`}
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <symbol
+            id={`${id}-shape`}
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            overflow="visible"
+          >
+            <g transform={`translate(0,${HEIGHT}) scale(0.1,-0.1)`}>
+              <path fillRule="evenodd" d={NAFHAM_LOGO_PATH} />
+            </g>
+          </symbol>
+          <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#a6eaff" />
+            <stop offset=".45" stopColor="#45caf3" />
+            <stop offset="1" stopColor="#22addb" />
+          </linearGradient>
+          {/* Rounds and lights the top face: shade from a soft bump map, then a bright highlight */}
+          <filter
+            id={`${id}-gloss`}
+            x="-5%"
+            y="-10%"
+            width="110%"
+            height="125%"
+          >
+            <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="b" />
+            <feSpecularLighting
+              in="b"
+              surfaceScale="14"
+              specularConstant="1.15"
+              specularExponent="34"
+              lightingColor="#ffffff"
+              result="s"
+            >
+              <feDistantLight azimuth="235" elevation="50" />
+            </feSpecularLighting>
+            <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
+            <feDiffuseLighting
+              in="b"
+              surfaceScale="8"
+              diffuseConstant="1.05"
+              lightingColor="#ffffff"
+              result="df"
+            >
+              <feDistantLight azimuth="235" elevation="60" />
+            </feDiffuseLighting>
+            <feComposite in="df" in2="SourceAlpha" operator="in" result="dfi" />
+            <feBlend
+              in="SourceGraphic"
+              in2="dfi"
+              mode="multiply"
+              result="lit"
+            />
+            <feComposite
+              in="lit"
+              in2="si"
+              operator="arithmetic"
+              k2="1"
+              k3="1"
+            />
+          </filter>
+          <filter
+            id={`${id}-ground`}
+            x="-20%"
+            y="-200%"
+            width="140%"
+            height="500%"
+          >
+            <feGaussianBlur stdDeviation="38" />
+          </filter>
+        </defs>
+        {ground > 0 && (
+          <ellipse
+            cx={WIDTH / 2}
+            cy={HEIGHT + depth + 70}
+            rx="980"
+            ry="46"
+            fill="#1f96c4"
+            opacity={ground}
+            filter={`url(#${id}-ground)`}
+          />
+        )}
+        {Array.from({ length: layers }, (_, i) => (
+          <use
+            key={i}
+            href={`#${id}-shape`}
+            y={((layers - i) * step).toFixed(1)}
+            fill={mix(from, to, i / (layers - 1))}
+          />
+        ))}
+        <use
+          href={`#${id}-shape`}
+          fill={`url(#${id}-top)`}
+          filter={`url(#${id}-gloss)`}
+        />
+      </svg>
+    </span>
+  );
+};
 
 export default NafhamMark;

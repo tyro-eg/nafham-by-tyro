@@ -31,7 +31,7 @@ const Footer = () => {
         <div className="app-footer__top">
           <div className="app-footer__brand">
             <Link to="/" className="logo">
-              <NafhamMark size="md" byline />
+              <NafhamMark size="md" />
             </Link>
             <p className="app-footer__tagline">{t('LANDING.BLOCK1.TITLE')}</p>
           </div>

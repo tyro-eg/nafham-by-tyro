@@ -134,7 +134,7 @@ const Register: FC = () => {
         <span className="signin__ring signin__ring--b" aria-hidden="true" />
         <span className="signin__ring signin__ring--c" aria-hidden="true" />
         <Link to="/" className="signin__logo" aria-label="Nafham">
-          <NafhamMark size="md" tile />
+          <NafhamMark size="md" />
         </Link>
         <div className="signin__panel-copy">
           <h2 className="signin__headline">
