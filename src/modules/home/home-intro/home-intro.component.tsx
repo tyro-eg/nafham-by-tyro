@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import { ArrowForward, PlayCircleOutline } from '@mui/icons-material';
 
 import { useRtlClass } from '../../../assets/utils/utils';
-import HomeWeekDemo from './home-week-demo.component';
+import HomeStudyScene from './home-study-scene.component';
 
 import './home-intro.styles.scss';
 
@@ -18,9 +18,9 @@ const VISITORS: Visitor[] = ['parent', 'student', 'tutor'];
 
 /**
  * The hero: the headline and one plain sentence on one side, and on the
- * other a sample family's week, so "fits your child's week" is shown, not
- * just said. The press strip (CNBC, Wamda, BBC, Dubai) and the rest follow
- * as before.
+ * other a picture of studying with Nafham: a live session (the sample
+ * week moved lower down the page). The press strip (CNBC, Wamda, BBC,
+ * Dubai) and the rest follow as before.
  *
  * 24 Nov 2026: it speaks to each kind of visitor. "I'm a parent" is the
  * page as it was; a student and a tutor get their own headline, sentence
@@ -96,7 +96,7 @@ const HomeIntro: FC<HomeIntroProps> = ({ openFreeTrail }) => {
             </Button>
           </div>
         </div>
-        <HomeWeekDemo />
+        <HomeStudyScene />
       </div>
       <svg
         className="hero__wave"

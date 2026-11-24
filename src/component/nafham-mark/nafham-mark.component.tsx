@@ -13,12 +13,14 @@ interface NafhamMarkProps {
 
 const WIDTH = 2368;
 const HEIGHT = 1216;
+/** Bolder (24 Nov 2026): the outline is thickened by this much on every side */
+const BOLD = 15;
 
 /** How deep the side is, in how many layers, and whether it casts a shadow */
 const FINISH = {
-  sm: { depth: 38, layers: 14, from: '#14799f', to: '#2baedc', ground: 0 },
-  md: { depth: 78, layers: 30, from: '#0f6f95', to: '#27a9d8', ground: 0 },
-  lg: { depth: 78, layers: 30, from: '#0f6f95', to: '#27a9d8', ground: 0.26 },
+  sm: { depth: 46, layers: 16, from: '#14799f', to: '#2baedc', ground: 0 },
+  md: { depth: 86, layers: 32, from: '#0f6f95', to: '#27a9d8', ground: 0 },
+  lg: { depth: 86, layers: 32, from: '#0f6f95', to: '#27a9d8', ground: 0.26 },
 } as const;
 
 const mix = (from: string, to: string, t: number) =>
@@ -56,7 +58,7 @@ const NafhamMark: FC<NafhamMarkProps> = ({
       aria-label="Nafham by Tyro"
     >
       <svg
-        viewBox={`-20 -20 ${WIDTH + 40} ${HEIGHT + depth + (ground ? 150 : 30)}`}
+        viewBox={`-40 -40 ${WIDTH + 80} ${HEIGHT + depth + (ground ? 170 : 70)}`}
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
@@ -68,7 +70,12 @@ const NafhamMark: FC<NafhamMarkProps> = ({
             overflow="visible"
           >
             <g transform={`translate(0,${HEIGHT}) scale(0.1,-0.1)`}>
-              <path fillRule="evenodd" d={NAFHAM_LOGO_PATH} />
+              <path
+                fillRule="evenodd"
+                strokeWidth={BOLD * 20}
+                strokeLinejoin="round"
+                d={NAFHAM_LOGO_PATH}
+              />
             </g>
           </symbol>
           <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
@@ -84,7 +91,7 @@ const NafhamMark: FC<NafhamMarkProps> = ({
             width="110%"
             height="125%"
           >
-            <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="b" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="13" result="b" />
             <feSpecularLighting
               in="b"
               surfaceScale="14"
@@ -147,11 +154,13 @@ const NafhamMark: FC<NafhamMarkProps> = ({
             href={`#${id}-shape`}
             y={((layers - i) * step).toFixed(1)}
             fill={mix(from, to, i / (layers - 1))}
+            stroke={mix(from, to, i / (layers - 1))}
           />
         ))}
         <use
           href={`#${id}-shape`}
           fill={`url(#${id}-top)`}
+          stroke={`url(#${id}-top)`}
           filter={`url(#${id}-gloss)`}
         />
       </svg>

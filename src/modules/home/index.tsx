@@ -5,6 +5,7 @@ import { useRtlClass } from '../../assets/utils/utils';
 import { trackFunnel } from '../../lib/funnel';
 
 import HomeIntro from './home-intro/home-intro.component';
+import HomeWeekDemo from './home-intro/home-week-demo.component';
 import HomeFeatures from './home-features/home-features.component';
 import HomeStatistics from './home-statistics/home-statistics.component';
 import HomeFields from './home-fields/home-fields.component';
@@ -38,6 +39,12 @@ const Home: FC = () => {
       <HomeStatistics />
       <HomeFields />
       <HomeHowItWork />
+      {/* The sample week, from the hero (24 Nov 2026): the hero shows a live session now */}
+      <section className="home-week">
+        <div className="ds-container">
+          <HomeWeekDemo />
+        </div>
+      </section>
       <HomeWhyUs />
       <HomeInstructors />
       <HomeTestimonial />

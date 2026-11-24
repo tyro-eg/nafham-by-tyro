@@ -244,6 +244,19 @@
           "LEAD": "Open the times you want, get matched to students in your subjects, and see your hours and salary clearly every month.",
           "ACTION": "Teach with Nafham"
         }
+      },
+      "SCENE": {
+        "LIVE": "Live session · 24 min",
+        "TUTOR": "Your tutor",
+        "TUTOR_SUB": "Maths · IGCSE",
+        "CHILD": "Your child",
+        "NOTE": "Tutor's note is ready",
+        "NOTE_SUB": "after every session",
+        "HOUR": "Hour 7 of 12",
+        "HOMEWORK": "Homework set",
+        "HOMEWORK_SUB": "2 questions, due Thursday",
+        "ALT_TUTOR": "A Nafham tutor in a live session",
+        "ALT_STUDENT": "A student in the session"
       }
     },
     "PRESS": "As featured in",

@@ -81,3 +81,14 @@
     transform: scaleX(-1);
   }
 }
+
+// The sample week, in its own band under "How it works"
+.home-week {
+  padding: $space-7 0;
+  background-color: $brand-50;
+
+  .hero-week {
+    max-width: 96rem;
+    margin: 0 auto;
+  }
+}
