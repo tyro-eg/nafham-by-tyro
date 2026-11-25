@@ -95,7 +95,7 @@ const MainHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
       <div className="app-header__bar">
         <div className="app-header__inner">
           <Link to="/" className="app-header__logo">
-            <NafhamMark size="sm" />
+            <NafhamMark size="sm" nameOnly />
           </Link>
 
           <nav className="app-header__nav">

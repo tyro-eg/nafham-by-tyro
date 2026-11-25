@@ -1,6 +1,6 @@
 import { FC, useId } from 'react';
 
-import { NAFHAM_LOGO_PATH } from './nafham-logo-path';
+import { NAFHAM_LOGO_PATH, NAFHAM_NAME_PATH } from './nafham-logo-path';
 import './nafham-mark.styles.scss';
 
 interface NafhamMarkProps {
@@ -8,6 +8,11 @@ interface NafhamMarkProps {
   size?: 'sm' | 'md' | 'lg';
   /** On a coloured panel: its own white tile, so the logo stays on white */
   tile?: boolean;
+  /**
+   * The name alone, without "by Tyro" (25 Nov 2026): in the top bar "by
+   * Tyro" is too small to read, so the name gets the room instead.
+   */
+  nameOnly?: boolean;
   className?: string;
 }
 
@@ -45,20 +50,25 @@ const mix = (from: string, to: string, t: number) =>
 const NafhamMark: FC<NafhamMarkProps> = ({
   size = 'md',
   tile = false,
+  nameOnly = false,
   className,
 }) => {
   const id = useId().replace(/:/g, '');
   const { depth, layers, from, to, ground } = FINISH[size];
   const step = depth / layers;
+  // The name alone sits in its own box, cropped to it (outline units / 10)
+  const box = nameOnly
+    ? `50 5 2320 ${988 + depth + 12}`
+    : `-40 -40 ${WIDTH + 80} ${HEIGHT + depth + (ground ? 170 : 70)}`;
 
   return (
     <span
-      className={`nafham-mark nafham-mark--${size}${tile ? ' nafham-mark--tile' : ''} ${className ?? ''}`}
+      className={`nafham-mark nafham-mark--${size}${tile ? ' nafham-mark--tile' : ''}${nameOnly ? ' nafham-mark--name' : ''} ${className ?? ''}`}
       role="img"
-      aria-label="Nafham by Tyro"
+      aria-label={nameOnly ? 'Nafham' : 'Nafham by Tyro'}
     >
       <svg
-        viewBox={`-40 -40 ${WIDTH + 80} ${HEIGHT + depth + (ground ? 170 : 70)}`}
+        viewBox={box}
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
@@ -74,7 +84,7 @@ const NafhamMark: FC<NafhamMarkProps> = ({
                 fillRule="evenodd"
                 strokeWidth={BOLD * 20}
                 strokeLinejoin="round"
-                d={NAFHAM_LOGO_PATH}
+                d={nameOnly ? NAFHAM_NAME_PATH : NAFHAM_LOGO_PATH}
               />
             </g>
           </symbol>

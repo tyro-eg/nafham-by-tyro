@@ -19,7 +19,7 @@
       "LOGIN": "Login",
       "REGISTER": "Register",
       "TRANSLATE": "العربية",
-      "FREE_TRIAL": "Free Trial",
+      "FREE_TRIAL": "Book a free trial",
       "CONTACT_US": "Contact Us"
     },
     "USER": {
@@ -121,7 +121,7 @@
       "TITLE": "Your go-to platform for quality tutoring",
       "SUBTITLE": "START THE SUCCESS",
       "DESCRIPTION": "Select, Schedule & Book your online sessions and enjoy a unique learning experience with many of our top-notch professional tutors.",
-      "ACTION": "Book a free session now",
+      "ACTION": "Book a free trial",
       "FEATURED": {
         "PART1": "Featured",
         "PART2": "In"
@@ -165,7 +165,7 @@
         "PART2": " to start learning?"
       },
       "DESCRIPTION": "Join us on a journey where every session is a discovery, and each step forward is a celebration of growth. Learning, the friendly way!",
-      "ACTION": "Book a free session now"
+      "ACTION": "Book a free trial"
     },
     "BLOCK7": {
       "TITLE": "Why choose us",

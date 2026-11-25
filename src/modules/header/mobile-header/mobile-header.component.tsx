@@ -75,7 +75,7 @@ const MobileHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
             onClick={closeMobileHeader}
             className="app-header-mobile__logo"
           >
-            <NafhamMark size="sm" />
+            <NafhamMark size="sm" nameOnly />
           </Link>
           <div className="app-header-mobile__top-actions">
             {!currentUser && !mobileHeader && (

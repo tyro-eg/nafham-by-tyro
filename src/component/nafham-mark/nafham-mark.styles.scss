@@ -1,4 +1,5 @@
 @import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
 
 // The Nafham logo in 3D, always on white. The drawing is in the component;
 // here only its size and, on a coloured panel, its white tile.
@@ -24,6 +25,15 @@
 
   &--lg {
     height: 16rem;
+  }
+
+  // The name alone in the top bar: as tall as the bar allows, never cramped
+  &--name.nafham-mark--sm {
+    height: 5.6rem;
+
+    @include respond(phone) {
+      height: 3.8rem;
+    }
   }
 
   &--tile {
