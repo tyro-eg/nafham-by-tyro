@@ -32,8 +32,10 @@
     }
   }
 
+  // The tutor's photo is 1280 x 720: at most 57rem wide (cropped to the frame) keeps it sharp
   &__call {
     position: relative;
+    max-width: 57rem;
     overflow: hidden;
     aspect-ratio: 16 / 10.6;
     border: 0.8rem solid #fff;
@@ -92,7 +94,8 @@
     inset-inline-end: 0;
     bottom: 0.6rem;
     overflow: hidden;
-    width: 34%;
+    // The photo is 260 px: at most 13rem keeps it sharp on a sharp screen
+    width: min(34%, 13rem);
     aspect-ratio: 1;
     border: 0.7rem solid #fff;
     border-radius: 2.4rem;

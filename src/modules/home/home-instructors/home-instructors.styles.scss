@@ -24,7 +24,7 @@
     }
 
     // White cards, baby blue only (25 Nov 2026). The photos are about
-    // 300 px wide, so each is a round portrait of at most 15rem: shown at
+    // 300 px wide, so each is a round portrait of at most 11.2rem: shown at
     // its own size it stays sharp, and the circle hides the cut-out's edges.
     &__card {
       display: flex;
@@ -49,7 +49,7 @@
     &__portrait {
       display: block;
       overflow: hidden;
-      width: min(15rem, 82%);
+      width: min(11.2rem, 82%);
       aspect-ratio: 1;
       margin-bottom: $space-2;
       border: 0.5rem solid #fff;
