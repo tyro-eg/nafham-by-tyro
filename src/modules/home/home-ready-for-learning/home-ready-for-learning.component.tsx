@@ -28,7 +28,7 @@ const HomeReadyForLearning: FC<HomeReadyForLearningProps> = ({
           </h2>
           <p className="closing__lead">{t('LANDING.BLOCK6.DESCRIPTION')}</p>
           <Button
-            className="home-cta home-cta--gold closing__button"
+            className="home-cta closing__button"
             size="large"
             endIcon={<ArrowForward />}
             onClick={openFreeTrail}

@@ -1,19 +1,20 @@
 @import '../../../assets/styles/variables.scss';
 @import '../../../assets/styles/mixins.scss';
 
-// A baby blue band (24 Nov 2026: no navy before sign-in), white numbers
+// A light baby blue band, numbers in deep baby blue (25 Nov 2026: white on
+// baby blue read at 2:1, too faint; these read at 5:1 and more)
 .landing__statistics {
   padding: $space-8 0;
-  background-color: $brand-500;
+  background-color: $brand-100;
   background-image:
     radial-gradient(
       40rem 20rem at 10% 0%,
-      rgba(255, 255, 255, 0.28),
+      rgba(255, 255, 255, 0.8),
       transparent 70%
     ),
     radial-gradient(
       36rem 20rem at 95% 100%,
-      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.6),
       transparent 70%
     );
 
@@ -40,7 +41,7 @@
       text-align: center;
 
       & + & {
-        border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
+        border-inline-start: 1px solid $brand-200;
 
         @include respond(phone) {
           border-inline-start: 0;
@@ -54,7 +55,7 @@
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.03em;
-      color: $surface;
+      color: #0f6f95;
       direction: ltr;
       unicode-bidi: isolate;
 
@@ -66,7 +67,7 @@
     &__label {
       font-size: $font-sm;
       font-weight: 600;
-      color: #fff;
+      color: $ink;
     }
   }
 }
