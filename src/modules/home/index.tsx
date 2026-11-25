@@ -1,5 +1,6 @@
 import { FC, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import { useRtlClass } from '../../assets/utils/utils';
 import { trackFunnel } from '../../lib/funnel';
@@ -24,6 +25,7 @@ import './index.scss';
  * Every "free trial" call to action leads into the booking wizard.
  */
 const Home: FC = () => {
+  const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const navigate = useNavigate();
   const openFreeTrial = () => navigate('/trial');
@@ -42,6 +44,13 @@ const Home: FC = () => {
       {/* The sample week, from the hero (24 Nov 2026): the hero shows a live session now */}
       <section className="home-week">
         <div className="ds-container">
+          <div className="home-heading">
+            <p className="ds-eyebrow">{t('LANDING.WEEK_SECTION.EYEBROW')}</p>
+            <h2 className="section-title">{t('LANDING.WEEK_SECTION.TITLE')}</h2>
+            <p className="section-subtitle">
+              {t('LANDING.WEEK_SECTION.SUBTITLE')}
+            </p>
+          </div>
           <HomeWeekDemo />
         </div>
       </section>
