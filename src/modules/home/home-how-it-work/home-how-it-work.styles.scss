@@ -50,7 +50,10 @@
       line-height: 1;
       letter-spacing: -0.04em;
       color: $gray-100;
-      direction: ltr;
+      // Its corner follows the page's direction, opposite the icon (25 Nov
+      // 2026: a left-to-right setting here put "03" on the icon in Arabic);
+      // the digits still read 01, 02, 03
+      unicode-bidi: isolate;
     }
 
     &__marker {

@@ -35,6 +35,16 @@
         grid-column: span 2;
         background: linear-gradient(135deg, $surface 55%, $brand-50);
 
+        // Wide card: text and the tutor side by side, no empty half (25 Nov 2026)
+        @media (min-width: 900px) {
+          flex-direction: row;
+          align-items: center;
+
+          .bento__visual {
+            align-self: center;
+          }
+        }
+
         @include respond(phone) {
           grid-column: auto;
         }
@@ -177,8 +187,9 @@
         border-color: $brand-400;
         box-shadow: 0 0 0 3px rgba($brand-400, 0.18);
 
-        .week__slot:first-of-type {
+        .week__name + .week__slot {
           background-color: $brand-500;
+          color: $ink;
         }
       }
     }
@@ -191,9 +202,15 @@
     }
 
     &__slot {
-      height: 0.8rem;
+      padding: 0.3rem 0;
       border-radius: $radius-pill;
-      background-color: $gray-200;
+      background-color: $brand-50;
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+      color: $text-body;
     }
   }
 

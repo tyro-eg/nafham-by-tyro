@@ -41,13 +41,10 @@
       grid-column: 1 / -1;
     }
 
-    // The logo bitmap has a small grey "by Tyro" line that disappears on the
-    // dark footer, so it sits on a light tile at its native height (56px).
+    // The footer is light now, so the 3D logo sits straight on it (25 Nov
+    // 2026: the white tile looked pasted on)
     .logo {
       display: inline-flex;
-      padding: $space-2 $space-3;
-      border-radius: $radius-sm;
-      background-color: $surface;
 
       img {
         display: block;
@@ -156,6 +153,29 @@
     font-size: $font-sm;
     line-height: 1.5;
     color: $text-body;
+
+    @include respond(phone) {
+      font-size: $font-xs;
+    }
+  }
+
+  // Small account link beside the copyright (app stores need a public page)
+  &__small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-4;
+  }
+
+  &__small-link {
+    font-size: $font-sm;
+    color: $text-body;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: $lagoon;
+    }
 
     @include respond(phone) {
       font-size: $font-xs;

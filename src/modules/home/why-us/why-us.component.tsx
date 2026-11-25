@@ -16,6 +16,8 @@ import './why-us.styles.scss';
 const HomeWhyUs: FC = () => {
   const { t } = useTranslation();
   const days = t('LANDING.WHY.SCHEDULE.DAYS').split(',');
+  // Two sample times a day, so the boxes read as a timetable (25 Nov 2026)
+  const times = t('LANDING.WHY.SCHEDULE.TIMES').split(',');
 
   return (
     <section className="landing__why-us">
@@ -83,8 +85,8 @@ const HomeWhyUs: FC = () => {
                   className={`week__day ${index === 2 ? 'week__day--picked' : ''}`}
                 >
                   <span className="week__name">{day}</span>
-                  <span className="week__slot" />
-                  <span className="week__slot" />
+                  <span className="week__slot">{times[0]}</span>
+                  <span className="week__slot">{times[1]}</span>
                 </span>
               ))}
             </div>

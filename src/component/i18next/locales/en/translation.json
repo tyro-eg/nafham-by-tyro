@@ -157,7 +157,7 @@
       }
     },
     "BLOCK5": {
-      "TITLE": "Testimonial"
+      "TITLE": "From our families"
     },
     "BLOCK6": {
       "TITLE": {
@@ -182,8 +182,8 @@
         "DESCRIPTION": "Select the sessions suitable at the time of your choosing."
       },
       "ITEM3": {
-        "TITLE": "24/7 Customer Support",
-        "DESCRIPTION": "7 days a week customer support available at your fingertips for support!"
+        "TITLE": "Support 7 days a week",
+        "DESCRIPTION": "Message our team any day of the week and we answer quickly."
       },
       "ACTION": "Learn more"
     },
@@ -199,7 +199,7 @@
         "DESCRIPTION": "You can choose your best timing for every session."
       },
       "ITEM3": {
-        "TITLE": "Start Rolling!",
+        "TITLE": "Start learning",
         "DESCRIPTION": "Enjoy communicating online through interactive sessions."
       }
     },
@@ -285,7 +285,8 @@
         "VERIFIED": "Verified"
       },
       "SCHEDULE": {
-        "DAYS": "Sat,Sun,Mon,Tue,Wed"
+        "DAYS": "Sat,Sun,Mon,Tue,Wed",
+        "TIMES": "4 PM,6 PM"
       },
       "SUPPORT": {
         "QUESTION": "Can we move Tuesday's session to 6pm?",

@@ -7,7 +7,7 @@ import {
   MailOutline,
   PhoneOutlined,
   Shop,
-  Twitter,
+  X as XIcon,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
@@ -80,9 +80,6 @@ const Footer = () => {
             <NavLink className={navClass} to="/terms">
               {t('NAVIGATION.TERMS')}
             </NavLink>
-            <NavLink className={navClass} to="/delete-account">
-              {t('NAVIGATION.DELETE_ACCOUNT')}
-            </NavLink>
           </nav>
 
           <div className="app-footer__contact">
@@ -99,9 +96,15 @@ const Footer = () => {
         </div>
 
         <div className="app-footer__bottom">
-          <p className="app-footer__rights">
-            {`© ${new Date().getFullYear()} Nafham. All rights reserved.`}
-          </p>
+          <div className="app-footer__small">
+            <p className="app-footer__rights">
+              {`© ${new Date().getFullYear()} Nafham. All rights reserved.`}
+            </p>
+            {/* Kept public for the app stores, but small (25 Nov 2026) */}
+            <Link className="app-footer__small-link" to="/delete-account">
+              {t('NAVIGATION.DELETE_ACCOUNT')}
+            </Link>
+          </div>
           <div className="app-footer__icons">
             <IconButton
               aria-label="Google Play"
@@ -126,12 +129,12 @@ const Footer = () => {
               <Facebook />
             </IconButton>
             <IconButton
-              aria-label="Twitter"
+              aria-label="X"
               onClick={() =>
-                window.open('https://twitter.com/NafhamEducation', '_blank')
+                window.open('https://x.com/NafhamEducation', '_blank')
               }
             >
-              <Twitter />
+              <XIcon />
             </IconButton>
             <IconButton
               aria-label="Instagram"
