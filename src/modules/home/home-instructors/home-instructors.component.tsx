@@ -66,22 +66,22 @@ const HomeInstructors: FC = () => {
               key={tutor.name}
               className={`tutors__card tutors__card--${tutor.tone}`}
             >
-              <span className="tutors__ring" aria-hidden="true" />
+              {/* A round portrait no larger than the photo (about 300 px): sharp, with the cut-out's edges out of sight */}
+              <span className="tutors__portrait">
+                <img
+                  className="tutors__photo"
+                  src={tutor.image}
+                  alt={tutor.name}
+                  loading="lazy"
+                />
+              </span>
               <span className="tutors__subject">
                 {t(`LANDING.TUTORS.${tutor.subjectKey}`)}
               </span>
-              <img
-                className="tutors__photo"
-                src={tutor.image}
-                alt={tutor.name}
-                loading="lazy"
-              />
-              <span className="tutors__caption">
-                <span className="tutors__name">{tutor.name}</span>
-                <span className="tutors__rating">
-                  <Star />
-                  {tutor.rating}
-                </span>
+              <span className="tutors__name">{tutor.name}</span>
+              <span className="tutors__rating">
+                <Star />
+                {tutor.rating}
               </span>
             </li>
           ))}

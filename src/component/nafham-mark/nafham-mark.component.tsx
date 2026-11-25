@@ -1,6 +1,6 @@
 import { FC, useId } from 'react';
 
-import { NAFHAM_LOGO_PATH, NAFHAM_NAME_PATH } from './nafham-logo-path';
+import { NAFHAM_BY_PATH, NAFHAM_NAME_PATH } from './nafham-logo-path';
 import './nafham-mark.styles.scss';
 
 interface NafhamMarkProps {
@@ -59,7 +59,7 @@ const NafhamMark: FC<NafhamMarkProps> = ({
   // The name alone sits in its own box, cropped to it (outline units / 10)
   const box = nameOnly
     ? `50 5 2320 ${988 + depth + 12}`
-    : `-40 -40 ${WIDTH + 80} ${HEIGHT + depth + (ground ? 170 : 70)}`;
+    : `-40 -40 ${WIDTH + 80} ${HEIGHT + 2.9 * depth + (ground ? 170 : 70)}`;
 
   return (
     <span
@@ -84,7 +84,7 @@ const NafhamMark: FC<NafhamMarkProps> = ({
                 fillRule="evenodd"
                 strokeWidth={BOLD * 20}
                 strokeLinejoin="round"
-                d={nameOnly ? NAFHAM_NAME_PATH : NAFHAM_LOGO_PATH}
+                d={NAFHAM_NAME_PATH}
               />
             </g>
           </symbol>
@@ -173,6 +173,13 @@ const NafhamMark: FC<NafhamMarkProps> = ({
           stroke={`url(#${id}-top)`}
           filter={`url(#${id}-gloss)`}
         />
+        {/* "by Tyro" is small: flat and fine, so its letters stay apart and readable */}
+        {!nameOnly && (
+          // Just below the name's 3D side, so the side never covers it
+          <g transform={`translate(0,${HEIGHT + depth * 1.9}) scale(0.1,-0.1)`}>
+            <path fillRule="evenodd" fill="#1784b3" d={NAFHAM_BY_PATH} />
+          </g>
+        )}
       </svg>
     </span>
   );
