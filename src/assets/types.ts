@@ -141,6 +141,8 @@ export type Package = {
     reason?: string | null;
     /** kept: the usual times stay the student's; released: over 30 days */
     hold_mode?: 'kept' | 'released' | 'legacy';
+    /** Times inside the pause given to another student meanwhile */
+    lent_times?: string[];
   } | null;
   /** An open proposal to change the weekly times */
   pending_schedule_change?: {
