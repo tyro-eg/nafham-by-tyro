@@ -145,6 +145,8 @@ export type Package = {
     ends_on: string;
     resumes_on: string;
     reason?: string | null;
+    /** kept: the usual times stay the student's; released: over 30 days */
+    hold_mode?: 'kept' | 'released' | 'legacy';
   } | null;
   /** The usual weekly times saved on the package, in UTC (none yet: []) */
   usual_times?: {

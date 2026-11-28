@@ -2859,7 +2859,7 @@
     "FREEZE": {
       "BUTTON": "Pause sessions",
       "TITLE": "Pause the sessions",
-      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the package; the usual times are kept and booked again when you're back.",
+      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the package. Up to {{hold}} days, the usual times stay yours and are booked again when you're back.",
       "FROM": "First day",
       "TO": "Last day",
       "LENGTH_one": "{{count}} day · sessions resume on {{resume}}",
@@ -2868,7 +2868,10 @@
       "CANCELS_zero": "No booked session falls in these days.",
       "CANCELS_one": "{{count}} booked session is cancelled:",
       "CANCELS_other": "{{count}} booked sessions are cancelled:",
-      "KEPT": "The usual times ({{times}}) are kept and booked again after the pause.",
+      "KEPT": "The usual times ({{times}}) stay yours through the pause and are booked again after it.",
+      "RELEASE_WARNING": "This pause is longer than {{hold}} days, so the usual times ({{times}}) are released now and are not booked again. To come back, pick new times with Nafham Support.",
+      "RELEASE_WARNING_NO_TIMES": "This pause is longer than {{hold}} days, so the sessions are not booked again when it ends. To come back, pick new times with Nafham Support.",
+      "RELEASE_CONFIRM": "I understand the usual times are released",
       "NO_PATTERN": "There is no regular weekly time yet; Nafham Support will book the sessions after the pause.",
       "WHY": "Why?",
       "REASONS": {
@@ -2885,6 +2888,8 @@
         "SCHEDULED": "Sessions pause from {{from}} to {{to}}; back on {{resume}}",
         "ACTIVE": "Sessions paused until {{to}}; back on {{resume}}"
       },
+      "STRIP_KEPT": "Your usual times are kept.",
+      "STRIP_RELEASED": "The usual times were released; pick new times with Nafham Support to come back.",
       "END_EARLY": "Come back early",
       "CALL_OFF": "Call it off"
     },
