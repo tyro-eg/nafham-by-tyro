@@ -397,6 +397,16 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                 },
               )}
             </strong>
+            {(freeze.hold_mode === 'kept' ||
+              freeze.hold_mode === 'released') && (
+              <span className="pk-card__strip-note">
+                {t(
+                  freeze.hold_mode === 'kept'
+                    ? 'SESSION_CHANGES.FREEZE.STRIP_KEPT'
+                    : 'SESSION_CHANGES.FREEZE.STRIP_RELEASED',
+                )}
+              </span>
+            )}
             {!isTutor && family && (
               <span className="pk-card__strip-actions">
                 {freeze.status === 'active' && (

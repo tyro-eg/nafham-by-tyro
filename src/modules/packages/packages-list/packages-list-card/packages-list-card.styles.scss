@@ -55,6 +55,10 @@
       min-width: 0;
     }
 
+    &-note {
+      line-height: 1.4;
+    }
+
     &-actions {
       display: flex;
       flex-wrap: wrap;
