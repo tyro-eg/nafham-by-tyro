@@ -19,6 +19,32 @@
     opacity: 0.8;
   }
 
+  // The 14-day renewal hold: how long the family has to renew
+  &__hold {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $warning-50;
+    color: #6b4a00;
+    font-size: $font-sm;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    > span {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-note {
+      line-height: 1.4;
+    }
+  }
+
   // Pauses and weekly-time changes: a strip for what is running, then the buttons
   &__changes {
     display: grid;

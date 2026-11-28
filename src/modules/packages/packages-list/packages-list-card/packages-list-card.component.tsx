@@ -145,6 +145,16 @@ const PackageListCard: FC<PackageListCardProps> = ({
     `${i18n.language}-u-nu-latn`,
     (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
   );
+  // Every hour used and the last lesson done: the usual times are kept for
+  // 14 days from that lesson while the family renews (decision R1)
+  const renewalHold = packageData.renewal_hold;
+  const heldTimes = renewalHold
+    ? weeklyPatternLabel(
+        renewalHold.pattern ?? [],
+        `${i18n.language}-u-nu-latn`,
+        (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+      )
+    : '';
 
   return (
     <article
@@ -345,6 +355,29 @@ const PackageListCard: FC<PackageListCardProps> = ({
             </li>
           ))}
         </ul>
+      )}
+
+      {!isTutor && renewalHold && !renewalHold.renewed_at && (
+        <div className="pk-card__hold" role="status">
+          <EventRepeatRounded fontSize="inherit" />
+          <span>
+            <strong>
+              {t('PAYMENTS.RENEW.HOLD_TITLE', {
+                date: format(parseISO(renewalHold.expires_at), 'PPp', {
+                  locale,
+                }),
+              })}
+            </strong>
+            {heldTimes && (
+              <span className="pk-card__hold-note">
+                {t('PAYMENTS.RENEW.HOLD_NOTE', {
+                  times: heldTimes,
+                  tutor: personName,
+                })}
+              </span>
+            )}
+          </span>
+        </div>
       )}
 
       {!isTutor && renewal && (
