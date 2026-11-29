@@ -358,6 +358,10 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   const endFreeze = useEndFreeze();
   const cancelFreeze = useCancelFreeze();
   const freeze = packageData.freeze;
+  // Times inside the pause given to another student meanwhile: they stay
+  // if the family comes back early, which is said before confirming
+  const lentTimes = freeze?.lent_times ?? [];
+  const [confirmEnd, setConfirmEnd] = useState(false);
   const change = packageData.pending_schedule_change;
   // A child with their own login does not pause; the parent does
   const family =
@@ -397,14 +401,28 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                 },
               )}
             </strong>
+            {(freeze.hold_mode === 'kept' ||
+              freeze.hold_mode === 'released') && (
+              <span className="pk-card__strip-note">
+                {t(
+                  freeze.hold_mode === 'kept'
+                    ? 'SESSION_CHANGES.FREEZE.STRIP_KEPT'
+                    : 'SESSION_CHANGES.FREEZE.STRIP_RELEASED',
+                )}
+              </span>
+            )}
             {!isTutor && family && (
               <span className="pk-card__strip-actions">
-                {freeze.status === 'active' && (
+                {freeze.status === 'active' && !confirmEnd && (
                   <Button
                     size="small"
                     variant="text"
                     disabled={endFreeze.isPending}
-                    onClick={() => run(() => endFreeze.mutateAsync(freeze.id))}
+                    onClick={() =>
+                      lentTimes.length
+                        ? setConfirmEnd(true)
+                        : run(() => endFreeze.mutateAsync(freeze.id))
+                    }
                   >
                     {t('SESSION_CHANGES.FREEZE.END_EARLY')}
                   </Button>
@@ -422,6 +440,48 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                   </Button>
                 )}
               </span>
+            )}
+            {confirmEnd && freeze.status === 'active' && (
+              <div className="pk-card__strip-confirm" role="alert">
+                <span>
+                  {t('SESSION_CHANGES.FREEZE.END_EARLY_LENT', {
+                    count: lentTimes.length,
+                    times: lentTimes
+                      .map((time) =>
+                        new Date(time).toLocaleString(locale, {
+                          weekday: 'short',
+                          day: 'numeric',
+                          month: 'short',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        }),
+                      )
+                      .join(' · '),
+                  })}
+                </span>
+                <span className="pk-card__strip-actions">
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={endFreeze.isPending}
+                    onClick={() =>
+                      run(async () => {
+                        await endFreeze.mutateAsync(freeze.id);
+                        setConfirmEnd(false);
+                      })
+                    }
+                  >
+                    {t('SESSION_CHANGES.FREEZE.END_EARLY_CONFIRM')}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="text"
+                    onClick={() => setConfirmEnd(false)}
+                  >
+                    {t('SESSION_CHANGES.FREEZE.END_EARLY_KEEP')}
+                  </Button>
+                </span>
+              </div>
             )}
           </div>
         </div>

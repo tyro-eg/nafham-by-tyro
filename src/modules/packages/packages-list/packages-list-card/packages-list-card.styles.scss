@@ -55,6 +55,20 @@
       min-width: 0;
     }
 
+    &-note {
+      line-height: 1.4;
+    }
+
+    &-confirm {
+      display: grid;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      padding: 0.8rem 1rem;
+      border-radius: $radius-sm;
+      background: $surface;
+      color: $text-body;
+    }
+
     &-actions {
       display: flex;
       flex-wrap: wrap;
