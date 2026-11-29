@@ -130,6 +130,12 @@ export type Package = {
   hours?: PackageHours;
   /** The purchase, top-ups and hours moved in, oldest first */
   purchases?: PackagePurchase[];
+  /** The usual weekly times (UTC entries), saved on the package or worked out from its lessons */
+  usual_times?: {
+    wday: number;
+    minute_of_day: number;
+    duration_minutes: number;
+  }[];
   /** A pause running or about to start */
   freeze?: {
     id: number;
