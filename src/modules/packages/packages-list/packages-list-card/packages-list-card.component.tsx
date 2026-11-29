@@ -426,8 +426,18 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
     }
   };
 
+  // The usual weekly time, shown on the reader's clock (F2)
+  const usualTimes = packageData.usual_times ?? [];
+
   return (
     <div className="pk-card__changes">
+      {usualTimes.length > 0 && (
+        <p className="pk-card__usual">
+          {t('SESSION_CHANGES.USUAL_TIME', {
+            times: weeklyPatternLabel(usualTimes, locale, minutes),
+          })}
+        </p>
+      )}
       {freeze && (
         <div className={`pk-card__strip pk-card__strip--${freeze.status}`}>
           <PauseCircleOutlineRounded aria-hidden="true" />
