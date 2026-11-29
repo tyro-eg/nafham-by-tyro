@@ -34,12 +34,17 @@ export interface SavedSlot {
   held?: boolean;
   heldUntil?: string | null;
   heldFor?: string | null;
+  /** Held for a student on a pause of up to 30 days: its last day */
+  pausedUntil?: string | null;
+  /** Inside that pause: the instructor may take this time back */
+  releasable?: boolean;
 }
 
 export type CellState =
   | 'past'
   | 'reserved'
   | 'held'
+  | 'paused'
   | 'available'
   | 'empty'
   | 'adding'
@@ -92,6 +97,10 @@ export const cellState = (
   isPast: boolean,
 ): CellState => {
   if (isPast) return 'past';
+  if (saved?.status === 'reserved' && saved.releasable) {
+    // A paused student's time inside the pause: the instructor may take it back
+    return pending === 'remove' ? 'removing' : 'paused';
+  }
   if (saved?.status === 'reserved') return saved.held ? 'held' : 'reserved';
   if (pending === 'add') return 'adding';
   if (pending === 'remove') return 'removing';
@@ -103,9 +112,10 @@ export const isOpen = (state: CellState): boolean =>
   state === 'available' ||
   state === 'adding' ||
   state === 'reserved' ||
-  state === 'held';
+  state === 'held' ||
+  state === 'paused';
 
-/** Booked and held cells can't be changed from the editor */
+/** Booked and held cells can't be changed from the editor (a paused student's time inside the pause can) */
 export const isLocked = (state: CellState): boolean =>
   state === 'past' || state === 'reserved' || state === 'held';
 
@@ -126,7 +136,8 @@ export const applyPaint = (
   isPast: boolean,
   mode: PaintMode,
 ): Pending => {
-  if (isPast || saved?.status === 'reserved') return pending;
+  if (isPast || (saved?.status === 'reserved' && !saved.releasable))
+    return pending;
 
   const current = pending.get(key);
   const next = new Map(pending);

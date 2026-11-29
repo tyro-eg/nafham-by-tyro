@@ -13,6 +13,7 @@ import {
   ExpandMoreRounded,
   LockClockRounded,
   LockRounded,
+  PauseCircleOutlineRounded,
 } from '@mui/icons-material';
 
 import {
@@ -34,6 +35,7 @@ export interface CellInfo {
   /** Held cells: the student it is kept for and until when (ISO) */
   heldFor?: string | null;
   heldUntil?: string | null;
+  pausedUntil?: string | null;
 }
 
 interface AvailabilityGridProps {
@@ -242,14 +244,33 @@ const AvailabilityGrid: FC<AvailabilityGridProps> = ({
               const cell = cells[dayIndex][rowIndex];
               const info = cellInfo(cell.key);
               const heldNote =
-                info.state === 'held'
-                  ? t('AVAILABILITY.HELD_NOTE', {
+                info.state === 'paused' ||
+                (info.state === 'removing' && info.pausedUntil)
+                  ? t('AVAILABILITY.PAUSED_NOTE', {
                       student: info.heldFor || t('AVAILABILITY.HELD_STUDENT'),
-                      date: info.heldUntil
-                        ? longFormat.format(new Date(info.heldUntil))
+                      date: info.pausedUntil
+                        ? longFormat.format(
+                            new Date(`${info.pausedUntil}T00:00:00`),
+                          )
                         : '',
                     })
-                  : null;
+                  : info.state === 'held' && info.pausedUntil
+                    ? // After a pause: booked for the student from their return
+                      t('AVAILABILITY.PAUSED_AFTER_NOTE', {
+                        student: info.heldFor || t('AVAILABILITY.HELD_STUDENT'),
+                        date: longFormat.format(
+                          new Date(`${info.pausedUntil}T00:00:00`),
+                        ),
+                      })
+                    : info.state === 'held'
+                      ? t('AVAILABILITY.HELD_NOTE', {
+                          student:
+                            info.heldFor || t('AVAILABILITY.HELD_STUDENT'),
+                          date: info.heldUntil
+                            ? longFormat.format(new Date(info.heldUntil))
+                            : '',
+                        })
+                      : null;
               const label = `${longFormat.format(cell.date)} ${formatSlotTime(
                 cell.date,
                 language,
@@ -278,6 +299,12 @@ const AvailabilityGrid: FC<AvailabilityGridProps> = ({
                   )}
                   {info.state === 'held' && (
                     <LockClockRounded className="av-cell__lock" aria-hidden />
+                  )}
+                  {info.state === 'paused' && (
+                    <PauseCircleOutlineRounded
+                      className="av-cell__lock"
+                      aria-hidden
+                    />
                   )}
                 </button>
               );

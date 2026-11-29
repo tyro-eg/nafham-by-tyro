@@ -1915,6 +1915,8 @@
   "AVAILABILITY": {
     "TITLE": "My availability",
     "HELD_NOTE": "Held for {{student}} until {{date}} while they renew. Contact support to free this time.",
+    "PAUSED_NOTE": "Kept for {{student}} during their pause, until {{date}}. You can take this time back; from their return it is booked for them.",
+    "PAUSED_AFTER_NOTE": "Kept for {{student}}, who is paused until {{date}}: this time is booked for them when they return. Contact support to change it.",
     "HELD_STUDENT": "a student",
     "SUBTITLE": "Mark the 30-minute slots you can teach. Click a slot or drag across several; use a day name for quick presets. Students and support can only book inside these slots.",
     "TIMEZONE": "Times are in your local time zone ({{tz}})",
@@ -1938,7 +1940,8 @@
       "ADDING": "Opening (unsaved)",
       "REMOVING": "Closing (unsaved)",
       "PAST": "Past",
-      "HELD": "Held for a student"
+      "HELD": "Held for a student",
+      "PAUSED": "Paused student (you can free it)"
     },
     "DAY_MENU": {
       "TITLE": "Quick fill",
@@ -1970,6 +1973,8 @@
     "DISCARD": "Discard",
     "DISCARD_DIALOG": "Cancel",
     "SAVED": "Availability saved",
+    "KEPT_one": "Saved, but {{times}} was kept: it is booked for a lesson, or for a student coming back from a pause.",
+    "KEPT_other": "Saved, but {{count}} times were kept: {{times}}. They are booked for lessons, or for a student coming back from a pause.",
     "SAVE_FAILED": "Could not save your availability.",
     "LOAD_FAILED": "Could not load availability."
   },
@@ -2829,7 +2834,7 @@
     "FREEZE": {
       "BUTTON": "Pause sessions",
       "TITLE": "Pause the sessions",
-      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the package; the usual times are kept and booked again when you're back.",
+      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the package. Up to {{hold}} days, the usual times stay yours and are booked again when you're back.",
       "FROM": "First day",
       "TO": "Last day",
       "LENGTH_one": "{{count}} day · sessions resume on {{resume}}",
@@ -2838,7 +2843,10 @@
       "CANCELS_zero": "No booked session falls in these days.",
       "CANCELS_one": "{{count}} booked session is cancelled:",
       "CANCELS_other": "{{count}} booked sessions are cancelled:",
-      "KEPT": "The usual times ({{times}}) are kept and booked again after the pause.",
+      "KEPT": "The usual times ({{times}}) stay yours through the pause and are booked again after it.",
+      "RELEASE_WARNING": "This pause is longer than {{hold}} days, so the usual times ({{times}}) are released now and are not booked again. To come back, pick new times with Nafham Support.",
+      "RELEASE_WARNING_NO_TIMES": "This pause is longer than {{hold}} days, so the sessions are not booked again when it ends. To come back, pick new times with Nafham Support.",
+      "RELEASE_CONFIRM": "I understand the usual times are released",
       "NO_PATTERN": "There is no regular weekly time yet; Nafham Support will book the sessions after the pause.",
       "WHY": "Why?",
       "REASONS": {
@@ -2855,6 +2863,8 @@
         "SCHEDULED": "Sessions pause from {{from}} to {{to}}; back on {{resume}}",
         "ACTIVE": "Sessions paused until {{to}}; back on {{resume}}"
       },
+      "STRIP_KEPT": "Your usual times are kept.",
+      "STRIP_RELEASED": "The usual times were released; pick new times with Nafham Support to come back.",
       "END_EARLY": "Come back early",
       "CALL_OFF": "Call it off"
     },
