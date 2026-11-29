@@ -1915,6 +1915,7 @@
   "AVAILABILITY": {
     "TITLE": "My availability",
     "HELD_NOTE": "Held for {{student}} until {{date}} while they renew. Contact support to free this time.",
+    "PAUSED_NOTE": "Kept for {{student}} during their pause, until {{date}}. You can take this time back; from their return it is booked for them.",
     "HELD_STUDENT": "a student",
     "SUBTITLE": "Mark the 30-minute slots you can teach. Click a slot or drag across several; use a day name for quick presets. Students and support can only book inside these slots.",
     "TIMEZONE": "Times are in your local time zone ({{tz}})",
@@ -1938,7 +1939,8 @@
       "ADDING": "Opening (unsaved)",
       "REMOVING": "Closing (unsaved)",
       "PAST": "Past",
-      "HELD": "Held for a student"
+      "HELD": "Held for a student",
+      "PAUSED": "Paused student (you can free it)"
     },
     "DAY_MENU": {
       "TITLE": "Quick fill",
@@ -1970,6 +1972,8 @@
     "DISCARD": "Discard",
     "DISCARD_DIALOG": "Cancel",
     "SAVED": "Availability saved",
+    "KEPT_one": "Saved, but {{times}} was kept: it is booked for a lesson, or for a student coming back from a pause.",
+    "KEPT_other": "Saved, but {{count}} times were kept: {{times}}. They are booked for lessons, or for a student coming back from a pause.",
     "SAVE_FAILED": "Could not save your availability.",
     "LOAD_FAILED": "Could not load availability."
   },
