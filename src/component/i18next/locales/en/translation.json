@@ -1916,6 +1916,7 @@
     "TITLE": "My availability",
     "HELD_NOTE": "Held for {{student}} until {{date}} while they renew. Contact support to free this time.",
     "PAUSED_NOTE": "Kept for {{student}} during their pause, until {{date}}. You can take this time back; from their return it is booked for them.",
+    "PAUSED_AFTER_NOTE": "Kept for {{student}}, who is paused until {{date}}: this time is booked for them when they return. Contact support to change it.",
     "HELD_STUDENT": "a student",
     "SUBTITLE": "Mark the 30-minute slots you can teach. Click a slot or drag across several; use a day name for quick presets. Students and support can only book inside these slots.",
     "TIMEZONE": "Times are in your local time zone ({{tz}})",

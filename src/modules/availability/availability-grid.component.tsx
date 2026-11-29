@@ -254,14 +254,23 @@ const AvailabilityGrid: FC<AvailabilityGridProps> = ({
                           )
                         : '',
                     })
-                  : info.state === 'held'
-                    ? t('AVAILABILITY.HELD_NOTE', {
+                  : info.state === 'held' && info.pausedUntil
+                    ? // After a pause: booked for the student from their return
+                      t('AVAILABILITY.PAUSED_AFTER_NOTE', {
                         student: info.heldFor || t('AVAILABILITY.HELD_STUDENT'),
-                        date: info.heldUntil
-                          ? longFormat.format(new Date(info.heldUntil))
-                          : '',
+                        date: longFormat.format(
+                          new Date(`${info.pausedUntil}T00:00:00`),
+                        ),
                       })
-                    : null;
+                    : info.state === 'held'
+                      ? t('AVAILABILITY.HELD_NOTE', {
+                          student:
+                            info.heldFor || t('AVAILABILITY.HELD_STUDENT'),
+                          date: info.heldUntil
+                            ? longFormat.format(new Date(info.heldUntil))
+                            : '',
+                        })
+                      : null;
               const label = `${longFormat.format(cell.date)} ${formatSlotTime(
                 cell.date,
                 language,
