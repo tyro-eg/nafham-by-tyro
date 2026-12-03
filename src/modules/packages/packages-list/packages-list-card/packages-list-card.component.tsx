@@ -432,10 +432,23 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
           <EventRepeatRounded aria-hidden="true" />
           <div className="pk-card__strip-text">
             <strong>
-              {t('SESSION_CHANGES.WEEKLY.STRIP', {
-                times: weeklyPatternLabel(change.pattern, locale, minutes),
-                date: shortDay(change.effective_from),
-              })}
+              {change.kind === 'first_times'
+                ? t(
+                    isTutor
+                      ? 'SESSION_CHANGES.FIRST_TIMES.STRIP_TUTOR'
+                      : 'SESSION_CHANGES.FIRST_TIMES.STRIP',
+                    {
+                      times: weeklyPatternLabel(
+                        change.pattern,
+                        locale,
+                        minutes,
+                      ),
+                    },
+                  )
+                : t('SESSION_CHANGES.WEEKLY.STRIP', {
+                    times: weeklyPatternLabel(change.pattern, locale, minutes),
+                    date: shortDay(change.effective_from),
+                  })}
             </strong>
             <Link to="/requests" className="pk-card__strip-link">
               {t('SESSION_CHANGES.PROPOSAL.OPEN_REQUESTS')}

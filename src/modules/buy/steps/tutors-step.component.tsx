@@ -107,6 +107,8 @@ const TutorsStep: FC<TutorsStepProps> = ({
   }
 
   const student = result.student.first_name;
+  // Tutors with no open time in the range are left out by the server
+  const rangeGiven = !scheduleIsEmpty(schedule);
   const blocking = result.tutors.find(
     (tutor) => tutor.already_learning_package_id,
   )?.already_learning_package_id;
@@ -350,8 +352,33 @@ const TutorsStep: FC<TutorsStepProps> = ({
           <p className="trial__empty">
             {tab === 'trialed'
               ? t('BUY.TUTORS.NO_TRIALS')
-              : t('BUY.TUTORS.EMPTY', { course: result.course.name })}
+              : rangeGiven
+                ? t('BUY.TUTORS.EMPTY_IN_RANGE', { course: result.course.name })
+                : t('BUY.TUTORS.EMPTY', { course: result.course.name })}
           </p>
+          {tab === 'recommended' && rangeGiven && (
+            <div className="buy-tutor__action">
+              <Button
+                className="trial__back"
+                variant="outlined"
+                startIcon={<EditCalendarRounded />}
+                onClick={onAddTimes}
+              >
+                {t('BUY.TUTORS.WIDEN_RANGE')}
+              </Button>
+              <Button
+                className="trial__cta"
+                variant="contained"
+                startIcon={<AutoAwesomeRounded />}
+                onClick={() => {
+                  tabTouched.current = true;
+                  setTab('match');
+                }}
+              >
+                {t('BUY.TUTORS.TAB_MATCH')}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

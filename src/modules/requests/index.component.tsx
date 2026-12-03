@@ -407,6 +407,9 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
   const busy = answer.isPending || withdraw.isPending;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
+  // A new student's first weekly times, picked when the family bought
+  const first = request.kind === 'first_times';
+  const times = weeklyPatternLabel(request.pattern, locale, minutes);
 
   const act = async (what: 'approve' | 'decline' | 'withdraw') => {
     setError(null);
@@ -429,18 +432,33 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
     <li className={`request-card request-card--${request.status}`}>
       <div className="request-card__kind request-card__kind--weekly">
         <EventRepeatRounded />
-        <span>{t('SESSION_CHANGES.REQUESTS.KIND.WEEKLY')}</span>
+        <span>
+          {first
+            ? t('SESSION_CHANGES.FIRST_TIMES.KIND')
+            : t('SESSION_CHANGES.REQUESTS.KIND.WEEKLY')}
+        </span>
       </div>
       <div className="request-card__body">
         <div className="request-card__top">
           <h2 className="request-card__who">
-            {request.mine
-              ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
-                  name: counterpart(request.package),
+            {first && !request.mine
+              ? t('SESSION_CHANGES.FIRST_TIMES.ASKS', {
+                  name:
+                    request.package.student?.first_name ||
+                    request.proposed_by.first_name,
+                  times,
                 })
-              : t('SESSION_CHANGES.REQUESTS.ASKS', {
-                  name: request.proposed_by.first_name,
-                })}
+              : first
+                ? t('SESSION_CHANGES.FIRST_TIMES.YOU_SENT', {
+                    name: counterpart(request.package),
+                  })
+                : request.mine
+                  ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
+                      name: counterpart(request.package),
+                    })
+                  : t('SESSION_CHANGES.REQUESTS.ASKS', {
+                      name: request.proposed_by.first_name,
+                    })}
           </h2>
           {!pending && (
             <span
@@ -454,9 +472,7 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
           {request.package.grade_subject?.full_course_name}
         </p>
         <p className="request-card__times">
-          <strong>
-            {weeklyPatternLabel(request.pattern, locale, minutes)}
-          </strong>
+          {!(first && !request.mine) && <strong>{times}</strong>}
           {request.previous_pattern.length > 0 && (
             <span className="request-card__old">
               {t('SESSION_CHANGES.WEEKLY.INSTEAD_OF', {
@@ -496,7 +512,12 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
             })}
           </p>
         )}
-        {pending && (
+        {first && request.status === 'declined' && (
+          <p className="request-card__result">
+            {t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}
+          </p>
+        )}
+        {pending && !first && (
           <p className="request-card__deadline">
             <TimerOutlined />
             {t('TRIAL_OFFERS.ANSWER_BY', {
@@ -506,7 +527,16 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
         )}
         {pending && request.can_answer && (
           <p className="request-card__hint">
-            {t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
+            {first
+              ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT')
+              : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
+          </p>
+        )}
+        {pending && first && request.mine && (
+          <p className="request-card__hint">
+            {t('SESSION_CHANGES.FIRST_TIMES.WAITING', {
+              name: counterpart(request.package),
+            })}
           </p>
         )}
 
@@ -545,7 +575,9 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
               disabled={busy}
               onClick={() => act('approve')}
             >
-              {t('SESSION_CHANGES.WEEKLY.APPROVE')}
+              {first
+                ? t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
+                : t('SESSION_CHANGES.WEEKLY.APPROVE')}
             </Button>
             <Button
               variant="outlined"
