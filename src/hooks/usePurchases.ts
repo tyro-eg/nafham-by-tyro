@@ -3,6 +3,7 @@ import { get } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
 import type { ScheduleDay, ScheduleWindow } from '../lib/weekly-schedule';
 import type { RenewalOption } from './usePayments';
+import type { TutorOpening } from '../modules/buy/pick-times';
 
 /**
  * The buy wizard's two reads: the tutors a child can take a course with
@@ -51,6 +52,9 @@ export interface PurchaseTutor {
   already_learning_package_id: number | null;
   /** The price of the size being considered, when the tutor can be bought */
   price: PurchaseOption | null;
+  /** The tutor's open weekly times inside the payer's range, to pick from;
+   * tutors with none there are left out when a range was given */
+  openings?: TutorOpening[];
 }
 
 export interface MatchOffer {

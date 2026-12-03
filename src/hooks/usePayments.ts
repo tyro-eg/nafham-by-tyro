@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
 import type { WeeklySchedule } from '../lib/weekly-schedule';
+import type { WeeklyEntry } from './useFreezes';
 import { isFromApp } from '../lib/from-app';
 
 /**
@@ -50,6 +51,9 @@ export interface NewCourseCheckoutLine {
   hours: number;
   exam_board_id?: number;
   schedule?: WeeklySchedule;
+  /** The tutor's weekly times the payer picked (Cairo-based, exactly as the
+   * tutor list gave them); sent to the tutor once the payment is through */
+  pattern?: WeeklyEntry[];
 }
 
 /** A new course with no tutor yet: ops match one that fits the weekly times */
@@ -133,6 +137,8 @@ export interface PaymentLine {
   price: number;
   kind: PaymentLineKind;
   package_id: number | null;
+  /** The weekly times picked for the tutor, when the API sends them */
+  pattern?: WeeklyEntry[] | null;
 }
 
 export type PaymentStatus =

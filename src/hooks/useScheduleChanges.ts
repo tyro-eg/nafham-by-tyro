@@ -32,9 +32,15 @@ export type ScheduleChangeStatus =
   | 'expired'
   | 'withdrawn';
 
+/** A change of a package's weekly times, or a new student's first weekly
+ * times picked when buying (sent to the tutor after payment) */
+export type ScheduleChangeKind = 'change' | 'first_times';
+
 export interface ScheduleChangeRequest {
   id: number;
   slug: string;
+  /** Older API responses leave it out: a change */
+  kind?: ScheduleChangeKind;
   status: ScheduleChangeStatus;
   proposer_role: ProposerRole;
   pattern: WeeklyEntry[];

@@ -144,6 +144,8 @@ export type Package = {
   pending_schedule_change?: {
     id: number;
     slug: string;
+    /** A new student's first weekly times, picked when buying */
+    kind?: 'change' | 'first_times';
     proposer_role: 'student' | 'tutor';
     pattern: {
       wday: number;

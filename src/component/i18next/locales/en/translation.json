@@ -2469,7 +2469,10 @@
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
-      "BACK_TO_PACKAGE": "Back to my packages"
+      "BACK_TO_PACKAGE": "Back to my packages",
+      "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) were sent to {{tutor}}. We'll tell you when they accept.",
+      "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times were sent to {{tutor}}. We'll tell you when they accept.",
+      "NEXT_STEPS_TIMES": "Once the tutor accepts, every week is booked at your times until the hours run out. The chat with the tutor opens in Messages."
     },
     "STATUS": {
       "created": "Starting",
@@ -2548,6 +2551,7 @@
       "WHAT": "Course",
       "WHEN": "Weekly times",
       "TUTORS": "Tutor",
+      "TIMES": "Times",
       "HOURS": "Hours",
       "BASKET": "Basket"
     },
@@ -2600,7 +2604,7 @@
     },
     "TUTORS": {
       "TITLE": "Who will teach?",
-      "SUBTITLE": "Ranked by our team for {{course}}. You choose the hours next.",
+      "SUBTITLE": "Ranked by our team for {{course}}. Next you pick their weekly times.",
       "TAB_RECOMMENDED": "Recommended",
       "TAB_TRIALED": "Trialed with",
       "TAB_MATCH": "Let Nafham choose",
@@ -2614,6 +2618,8 @@
       "NOT_ONLINE": "Not available online for this course",
       "PRICE_FOR": "{{amount}} for {{count}} hours",
       "EMPTY": "No tutor teaches {{course}} online yet. Our team can help: message us.",
+      "EMPTY_IN_RANGE": "No tutor of {{course}} has an open time in the days and times you chose. Widen your weekly times, or let Nafham choose a tutor for you.",
+      "WIDEN_RANGE": "Change my weekly times",
       "NO_TRIALS": "No free trial with a tutor of this course yet.",
       "ALREADY_LEARNING": "{{name}} already learns this course with another tutor. Renew that package, or ask us to change tutor.",
       "RENEW_THAT": "Renew that package",
@@ -2626,6 +2632,22 @@
       "MATCH_CHOOSE": "Match me a tutor",
       "LOADING": "Finding tutors…",
       "ERROR": "We couldn't load the tutors. Please try again."
+    },
+    "TIMES": {
+      "TITLE": "Pick {{name}}'s weekly times",
+      "TEXT_one": "Choose {{count}} time a week from when {{name}} is free in your range. The session repeats at it every week.",
+      "TEXT_other": "Choose {{count}} times a week from when {{name}} is free in your range. They repeat every week and cannot overlap.",
+      "PICKED": "Picked {{count}} of {{max}}",
+      "BLOCKED": "Overlaps a time you picked, or you already picked enough",
+      "AFTER_PAY": "After you pay, we send these times to {{name}} and tell you as soon as they accept.",
+      "NONE": "{{name}} has no weekly times to pick here. Continue, and our team arranges the times with {{name}} after payment.",
+      "TOO_FEW_one": "{{name}} has only {{count}} open time in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
+      "TOO_FEW_other": "{{name}} has only {{count}} open times in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
+      "CHANGE_RANGE": "Change my weekly times",
+      "TUTOR_GONE": "This tutor is no longer available for your weekly times. Go back and choose another.",
+      "BY_NAFHAM": "Arranged by Nafham",
+      "BY_NAFHAM_TEXT": "Nafham matches a tutor who fits your weekly times and books the sessions, so there are no times to pick here.",
+      "RENEWAL_TEXT": "The new hours continue at the package's usual weekly times."
     },
     "HOURS": {
       "TITLE": "How many hours?",
@@ -2644,6 +2666,7 @@
       "LINE_TUTOR": "with {{name}}",
       "LINE_MATCH": "tutor matched by Nafham after payment",
       "LINE_RENEWAL": "added to the package with {{name}}",
+      "LINE_TIMES": "every {{times}}",
       "REMOVE": "Remove",
       "SUBTOTAL": "Subtotal",
       "DISCOUNT": "Family discount, {{count}} subjects",
@@ -2659,6 +2682,7 @@
       "RESUME": "Continue that payment",
       "CANCEL_OPEN": "My receipts",
       "REDIRECT": "You pay by card on Nomod's secure page and come straight back. Hours land the moment the card clears; our team then books the first sessions from your times.",
+      "REDIRECT_TIMES": "You pay by card on Nomod's secure page and come straight back. Once paid, we send the times you picked to the tutor and tell you when they accept.",
       "COUNTRY_NEEDED": "Choose your country to continue.",
       "TERMS_NEEDED": "Please accept the terms of service to continue."
     }
@@ -2883,6 +2907,17 @@
       "APPROVE": "Approve",
       "APPROVE_HINT": "Approving moves the booked sessions to the new times.",
       "STRIP": "New weekly times proposed: {{times}}, from {{date}}"
+    },
+    "FIRST_TIMES": {
+      "KIND": "New student",
+      "ASKS": "New student {{name}} would like {{times}} every week",
+      "YOU_SENT": "Your weekly times were sent to {{name}}",
+      "WAITING": "We'll tell you as soon as {{name}} accepts.",
+      "ACCEPT": "Accept",
+      "APPROVE_HINT": "Accepting books every week at these times until the student's hours run out. If they don't suit you, decline and Nafham Support will follow up.",
+      "DECLINED": "Nafham Support is following up with the instructor and the family.",
+      "STRIP": "Your times ({{times}}) were sent to the tutor. We'll tell you when they accept.",
+      "STRIP_TUTOR": "New student: would like {{times}} every week. Answer in Requests."
     },
     "CHAT": {
       "ANSWER": "Answer in Requests",

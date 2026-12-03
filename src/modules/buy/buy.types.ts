@@ -4,6 +4,7 @@ import {
   scheduleIsEmpty,
   type WeeklySchedule,
 } from '../../lib/weekly-schedule';
+import { toPattern, type TutorOpening } from './pick-times';
 
 /** The wizard's steps, in order; a parent first says which child it is for */
 export const STEPS = [
@@ -11,6 +12,7 @@ export const STEPS = [
   'what',
   'when',
   'tutors',
+  'times',
   'hours',
   'basket',
 ] as const;
@@ -41,6 +43,8 @@ export interface BasketLine {
   vat: number;
   floorPrice: number;
   schedule: WeeklySchedule;
+  /** The tutor's weekly times picked for this line (with a chosen tutor) */
+  times?: TutorOpening[];
 }
 
 /** Everything the payer has picked so far */
@@ -51,6 +55,8 @@ export interface BuyDraft {
   examBoardId?: number;
   schedule: WeeklySchedule;
   choice?: TutorChoice;
+  /** The chosen tutor's weekly times, picked from their openings */
+  times?: TutorOpening[];
   hours?: number;
   basket: BasketLine[];
   /** The currency and VAT rule of the lines in the basket, from their quotes */
@@ -214,8 +220,33 @@ export const toCheckoutLine = (line: BasketLine): CheckoutLine => {
     hours: line.hours,
     exam_board_id: line.examBoardId,
     ...(schedule ? { schedule } : {}),
+    ...(line.times?.length ? { pattern: toPattern(line.times) } : {}),
   };
 };
+
+/**
+ * The picked weekly times belong to one tutor and one weekly range: they
+ * are dropped when the tutor or the range changes (or the tutor is no
+ * longer the choice), and kept otherwise.
+ */
+export const reconcileTimes = (prev: BuyDraft, next: BuyDraft): BuyDraft => {
+  if (!next.times) return next;
+  const sameTutor =
+    next.choice?.kind === 'tutor' &&
+    prev.choice?.kind === 'tutor' &&
+    next.choice.tutorId === prev.choice.tutorId;
+  const sameRange =
+    next.schedule === prev.schedule &&
+    next.courseId === prev.courseId &&
+    next.childId === prev.childId;
+  if (sameTutor && sameRange) return next;
+  const { times: _dropped, ...rest } = next;
+  return rest;
+};
+
+/** How many weekly times the payer picks: one per lesson a week */
+export const timesRequired = (schedule: WeeklySchedule) =>
+  Math.min(Math.max(schedule.lessons_per_week ?? 1, 1), 3);
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
@@ -282,12 +313,14 @@ export const draftFrom = (
     draft.courseId = undefined;
     draft.examBoardId = undefined;
     draft.choice = undefined;
+    draft.times = undefined;
     draft.step = 'what';
   }
   if (course > 0) {
     draft.courseId = course;
     draft.examBoardId = board > 0 ? board : undefined;
     draft.choice = undefined;
+    draft.times = undefined;
     draft.step = tutor > 0 ? 'tutors' : 'when';
   }
   if (hours > 0) draft.hours = hours;
@@ -296,3 +329,20 @@ export const draftFrom = (
   if (draft.basket.length > 0 && !course && !child) draft.step = 'basket';
   return { draft, preferredTutorId: tutor > 0 ? tutor : undefined };
 };
+
+/**
+ * The weekly times picked for a bought line, from the basket that was sent
+ * to pay (the payment does not repeat them): the same child and course,
+ * with a chosen tutor.
+ */
+export const timesSentFor = (
+  line: { student_id: number; course_name: string },
+  basket: BasketLine[],
+): TutorOpening[] | undefined =>
+  basket.find(
+    (item) =>
+      item.studentId === line.student_id &&
+      item.courseName === line.course_name &&
+      item.choice.kind === 'tutor' &&
+      !!item.times?.length,
+  )?.times;
