@@ -301,11 +301,12 @@ ORDER: Base + typography > general layout + grid > page layout > components
 // deepens towards the far end, with faint squared paper and a soft white glow
 // in the far corner. Text is white with a hair of shadow so it shows clearly.
 // Children sit above both layers. (The name is kept from the navy days.)
+// Colours: $band and $band-deep in variables.scss.
 @mixin ink-band($glow-size: 42rem) {
   position: relative;
   overflow: hidden;
-  background-color: $board;
-  background-image: linear-gradient(135deg, $board 0%, $board-deep 100%);
+  background-color: $band;
+  background-image: linear-gradient(135deg, $band 0%, $band-deep 100%);
   color: #fff;
   text-shadow: 0 1px 2px rgba(8, 84, 122, 0.28);
 

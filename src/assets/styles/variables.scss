@@ -25,11 +25,16 @@ $navy-900: #334155; // ink: titles and strong text
 $navy-800: #475569;
 $navy-700: #64748b;
 
-// Boards (the big coloured band at the top of a page, the lit menu item,
-// chat bubbles): baby blue, a little deeper at the far end so white text
-// and highlights show clearly on it.
-$board: #35b8ec;
-$board-deep: #1a9bd6;
+// The band: the big coloured board at the top of a page. A touch deeper
+// than baby blue, deeper again at the far end, so white text and the
+// picked-out word are easy to read on it.
+$band: #29a6e0;
+$band-deep: #1487c6;
+
+// Small baby blue surfaces that used to be navy (the lit menu item, chat
+// bubbles, the chosen pill): the real Nafham baby blue, white text on it.
+$board: $brand-400;
+$board-deep: $brand-700; // hover
 $board-text-soft: rgba(255, 255, 255, 0.92); // small lines on a board
 $board-highlight: #fff1b3; // the one word or number picked out on a board
 $board-button-text: #0e8fb8; // text of the white button that sits on a board
