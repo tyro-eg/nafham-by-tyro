@@ -420,7 +420,7 @@ $avatar-size: 3.2rem;
     height: 1.8rem;
     border: 2px solid $surface;
     border-radius: 50%;
-    background-color: $navy-900;
+    background-color: $board;
     color: $text-on-dark;
 
     svg {
@@ -525,7 +525,7 @@ $avatar-size: 3.2rem;
 
 .conv-item__support-avatar,
 .thread-header__admin-avatar {
-  background-color: $navy-900 !important;
+  background-color: $board !important;
   color: $text-on-dark !important;
 }
 
@@ -614,14 +614,14 @@ $avatar-size: 3.2rem;
     height: 3.6rem;
     padding: 0 1.4rem;
     border-radius: $radius-pill;
-    background-color: $navy-900;
+    background-color: $board;
     color: $text-on-dark;
     text-transform: none;
     font-weight: 600;
     white-space: nowrap;
 
     &:hover {
-      background-color: $navy-800;
+      background-color: $board-deep;
     }
 
     // MUI's icon margins assume left-to-right
@@ -749,7 +749,7 @@ $avatar-size: 3.2rem;
   }
 
   &__avatar-admin.MuiAvatar-root {
-    background-color: $navy-900;
+    background-color: $board;
     color: $text-on-dark;
   }
 
@@ -807,7 +807,7 @@ $avatar-size: 3.2rem;
     }
 
     &--support {
-      background-color: $navy-900;
+      background-color: $board;
       color: $text-on-dark;
     }
   }
@@ -1276,7 +1276,7 @@ $avatar-size: 3.2rem;
   gap: 0;
   overflow: hidden;
   border-radius: $radius-pill;
-  background-color: $navy-900;
+  background-color: $board;
   box-shadow: $shadow-md;
 
   .str-chat__button {
@@ -1603,12 +1603,12 @@ $avatar-size: 3.2rem;
   }
 
   .str-chat__send-button.str-chat__button {
-    background-color: $navy-900;
+    background-color: $board;
     color: $text-on-dark;
     animation: nf-msg-in 160ms ease-out;
 
     &:hover:not(:disabled) {
-      background-color: $navy-800;
+      background-color: $board-deep;
     }
 
     &:disabled {
@@ -1944,7 +1944,7 @@ $avatar-size: 3.2rem;
   margin-top: 0.8rem;
   padding: 0.5rem 1.2rem;
   border-radius: $radius-pill;
-  background-color: $navy-900;
+  background-color: $board;
   color: $text-on-dark;
   font-size: $font-xs;
   font-weight: 700;
@@ -1956,7 +1956,7 @@ $avatar-size: 3.2rem;
   }
 
   &:hover {
-    background-color: $navy-800;
+    background-color: $board-deep;
     color: $text-on-dark;
   }
 

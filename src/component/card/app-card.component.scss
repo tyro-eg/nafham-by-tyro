@@ -124,11 +124,11 @@
     }
 
     &--secondary {
-      background-color: $navy-800;
+      background-color: $board-deep;
       color: $text-on-dark;
 
       &:hover {
-        background-color: $navy-900;
+        background-color: $board;
       }
     }
 

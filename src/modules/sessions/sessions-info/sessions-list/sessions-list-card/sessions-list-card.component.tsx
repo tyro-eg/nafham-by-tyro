@@ -62,13 +62,13 @@ interface SessionListCardProps {
 
 // Soft background and ink pairs for initials, picked by name so a person
 // keeps the same colour everywhere
-// (tints of the brand sky blue, navy and yellow)
+// (tints of the brand sky blue, grey and yellow)
 const AVATAR_TONES = [
   ['#d6f1fc', '#1d7fa3'],
-  ['#e6ebf1', '#2c3e50'],
+  ['#e6ebf1', '#475569'],
   ['#fff3cc', '#8a6400'],
   ['#eef9fe', '#2fa3c9'],
-  ['#dfe5ec', '#161c2d'],
+  ['#dfe5ec', '#334155'],
   ['#ecfdf3', '#2f8f2e'],
 ];
 

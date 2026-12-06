@@ -1,7 +1,7 @@
 @import '../../assets/styles/variables.scss';
 @import '../../assets/styles/mixins.scss';
 
-// ---------- the navy band at the top of the family home (23 Nov 2026) ----------
+// ---------- the board at the top of the family home (23 Nov 2026) ----------
 .fam-hero {
   @include ink-band;
   margin-bottom: $space-5;
@@ -19,7 +19,7 @@
 
     em {
       font-style: normal;
-      color: $brand-400;
+      color: $board-highlight;
     }
 
     @include respond(phone) {
@@ -28,23 +28,23 @@
   }
 
   .fam-head__sub {
-    color: #a9bdd2;
+    color: $board-text-soft;
   }
 
   .fam-head__actions .MuiButton-outlined {
     color: #fff;
-    border-color: rgba(255, 255, 255, 0.22);
-    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(255, 255, 255, 0.16);
 
     &:hover {
-      border-color: rgba(255, 255, 255, 0.45);
-      background-color: rgba(255, 255, 255, 0.12);
+      border-color: #fff;
+      background-color: rgba(255, 255, 255, 0.28);
     }
   }
 
   .fam-head__actions .MuiButton-contained.Mui-disabled {
-    color: rgba(255, 255, 255, 0.5);
-    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(255, 255, 255, 0.2);
   }
 
   @include respond(phone) {
@@ -79,17 +79,18 @@
     gap: 0.6rem;
     min-height: 13rem;
     padding: 1rem 1rem 1.2rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 1.4rem;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.14);
     scroll-snap-align: start;
 
     &--today {
-      border-color: rgba(58, 197, 241, 0.55);
-      background-color: rgba(58, 197, 241, 0.12);
+      border: 2px solid #fff;
+      background-color: rgba(255, 255, 255, 0.3);
 
       .wk__date span {
-        color: $brand-400;
+        color: $board-highlight;
+        font-weight: 700;
       }
     }
   }
@@ -101,7 +102,7 @@
     font-size: 1.2rem;
     font-weight: 500;
     letter-spacing: 0;
-    color: #a9bdd2;
+    color: $board-text-soft;
 
     b {
       font-size: 1.5rem;
@@ -170,7 +171,7 @@
 
   &__empty {
     margin: $space-3 0 0;
-    color: #a9bdd2;
+    color: $board-text-soft;
   }
 
   &__key {
@@ -181,7 +182,7 @@
     padding: 0;
     list-style: none;
     font-size: 1.3rem;
-    color: #a9bdd2;
+    color: $board-text-soft;
 
     li::before {
       content: '';

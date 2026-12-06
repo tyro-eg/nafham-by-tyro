@@ -1,6 +1,6 @@
 // ============================================================
 // DESIGN SYSTEM TOKENS
-// Refined Nafham brand: sky blue + deep navy, generous white
+// Refined Nafham brand: baby blue and white (no navy, 6 Dec 2026), generous white
 // space, soft shadows, 12px card radius. Prefer these tokens in
 // new styles; legacy names below are mapped onto them.
 // ============================================================
@@ -17,11 +17,22 @@ $brand-600: #3ac5f1;
 $brand-700: #41b7dc;
 $brand-800: #2fa3c9;
 
-// Dark brand colours (headings, dark sections, footer)
-$navy-950: #161c2d; // original midnight blue
-$navy-900: #13263d; // ink: titles and the dark hero band (new look, 23 Nov 2026)
-$navy-800: #3a4b60; // original secondary
-$navy-700: #4b5d74;
+// Dark text colours. These were navy until 6 Dec 2026; the names stay so
+// every old rule keeps working, but the values are now neutral dark greys.
+// Never use them as a background for a board or a button: use $board.
+$navy-950: #2b3443;
+$navy-900: #334155; // ink: titles and strong text
+$navy-800: #475569;
+$navy-700: #64748b;
+
+// Boards (the big coloured band at the top of a page, the lit menu item,
+// chat bubbles): baby blue, a little deeper at the far end so white text
+// and highlights show clearly on it.
+$board: #35b8ec;
+$board-deep: #1a9bd6;
+$board-text-soft: rgba(255, 255, 255, 0.92); // small lines on a board
+$board-highlight: #fff1b3; // the one word or number picked out on a board
+$board-button-text: #0e8fb8; // text of the white button that sits on a board
 
 // Neutrals
 $gray-50: #f6f9fc;
@@ -63,7 +74,7 @@ $text-strong: $navy-900;
 $text-body: #5f7186;
 $text-muted: $gray-500;
 $text-on-dark: #ffffff;
-$text-on-dark-muted: rgba(255, 255, 255, 0.72);
+$text-on-dark-muted: rgba(255, 255, 255, 0.92);
 $surface: #ffffff;
 $surface-alt: $mist;
 $surface-dark: $navy-950;

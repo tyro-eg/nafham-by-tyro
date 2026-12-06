@@ -297,21 +297,36 @@ ORDER: Base + typography > general layout + grid > page layout > components
   color: $color;
 }
 
-// The new look's navy band (23 Nov 2026): ink with faint squared paper and a
-// soft Nafham-blue glow in the far corner. Children sit above both layers.
+// The board at the top of a page. Navy until 6 Dec 2026, now baby blue that
+// deepens towards the far end, with faint squared paper and a soft white glow
+// in the far corner. Text is white with a hair of shadow so it shows clearly.
+// Children sit above both layers. (The name is kept from the navy days.)
 @mixin ink-band($glow-size: 42rem) {
   position: relative;
   overflow: hidden;
-  background-color: $ink;
+  background-color: $board;
+  background-image: linear-gradient(135deg, $board 0%, $board-deep 100%);
   color: #fff;
+  text-shadow: 0 1px 2px rgba(8, 84, 122, 0.28);
+
+  // A baby blue button would vanish on a baby blue board: it turns white.
+  .MuiButton-containedPrimary:not(.Mui-disabled) {
+    background-color: #fff;
+    color: $board-button-text;
+    text-shadow: none;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+  }
 
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
     background-size: 2.2rem 2.2rem;
     mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
     pointer-events: none;
@@ -327,7 +342,7 @@ ORDER: Base + typography > general layout + grid > page layout > components
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(58, 197, 241, 0.35),
+      rgba(255, 255, 255, 0.3),
       transparent 65%
     );
     pointer-events: none;

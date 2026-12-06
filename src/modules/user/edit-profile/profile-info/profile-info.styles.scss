@@ -58,7 +58,7 @@ $profile-avatar-size-sm: 8rem;
     min-width: 0;
     border-radius: $radius-md;
     overflow: hidden;
-    background-color: $navy-900;
+    background-color: $board;
 
     &:empty {
       display: none;
