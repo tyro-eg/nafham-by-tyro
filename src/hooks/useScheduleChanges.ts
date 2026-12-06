@@ -3,6 +3,8 @@ import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
 import type { Package } from '../assets/types';
 import type { WeeklyEntry } from './useFreezes';
+import { weeklyEntryDate } from '../lib/usual-times';
+import type { TutorOpening } from '../modules/buy/pick-times';
 import type {
   ChangeHeaders,
   ProposerRole,
@@ -118,6 +120,44 @@ export function useProposeScheduleChange() {
   });
 }
 
+/**
+ * The package tutor's open weekly starts for this student, any day (G.2):
+ * Cairo-based entries with their next start, for a package that has no
+ * weekly times yet (GET /packages/:id/weekly_openings)
+ */
+export function usePackageWeeklyOpenings(packageId: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.packages.weeklyOpenings(packageId),
+    queryFn: async () => {
+      const response = await get(`/packages/${packageId}/weekly_openings`);
+      return (response.data.data || []) as TutorOpening[];
+    },
+    enabled: enabled && packageId > 0,
+    staleTime: 30 * 1000,
+  });
+}
+
+/**
+ * The family sets a package's first weekly times (POST
+ * /packages/:id/first_times): sent to the tutor to accept, the times kept
+ * for the student meanwhile. The pattern goes as received (Cairo entries).
+ */
+export function useSetFirstTimes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      packageId: number;
+      pattern: WeeklyEntry[];
+    }) => {
+      const response = await post(`/packages/${input.packageId}/first_times`, {
+        pattern: input.pattern,
+      });
+      return response.data.data as Package;
+    },
+    onSuccess: () => invalidate(queryClient),
+  });
+}
+
 export function useScheduleChangeRequests(
   box: RequestBox,
   tab: RequestTab,
@@ -176,18 +216,14 @@ export function useWithdrawScheduleChange() {
   });
 }
 
-/** The weekday names of a fixed week, Sunday first, in the UI language */
-const WEEK_BASE = Date.UTC(2026, 10, 1); // a Sunday at midnight UTC, as the entries are stored
-
 /** "Mon 7:00 PM" for a weekly entry, shown in the viewer's own time zone */
 export const weeklyEntryLabel = (
   entry: WeeklyEntry,
   locale: string,
   long = false,
 ) => {
-  const date = new Date(
-    WEEK_BASE + entry.wday * 86_400_000 + entry.minute_of_day * 60_000,
-  );
+  // A fixed week, Sunday first, at midnight UTC, as the entries are stored
+  const date = weeklyEntryDate(entry);
   const day = date.toLocaleDateString(locale, {
     weekday: long ? 'long' : 'short',
   });

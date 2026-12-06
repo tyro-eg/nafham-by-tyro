@@ -1,7 +1,18 @@
 import type { Package } from '../../assets/types';
+import type { WeeklyEntry } from '../../hooks/useFreezes';
 import type { SummaryStudent } from '../../hooks/useSessions';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { hoursLeft } from '../../lib/package-hours';
+
+/** A running private package's weekly times, as the tutor sees them */
+export interface StudentWeekly {
+  packageId: number;
+  course: string;
+  /** The usual weekly times, UTC entries (none yet: []) */
+  times: WeeklyEntry[];
+  /** First weekly times the family sent, waiting for the tutor's answer */
+  waiting: boolean;
+}
 
 export interface StudentSummary {
   id: number;
@@ -20,7 +31,25 @@ export interface StudentSummary {
   lastSessionAt?: string;
   lastCourse?: string;
   active: boolean;
+  /** Each running private package with its weekly times */
+  weekly: StudentWeekly[];
 }
+
+/**
+ * A private package with hours left: its weekly times, or none yet and
+ * whether the family's first times wait for the tutor. Other packages: null.
+ */
+export const studentWeekly = (pkg: Package): StudentWeekly | null => {
+  if (pkg.package_type !== 'private_session' || hoursLeft(pkg) <= 0) {
+    return null;
+  }
+  return {
+    packageId: pkg.id,
+    course: subjectName(pkg.grade_subject?.full_course_name) || '',
+    times: pkg.usual_times ?? [],
+    waiting: pkg.pending_schedule_change?.kind === 'first_times',
+  };
+};
 
 /**
  * Builds the tutor's student list from their packages and the server's
@@ -55,6 +84,7 @@ export const buildStudents = (
         completedSessions: 0,
         hoursTaught: 0,
         active: false,
+        weekly: [],
       };
       byId.set(id, student);
     }
@@ -80,6 +110,8 @@ export const buildStudents = (
     s.hoursRemaining += hoursLeft(pkg);
     s.hoursPurchased += Number(pkg.original_hours) || 0;
     addCourse(s, pkg.grade_subject?.full_course_name);
+    const weekly = studentWeekly(pkg);
+    if (weekly) s.weekly.push(weekly);
   });
 
   summaryStudents.forEach((row) => {
