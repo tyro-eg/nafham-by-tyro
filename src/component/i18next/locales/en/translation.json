@@ -2946,6 +2946,12 @@
     "BY": "(opened by {{email}})",
     "LEAVE": "Sign out"
   },
+  "NEXT_WEEK": {
+    "TITLE": "Next week ({{from}} – {{to}}) isn't open yet.",
+    "LAST_TITLE": "Last reminder: next week ({{from}} – {{to}}) starts tomorrow and isn't open yet.",
+    "TEXT": "Add your free times so students can book you. Your students' lessons are already kept.",
+    "OPEN": "Open my calendar"
+  },
   "AUTH_TOAST": {
     "SIGNED_IN": "Signed in successfully",
     "SIGNED_UP": "Account created successfully",

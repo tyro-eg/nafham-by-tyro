@@ -129,6 +129,7 @@ export const queryKeys = {
       [...queryKeys.calendar.slots(), params] as const,
     availabilities: () =>
       [...queryKeys.calendar.all, 'availabilities'] as const,
+    nextWeek: () => [...queryKeys.calendar.all, 'nextWeek'] as const,
     availability: (params: AvailabilityParams) =>
       [...queryKeys.calendar.availabilities(), params] as const,
   },
