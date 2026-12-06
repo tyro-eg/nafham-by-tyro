@@ -60,8 +60,8 @@ const MaterialTheme: React.FC<MaterialThemeProps> = ({ children }) => {
             light: '#5bd1f6',
             main: tokens.brand600,
             dark: tokens.lagoon,
-            // Ink on Nafham blue reads clearly; white on it was too faint
-            contrastText: tokens.navy900,
+            // White text on Nafham blue (asked 6 Dec 2026)
+            contrastText: '#fff',
           },
           secondary: {
             light: tokens.navy700,
