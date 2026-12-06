@@ -1450,7 +1450,6 @@
     }
   },
   "DASHBOARD": {
-    "BOOK_SESSION": "اطلب حصص",
     "VIEW_ALL": "عرض الكل",
     "HOURS_SHORT": "{{hours}} س",
     "HERO": {
@@ -1755,7 +1754,7 @@
     },
     "UNKNOWN_USER": "مستخدم غير معروف",
     "BACK": "الرجوع إلى الرسائل",
-    "BOOK_SESSION": "اطلب حصص",
+    "VIEW_PROFILE": "عرض الملف الشخصي",
     "MESSAGE_BUTTON": "مراسلة",
     "YESTERDAY": "أمس",
     "VOICE_NOTE": "رسالة صوتية",
@@ -2576,8 +2575,7 @@
       "CHILDREN_two": "طفلان",
       "CHILDREN_few": "{{count}} أطفال",
       "CHILDREN_many": "{{count}} طفلًا",
-      "CHILDREN_other": "{{count}} طفل",
-      "REQUEST": "اطلب حصصًا"
+      "CHILDREN_other": "{{count}} طفل"
     },
     "STATS": {
       "HOURS": "الساعات المتبقية",
@@ -2589,7 +2587,7 @@
       "TITLE": "الحصص القادمة",
       "EMPTY": "لا يوجد حجز بعد.",
       "NONE": "لا توجد حصص قادمة",
-      "NONE_TEXT": "اضغط «اطلب حصصًا» وسيحجزها فريقنا."
+      "NONE_TEXT": "حدّد مواعيدك الأسبوعية من «باقاتي» وتُحجز حصصك."
     },
     "TILES": {
       "HOURS_zero": "لا باقات بها ساعات",

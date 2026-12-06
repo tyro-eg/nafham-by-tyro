@@ -47,7 +47,6 @@ import RenewAllBanner from '../payments/renew-all-banner.component';
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 import {
   greetingKey,
   hoursText,
@@ -360,7 +359,6 @@ const FamilyHome: FC = () => {
   const children = family.data?.children;
   const { choose } = useActiveChild(children);
   const [topUpFor, setTopUpFor] = useState<FamilyChild | null>(null);
-  const [requesting, setRequesting] = useState(false);
   const [renewing, setRenewing] = useState<{
     pkg: FamilyPackage;
     child: FamilyChild;
@@ -509,12 +507,12 @@ const FamilyHome: FC = () => {
               {t('FAMILY.SETTINGS.TITLE')}
             </Button>
             <Button
+              component={Link}
+              to="/my_packages"
               variant="contained"
               startIcon={<EventAvailableRounded />}
-              onClick={() => setRequesting(true)}
-              disabled={!children || children.length === 0}
             >
-              {t('FAMILY.HERO.REQUEST')}
+              {t('NAVIGATION.PACKAGES')}
             </Button>
           </div>
         </header>
@@ -643,11 +641,12 @@ const FamilyHome: FC = () => {
                     <strong>{t('FAMILY.UPCOMING.NONE')}</strong>
                     <p>{t('FAMILY.UPCOMING.NONE_TEXT')}</p>
                     <Button
+                      component={Link}
+                      to="/my_packages"
                       variant="contained"
                       size="small"
-                      onClick={() => setRequesting(true)}
                     >
-                      {t('FAMILY.HERO.REQUEST')}
+                      {t('NAVIGATION.PACKAGES')}
                     </Button>
                   </div>
                 )}
@@ -749,17 +748,6 @@ const FamilyHome: FC = () => {
       </div>
       {topUpFor && (
         <TopUpDialog child={topUpFor} onClose={() => setTopUpFor(null)} />
-      )}
-      {requesting && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={() => setRequesting(false)}
-          aria-labelledby="request-sessions-dialog"
-        >
-          <RequestSessionsModal handleClose={() => setRequesting(false)} />
-        </Dialog>
       )}
     </div>
   );
