@@ -1,11 +1,9 @@
-import React, { useState, memo } from 'react';
+import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Button, Dialog, Box } from '@mui/material';
+import { Button, Box } from '@mui/material';
 import { ArrowRightAlt, ChatBubbleOutlineRounded } from '@mui/icons-material';
 
-import { useAppSelector } from '../../redux/store';
-import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useCanMessage, useStartConversation } from '../../hooks/useStreamChat';
 
 import ReadMore from '../read-more/read-more.component';
@@ -21,7 +19,6 @@ import Profile from '../../assets/images/videoSession/people/profile.png';
 import { useRtlClass } from '../../assets/utils/utils';
 import './instructor-card.styles.scss';
 import { Instructor } from '../../assets/types';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 
 /**
  * InstructorCard Component
@@ -36,13 +33,8 @@ const InstructorCard: React.FC<{ instructor: Instructor }> = memo(
     const navigate = useNavigate();
     const { t } = useTranslation();
     const rtlClass = useRtlClass();
-    const currentUser = useAppSelector(selectCurrentUser);
     const { startConversation, isStarting } = useStartConversation();
     const canMessage = useCanMessage(instructor.id);
-    // Students cannot book sessions themselves; they send a request to
-    // support. Visitors are sent to register first.
-    const canRequest = !currentUser || currentUser.type === 'Student';
-    const [openRequestModal, setOpenRequestModal] = useState(false);
 
     const videoHtml = `
     <style>
@@ -57,14 +49,6 @@ const InstructorCard: React.FC<{ instructor: Instructor }> = memo(
     </a>`;
 
     const goToProfile = () => navigate(`/profile/${instructor.id}`);
-    const openRequest = () => {
-      if (!currentUser) {
-        navigate('/register');
-        return;
-      }
-      setOpenRequestModal(true);
-    };
-    const closeRequest = () => setOpenRequestModal(false);
 
     return (
       <article className="instructor-card">
@@ -173,42 +157,17 @@ const InstructorCard: React.FC<{ instructor: Instructor }> = memo(
               </Button>
             )}
 
-            {canRequest ? (
-              <Button
-                className="book-now-btn"
-                variant="contained"
-                color="primary"
-                onClick={openRequest}
-              >
-                {t('SESSION_REQUEST.BUTTON')}
-              </Button>
-            ) : (
-              <Button
-                endIcon={<ArrowRightAlt />}
-                className={`book-now-btn ${rtlClass}`}
-                variant="contained"
-                color="primary"
-                onClick={goToProfile}
-              >
-                {t('DIRECTORY.OPENPROFILE')}
-              </Button>
-            )}
+            <Button
+              endIcon={<ArrowRightAlt />}
+              className={`book-now-btn ${rtlClass}`}
+              variant="contained"
+              color="primary"
+              onClick={goToProfile}
+            >
+              {t('DIRECTORY.OPENPROFILE')}
+            </Button>
           </div>
         </div>
-
-        {openRequestModal && (
-          <Dialog
-            maxWidth="sm"
-            fullWidth
-            onClose={closeRequest}
-            open={openRequestModal}
-          >
-            <RequestSessionsModal
-              instructor={instructor}
-              handleClose={closeRequest}
-            />
-          </Dialog>
-        )}
       </article>
     );
   },

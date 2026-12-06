@@ -5,7 +5,6 @@ import {
   Autocomplete,
   Avatar,
   Button,
-  Dialog,
   Skeleton,
   TextField,
 } from '@mui/material';
@@ -35,7 +34,6 @@ import { useRtlClass } from '../../assets/utils/utils';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { formatRelative } from '../homework/homework.utils';
 import ChildTabs from '../family/child-tabs.component';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 import { ReactComponent as EmptyImg } from '../../assets/images/empty.svg';
 
 import '../sessions/dashboard-shell.styles.scss';
@@ -49,26 +47,18 @@ interface TutorCardProps {
   packages: Package[];
   next?: SessionType;
   isParent: boolean;
-  canRequest: boolean;
 }
 
 /**
  * One tutor the family learns with: who they are, what they teach us, the
  * hours left with them, the next lesson, and the ways to reach them.
  */
-const TutorCard: FC<TutorCardProps> = ({
-  tutor,
-  packages,
-  next,
-  isParent,
-  canRequest,
-}) => {
+const TutorCard: FC<TutorCardProps> = ({ tutor, packages, next, isParent }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const locale = `${i18n.language}-u-nu-latn`;
   const { startConversation, isStarting } = useStartConversation();
   const canMessage = useCanMessage(tutor.id);
-  const [requestOpen, setRequestOpen] = useState(false);
 
   const name = `${tutor.first_name} ${tutor.last_name}`.trim();
   const hours = packages.reduce((sum, pkg) => sum + hoursLeft(pkg), 0);
@@ -222,30 +212,7 @@ const TutorCard: FC<TutorCardProps> = ({
             {t('MESSAGES.MESSAGE_BUTTON')}
           </Button>
         )}
-        {canRequest && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={() => setRequestOpen(true)}
-          >
-            {t('SESSION_REQUEST.BUTTON')}
-          </Button>
-        )}
       </div>
-
-      {requestOpen && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={() => setRequestOpen(false)}
-        >
-          <RequestSessionsModal
-            instructor={tutor}
-            handleClose={() => setRequestOpen(false)}
-          />
-        </Dialog>
-      )}
     </article>
   );
 };
@@ -260,7 +227,7 @@ const MyInstructors: FC = () => {
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
   const family = useFamily(isParent);
-  const { all } = useActiveChild(family.data?.children);
+  useActiveChild(family.data?.children); // keeps the picked child valid
   const [course, setCourse] = useState<GradeSubject | null>(null);
 
   const coursesQuery = useGradeSubjects();
@@ -292,8 +259,6 @@ const MyInstructors: FC = () => {
     return map;
   }, [sessionsQuery.data]);
 
-  // A request is about one student: a parent asks for a child, not for all
-  const canRequest = currentUser?.type === 'Student' || (isParent && !all);
   const loading = instructorsQuery.isLoading;
 
   return (
@@ -389,7 +354,6 @@ const MyInstructors: FC = () => {
                 packages={packages.filter((pkg) => pkg.tutor?.id === tutor.id)}
                 next={nextByTutor.get(tutor.id)}
                 isParent={isParent}
-                canRequest={canRequest}
               />
             ))}
           </div>
