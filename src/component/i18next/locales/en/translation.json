@@ -1412,7 +1412,6 @@
     }
   },
   "DASHBOARD": {
-    "BOOK_SESSION": "Request sessions",
     "VIEW_ALL": "View all",
     "HOURS_SHORT": "{{hours}} h",
     "HERO": {
@@ -1649,7 +1648,7 @@
     },
     "UNKNOWN_USER": "Unknown user",
     "BACK": "Back to messages",
-    "BOOK_SESSION": "Request sessions",
+    "VIEW_PROFILE": "View profile",
     "MESSAGE_BUTTON": "Message",
     "YESTERDAY": "Yesterday",
     "VOICE_NOTE": "Voice note",
@@ -2382,8 +2381,7 @@
       "GREET_AFTERNOON": "Good afternoon, {{name}}",
       "GREET_EVENING": "Good evening, {{name}}",
       "CHILDREN_one": "{{count}} child",
-      "CHILDREN_other": "{{count}} children",
-      "REQUEST": "Request sessions"
+      "CHILDREN_other": "{{count}} children"
     },
     "STATS": {
       "HOURS": "Hours left",
@@ -2395,7 +2393,7 @@
       "TITLE": "Upcoming sessions",
       "EMPTY": "Nothing booked yet.",
       "NONE": "No sessions coming up",
-      "NONE_TEXT": "Press Request sessions and our team books them."
+      "NONE_TEXT": "Set your weekly times in My Packages and your sessions get booked."
     },
     "TILES": {
       "HOURS_one": "left on {{count}} package",
