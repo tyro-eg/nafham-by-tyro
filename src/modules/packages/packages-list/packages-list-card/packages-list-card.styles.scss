@@ -270,6 +270,50 @@
     }
   }
 
+  // The weekly times the lessons repeat at, or that there are none yet
+  &__weekly {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $gray-100;
+    color: $text-body;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      color: $brand-600;
+    }
+
+    &-text {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-label {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $text-muted;
+
+      html[dir='rtl'] & {
+        letter-spacing: 0;
+      }
+    }
+
+    &-value {
+      font-size: $font-sm;
+      color: $text-strong;
+    }
+
+    &-none {
+      font-size: $font-sm;
+      color: $text-muted;
+    }
+  }
+
   &__facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

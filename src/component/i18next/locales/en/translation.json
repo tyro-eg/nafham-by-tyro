@@ -964,6 +964,13 @@
         "MOVED_OUT": "moved to another tutor",
         "CHARGED": "charged for late changes",
         "REFUNDED": "refunded"
+      },
+      "WEEKLY_TIMES": {
+        "LABEL": "Weekly times",
+        "EVERY": "Every {{times}}",
+        "NONE": "No weekly times yet",
+        "WAITING_TUTOR": "No weekly times yet: your times are waiting for the tutor to accept.",
+        "WAITING_YOU": "New weekly times are waiting for your answer in Requests."
       }
     },
     "SUBTITLE": "Hours bought, used and still free to book, per tutor.",
@@ -2973,6 +2980,24 @@
         "BACK": "Back",
         "CLOSE": "Close"
       }
+    },
+    "SET_TIMES": {
+      "BUTTON": "Set weekly times",
+      "TITLE": "Set weekly times",
+      "TEXT": "{{course}}: pick when the lessons with {{name}} repeat every week. {{name}} will be asked to accept.",
+      "HOW_MANY": "How many times a week?",
+      "PER_WEEK_one": "{{count}} time a week",
+      "PER_WEEK_other": "{{count}} times a week",
+      "PICKED": "Pick {{max}} · picked {{count}}",
+      "NONE": "{{name}} has no open weekly times right now. Ask in the chat or contact Nafham Support.",
+      "TOO_FEW_one": "{{name}} has only {{count}} open weekly time. Choose fewer times a week.",
+      "TOO_FEW_other": "{{name}} has only {{count}} open weekly times. Choose fewer times a week.",
+      "AFTER": "We send these times to {{name}} and keep them for you until they answer.",
+      "SUBMIT": "Send to {{name}}",
+      "ERROR": "We couldn't send your times. Please try again.",
+      "SENT": "Your times ({{times}}) were sent to {{name}}.",
+      "SENT_TEXT": "{{name}} will be asked to accept them. We'll tell you as soon as they do; the lessons are then booked every week at these times.",
+      "DONE": "Done"
     }
   },
   "STAFF_VIEW": {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Package } from '../../assets/types';
 import type { SessionSummary } from '../../hooks/useSessions';
-import { buildStudents } from './my-students.utils';
+import { buildStudents, studentWeekly } from './my-students.utils';
 import { studentInsights, subjectBreakdown, weeklyHours } from '../dashboard/dashboard.utils';
 
 const summary: SessionSummary = {
@@ -69,5 +69,33 @@ describe('totals from the server summary', () => {
       [8, false, undefined, undefined],
     ]);
     expect(students[0].courses).toEqual(['Physics']);
+  });
+
+  it('weekly times: each running private package, with its times or none yet', () => {
+    const base = {
+      id: 3,
+      package_type: 'private_session',
+      student: { id: 8, first_name: 'Ali', last_name: 'B' },
+      grade_subject: { full_course_name: 'IGCSE OL - G10 - Math' },
+      original_hours: 10,
+      remaining_hours: 4,
+    };
+    const times = [{ wday: 0, minute_of_day: 960, duration_minutes: 60 }];
+    const withTimes = { ...base, usual_times: times } as unknown as Package;
+    const waiting = {
+      ...base,
+      id: 4,
+      usual_times: [],
+      pending_schedule_change: { kind: 'first_times' },
+    } as unknown as Package;
+    const done = { ...base, id: 5, remaining_hours: 0 } as unknown as Package;
+    const trial = { ...base, id: 6, package_type: 'trial_session' } as unknown as Package;
+
+    expect(studentWeekly(withTimes)).toEqual({ packageId: 3, course: 'Math', times, waiting: false });
+    expect(studentWeekly(waiting)).toEqual({ packageId: 4, course: 'Math', times: [], waiting: true });
+    expect(studentWeekly(done)).toBeNull();
+    expect(studentWeekly(trial)).toBeNull();
+    const [student] = buildStudents([withTimes, waiting, done, trial], []);
+    expect(student.weekly.map((w) => w.packageId)).toEqual([3, 4]);
   });
 });

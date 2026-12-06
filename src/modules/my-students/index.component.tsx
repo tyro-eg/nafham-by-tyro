@@ -14,6 +14,7 @@ import {
   CalendarMonthRounded,
   ChatBubbleOutlineRounded,
   CheckCircleRounded,
+  EventRepeatRounded,
   GroupsRounded,
   SchoolRounded,
   SearchRounded,
@@ -25,6 +26,7 @@ import { useStartConversation } from '../../hooks/useStreamChat';
 import { useRtlClass } from '../../assets/utils/utils';
 import { formatHours, subjectName } from '../dashboard/dashboard.utils';
 import { buildStudents, StudentSummary } from './my-students.utils';
+import { usualTimesLabel } from '../../lib/usual-times';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
 import './my-students.styles.scss';
@@ -98,6 +100,11 @@ const MyStudents: FC = () => {
       hour: 'numeric',
       minute: '2-digit',
     });
+
+  const weeklyLabel = (times: StudentSummary['weekly'][number]['times']) =>
+    usualTimesLabel(times, locale, (count) =>
+      t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+    );
 
   const stats = [
     {
@@ -310,6 +317,48 @@ const MyStudents: FC = () => {
                   ) : (
                     <div className="ms-card__hours ms-card__hours--none">
                       {t('MY_STUDENTS.CARD.NO_PACKAGE')}
+                    </div>
+                  )}
+
+                  {/* Each running private package's weekly times */}
+                  {student.weekly.length > 0 && (
+                    <div className="ms-card__weekly">
+                      <span className="ms-card__weekly-title">
+                        <EventRepeatRounded aria-hidden="true" />
+                        {t('MYPACKAGES.CARD.WEEKLY_TIMES.LABEL')}
+                      </span>
+                      <ul className="ms-card__weekly-list">
+                        {student.weekly.map((item) => (
+                          <li key={item.packageId}>
+                            {student.weekly.length > 1 && item.course && (
+                              <span
+                                className="ms-card__weekly-course"
+                                dir="auto"
+                              >
+                                {item.course}:{' '}
+                              </span>
+                            )}
+                            {item.times.length > 0 ? (
+                              <strong>
+                                {t('MYPACKAGES.CARD.WEEKLY_TIMES.EVERY', {
+                                  times: weeklyLabel(item.times),
+                                })}
+                              </strong>
+                            ) : item.waiting ? (
+                              <Link
+                                to="/requests"
+                                className="ms-card__weekly-waiting"
+                              >
+                                {t('MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_YOU')}
+                              </Link>
+                            ) : (
+                              <span className="ms-muted">
+                                {t('MYPACKAGES.CARD.WEEKLY_TIMES.NONE')}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
 

@@ -150,6 +150,9 @@ export const queryKeys = {
     /** The limits of a pause and the lessons it would cancel */
     freezeOptions: (id: number, range: unknown) =>
       [...queryKeys.packages.all, 'freeze-options', id, range] as const,
+    /** The tutor's open weekly starts, to set a package's first times */
+    weeklyOpenings: (id: number) =>
+      [...queryKeys.packages.all, 'weekly-openings', id] as const,
   },
 
   // Grade Subject keys

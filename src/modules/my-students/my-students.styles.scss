@@ -378,6 +378,43 @@ $ms-radius: 2rem;
     background-color: $brand-400;
   }
 
+  // Each running private package's weekly times, or none yet
+  &__weekly {
+    display: grid;
+    gap: 0.4rem;
+    font-size: $font-sm;
+
+    &-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: $text-muted;
+
+      svg {
+        font-size: 1.6rem;
+        color: $brand-400;
+      }
+    }
+
+    &-list {
+      display: grid;
+      gap: 0.2rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: $text-strong;
+    }
+
+    &-course {
+      color: $text-muted;
+    }
+
+    &-waiting {
+      font-weight: 600;
+      color: $brand-600;
+    }
+  }
+
   &__facts {
     display: flex;
     flex-direction: column;
