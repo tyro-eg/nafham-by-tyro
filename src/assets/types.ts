@@ -148,12 +148,6 @@ export type Package = {
     /** kept: the usual times stay the student's; released: over 14 days */
     hold_mode?: 'kept' | 'released' | 'legacy';
   } | null;
-  /** The usual weekly times saved on the package, in UTC (none yet: []) */
-  usual_times?: {
-    wday: number;
-    minute_of_day: number;
-    duration_minutes: number;
-  }[];
   /** The viewer (student or parent) may set the first weekly times */
   can_set_weekly_times?: boolean;
   /** An open proposal to change the weekly times */

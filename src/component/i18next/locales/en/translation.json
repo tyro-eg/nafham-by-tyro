@@ -1512,7 +1512,9 @@
       "LAST": "Last session",
       "EMAIL": "Email",
       "SESSIONS": "Sessions",
-      "NO_PACKAGE": "No package yet (trial or single sessions)"
+      "NO_PACKAGE": "No package yet (trial or single sessions)",
+      "RATE": "Your rate",
+      "RATE_VALUE": "{{rate}} {{currency}}/hour"
     }
   },
   "TUTOR_DASHBOARD": {

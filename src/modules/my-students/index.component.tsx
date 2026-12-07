@@ -388,6 +388,27 @@ const MyStudents: FC = () => {
                         })}
                       </dd>
                     </div>
+                    {student.rates.length > 0 && (
+                      <div>
+                        <dt>{t('MY_STUDENTS.CARD.RATE')}</dt>
+                        <dd>
+                          {student.rates
+                            .map(
+                              (r) =>
+                                (student.rates.length > 1 && r.course
+                                  ? `${r.course}: `
+                                  : '') +
+                                t('MY_STUDENTS.CARD.RATE_VALUE', {
+                                  rate: r.rate.toLocaleString(locale, {
+                                    maximumFractionDigits: 2,
+                                  }),
+                                  currency: r.currency,
+                                }),
+                            )
+                            .join(' · ')}
+                        </dd>
+                      </div>
+                    )}
                     {student.lastSessionAt && (
                       <div>
                         <dt>{t('MY_STUDENTS.CARD.LAST')}</dt>

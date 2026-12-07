@@ -14,6 +14,13 @@ export interface StudentWeekly {
   waiting: boolean;
 }
 
+/** What the tutor earns per hour with this student on one course */
+export interface StudentRate {
+  course: string;
+  rate: number;
+  currency: string;
+}
+
 export interface StudentSummary {
   id: number;
   firstName: string;
@@ -33,6 +40,11 @@ export interface StudentSummary {
   active: boolean;
   /** Each running private package with its weekly times */
   weekly: StudentWeekly[];
+  /**
+   * The tutor's hourly rate with this student, per course: the newest
+   * package's (only on the tutor's own package list)
+   */
+  rates: StudentRate[];
 }
 
 /**
@@ -85,6 +97,7 @@ export const buildStudents = (
         hoursTaught: 0,
         active: false,
         weekly: [],
+        rates: [],
       };
       byId.set(id, student);
     }
@@ -96,6 +109,26 @@ export const buildStudents = (
   const addCourse = (student: StudentSummary, fullCourseName?: string) => {
     const name = subjectName(fullCourseName);
     if (name && !student.courses.includes(name)) student.courses.push(name);
+  };
+
+  // The newest package per student and course sets the rate shown
+  const rateSince = new Map<string, number>();
+  const addRate = (student: StudentSummary, pkg: Package) => {
+    const rate = Number(pkg.tutor_rate);
+    if (pkg.tutor_rate == null || !Number.isFinite(rate) || rate <= 0) return;
+    const course = subjectName(pkg.grade_subject?.full_course_name) || '';
+    const key = `${student.id}|${course}`;
+    const since = new Date(pkg.created_at).getTime() || 0;
+    if ((rateSince.get(key) ?? -Infinity) > since) return;
+    rateSince.set(key, since);
+    const entry = {
+      course,
+      rate,
+      currency: pkg.tutor_rate_currency || 'EGP',
+    };
+    const at = student.rates.findIndex((r) => r.course === course);
+    if (at >= 0) student.rates[at] = entry;
+    else student.rates.push(entry);
   };
 
   packages.forEach((pkg) => {
@@ -112,6 +145,7 @@ export const buildStudents = (
     addCourse(s, pkg.grade_subject?.full_course_name);
     const weekly = studentWeekly(pkg);
     if (weekly) s.weekly.push(weekly);
+    addRate(s, pkg);
   });
 
   summaryStudents.forEach((row) => {
