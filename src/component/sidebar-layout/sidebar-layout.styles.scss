@@ -109,7 +109,8 @@ $topbar-height: 6.4rem;
       padding: 0;
     }
 
-    &--collapsed &__logo img {
+    &--collapsed &__logo img,
+    &--collapsed &__logo .nafham-mark {
       height: 3.2rem;
     }
 
@@ -216,13 +217,18 @@ $topbar-height: 6.4rem;
     padding: 0 $space-2;
   }
 
-  &__logo img {
+  &__logo {
+    display: inline-flex;
+  }
+
+  &__logo img,
+  &__logo .nafham-mark {
     display: block;
-    height: 4.4rem;
+    height: 4.8rem;
     width: auto;
 
     @include respond(tab-land) {
-      height: 3.6rem;
+      height: 3.8rem;
     }
   }
 

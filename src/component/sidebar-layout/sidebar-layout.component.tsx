@@ -39,7 +39,7 @@ import { useScheduleChangeRequests } from '../../hooks/useScheduleChanges';
 import { useRtlClass } from '../../assets/utils/utils';
 import LanguageSelector from '../i18next/LanguageSelector';
 import ChildSwitcher from '../../modules/family/child-switcher.component';
-import logo from '../../assets/images/logo.png';
+import NafhamMark from '../nafham-mark/nafham-mark.component';
 
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
@@ -393,7 +393,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
           <MenuRounded />
         </IconButton>
         <Link to={homeLink} className="side-layout__logo">
-          <img src={logo} alt="Nafham by Tyro" />
+          <NafhamMark size="sm" />
         </Link>
         <Avatar
           src={currentUser.avatar}
@@ -413,7 +413,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       <aside className="side-layout__sidebar" id="app-sidebar">
         <div className="side-layout__brand">
           <Link to={homeLink} className="side-layout__logo">
-            <img src={logo} alt="Nafham by Tyro" />
+            <NafhamMark size="sm" />
           </Link>
           <IconButton
             className="side-layout__close"

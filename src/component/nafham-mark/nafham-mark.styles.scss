@@ -1,8 +1,8 @@
 @import '../../assets/styles/variables.scss';
 @import '../../assets/styles/mixins.scss';
 
-// The Nafham logo in 3D, always on white. The drawing is in the component;
-// here only its size and, on a coloured panel, its white tile.
+// The Nafham logo, flat, in one baby blue. The drawing is in the component;
+// here its colour, its size and, on a coloured panel, its white tile.
 .nafham-mark {
   display: inline-block;
   line-height: 0;
@@ -13,6 +13,15 @@
     width: auto;
     height: 100%;
     overflow: visible;
+  }
+
+  &__name {
+    fill: $brand-500;
+    stroke: $brand-500;
+  }
+
+  &__by {
+    fill: $brand-700;
   }
 
   &--sm {

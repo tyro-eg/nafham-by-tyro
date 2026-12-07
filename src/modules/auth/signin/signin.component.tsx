@@ -10,12 +10,14 @@ import {
 import Login from '../../../component/login/login.component';
 import LanguageSelector from '../../../component/i18next/LanguageSelector';
 import NafhamMark from '../../../component/nafham-mark/nafham-mark.component';
+import HomeStudyScene from '../../home/home-intro/home-study-scene.component';
 
 import './signin.styles.scss';
 
 /**
- * Sign in: a calm navy brand panel (no photo, no quotes) beside a plain
- * form. The site header is left out here; the form side carries the
+ * Sign in: a calm baby blue brand panel beside a plain form. The panel
+ * shows a live online session (7 Dec 2026), the same picture as the home
+ * page, so the first thing a family sees is what they come here for. The site header is left out here; the form side carries the
  * language switch. On phones the panel shrinks to the logo and the title.
  * (19 Nov 2026: the old photo looked blurry and the quote was not a real
  * review.)
@@ -38,6 +40,9 @@ const SignIn: FC = () => {
         <Link to="/" className="signin__logo" aria-label="Nafham">
           <NafhamMark size="md" />
         </Link>
+        <div className="signin__scene">
+          <HomeStudyScene />
+        </div>
         <div className="signin__panel-copy">
           <h2 className="signin__headline">
             {t('LOGIN.PANEL.TITLE_START')} <em>{t('LOGIN.PANEL.TITLE_END')}</em>

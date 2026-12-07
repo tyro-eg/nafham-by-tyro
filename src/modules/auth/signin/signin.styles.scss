@@ -90,6 +90,28 @@
     }
   }
 
+  // A live online session, the home page's own picture. Hidden on short
+  // screens and on phones, where the form comes first.
+  &__scene {
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    margin: auto 0;
+    padding-block: $space-4;
+
+    .study-scene__blob {
+      display: none;
+    }
+
+    @include respond(tab-port) {
+      display: none;
+    }
+
+    @media (max-height: 760px) {
+      display: none;
+    }
+  }
+
   &__panel-copy {
     position: relative;
     max-width: 46rem;
@@ -156,6 +178,11 @@
     }
 
     @include respond(tab-port) {
+      display: none;
+    }
+
+    // With the picture above, a short screen keeps the title and drops the list
+    @media (max-height: 880px) {
       display: none;
     }
   }

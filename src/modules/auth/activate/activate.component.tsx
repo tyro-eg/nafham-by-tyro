@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button, InputLabel, TextField as MuiTextField } from '@mui/material';
 import { WhatsApp } from '@mui/icons-material';
 import LanguageSelector from '../../../component/i18next/LanguageSelector';
-import logo from '../../../assets/images/logo.png';
+import NafhamMark from '../../../component/nafham-mark/nafham-mark.component';
 import { get, post } from '../../../assets/utils/api';
 import { useSignIn } from '../../../hooks/useAuth';
 import { useAppDispatch } from '../../../redux/store';
@@ -202,7 +202,7 @@ const Activate: FC = () => {
         <span className="signin__ring signin__ring--b" aria-hidden="true" />
         <span className="signin__ring signin__ring--c" aria-hidden="true" />
         <Link to="/" className="signin__logo" aria-label="Nafham">
-          <img src={logo} alt="" />
+          <NafhamMark size="md" />
         </Link>
         <div className="signin__panel-copy">
           <h2 className="signin__headline">{t('ACTIVATE.PANEL_TITLE')}</h2>
