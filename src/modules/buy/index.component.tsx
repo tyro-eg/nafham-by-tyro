@@ -8,10 +8,13 @@ import {
   HourglassBottomRounded,
   MenuBookRounded,
   PeopleAltRounded,
+  ScheduleRounded,
   ShoppingBasketRounded,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
+import { BackLink } from '../../component/back-link/back-link.component';
+import { getHomePath } from '../../assets/utils/home-path';
 import { get } from '../../assets/utils/api';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useRtlClass } from '../../assets/utils/utils';
@@ -34,8 +37,10 @@ import {
   openDraftAfterCheckout,
   draftFrom,
   loadDraft,
+  reconcileTimes,
   saveDraft,
   stepsFor,
+  timesRequired,
   type BasketLine,
   type BuyDraft,
   type Step,
@@ -48,6 +53,8 @@ import WhoStep from './steps/who-step.component';
 import CourseStep from '../trial/steps/course-step.component';
 import WhenStep from './steps/when-step.component';
 import TutorsStep from './steps/tutors-step.component';
+import TimesStep from './steps/times-step.component';
+import { pickedTimesLabel } from './pick-times';
 import HoursStep from './steps/hours-step.component';
 import BasketStep from './steps/basket-step.component';
 
@@ -61,6 +68,7 @@ const ICONS: Record<Step, JSX.Element> = {
   what: <MenuBookRounded />,
   when: <EventRepeatRounded />,
   tutors: <PeopleAltRounded />,
+  times: <ScheduleRounded />,
   hours: <HourglassBottomRounded />,
   basket: <ShoppingBasketRounded />,
 };
@@ -137,8 +145,9 @@ const BuyPage: FC = () => {
     };
   }, [checkoutSlug]);
 
+  // Picked times go with their tutor and range: changing either drops them
   const update = (patch: Partial<BuyDraft>) =>
-    setDraft((prev) => ({ ...prev, ...patch }));
+    setDraft((prev) => reconcileTimes(prev, { ...prev, ...patch }));
   const goTo = (step: Step) => {
     update({ step });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -163,7 +172,8 @@ const BuyPage: FC = () => {
       courseId: undefined,
       examBoardId: undefined,
       choice: undefined,
-      step: ['when', 'tutors', 'hours'].includes(prev.step)
+      times: undefined,
+      step: ['when', 'tutors', 'times', 'hours'].includes(prev.step)
         ? 'what'
         : prev.step,
     }));
@@ -248,11 +258,25 @@ const BuyPage: FC = () => {
         ? t('BUY.TUTORS.MATCH_TITLE')
         : choice.tutorName;
 
+  const chosenTutor =
+    draft.choice?.kind === 'tutor'
+      ? tutorsQuery.data?.tutors.find(
+          (tutor) =>
+            draft.choice?.kind === 'tutor' && tutor.id === draft.choice.tutorId,
+        )
+      : undefined;
+  const timesLabel = () => {
+    if (draft.choice?.kind === 'match') return t('BUY.TIMES.BY_NAFHAM');
+    if (!draft.times?.length) return undefined;
+    return pickedTimesLabel(draft.times, locale);
+  };
+
   const labels: Record<Step, string> = {
     who: t('BUY.STEPS.WHO'),
     what: t('BUY.STEPS.WHAT'),
     when: t('BUY.STEPS.WHEN'),
     tutors: t('BUY.STEPS.TUTORS'),
+    times: t('BUY.STEPS.TIMES'),
     hours: t('BUY.STEPS.HOURS'),
     basket: t('BUY.STEPS.BASKET'),
   };
@@ -267,6 +291,7 @@ const BuyPage: FC = () => {
           lessons: lessonsLabel,
         }),
     tutors: choiceLabel(draft.choice),
+    times: timesLabel(),
     hours: railHours
       ? t('PAYMENTS.RENEW.HOURS', { count: railHours })
       : undefined,
@@ -295,6 +320,9 @@ const BuyPage: FC = () => {
       vat: option.vat,
       floorPrice: option.floor_price,
       schedule: draft.schedule,
+      ...(draft.choice.kind === 'tutor' && draft.times?.length
+        ? { times: draft.times }
+        : {}),
     };
     trackFunnel('buy_line_added', {
       kind: draft.choice.kind,
@@ -325,6 +353,13 @@ const BuyPage: FC = () => {
     <div className={`trial buy ${rtlClass}`}>
       <div className="trial__container container">
         <header className="trial__header">
+          {/* The first step had no way out (23 Nov 2026); later steps go back a step */}
+          {stepIndex <= 0 && (
+            <BackLink
+              fallback={getHomePath(currentUser)}
+              testId="wizard-back"
+            />
+          )}
           <span className="trial__eyebrow">{t('BUY.EYEBROW')}</span>
           <h1 className="trial__title">{t('BUY.TITLE')}</h1>
           <p className="trial__subtitle">{t('BUY.SUBTITLE')}</p>
@@ -446,10 +481,23 @@ const BuyPage: FC = () => {
                     },
                   );
                   update({ choice });
-                  goTo('hours');
+                  goTo(choice.kind === 'tutor' ? 'times' : 'hours');
                 }}
                 onAddTimes={() => goTo('when')}
                 onBack={() => goTo('when')}
+              />
+            )}
+            {draft.step === 'times' && (
+              <TimesStep
+                choiceKind={draft.choice?.kind}
+                loading={tutorsQuery.isLoading}
+                tutor={chosenTutor}
+                required={timesRequired(draft.schedule)}
+                picked={draft.times ?? []}
+                onChange={(times) => update({ times })}
+                onChangeRange={() => goTo('when')}
+                onBack={() => goTo('tutors')}
+                onNext={() => goTo('hours')}
               />
             )}
             {draft.step === 'hours' && studentId && course && draft.choice && (
@@ -462,7 +510,9 @@ const BuyPage: FC = () => {
                 hours={draft.hours}
                 onPick={setPickedHours}
                 onAdd={addLine}
-                onBack={() => goTo('tutors')}
+                onBack={() =>
+                  goTo(draft.choice?.kind === 'tutor' ? 'times' : 'tutors')
+                }
               />
             )}
             {draft.step === 'basket' && (

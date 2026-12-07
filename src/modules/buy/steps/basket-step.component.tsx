@@ -43,6 +43,7 @@ import {
   toCheckoutLine,
   type BasketLine,
 } from '../buy.types';
+import { pickedTimesLabel } from '../pick-times';
 
 interface BasketStepProps {
   lines: BasketLine[];
@@ -225,11 +226,15 @@ const BasketStep: FC<BasketStepProps> = ({
                     </span>
                     <span className="buy-line__meta" dir="auto">
                       {who}
-                      {!scheduleIsEmpty(line.schedule) &&
-                        ` · ${scheduleSummary(line.schedule, locale, {
-                          window: windowLabel,
-                          lessons: lessonsLabel,
-                        })}`}
+                      {line.times?.length
+                        ? ` · ${t('BUY.BASKET.LINE_TIMES', {
+                            times: pickedTimesLabel(line.times, locale),
+                          })}`
+                        : !scheduleIsEmpty(line.schedule) &&
+                          ` · ${scheduleSummary(line.schedule, locale, {
+                            window: windowLabel,
+                            lessons: lessonsLabel,
+                          })}`}
                     </span>
                   </div>
                   <span className="buy-line__price">
@@ -394,7 +399,10 @@ const BasketStep: FC<BasketStepProps> = ({
 
       {lines.length > 0 && (
         <p className="renew-secure">
-          <LockRounded fontSize="inherit" /> {t('BUY.BASKET.REDIRECT')}
+          <LockRounded fontSize="inherit" />{' '}
+          {lines.some((line) => line.times?.length)
+            ? t('BUY.BASKET.REDIRECT_TIMES')
+            : t('BUY.BASKET.REDIRECT')}
         </p>
       )}
 
