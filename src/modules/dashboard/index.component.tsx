@@ -31,8 +31,8 @@ import { useMyInstructors } from '../../hooks/useInstructors';
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionType } from '../../assets/types';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
+import TodayRuler from './today-ruler.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
-import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
   formatHours,
@@ -281,7 +281,7 @@ const Dashboard: FC = () => {
     <div className={`student-dashboard ${rtlClass}`}>
       <div className="container sd-container">
         {/* ---------- Welcome ---------- */}
-        <section className="sd-hero">
+        <section className="sd-hero sd-hero--ink">
           <div className="sd-hero__content">
             <div className="sd-hero__identity">
               <Avatar
@@ -342,7 +342,8 @@ const Dashboard: FC = () => {
               )}
             </div>
           </div>
-          <img src={heroArt} alt="" className="sd-hero__art" />
+          {/* Today's sessions on an hour ruler, as on the tutor's dashboard */}
+          <TodayRuler sessions={sessions} now={now} show="tutor" />
         </section>
 
         {/* ---------- Quick stats ---------- */}
