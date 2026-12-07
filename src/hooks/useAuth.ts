@@ -12,6 +12,9 @@ import { clearStaffView, setStaffView } from '../lib/staff-view';
 import { setActiveChildId } from '../lib/family-child';
 import { markFromApp, safeNextPath } from '../lib/from-app';
 import { AUTH_KEYS, clearAuthStorage, saveTokens } from '../lib/auth-storage';
+import i18n from '../component/i18next/i18n';
+import { noteSignOut } from '../lib/return-to';
+import { clearLocalSession } from '../lib/session-storage';
 
 /**
  * Sign in payload
@@ -109,11 +112,13 @@ export function useSignIn() {
     },
     onSuccess: (userData) => {
       dispatch(setCurrentUser(userData));
-      snackActions.success('Signed in successfully');
+      snackActions.success(i18n.t('AUTH_TOAST.SIGNED_IN'));
     },
     onError: (error: ApiError) => {
       const errorMessage =
-        error.response?.data?.error || error.message || 'Sign in failed';
+        error.response?.data?.error ||
+        error.message ||
+        i18n.t('AUTH_TOAST.SIGN_IN_FAILED');
       snackActions.error(errorMessage);
     },
   });
@@ -160,11 +165,13 @@ export function useSignUp() {
     },
     onSuccess: (userData) => {
       dispatch(setCurrentUser(userData));
-      snackActions.success('Account created successfully');
+      snackActions.success(i18n.t('AUTH_TOAST.SIGNED_UP'));
     },
     onError: (error: ApiError) => {
       const errorMessage =
-        error.response?.data?.error || error.message || 'Sign up failed';
+        error.response?.data?.error ||
+        error.message ||
+        i18n.t('AUTH_TOAST.SIGN_UP_FAILED');
       snackActions.error(errorMessage);
     },
   });
@@ -193,16 +200,18 @@ export function useSignOut() {
         }
 
         // Always clear local storage regardless of API call result
-        localStorage.clear();
+        clearLocalSession();
       } finally {
         hideSpinner();
       }
     },
     onSuccess: () => {
+      // Before the user leaves the store: guarded pages re-render at once
+      noteSignOut();
       dispatch(clearCurrentUser());
       queryClient.clear(); // Clear all cached queries
-      navigate('/home');
-      snackActions.success('Signed out successfully');
+      navigate('/');
+      snackActions.success(i18n.t('AUTH_TOAST.SIGNED_OUT'));
     },
     onError: (error: ApiError) => {
       const errorMessage =
@@ -255,8 +264,8 @@ export function useImpersonate() {
     }) => {
       showSpinner();
       try {
-        // Clear existing user data
-        localStorage.clear();
+        // Clear existing user data (the language of this browser stays)
+        clearLocalSession();
         // The staff banner stays up while staff act as this person
         setStaffView(payload.impersonatorEmail ?? null);
         dispatch(clearCurrentUser());
@@ -277,7 +286,7 @@ export function useImpersonate() {
         return userData;
       } catch (error) {
         // Clear token on error
-        localStorage.clear();
+        clearLocalSession();
         clearStaffView();
         throw error;
       } finally {
@@ -322,7 +331,9 @@ export function useHandoff() {
   return useMutation({
     mutationFn: async (payload: { code: string }) => {
       // Whoever was signed in on this browser before is not who the app sent
+      // (nor is a staff view left behind: the app's own user is arriving)
       clearAuthStorage();
+      clearStaffView();
       setActiveChildId(null);
       dispatch(clearCurrentUser());
       queryClient.clear();

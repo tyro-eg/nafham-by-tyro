@@ -1146,10 +1146,24 @@
       "TITLE": "Welcome  👋",
       "SUBTITLE": "Enter your details below."
     },
+    "QUICK": {
+      "CHILD_FIRST_NAME": "Your child's first name",
+      "CHILD_HINT": "You can add more children later.",
+      "PASSWORD_HINT": "At least 6 characters"
+    },
+    "TRIAL": {
+      "TITLE": "Create your account to book your free trial",
+      "SUBTITLE": "It takes a minute. Next you pick the subject, the tutor and the time.",
+      "SUBMIT": "Create account and continue"
+    },
     "ROLE": {
       "LABEL": "I am a",
       "STUDENT": "Student",
       "PARENT": "Parent",
+      "PARENT_TITLE": "I'm a parent",
+      "PARENT_LINE": "For my child",
+      "STUDENT_TITLE": "I'm a student",
+      "STUDENT_LINE": "For myself",
       "PARENT_HINT": "You hold the account for your children. Add your first child below; you can add more later."
     },
     "CHILD": {
@@ -1160,9 +1174,9 @@
       "TITLE_START": "Learning that fits",
       "TITLE_END": "around your family",
       "SUBTITLE": "Create the account, add your child, and book a free trial with a tutor who teaches their syllabus.",
-      "FACT_CHILDREN": "Every child under one parent account",
-      "FACT_TRIAL": "A free first session with a matching tutor",
-      "FACT_NOTES": "Hours, sessions and notes in one place"
+      "FACT_TRIAL": "A free trial before you buy",
+      "FACT_TUTORS": "One-to-one sessions with checked tutors",
+      "FACT_FAMILY": "One account for all your children"
     }
   },
   "REGISTERED": {
@@ -1516,7 +1530,8 @@
       "EMPTY": "You haven't studied with a tutor yet.",
       "FIND": "Find a tutor"
     },
-    "ROLE": "Student"
+    "ROLE": "Student",
+    "BOOK_TRIAL": "Book a free trial"
   },
   "MY_STUDENTS": {
     "TITLE": "My Students",
@@ -1648,6 +1663,8 @@
     "NO_RATE": "No rate set",
     "UNPRICED_one": "{{count}} session has no hourly rate for its course yet, so it isn't included in the total.",
     "UNPRICED_other": "{{count}} sessions have no hourly rate for their course yet, so they aren't included in the total.",
+    "RATE_LOOKS_WRONG_one": "{{count}} session has an hourly rate that looks wrong, so it isn't included in the total until Nafham corrects it.",
+    "RATE_LOOKS_WRONG_other": "{{count}} sessions have an hourly rate that looks wrong, so they aren't included in the total until Nafham corrects it.",
     "SESSIONS": {
       "TITLE": "Paid sessions",
       "HINT_one": "{{count}} session",
@@ -1657,6 +1674,8 @@
     "STUDENT_MISSED": "Student missed",
     "LATE_CANCEL_HALF": "Paid half: the family cancelled {{hours}} h before",
     "LATE_CANCEL_FULL": "Paid: the family cancelled {{hours}} h before",
+    "LATE_CANCEL_HALF_PLAIN": "Paid half: the family cancelled late",
+    "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
     "NOTE": "You are paid for completed sessions, free trials and sessions your student missed, for their booked length at your hourly rate for each course. Cancelled sessions and sessions you missed aren't paid. Your final payout may differ."
@@ -2551,7 +2570,9 @@
       "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new package with {{tutor}}, hours added.",
       "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the package with {{tutor}}.",
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
-      "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages."
+      "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
+      "BACK_TO_BASKET": "Back to my basket",
+      "BACK_TO_PACKAGE": "Back to my packages"
     },
     "STATUS": {
       "created": "Starting",
@@ -2732,7 +2753,7 @@
       "DISCOUNT_HINT": "Add one more subject for {{percent}}% off everything.",
       "TOO_MANY": "Up to {{count}} courses in one payment.",
       "COUNTRY": "Your country",
-      "COUNTRY_HINT": "Two-letter code, e.g. AE or EG. It decides VAT and is kept for next time.",
+      "COUNTRY_HINT": "It decides VAT and is kept for next time.",
       "TERMS": "I accept the",
       "TERMS_LINK": "terms of service",
       "PRICE_CHANGED": "Prices were updated while you were choosing. The new total is {{amount}}.",
@@ -2740,7 +2761,9 @@
       "PENDING_OPEN": "A payment for one of these courses is already open. Continue it, or cancel it from your receipts and try again.",
       "RESUME": "Continue that payment",
       "CANCEL_OPEN": "My receipts",
-      "REDIRECT": "You pay by card on Nomod's secure page and come straight back. Hours land the moment the card clears; our team then books the first sessions from your times."
+      "REDIRECT": "You pay by card on Nomod's secure page and come straight back. Hours land the moment the card clears; our team then books the first sessions from your times.",
+      "COUNTRY_NEEDED": "Choose your country to continue.",
+      "TERMS_NEEDED": "Please accept the terms of service to continue."
     }
   },
   "TRIAL_OFFERS": {
@@ -3031,6 +3054,13 @@
     "BY": "(opened by {{email}})",
     "LEAVE": "Sign out"
   },
+  "AUTH_TOAST": {
+    "SIGNED_IN": "Signed in successfully",
+    "SIGNED_UP": "Account created successfully",
+    "SIGNED_OUT": "Signed out successfully",
+    "SIGN_IN_FAILED": "Sign in failed",
+    "SIGN_UP_FAILED": "Sign up failed"
+  },
   "MEETING_LINK": {
     "NO_ROOM": "Zoom couldn't make a room for this session. Add your own meeting link here (Google Meet, Zoom or Teams): the Join button then takes you and your student there.",
     "ADD": "Add meeting link",
@@ -3067,9 +3097,13 @@
     "BAD_LINK": "This activation link is not valid or has expired. Ask Nafham to send a new one.",
     "ALREADY_ACTIVE": "This account is active already. Sign in with your email and password.",
     "GO_SIGN_IN": "Go to sign in",
+    "ACTIVATED_TITLE": "Your account is active",
+    "ACTIVATED": "We could not sign you in automatically. Sign in with your email and the password you just chose.",
+    "ACTIVATED_EMAIL": "Your email: {{email}}",
     "SEND_CODE": "Send me the code on WhatsApp",
     "SENDING": "Sending…",
     "CODE_SENT": "We sent a code on WhatsApp to {{phone}}. It works for {{minutes}} minutes.",
+    "CODE_SENT_EARLIER": "We sent a code on WhatsApp to {{phone}}. Type it here, or ask for a new one.",
     "CODE": "Code from WhatsApp",
     "PASSWORD": "Choose a password",
     "CONFIRM": "Type the password again",
@@ -3081,6 +3115,21 @@
     "PASSWORD_SHORT": "The password needs at least 6 characters.",
     "PASSWORD_MISMATCH": "The two passwords are not the same.",
     "TRY_AGAIN": "Something went wrong. Please try again.",
+    "LOAD_FAILED": "We could not load this page. Check your connection and try again.",
+    "RETRY": "Try again",
+    "ERRORS": {
+      "ACTIVE": "This account is active already. Sign in with your email and password.",
+      "NO_CODE_NEEDED": "This account needs no code. Choose your password.",
+      "TOO_SOON": "A code was just sent. Wait a minute before asking for another.",
+      "TOO_MANY": "Too many codes in an hour. Try again later.",
+      "UNDELIVERED": "We could not send the code on WhatsApp. Contact Nafham.",
+      "NO_CODE": "Ask for a code first.",
+      "EXPIRED": "The code has expired. Ask for a new one.",
+      "LOCKED": "Too many wrong codes. Ask for a new one.",
+      "WRONG_CODE": "That code is not right. Check it and try again.",
+      "INVALID": "Choose a password of at least 6 characters and type the same one twice.",
+      "NETWORK": "We could not reach Nafham. Check your connection and try again."
+    },
     "SUBTITLE_EMAIL": "Choose a password for {{email}}, then sign in to see your lessons.",
     "SET_PASSWORD": "Set my password"
   },

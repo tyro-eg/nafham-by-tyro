@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import GuardedRoute from '../guarded-route/guarded-route.component';
+import AfterAuth from '../guarded-route/after-auth.component';
 import Loader from './Loader';
 import { CurrentUser } from '../../assets/types';
 import { getHomePath } from '../../assets/utils/home-path';
@@ -145,22 +146,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
         <Route path="/payments/:slug/return" element={<PaymentReturn />} />
         <Route
           path="/login"
-          element={
-            currentUser ? (
-              <Navigate to={getHomePath(currentUser)} />
-            ) : (
-              <SignIn />
-            )
-          }
+          element={currentUser ? <AfterAuth user={currentUser} /> : <SignIn />}
         />
         <Route
           path="/register"
           element={
-            currentUser ? (
-              <Navigate to={getHomePath(currentUser)} />
-            ) : (
-              <Register />
-            )
+            currentUser ? <AfterAuth user={currentUser} /> : <Register />
           }
         />
         <Route
@@ -294,8 +285,19 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             <GuardedRoute element={<EditProfile />} auth={!!currentUser} />
           }
         />
-        {/* The free-trial wizard: visitors register at the last step */}
-        <Route path="/trial" element={<TrialPage />} />
+        {/* The free-trial wizard. A visitor creates their account first
+            (as a parent, unless they say they are the student) and lands
+            back here to pick the subject, the tutor and the time */}
+        <Route
+          path="/trial"
+          element={
+            <GuardedRoute
+              element={<TrialPage />}
+              auth={!!currentUser}
+              signUpFirst
+            />
+          }
+        />
         {/* The buy wizard: a parent, or an adult student, buys a course */}
         <Route
           path="/buy"

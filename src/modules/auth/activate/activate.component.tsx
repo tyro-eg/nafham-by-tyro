@@ -1,14 +1,28 @@
 import { FC, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button, InputLabel, TextField as MuiTextField } from '@mui/material';
 import { WhatsApp } from '@mui/icons-material';
 import LanguageSelector from '../../../component/i18next/LanguageSelector';
 import logo from '../../../assets/images/logo.png';
 import { get, post } from '../../../assets/utils/api';
 import { useSignIn } from '../../../hooks/useAuth';
+import { useAppDispatch } from '../../../redux/store';
+import { clearCurrentUser } from '../../../redux/user/user.slice';
+import { clearAuthStorage } from '../../../lib/auth-storage';
+import { setActiveChildId } from '../../../lib/family-child';
 import { getHomePath } from '../../../assets/utils/home-path';
 import { useRtlClass } from '../../../assets/utils/utils';
+import {
+  RESEND_SECONDS,
+  activationFailure,
+  codeAskedAt,
+  forgetCodeAsked,
+  rememberCodeAsked,
+  resendWait,
+  type ActivationProblem,
+} from './activate.utils';
 import '../signin/signin.styles.scss';
 import '../../../component/login/login.styles.scss';
 
@@ -30,35 +44,59 @@ type Info = {
   channel?: 'whatsapp' | 'email';
 };
 
-/** The backend's own words, else a general one. */
-function errorText(err: unknown, fallback: string): string {
-  const data = (err as { response?: { data?: { errors?: string[] } } })
-    ?.response?.data;
-  return data?.errors?.[0] || fallback;
-}
-
 const Activate: FC = () => {
   const { t } = useTranslation();
   const { token = '' } = useParams();
   const navigate = useNavigate();
   const rtlClass = useRtlClass();
   const signIn = useSignIn();
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
 
   const [info, setInfo] = useState<Info | null>(null);
-  const [problem, setProblem] = useState('');
-  const [step, setStep] = useState<'intro' | 'code'>('intro');
+  // Kept as a key, so the sentence follows the language switch
+  const [problem, setProblem] = useState<ActivationProblem | null>(null);
+  // The first load failed for a reason other than the link: offer it again
+  const [canRetry, setCanRetry] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // The account became active here, but signing in right after failed
+  const [activated, setActivated] = useState<{ email: string | null } | null>(
+    null,
+  );
+  // A code asked for before a reload: the code step again, not "Send code"
+  const [step, setStep] = useState<'intro' | 'code'>(() =>
+    codeAskedAt(token) === null ? 'intro' : 'code',
+  );
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [wait, setWait] = useState(0);
+  // Where the code just went; unknown after a reload
+  const [sent, setSent] = useState<{ phone: string; minutes: number } | null>(
+    null,
+  );
+  const [wait, setWait] = useState(() => resendWait(codeAskedAt(token)));
 
   useEffect(() => {
+    let stale = false;
+    setProblem(null);
+    setCanRetry(false);
     get(`/activations/${encodeURIComponent(token)}`)
-      .then((res) => setInfo(res.data.data))
-      .catch((err) => setProblem(errorText(err, t('ACTIVATE.BAD_LINK'))));
-  }, [token, t]);
+      .then((res) => {
+        if (!stale) setInfo(res.data.data);
+      })
+      .catch((err) => {
+        if (stale) return;
+        // "Bad link" only when the server says so; a dropped connection is
+        // "could not load, try again"
+        const failure = activationFailure(err, 'load');
+        setProblem(failure.problem);
+        setCanRetry(failure.retry);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [token, attempt]);
 
   // A minute before another code can be asked for
   useEffect(() => {
@@ -67,24 +105,38 @@ const Activate: FC = () => {
     return () => clearTimeout(timer);
   }, [wait]);
 
+  // The server says the account is active: the page offers sign in
+  const showActive = () => {
+    forgetCodeAsked(token);
+    setInfo((known) => (known ? { ...known, state: 'active' } : known));
+  };
+
   const sendCode = async () => {
     setBusy(true);
-    setProblem('');
+    setProblem(null);
     try {
       const res = await post(
         `/activations/${encodeURIComponent(token)}/code`,
         {},
       );
-      setMessage(
-        t('ACTIVATE.CODE_SENT', {
-          phone: res.data.data.sent_to,
-          minutes: res.data.data.expires_in_minutes,
-        }),
-      );
+      rememberCodeAsked(token);
+      setSent({
+        phone: res.data.data.sent_to,
+        minutes: res.data.data.expires_in_minutes,
+      });
       setStep('code');
-      setWait(60);
+      setWait(RESEND_SECONDS);
     } catch (err) {
-      setProblem(errorText(err, t('ACTIVATE.TRY_AGAIN')));
+      const failure = activationFailure(err, 'action');
+      if (failure.code === 'active') return showActive();
+      if (failure.code === 'too_soon') {
+        // A code is on its way or already there (asked from another tab):
+        // show where to type it
+        if (codeAskedAt(token) === null) rememberCodeAsked(token);
+        setStep('code');
+        setWait(resendWait(codeAskedAt(token)) || RESEND_SECONDS);
+      }
+      setProblem(failure.problem);
     } finally {
       setBusy(false);
     }
@@ -93,30 +145,55 @@ const Activate: FC = () => {
   const byEmail = info?.channel === 'email';
 
   const activate = async () => {
-    setProblem('');
+    setProblem(null);
     if (!byEmail && !/^\d{6}$/.test(code.replace(/\D/g, '')))
-      return setProblem(t('ACTIVATE.CODE_FORMAT'));
-    if (password.length < 6) return setProblem(t('ACTIVATE.PASSWORD_SHORT'));
+      return setProblem({ key: 'ACTIVATE.CODE_FORMAT' });
+    if (password.length < 6)
+      return setProblem({ key: 'ACTIVATE.PASSWORD_SHORT' });
     if (password !== confirm)
-      return setProblem(t('ACTIVATE.PASSWORD_MISMATCH'));
+      return setProblem({ key: 'ACTIVATE.PASSWORD_MISMATCH' });
     setBusy(true);
+    let email: string | null;
     try {
       const res = await post(`/activations/${encodeURIComponent(token)}`, {
         code: byEmail ? undefined : code.replace(/\D/g, ''),
         password,
         password_confirmation: confirm,
       });
-      const user = await signIn.mutateAsync({
-        email: res.data.data.email,
-        password,
-      });
-      navigate(getHomePath(user));
+      email = res.data.data.email ?? null;
     } catch (err) {
-      setProblem(errorText(err, t('ACTIVATE.TRY_AGAIN')));
+      setBusy(false);
+      const failure = activationFailure(err, 'action');
+      if (failure.code === 'active') return showActive();
+      return setProblem(failure.problem);
+    }
+
+    // The account is active from here on, whatever happens next
+    try {
+      forgetCodeAsked(token);
+      // The link can be opened on a browser where someone else is signed in
+      // (a parent's other account, or staff viewing as a customer). They
+      // are not who this link is for: their session, the child they had
+      // picked (sent as X-Child-Id on every request) and what was loaded
+      // for them go before the new session starts.
+      clearAuthStorage();
+      setActiveChildId(null);
+      dispatch(clearCurrentUser());
+      queryClient.clear();
+      const user = await signIn.mutateAsync({ email: email ?? '', password });
+      navigate(getHomePath(user));
+    } catch {
+      // Only the automatic sign-in failed (the connection dropped, say).
+      // Sending the form again could only answer "active already", so the
+      // page says the account is active and points to sign in.
+      setActivated({ email });
     } finally {
       setBusy(false);
     }
   };
+
+  // The account as it waits to be activated here; null in every other state
+  const pending = !activated && info?.state === 'pending' ? info : null;
 
   return (
     <div className="signin">
@@ -141,24 +218,53 @@ const Activate: FC = () => {
           <div className="login-container">
             <div className="login-container__header">
               <h1 className="title">
-                {info
-                  ? t('ACTIVATE.TITLE', { name: info.first_name })
-                  : t('ACTIVATE.TITLE_PLAIN')}
+                {activated
+                  ? t('ACTIVATE.ACTIVATED_TITLE')
+                  : info
+                    ? t('ACTIVATE.TITLE', { name: info.first_name })
+                    : t('ACTIVATE.TITLE_PLAIN')}
               </h1>
-              {info?.state === 'pending' && (
+              {pending && (
                 <p className="sub-title">
                   {byEmail
-                    ? t('ACTIVATE.SUBTITLE_EMAIL', { email: info.email || '' })
-                    : t('ACTIVATE.SUBTITLE', { phone: info.phone })}
+                    ? t('ACTIVATE.SUBTITLE_EMAIL', {
+                        email: pending.email || '',
+                      })
+                    : t('ACTIVATE.SUBTITLE', { phone: pending.phone })}
                 </p>
               )}
             </div>
+
+            {activated && (
+              <div className={`login-container__form ${rtlClass}`}>
+                <p
+                  className="sub-title"
+                  role="status"
+                  data-testid="text-activated"
+                >
+                  {t('ACTIVATE.ACTIVATED')}
+                </p>
+                {activated.email && (
+                  <p className="sub-title">
+                    {t('ACTIVATE.ACTIVATED_EMAIL', { email: activated.email })}
+                  </p>
+                )}
+                <Button
+                  variant="contained"
+                  className="btn-custom-style"
+                  onClick={() => navigate('/login')}
+                  data-testid="button-activated-sign-in"
+                >
+                  {t('ACTIVATE.GO_SIGN_IN')}
+                </Button>
+              </div>
+            )}
 
             {!info && !problem && (
               <p className="sub-title">{t('ACTIVATE.LOADING')}</p>
             )}
 
-            {info?.state === 'active' && (
+            {!activated && info?.state === 'active' && (
               <div className={`login-container__form ${rtlClass}`}>
                 <p className="sub-title">{t('ACTIVATE.ALREADY_ACTIVE')}</p>
                 <Button
@@ -172,7 +278,7 @@ const Activate: FC = () => {
               </div>
             )}
 
-            {info?.state === 'pending' && !byEmail && step === 'intro' && (
+            {pending && !byEmail && step === 'intro' && (
               <div className={`login-container__form ${rtlClass}`}>
                 <Button
                   variant="contained"
@@ -187,7 +293,7 @@ const Activate: FC = () => {
               </div>
             )}
 
-            {info?.state === 'pending' && (byEmail || step === 'code') && (
+            {pending && (byEmail || step === 'code') && (
               <form
                 className={`login-container__form ${rtlClass}`}
                 onSubmit={(e) => {
@@ -195,7 +301,15 @@ const Activate: FC = () => {
                   activate();
                 }}
               >
-                {message && <p className="sub-title">{message}</p>}
+                {!byEmail && (
+                  <p className="sub-title">
+                    {sent
+                      ? t('ACTIVATE.CODE_SENT', sent)
+                      : t('ACTIVATE.CODE_SENT_EARLIER', {
+                          phone: pending.phone,
+                        })}
+                  </p>
+                )}
                 {!byEmail && (
                   <div className="auth-field">
                     <InputLabel htmlFor="code">{t('ACTIVATE.CODE')}</InputLabel>
@@ -283,8 +397,21 @@ const Activate: FC = () => {
                 style={{ color: '#c62828' }}
                 data-testid="text-activation-problem"
               >
-                {problem}
+                {'key' in problem ? t(problem.key) : problem.text}
               </p>
+            )}
+
+            {!info && canRetry && (
+              <div className={`login-container__form ${rtlClass}`}>
+                <Button
+                  variant="contained"
+                  className="btn-custom-style"
+                  onClick={() => setAttempt((count) => count + 1)}
+                  data-testid="button-activation-retry"
+                >
+                  {t('ACTIVATE.RETRY')}
+                </Button>
+              </div>
             )}
           </div>
         </div>
