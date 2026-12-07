@@ -3110,6 +3110,7 @@
     "CONTACT": "أسئلة عن بياناتك؟ راسلنا على"
   },
   "SESSION_CHANGES": {
+    "USUAL_TIME": "الموعد المعتاد: {{times}}",
     "CLOSE": "إغلاق",
     "REASONS": {
       "SICK": "وعكة صحية",

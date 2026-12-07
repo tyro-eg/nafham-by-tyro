@@ -51,6 +51,12 @@
     gap: 0.8rem;
   }
 
+  &__usual {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+
   &__strip {
     display: flex;
     gap: 0.8rem;

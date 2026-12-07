@@ -464,6 +464,9 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
     }
   };
 
+  // The usual weekly time (F2) is the card's Weekly times block above, which
+  // also covers none yet and waiting for the tutor
+
   return (
     <div className="pk-card__changes">
       {freeze && (

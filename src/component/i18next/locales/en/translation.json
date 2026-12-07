@@ -2860,6 +2860,7 @@
     "CONTACT": "Questions about your data? Email"
   },
   "SESSION_CHANGES": {
+    "USUAL_TIME": "Usual time: {{times}}",
     "CLOSE": "Close",
     "REASONS": {
       "SICK": "Unwell",
