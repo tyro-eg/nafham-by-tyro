@@ -133,6 +133,40 @@ describe('totals from the server summary', () => {
     const [student] = buildStudents([withTimes, waiting, done, trial], []);
     expect(student.weekly.map((w) => w.packageId)).toEqual([3, 4]);
   });
+
+  it("hourly rate: the tutor's rate with the student per course, from the newest package", () => {
+    const pkg = (
+      id: number,
+      course: string,
+      rate: number | undefined,
+      createdAt: string,
+    ) =>
+      ({
+        id,
+        package_type: 'private_session',
+        student: { id: 8, first_name: 'Ali', last_name: 'B' },
+        grade_subject: { full_course_name: `IGCSE OL - G10 - ${course}` },
+        original_hours: 10,
+        remaining_hours: 4,
+        tutor_rate: rate,
+        tutor_rate_currency: 'EGP',
+        created_at: createdAt,
+      }) as unknown as Package;
+
+    const [student] = buildStudents(
+      [
+        pkg(1, 'Math', 150, '2026-12-01T10:00:00Z'),
+        pkg(2, 'Math', 120, '2026-10-01T10:00:00Z'),
+        pkg(3, 'Physics', 100, '2026-11-01T10:00:00Z'),
+        pkg(4, 'Chemistry', undefined, '2026-11-01T10:00:00Z'),
+      ],
+      [],
+    );
+    expect(student.rates).toEqual([
+      { course: 'Math', rate: 150, currency: 'EGP' },
+      { course: 'Physics', rate: 100, currency: 'EGP' },
+    ]);
+  });
 });
 
 describe('buildStudents: active follows the server', () => {
