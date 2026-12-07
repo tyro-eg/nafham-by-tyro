@@ -161,7 +161,10 @@ export type Package = {
       duration_minutes: number;
     }[];
     effective_from: string;
+    /** First times: until when the tutor can confirm the short-notice lessons */
     expires_at: string;
+    /** First times: lessons within 48 hours the tutor still has to confirm */
+    short_notice_starts?: string[];
   } | null;
   /**
    * The 14-day renewal hold: every hour used and the last lesson done, so

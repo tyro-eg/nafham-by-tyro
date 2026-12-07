@@ -1028,7 +1028,7 @@
         "LABEL": "Weekly times",
         "EVERY": "Every {{times}}",
         "NONE": "No weekly times yet",
-        "WAITING_TUTOR": "No weekly times yet: your times are waiting for the tutor to accept.",
+        "WAITING_TUTOR": "Your times are booked. The tutor confirms the first lesson soon; if not, it moves to the same time the next week.",
         "WAITING_YOU": "New weekly times are waiting for your answer in Requests."
       }
     },
@@ -2582,9 +2582,9 @@
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
       "BACK_TO_PACKAGE": "Back to my packages",
-      "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) were sent to {{tutor}}. We'll tell you when they accept.",
-      "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times were sent to {{tutor}}. We'll tell you when they accept.",
-      "NEXT_STEPS_TIMES": "Once the tutor accepts, every week is booked at your times until the hours run out. The chat with the tutor opens in Messages."
+      "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) are booked every week.",
+      "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times are booked every week.",
+      "NEXT_STEPS_TIMES": "Every week is booked at your times until the hours run out. If the first lesson is less than 2 days away, the tutor confirms it first; if they can't, it moves to the same time the next week. The chat with the tutor opens in Messages."
     },
     "STATUS": {
       "created": "Starting",
@@ -2751,7 +2751,7 @@
       "TEXT_other": "Choose {{count}} times a week from when {{name}} is free in your range. They repeat every week and cannot overlap.",
       "PICKED": "Picked {{count}} of {{max}}",
       "BLOCKED": "Overlaps a time you picked, or you already picked enough",
-      "AFTER_PAY": "After you pay, we send these times to {{name}} and tell you as soon as they accept.",
+      "AFTER_PAY": "After you pay, every week is booked at these times with {{name}}. A first lesson less than 2 days away waits for {{name}} to confirm it; if not confirmed, it moves to the same time the next week.",
       "NONE": "{{name}} has no weekly times to pick here. Continue, and our team arranges the times with {{name}} after payment.",
       "TOO_FEW_one": "{{name}} has only {{count}} open time in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
       "TOO_FEW_other": "{{name}} has only {{count}} open times in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
@@ -2794,7 +2794,7 @@
       "RESUME": "Continue that payment",
       "CANCEL_OPEN": "My receipts",
       "REDIRECT": "You pay by card on Nomod's secure page and come straight back. Hours land the moment the card clears; our team then books the first sessions from your times.",
-      "REDIRECT_TIMES": "You pay by card on Nomod's secure page and come straight back. Once paid, we send the times you picked to the tutor and tell you when they accept.",
+      "REDIRECT_TIMES": "You pay by card on Nomod's secure page and come straight back. Once paid, every week is booked at the times you picked.",
       "COUNTRY_NEEDED": "Choose your country to continue.",
       "TERMS_NEEDED": "Please accept the terms of service to continue."
     }
@@ -3028,14 +3028,14 @@
     },
     "FIRST_TIMES": {
       "KIND": "New student",
-      "ASKS": "New student {{name}} would like {{times}} every week",
-      "YOU_SENT": "Your weekly times were sent to {{name}}",
-      "WAITING": "We'll tell you as soon as {{name}} accepts.",
-      "ACCEPT": "Accept",
-      "APPROVE_HINT": "Accepting books every week at these times until the student's hours run out. If they don't suit you, decline and Nafham Support will follow up.",
-      "DECLINED": "Nafham Support is following up with the instructor and the family.",
-      "STRIP": "Your times ({{times}}) were sent to the tutor. We'll tell you when they accept.",
-      "STRIP_TUTOR": "New student: would like {{times}} every week. Answer in Requests."
+      "ASKS": "New student {{name}} starts {{times}} every week",
+      "YOU_SENT": "Your weekly times with {{name}} are booked",
+      "WAITING": "{{name}} confirms the first lesson by {{deadline}}. If they don't, it moves to the same time the next week.",
+      "ACCEPT": "Confirm",
+      "APPROVE_HINT": "Every week is already booked. The first lesson, {{when}}, is less than 2 days away: confirm it by {{deadline}}. If you decline or don't answer in time, it moves to the same time the next week.",
+      "DECLINED": "The first lesson wasn't confirmed in time, so it moved to the same time the next week.",
+      "STRIP": "Your times ({{times}}) are booked. The tutor confirms the first lesson by {{deadline}}, or it moves to the same time the next week.",
+      "STRIP_TUTOR": "New student: {{times}} every week, booked. Confirm the first lesson in Requests by {{deadline}}."
     },
     "CHAT": {
       "ANSWER": "Answer in Requests",
@@ -3106,8 +3106,8 @@
       "AFTER": "We send these times to {{name}} and keep them for you until they answer.",
       "SUBMIT": "Send to {{name}}",
       "ERROR": "We couldn't send your times. Please try again.",
-      "SENT": "Your times ({{times}}) were sent to {{name}}.",
-      "SENT_TEXT": "{{name}} will be asked to accept them. We'll tell you as soon as they do; the lessons are then booked every week at these times.",
+      "SENT": "Your times ({{times}}) are booked with {{name}}.",
+      "SENT_TEXT": "Every week is booked at these times until the hours run out. If the first lesson is less than 2 days away, {{name}} confirms it first; if not, it moves to the same time the next week.",
       "DONE": "Done"
     }
   },
@@ -3244,7 +3244,7 @@
     "NOTE": {
       "MOVE": "No answer: the session stays where it is",
       "WEEKLY": "No answer: the weekly times stay as they are",
-      "FIRST": "The times stay kept until the tutor answers",
+      "FIRST": "The first lesson moves a week if it isn't confirmed in time",
       "OFFER": "No answer: it goes to another tutor",
       "TRIAL": "We tell you here and by email as soon as a tutor accepts",
       "TRIAL_UNMATCHED": "Pick another time, or cancel the request",

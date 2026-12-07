@@ -538,6 +538,10 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // A new student's first weekly times, picked when the family bought
   const first = request.kind === 'first_times';
+  // First times are booked at once (7 Dec 2026): only a first lesson within
+  // 48 hours waits for the tutor, until expires_at
+  const firstShort = request.short_notice_starts?.[0];
+  const deadline = formatSlot(request.expires_at, locale);
   const times = weeklyPatternLabel(request.pattern, locale, minutes);
 
   const act = async (what: 'approve' | 'decline' | 'withdraw') => {
@@ -641,7 +645,7 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
             })}
           </p>
         )}
-        {first && request.status === 'declined' && (
+        {first && (request.status === 'declined' || request.status === 'expired') && (
           <p className="request-card__result">
             {t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}
           </p>
@@ -655,7 +659,10 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
         {pending && request.can_answer && (
           <p className="request-card__hint">
             {first
-              ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT')
+              ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT', {
+                  when: firstShort ? formatSlot(firstShort, locale) : '',
+                  deadline,
+                })
               : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
           </p>
         )}
@@ -663,6 +670,7 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
           <p className="request-card__hint">
             {t('SESSION_CHANGES.FIRST_TIMES.WAITING', {
               name: counterpart(request.package),
+              deadline,
             })}
           </p>
         )}

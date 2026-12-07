@@ -529,6 +529,16 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                         locale,
                         minutes,
                       ),
+                      deadline: new Date(change.expires_at).toLocaleString(
+                        locale,
+                        {
+                          weekday: 'short',
+                          day: 'numeric',
+                          month: 'short',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        },
+                      ),
                     },
                   )
                 : t('SESSION_CHANGES.WEEKLY.STRIP', {
