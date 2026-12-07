@@ -140,10 +140,20 @@ export type Package = {
     resumes_on: string;
     reason?: string | null;
   } | null;
+  /** The usual weekly times saved on the package, in UTC (none yet: []) */
+  usual_times?: {
+    wday: number;
+    minute_of_day: number;
+    duration_minutes: number;
+  }[];
+  /** The viewer (student or parent) may set the first weekly times */
+  can_set_weekly_times?: boolean;
   /** An open proposal to change the weekly times */
   pending_schedule_change?: {
     id: number;
     slug: string;
+    /** A new student's first weekly times, picked when buying */
+    kind?: 'change' | 'first_times';
     proposer_role: 'student' | 'tutor';
     pattern: {
       wday: number;
@@ -153,12 +163,29 @@ export type Package = {
     effective_from: string;
     expires_at: string;
   } | null;
+  /**
+   * The 14-day renewal hold: every hour used and the last lesson done, so
+   * the usual weekly times are kept until expires_at for the family to renew
+   */
+  renewal_hold?: {
+    starts_at: string;
+    expires_at: string;
+    pattern: {
+      wday: number;
+      minute_of_day: number;
+      duration_minutes: number;
+    }[];
+    renewed_at?: string | null;
+  } | null;
 };
 
 export type PackageHours = {
   bought: number;
   moved_out: number;
+  /** Completed and missed sessions (both are taken from the package) */
   used: number;
+  /** The missed part of `used` (23 Nov 2026) */
+  missed?: number;
   scheduled: number;
   unscheduled: number;
   /** Hours the cancellation policy took for late changes by the family */
@@ -300,6 +327,11 @@ export type SessionType = {
     updated_at: string;
   };
   session_type: 'regular' | 'trial' | 'group';
+  /** Where it sits: hours of its package up to its end, or which free trial (23 Nov 2026) */
+  place?:
+    | { through: number; of: number }
+    | { trial: number; trial_max: number }
+    | null;
   start_time: string;
   status:
     | 'open'
@@ -397,4 +429,19 @@ export type SessionType = {
   note_status?: 'ready' | null;
   /** AI Teaching Assistant: the plan for this session */
   plan_status?: 'draft' | 'accepted' | null;
+};
+
+/** Each student's free trials against the limit (GET /sessions/trials_summary) */
+export type TrialsSummary = {
+  max: number;
+  students: Array<{
+    student_id: number;
+    name: string;
+    done: number;
+    missed: number;
+    booked: number;
+    cancelled: number;
+    used: number;
+    left: number;
+  }>;
 };

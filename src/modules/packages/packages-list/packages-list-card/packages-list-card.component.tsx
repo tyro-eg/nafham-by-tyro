@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Avatar, Button, Dialog } from '@mui/material';
 import {
   AutorenewRounded,
+  EditCalendarRounded,
   EventRepeatRounded,
   Group,
   PauseCircleOutlineRounded,
@@ -13,6 +14,8 @@ import {
 } from '@mui/icons-material';
 import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-package-modal.component';
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
+import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
+import { usualTimesLabel } from '../../../../lib/usual-times';
 import { useCancelFreeze, useEndFreeze } from '../../../../hooks/useFreezes';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
@@ -20,7 +23,7 @@ import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 import { useAppSelector } from '../../../../redux/store';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
-import { subjectName } from '../../../dashboard/dashboard.utils';
+import { subjectName, courseLabel } from '../../../dashboard/dashboard.utils';
 import type { Package } from '../../../../assets/types';
 import {
   hoursAccounted,
@@ -104,7 +107,9 @@ const PackageListCard: FC<PackageListCardProps> = ({
     return (method && map[method]) || t('MYPACKAGES.CARD.OTHER');
   }, [packageData.payment_method, t]);
 
-  const fullCourse = packageData.grade_subject?.full_course_name?.trim() || '';
+  const fullCourse = courseLabel(
+    packageData.grade_subject?.full_course_name?.trim(),
+  );
   const remainingHours = packageData.remaining_hours ?? 0;
   const originalHours = packageData.original_hours ?? 0;
   // Older API responses carry only the balance: then everything not free is "used"
@@ -133,6 +138,25 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const personName =
     `${person?.first_name ?? ''} ${person?.last_name ?? ''}`.trim();
   const exhausted = hoursLeft === 0;
+  const privateLessons = packageData.package_type === 'private_session';
+  const usualTimes = packageData.usual_times ?? [];
+  const firstTimesPending =
+    packageData.pending_schedule_change?.kind === 'first_times';
+  const weeklyTimes = usualTimesLabel(
+    usualTimes,
+    `${i18n.language}-u-nu-latn`,
+    (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+  );
+  // Every hour used and the last lesson done: the usual times are kept for
+  // 14 days from that lesson while the family renews (decision R1)
+  const renewalHold = packageData.renewal_hold;
+  const heldTimes = renewalHold
+    ? weeklyPatternLabel(
+        renewalHold.pattern ?? [],
+        `${i18n.language}-u-nu-latn`,
+        (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+      )
+    : '';
 
   return (
     <article
@@ -157,7 +181,10 @@ const PackageListCard: FC<PackageListCardProps> = ({
           </p>
         </div>
         <div className="pk-card__left">
-          <Ring value={hoursLeftShare(packageData)} label={`${hoursLeft}h`} />
+          <Ring
+            value={hoursLeftShare(packageData)}
+            label={t('DASHBOARD.HOURS_SHORT', { hours: hoursLeft })}
+          />
           <span className="pk-card__left-label">
             {t('MYPACKAGES.CARD.REMAINING_HOURS')}
           </span>
@@ -264,6 +291,35 @@ const PackageListCard: FC<PackageListCardProps> = ({
         )}
       </ul>
 
+      {/* The weekly times the lessons repeat at, in the viewer's time zone */}
+      {privateLessons && (usualTimes.length > 0 || !exhausted) && (
+        <div className="pk-card__weekly">
+          <EventRepeatRounded aria-hidden="true" />
+          <div className="pk-card__weekly-text">
+            <span className="pk-card__weekly-label">
+              {t('MYPACKAGES.CARD.WEEKLY_TIMES.LABEL')}
+            </span>
+            {weeklyTimes ? (
+              <strong className="pk-card__weekly-value">
+                {t('MYPACKAGES.CARD.WEEKLY_TIMES.EVERY', {
+                  times: weeklyTimes,
+                })}
+              </strong>
+            ) : (
+              <span className="pk-card__weekly-none">
+                {firstTimesPending
+                  ? t(
+                      isTutor
+                        ? 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_YOU'
+                        : 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_TUTOR',
+                    )
+                  : t('MYPACKAGES.CARD.WEEKLY_TIMES.NONE')}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       <dl className="pk-card__facts">
         <div>
           <dt>{t('MYPACKAGES.CARD.BOUGHT_HOURS')}</dt>
@@ -304,6 +360,29 @@ const PackageListCard: FC<PackageListCardProps> = ({
             </li>
           ))}
         </ul>
+      )}
+
+      {!isTutor && renewalHold && !renewalHold.renewed_at && (
+        <div className="pk-card__hold" role="status">
+          <EventRepeatRounded fontSize="inherit" />
+          <span>
+            <strong>
+              {t('PAYMENTS.RENEW.HOLD_TITLE', {
+                date: format(parseISO(renewalHold.expires_at), 'PPp', {
+                  locale,
+                }),
+              })}
+            </strong>
+            {heldTimes && (
+              <span className="pk-card__hold-note">
+                {t('PAYMENTS.RENEW.HOLD_NOTE', {
+                  times: heldTimes,
+                  tutor: personName,
+                })}
+              </span>
+            )}
+          </span>
+        </div>
       )}
 
       {!isTutor && renewal && (
@@ -353,7 +432,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
   const locale = `${i18n.language}-u-nu-latn`;
-  const [modal, setModal] = useState<'freeze' | 'weekly' | null>(null);
+  const [modal, setModal] = useState<'freeze' | 'weekly' | 'set' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const endFreeze = useEndFreeze();
   const cancelFreeze = useCancelFreeze();
@@ -362,6 +441,10 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   // A child with their own login does not pause; the parent does
   const family =
     currentUser?.type === 'Parent' || currentUser?.type === 'Student';
+  // No weekly times yet: the family picks the first ones (sent to the
+  // tutor), instead of proposing a change
+  const canSet =
+    !isTutor && family && !!packageData.can_set_weekly_times && !change;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
@@ -380,6 +463,9 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
       setError(t('SESSION_CHANGES.FREEZE.ERROR'));
     }
   };
+
+  // The usual weekly time (F2) is the card's Weekly times block above, which
+  // also covers none yet and waiting for the tutor
 
   return (
     <div className="pk-card__changes">
@@ -432,10 +518,23 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
           <EventRepeatRounded aria-hidden="true" />
           <div className="pk-card__strip-text">
             <strong>
-              {t('SESSION_CHANGES.WEEKLY.STRIP', {
-                times: weeklyPatternLabel(change.pattern, locale, minutes),
-                date: shortDay(change.effective_from),
-              })}
+              {change.kind === 'first_times'
+                ? t(
+                    isTutor
+                      ? 'SESSION_CHANGES.FIRST_TIMES.STRIP_TUTOR'
+                      : 'SESSION_CHANGES.FIRST_TIMES.STRIP',
+                    {
+                      times: weeklyPatternLabel(
+                        change.pattern,
+                        locale,
+                        minutes,
+                      ),
+                    },
+                  )
+                : t('SESSION_CHANGES.WEEKLY.STRIP', {
+                    times: weeklyPatternLabel(change.pattern, locale, minutes),
+                    date: shortDay(change.effective_from),
+                  })}
             </strong>
             <Link to="/requests" className="pk-card__strip-link">
               {t('SESSION_CHANGES.PROPOSAL.OPEN_REQUESTS')}
@@ -458,7 +557,17 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.FREEZE.BUTTON')}
           </Button>
         )}
-        {!change && !freeze && (
+        {canSet && (
+          <Button
+            size="small"
+            variant="contained"
+            startIcon={<EditCalendarRounded />}
+            onClick={() => setModal('set')}
+          >
+            {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
+          </Button>
+        )}
+        {!canSet && !change && !freeze && (
           <Button
             size="small"
             variant="outlined"
@@ -489,6 +598,17 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
         fullWidth
       >
         <ScheduleChangeModal
+          packageData={packageData}
+          handleClose={() => setModal(null)}
+        />
+      </Dialog>
+      <Dialog
+        open={modal === 'set'}
+        onClose={() => setModal(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <SetWeeklyTimesModal
           packageData={packageData}
           handleClose={() => setModal(null)}
         />
