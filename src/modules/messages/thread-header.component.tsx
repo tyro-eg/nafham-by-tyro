@@ -145,10 +145,10 @@ const ThreadHeader: FC<ThreadHeaderProps> = ({
           component={Link}
           to={`/profile/${other.user_id}`}
           startIcon={<CalendarMonthRounded />}
-          aria-label={t('MESSAGES.BOOK_SESSION')}
+          aria-label={t('MESSAGES.VIEW_PROFILE')}
         >
           <span className="thread-header__book-label">
-            {t('MESSAGES.BOOK_SESSION')}
+            {t('MESSAGES.VIEW_PROFILE')}
           </span>
         </Button>
       )}

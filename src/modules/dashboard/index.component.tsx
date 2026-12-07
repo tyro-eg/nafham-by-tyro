@@ -1,7 +1,7 @@
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Avatar, Button, Dialog, Skeleton } from '@mui/material';
+import { Alert, Avatar, Button, Skeleton } from '@mui/material';
 import {
   AccessTimeRounded,
   AddShoppingCartRounded,
@@ -30,10 +30,9 @@ import { usePackages } from '../../hooks/usePackages';
 import { useMyInstructors } from '../../hooks/useInstructors';
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionType } from '../../assets/types';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
+import TodayRuler from './today-ruler.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
-import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
   formatHours,
@@ -126,10 +125,6 @@ const Dashboard: FC = () => {
   const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
-  // Students cannot book sessions; they send a request to support
-  const [requestOpen, setRequestOpen] = useState(false);
-  const openRequest = () => setRequestOpen(true);
-  const closeRequest = () => setRequestOpen(false);
 
   const sessionsQuery = useSessionHistory();
   const summaryQuery = useSessionSummary();
@@ -286,7 +281,7 @@ const Dashboard: FC = () => {
     <div className={`student-dashboard ${rtlClass}`}>
       <div className="container sd-container">
         {/* ---------- Welcome ---------- */}
-        <section className="sd-hero">
+        <section className="sd-hero sd-hero--ink">
           <div className="sd-hero__content">
             <div className="sd-hero__identity">
               <Avatar
@@ -320,11 +315,12 @@ const Dashboard: FC = () => {
                 </Button>
               ) : (
                 <Button
-                  onClick={openRequest}
+                  component={Link}
+                  to="/my_packages"
                   className="sd-hero__primary"
                   startIcon={<EventAvailableRounded />}
                 >
-                  {t('DASHBOARD.BOOK_SESSION')}
+                  {t('NAVIGATION.PACKAGES')}
                 </Button>
               )}
               <Button
@@ -346,7 +342,8 @@ const Dashboard: FC = () => {
               )}
             </div>
           </div>
-          <img src={heroArt} alt="" className="sd-hero__art" />
+          {/* Today's sessions on an hour ruler, as on the tutor's dashboard */}
+          <TodayRuler sessions={sessions} now={now} show="tutor" />
         </section>
 
         {/* ---------- Quick stats ---------- */}
@@ -390,10 +387,7 @@ const Dashboard: FC = () => {
                   cta={
                     newcomer
                       ? { to: '/trial', label: t('DASHBOARD.BOOK_TRIAL') }
-                      : {
-                          onClick: openRequest,
-                          label: t('DASHBOARD.BOOK_SESSION'),
-                        }
+                      : { to: '/my_packages', label: t('NAVIGATION.PACKAGES') }
                   }
                 />
               )}
@@ -755,18 +749,6 @@ const Dashboard: FC = () => {
           </aside>
         </div>
       </div>
-
-      {requestOpen && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={closeRequest}
-          aria-labelledby="request-sessions-dialog"
-        >
-          <RequestSessionsModal handleClose={closeRequest} />
-        </Dialog>
-      )}
     </div>
   );
 };
