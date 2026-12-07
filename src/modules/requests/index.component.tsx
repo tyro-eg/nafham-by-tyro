@@ -516,11 +516,12 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
             })}
           </p>
         )}
-        {first && (request.status === 'declined' || request.status === 'expired') && (
-          <p className="request-card__result">
-            {t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}
-          </p>
-        )}
+        {first &&
+          (request.status === 'declined' || request.status === 'expired') && (
+            <p className="request-card__result">
+              {t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}
+            </p>
+          )}
         {pending && !first && (
           <p className="request-card__deadline">
             <TimerOutlined />
