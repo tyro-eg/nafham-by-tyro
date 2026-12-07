@@ -65,7 +65,12 @@
     "REQUESTS": "Requests",
     "GROUP_LEARNING": "Learning",
     "GROUP_MONEY": "Money",
-    "GROUP_HELP": "Help"
+    "GROUP_HELP": "Help",
+    "GROUP_TEACHING": "Teaching",
+    "GROUP_STUDENTS": "Students",
+    "GROUP_ACCOUNT": "Account",
+    "ACCOUNT": "Account",
+    "GROUP_YOU": "You"
   },
   "CARDS": {
     "FREE_ASSESMENT": {
@@ -218,7 +223,28 @@
       "CHAT_1": "Can you show that step again?",
       "CHAT_2": "Sure, watch the board.",
       "CHAT_3": "Got it, thanks!",
-      "MOCK_STUDENT": "Adam · Student"
+      "MOCK_STUDENT": "Adam · Student",
+      "EYEBROW_SYLLABI": "IGCSE · British · American · UAE",
+      "LEAD": "Pick times that suit your family, meet a tutor who teaches your child's exact syllabus, and read notes after every session.",
+      "VISITOR": {
+        "LABEL": "Who are you?",
+        "PARENT": {
+          "TAB": "I'm a parent"
+        },
+        "STUDENT": {
+          "TAB": "I'm a student",
+          "TITLE_1": "Get it,",
+          "TITLE_2": "one session at a time.",
+          "LEAD": "A tutor who knows your syllabus, at a time that fits your school day. Join in one tap and keep your homework in one place."
+        },
+        "TUTOR": {
+          "TAB": "I'm a tutor",
+          "TITLE_1": "Teach the hours",
+          "TITLE_2": "you choose.",
+          "LEAD": "Open the times you want, get matched to students in your subjects, and see your hours and salary clearly every month.",
+          "ACTION": "Teach with Nafham"
+        }
+      }
     },
     "PRESS": "As featured in",
     "STATS": {
@@ -274,6 +300,34 @@
       "TITLE": "What parents and students say",
       "SUBTITLE": "Unedited, from families who learn with us.",
       "ROLE": "Parent"
+    },
+    "WEEK": {
+      "TITLE": "A week with Nafham",
+      "SUBTITLE": "A sample family, two children",
+      "SYLLABUS": "Syllabus",
+      "TODAY": "Today",
+      "CHILD_1": "Omar",
+      "CHILD_2": "Lina",
+      "CHILD_AGE": "{{name}}, {{age}}",
+      "SYLLABI": {
+        "IGCSE": "IGCSE",
+        "BRITISH": "British",
+        "AMERICAN": "American",
+        "UAE": "UAE"
+      },
+      "SUBJECTS": {
+        "CHEMISTRY": "Chemistry",
+        "ENGLISH": "English",
+        "MATH": "Math",
+        "MATHS": "Maths",
+        "PHYSICS": "Physics",
+        "SCIENCE": "Science",
+        "SAT_MATH": "SAT Math",
+        "READING": "Reading",
+        "ARABIC": "Arabic"
+      },
+      "NOTE_LEAD": "After yesterday's session:",
+      "NOTE": "Omar balanced all six equations on his own. Next: moles."
     }
   },
   "ENGLISH_COURSE": {
@@ -624,6 +678,11 @@
       "LABEL": "I want more students, even outside my published times",
       "HINT": "Families can ask you for a free trial at any time; you accept or decline each request.",
       "ERROR": "We couldn't save that. Please try again."
+    },
+    "TABS": {
+      "PROFILE": "Profile",
+      "PREFERENCES": "Preferences",
+      "CONTACT": "Contact details"
     }
   },
   "CALENDAR": {
@@ -964,6 +1023,13 @@
         "MOVED_OUT": "moved to another tutor",
         "CHARGED": "charged for late changes",
         "REFUNDED": "refunded"
+      },
+      "WEEKLY_TIMES": {
+        "LABEL": "Weekly times",
+        "EVERY": "Every {{times}}",
+        "NONE": "No weekly times yet",
+        "WAITING_TUTOR": "No weekly times yet: your times are waiting for the tutor to accept.",
+        "WAITING_YOU": "New weekly times are waiting for your answer in Requests."
       }
     },
     "SUBTITLE": "Hours bought, used and still free to book, per tutor.",
@@ -1426,7 +1492,7 @@
       "UPCOMING": "Upcoming sessions",
       "HOURS_LEARNED": "Hours learned",
       "COMPLETED": "Completed sessions",
-      "HOURS_REMAINING": "Hours remaining",
+      "HOURS_REMAINING": "Hours left",
       "ATTENDANCE": "Attendance"
     },
     "NEXT": {
@@ -1480,7 +1546,7 @@
     "STATS": {
       "STUDENTS": "Students",
       "ACTIVE": "Active students",
-      "HOURS_REMAINING": "Hours remaining",
+      "HOURS_REMAINING": "Hours left",
       "HOURS_TAUGHT": "Hours taught"
     },
     "SEARCH": "Search students by name or email",
@@ -1506,7 +1572,13 @@
       "LAST": "Last session",
       "EMAIL": "Email",
       "SESSIONS": "Sessions",
-      "NO_PACKAGE": "No package yet (trial or single sessions)"
+      "NO_PACKAGE": "No package yet (trial or single sessions)",
+      "RATE": "Your rate",
+      "RATE_VALUE": "{{rate}} {{currency}}/hour"
+    },
+    "TABS": {
+      "STUDENTS": "Students",
+      "PACKAGES": "Packages"
     }
   },
   "TUTOR_DASHBOARD": {
@@ -1545,7 +1617,7 @@
     "PACKAGES": {
       "TITLE": "Packages",
       "ACTIVE": "Active",
-      "SOLD": "Hours sold",
+      "SOLD": "Hours bought",
       "LEFT": "Hours left",
       "VIEW": "View packages"
     },
@@ -1560,6 +1632,11 @@
     "REVIEWS": {
       "TITLE": "Latest reviews",
       "EMPTY": "No reviews yet. They'll appear here after your students rate their sessions."
+    },
+    "TODAY": {
+      "TITLE": "Today's sessions",
+      "NOW": "Now",
+      "TRIAL": "Free trial"
     }
   },
   "MY_SALARY": {
@@ -1572,7 +1649,7 @@
       "EARNED_MTD": "Earned this month so far",
       "EARNED_MONTH": "Earned this month",
       "SESSIONS": "Paid sessions",
-      "HOURS": "Hours taught",
+      "HOURS": "Paid hours",
       "AVG_RATE": "Average rate per hour"
     },
     "PROJECTION_one": "{{count}} more session is booked this month, worth about {{amount}} once completed.",
@@ -1755,7 +1832,7 @@
   },
   "TRIAL": {
     "TITLE": "Book your free trial",
-    "SUBTITLE": "A free session with one of our tutors, in five quick steps.",
+    "SUBTITLE": "A free session with one of our tutors, in a few quick steps.",
     "STEPS": {
       "COURSE": "Course",
       "WHEN": "When",
@@ -1916,20 +1993,20 @@
     "TITLE": "My availability",
     "HELD_NOTE": "Held for {{student}} until {{date}} while they renew. Contact support to free this time.",
     "HELD_STUDENT": "a student",
-    "SUBTITLE": "Mark the 30-minute slots you can teach. Click a slot or drag across several; use a day name for quick presets. Students and support can only book inside these slots.",
+    "SUBTITLE": "Tap or drag over the times you can teach. Students book only inside them.",
     "TIMEZONE": "Times are in your local time zone ({{tz}})",
     "PREV_WEEK": "Previous week",
     "NEXT_WEEK": "Next week",
     "THIS_WEEK": "This week",
     "SHOW_NIGHT": "Show night hours",
-    "HINT": "Tip: drag with the mouse to fill or clear many slots at once. Booked slots are locked.",
-    "STATS": {
-      "OPEN": "{{hours}} open hours this week",
-      "BOOKED": "{{hours}} booked",
-      "HELD": "{{hours}} held"
-    },
     "LEGEND": {
-      "TITLE": "Legend"
+      "TITLE": "Legend",
+      "OPEN": "Open",
+      "BOOKED": "Booked",
+      "TRIAL": "Free trial",
+      "HELD": "Kept for a student",
+      "ADDING": "Opening (not saved)",
+      "REMOVING": "Closing (not saved)"
     },
     "STATE": {
       "EMPTY": "Not available",
@@ -1965,13 +2042,37 @@
       "ALL_EXIST": "Those weeks already have all of these slots.",
       "DONE": "Added {{count}} slots across the next {{weeks}} week(s)."
     },
-    "PENDING": "{{add}} to open · {{remove}} to close",
     "SAVE": "Save changes",
     "DISCARD": "Discard",
     "DISCARD_DIALOG": "Cancel",
     "SAVED": "Availability saved",
     "SAVE_FAILED": "Could not save your availability.",
-    "LOAD_FAILED": "Could not load availability."
+    "LOAD_FAILED": "Could not load availability.",
+    "DAY": {
+      "OPEN": "{{hours}} h open",
+      "CLOSED": "Closed",
+      "PAST": "Past",
+      "CHANGE": "{{from}} h → {{to}} h"
+    },
+    "BLOCK": {
+      "BOOKED": "Booked",
+      "TRIAL": "Free trial",
+      "KEPT": "Kept for {{student}}",
+      "OPENING": "Opening {{hours}} h",
+      "CLOSING": "Closing {{hours}} h"
+    },
+    "TOTALS": {
+      "OPEN": "{{hours}} h open",
+      "BOOKED": "{{hours}} h booked",
+      "HELD": "{{hours}} h kept for students",
+      "FREE": "{{hours}} h free to book"
+    },
+    "SAVEBAR": {
+      "NOT_SAVED": "Not saved yet",
+      "OPENING": "Opening {{hours}} h",
+      "CLOSING": "Closing {{hours}} h",
+      "MORE": "+{{count}} more"
+    }
   },
   "HOMEWORK": {
     "TITLE": "Homework",
@@ -2112,7 +2213,10 @@
       "INSTRUCTIONS_MAX": "Keep the instructions under 5000 characters",
       "DUE_INVALID": "Enter a valid date and time",
       "DUE_PAST": "The due date must be in the future"
-    }
+    },
+    "SUBTITLE_PARENT": "Your children's homework, their due dates and their tutors' feedback.",
+    "EMPTY_TITLE_PARENT": "No homework right now",
+    "EMPTY_TEXT_PARENT": "When a tutor sets homework for your child, it will show up here."
   },
   "ASSISTANT": {
     "TITLE": "AI Teaching Assistant",
@@ -2321,7 +2425,7 @@
       "TITLE": "Session notes",
       "SUBTITLE": "What each session covered, where your child struggled and what comes next.",
       "ALL_CHILDREN": "All children",
-      "EMPTY": "No session notes yet. They appear after the first recorded session.",
+      "EMPTY": "No session notes yet. Notes come from recorded sessions, and recording is switched on per course in Account › Children.",
       "COVERED": "Covered",
       "STRUGGLED": "Needs work",
       "NEXT": "Next"
@@ -2407,7 +2511,15 @@
       "HOURS_UNIT": "{{count}} h"
     },
     "NOTES_CARD": {
-      "EMPTY": "Notes appear here after a recorded session. Recording is set per course in Family settings."
+      "EMPTY": "Notes appear here after a recorded session. Recording is set per course in Account › Children."
+    },
+    "WEEK": {
+      "TITLE": "This week",
+      "TODAY": "Today",
+      "LIVE": "Live now",
+      "EMPTY": "No sessions in the next 7 days.",
+      "AHEAD_one": "{{count}} session in the next 7 days",
+      "AHEAD_other": "{{count}} sessions in the next 7 days"
     }
   },
   "PAYMENTS": {
@@ -2434,6 +2546,8 @@
       "NOT_RENEWABLE": "This package can't be renewed online yet.",
       "ASK_INSTEAD": "Request more hours instead",
       "ASK_PARENT_SHORT": "Ask your parent to renew it.",
+      "HOLD_TITLE": "14 days to renew, until {{date}}",
+      "HOLD_NOTE": "We are keeping your usual time ({{times}}) with {{tutor}} for you until then.",
       "UNAVAILABLE": "Online payments are unavailable right now. Please try again in a few minutes.",
       "BUTTON_LONG": "Renew this package",
       "SAME_AGAIN": "Same as last time",
@@ -2469,7 +2583,10 @@
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
-      "BACK_TO_PACKAGE": "Back to my packages"
+      "BACK_TO_PACKAGE": "Back to my packages",
+      "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) were sent to {{tutor}}. We'll tell you when they accept.",
+      "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times were sent to {{tutor}}. We'll tell you when they accept.",
+      "NEXT_STEPS_TIMES": "Once the tutor accepts, every week is booked at your times until the hours run out. The chat with the tutor opens in Messages."
     },
     "STATUS": {
       "created": "Starting",
@@ -2548,6 +2665,7 @@
       "WHAT": "Course",
       "WHEN": "Weekly times",
       "TUTORS": "Tutor",
+      "TIMES": "Times",
       "HOURS": "Hours",
       "BASKET": "Basket"
     },
@@ -2600,7 +2718,7 @@
     },
     "TUTORS": {
       "TITLE": "Who will teach?",
-      "SUBTITLE": "Ranked by our team for {{course}}. You choose the hours next.",
+      "SUBTITLE": "Ranked by our team for {{course}}. Next you pick their weekly times.",
       "TAB_RECOMMENDED": "Recommended",
       "TAB_TRIALED": "Trialed with",
       "TAB_MATCH": "Let Nafham choose",
@@ -2614,6 +2732,8 @@
       "NOT_ONLINE": "Not available online for this course",
       "PRICE_FOR": "{{amount}} for {{count}} hours",
       "EMPTY": "No tutor teaches {{course}} online yet. Our team can help: message us.",
+      "EMPTY_IN_RANGE": "No tutor of {{course}} has an open time in the days and times you chose. Widen your weekly times, or let Nafham choose a tutor for you.",
+      "WIDEN_RANGE": "Change my weekly times",
       "NO_TRIALS": "No free trial with a tutor of this course yet.",
       "ALREADY_LEARNING": "{{name}} already learns this course with another tutor. Renew that package, or ask us to change tutor.",
       "RENEW_THAT": "Renew that package",
@@ -2626,6 +2746,22 @@
       "MATCH_CHOOSE": "Match me a tutor",
       "LOADING": "Finding tutors…",
       "ERROR": "We couldn't load the tutors. Please try again."
+    },
+    "TIMES": {
+      "TITLE": "Pick {{name}}'s weekly times",
+      "TEXT_one": "Choose {{count}} time a week from when {{name}} is free in your range. The session repeats at it every week.",
+      "TEXT_other": "Choose {{count}} times a week from when {{name}} is free in your range. They repeat every week and cannot overlap.",
+      "PICKED": "Picked {{count}} of {{max}}",
+      "BLOCKED": "Overlaps a time you picked, or you already picked enough",
+      "AFTER_PAY": "After you pay, we send these times to {{name}} and tell you as soon as they accept.",
+      "NONE": "{{name}} has no weekly times to pick here. Continue, and our team arranges the times with {{name}} after payment.",
+      "TOO_FEW_one": "{{name}} has only {{count}} open time in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
+      "TOO_FEW_other": "{{name}} has only {{count}} open times in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",
+      "CHANGE_RANGE": "Change my weekly times",
+      "TUTOR_GONE": "This tutor is no longer available for your weekly times. Go back and choose another.",
+      "BY_NAFHAM": "Arranged by Nafham",
+      "BY_NAFHAM_TEXT": "Nafham matches a tutor who fits your weekly times and books the sessions, so there are no times to pick here.",
+      "RENEWAL_TEXT": "The new hours continue at the package's usual weekly times."
     },
     "HOURS": {
       "TITLE": "How many hours?",
@@ -2644,6 +2780,7 @@
       "LINE_TUTOR": "with {{name}}",
       "LINE_MATCH": "tutor matched by Nafham after payment",
       "LINE_RENEWAL": "added to the package with {{name}}",
+      "LINE_TIMES": "every {{times}}",
       "REMOVE": "Remove",
       "SUBTOTAL": "Subtotal",
       "DISCOUNT": "Family discount, {{count}} subjects",
@@ -2659,6 +2796,7 @@
       "RESUME": "Continue that payment",
       "CANCEL_OPEN": "My receipts",
       "REDIRECT": "You pay by card on Nomod's secure page and come straight back. Hours land the moment the card clears; our team then books the first sessions from your times.",
+      "REDIRECT_TIMES": "You pay by card on Nomod's secure page and come straight back. Once paid, we send the times you picked to the tutor and tell you when they accept.",
       "COUNTRY_NEEDED": "Choose your country to continue.",
       "TERMS_NEEDED": "Please accept the terms of service to continue."
     }
@@ -2724,6 +2862,7 @@
     "CONTACT": "Questions about your data? Email"
   },
   "SESSION_CHANGES": {
+    "USUAL_TIME": "Usual time: {{times}}",
     "CLOSE": "Close",
     "REASONS": {
       "SICK": "Unwell",
@@ -2803,17 +2942,17 @@
     },
     "REQUESTS": {
       "TITLE": "Requests",
-      "SUBTITLE": "Proposals to move a session or change weekly times. Times are in your timezone ({{tz}}).",
+      "SUBTITLE": "Every request in one place: who it is waiting for, and your answer right on the card. Times are in your timezone ({{tz}}).",
       "TABS": {
-        "INBOX": "Needs your answer",
-        "SENT": "Sent",
-        "HISTORY": "History"
+        "INBOX": "Needs you",
+        "SENT": "Waiting on others",
+        "HISTORY": "Finished"
       },
       "ERROR_LOADING": "We couldn't load the requests. Please try again.",
       "EMPTY": {
-        "INBOX": "Nothing to answer right now. We message you in the chat and by email when the other side proposes a change.",
-        "SENT": "You have no open proposals. Move a session from My sessions, or change the weekly times from My packages.",
-        "HISTORY": "Answered proposals will show here."
+        "INBOX": "Nothing needs you right now. We message you in the chat and by email when something does.",
+        "SENT": "Nothing is waiting on anyone else.",
+        "HISTORY": "Finished requests will show here."
       },
       "KIND": {
         "MOVE": "Move a session",
@@ -2824,7 +2963,12 @@
       "REASON": "Reason: {{reason}}",
       "WITHDRAW": "Withdraw",
       "WAITING_COUNT_one": "{{count}} request waiting",
-      "WAITING_COUNT_other": "{{count}} requests waiting"
+      "WAITING_COUNT_other": "{{count}} requests waiting",
+      "SECTIONS": {
+        "TRIALS": "Free trials",
+        "CHANGES": "Session changes"
+      },
+      "SUBTITLE_TUTOR": "Every request in one place: who it is waiting for, and your answer right on the card. Times are in your timezone ({{tz}})."
     },
     "FREEZE": {
       "BUTTON": "Pause sessions",
@@ -2884,6 +3028,17 @@
       "APPROVE_HINT": "Approving moves the booked sessions to the new times.",
       "STRIP": "New weekly times proposed: {{times}}, from {{date}}"
     },
+    "FIRST_TIMES": {
+      "KIND": "New student",
+      "ASKS": "New student {{name}} would like {{times}} every week",
+      "YOU_SENT": "Your weekly times were sent to {{name}}",
+      "WAITING": "We'll tell you as soon as {{name}} accepts.",
+      "ACCEPT": "Accept",
+      "APPROVE_HINT": "Accepting books every week at these times until the student's hours run out. If they don't suit you, decline and Nafham Support will follow up.",
+      "DECLINED": "Nafham Support is following up with the instructor and the family.",
+      "STRIP": "Your times ({{times}}) were sent to the tutor. We'll tell you when they accept.",
+      "STRIP_TUTOR": "New student: would like {{times}} every week. Answer in Requests."
+    },
     "CHAT": {
       "ANSWER": "Answer in Requests",
       "SESSIONS": "Open My sessions",
@@ -2938,6 +3093,24 @@
         "BACK": "Back",
         "CLOSE": "Close"
       }
+    },
+    "SET_TIMES": {
+      "BUTTON": "Set weekly times",
+      "TITLE": "Set weekly times",
+      "TEXT": "{{course}}: pick when the lessons with {{name}} repeat every week. {{name}} will be asked to accept.",
+      "HOW_MANY": "How many times a week?",
+      "PER_WEEK_one": "{{count}} time a week",
+      "PER_WEEK_other": "{{count}} times a week",
+      "PICKED": "Pick {{max}} · picked {{count}}",
+      "NONE": "{{name}} has no open weekly times right now. Ask in the chat or contact Nafham Support.",
+      "TOO_FEW_one": "{{name}} has only {{count}} open weekly time. Choose fewer times a week.",
+      "TOO_FEW_other": "{{name}} has only {{count}} open weekly times. Choose fewer times a week.",
+      "AFTER": "We send these times to {{name}} and keep them for you until they answer.",
+      "SUBMIT": "Send to {{name}}",
+      "ERROR": "We couldn't send your times. Please try again.",
+      "SENT": "Your times ({{times}}) were sent to {{name}}.",
+      "SENT_TEXT": "{{name}} will be asked to accept them. We'll tell you as soon as they do; the lessons are then booked every week at these times.",
+      "DONE": "Done"
     }
   },
   "STAFF_VIEW": {
@@ -2966,6 +3139,18 @@
     "REPORT": "The link isn't working",
     "REPORTED": "Thanks, your tutor was told the link isn't working. Press Join again in a few minutes; Nafham Support steps in if it isn't fixed.",
     "REPORT_ERROR": "Couldn't send that, please message your tutor in the chat"
+  },
+  "COURSE": {
+    "SUBJECT_NOT_SET": "Subject not set"
+  },
+  "ACCOUNT": {
+    "TITLE": "Account",
+    "SUBTITLE": "Your details, your children's logins and recording, and your payments.",
+    "TABS": {
+      "DETAILS": "Details",
+      "CHILDREN": "Children",
+      "PAYMENTS": "Payments"
+    }
   },
   "ACTIVATE": {
     "PANEL_TITLE": "Welcome to Nafham",
@@ -3012,5 +3197,75 @@
     },
     "SUBTITLE_EMAIL": "Choose a password for {{email}}, then sign in to see your lessons.",
     "SET_PASSWORD": "Set my password"
+  },
+  "BACK_LINK": {
+    "BACK": "Back",
+    "TO": "Back to {{place}}",
+    "SIGN_UP": "Sign up"
+  },
+  "HOURS_CARD": {
+    "TITLE": "Hours done and left",
+    "ALL_PACKAGES": "All packages",
+    "WITH": "with {{tutor}}",
+    "METER_LABEL": "{{done}} h done, {{missed}} h missed, {{booked}} h booked, {{free}} h free to book, of {{total}} h",
+    "DONE": "{{h}} h done",
+    "MISSED": "{{h}} h missed",
+    "BOOKED": "{{h}} h booked",
+    "FREE": "{{h}} h free to book",
+    "OF": "of {{h}} h",
+    "HOURS": "{{h}} h",
+    "LEFT_IN_ALL": "left in all",
+    "TOTAL_DONE": "done",
+    "TOTAL_MISSED": "missed (counted)",
+    "TOTAL_BOOKED": "booked, to come",
+    "TOTAL_FREE": "left to book",
+    "MORE": "+{{count}} more in My Packages",
+    "TRIALS": "Free trials",
+    "TRIALS_OF": "Free trials · {{name}}",
+    "TRIAL_DONE": "{{count}} done",
+    "TRIAL_BOOKED": "{{count}} booked",
+    "TRIAL_GONE": "{{count}} cancelled or missed",
+    "TRIAL_LEFT": "{{left}} left of {{max}}",
+    "LEFT_CHIP": "{{h}} h left",
+    "PLACE_HOUR": "Hour {{through}} of {{of}}",
+    "PLACE_HOURS": "{{through}} of {{of}} h",
+    "PLACE_TRIAL": "Free trial {{n}} of {{max}}",
+    "USED_UP": "Used up"
+  },
+  "REQUEST_WAIT": {
+    "FOR": "Waiting for: {{who}}",
+    "WHO": {
+      "YOU": "you",
+      "NAME": "{{name}}",
+      "OTHER": "the other side",
+      "TUTOR": "a tutor",
+      "OFFICE": "the Nafham office"
+    },
+    "BY_YOU": "Answer by {{time}}",
+    "UNTIL": "Until {{time}}",
+    "NOTE": {
+      "MOVE": "No answer: the session stays where it is",
+      "WEEKLY": "No answer: the weekly times stay as they are",
+      "FIRST": "The times stay kept until the tutor answers",
+      "OFFER": "No answer: it goes to another tutor",
+      "TRIAL": "We tell you here and by email as soon as a tutor accepts",
+      "TRIAL_UNMATCHED": "Pick another time, or cancel the request",
+      "OFFICE": "The office answers from its side; you will see it here"
+    },
+    "OFFICE_KIND": {
+      "SCHEDULE": "Schedule sessions",
+      "MORE_HOURS": "More hours",
+      "TRIAL": "Free trial",
+      "CHANGE": "Cancel or move"
+    },
+    "OFFICE_STATUS": {
+      "HANDLED": "Done",
+      "DECLINED": "Declined"
+    },
+    "YOU_ASKED_OFFICE": "You asked the Nafham office",
+    "ASKED_ON": "Asked {{when}}",
+    "HOURS_one": "{{count}} hour",
+    "HOURS_other": "{{count}} hours",
+    "TRIAL_BOOKED": "Booked. It is on your sessions now."
   }
 }

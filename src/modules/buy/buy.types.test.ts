@@ -8,8 +8,11 @@ import {
   emptyDraft,
   loadDraft,
   openDraftAfterCheckout,
+  reconcileTimes,
   saveDraft,
   settleCheckout,
+  timesRequired,
+  timesSentFor,
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
@@ -120,6 +123,102 @@ describe('toCheckoutLine', () => {
       student_id: 1,
       grade_subject_id: 10,
     });
+  });
+});
+
+describe('picked weekly times', () => {
+  const sun4 = {
+    wday: 0,
+    minute_of_day: 960,
+    duration_minutes: 60,
+    next_start: '2026-12-06T16:00:00+02:00',
+  };
+  const tue5 = {
+    wday: 2,
+    minute_of_day: 1020,
+    duration_minutes: 45,
+    next_start: '2026-12-08T17:00:00+02:00',
+  };
+
+  it('sends them as the tutor line pattern, without next_start', () => {
+    expect(toCheckoutLine(line({ times: [tue5, sun4] }))).toMatchObject({
+      tutor_id: 5,
+      pattern: [
+        { wday: 0, minute_of_day: 960, duration_minutes: 60 },
+        { wday: 2, minute_of_day: 1020, duration_minutes: 45 },
+      ],
+    });
+    expect(toCheckoutLine(line())).not.toHaveProperty('pattern');
+    expect(toCheckoutLine(line({ times: [] }))).not.toHaveProperty('pattern');
+    // A match never carries times
+    expect(
+      toCheckoutLine(line({ choice: { kind: 'match' }, times: [sun4] })),
+    ).not.toHaveProperty('pattern');
+  });
+
+  it('keeps them with the same tutor and range, drops them otherwise', () => {
+    const prev: BuyDraft = {
+      ...emptyDraft(),
+      courseId: 10,
+      choice: { kind: 'tutor', tutorId: 5, tutorName: 'Mona' },
+      times: [sun4],
+    };
+    expect(reconcileTimes(prev, { ...prev, hours: 12 }).times).toEqual([sun4]);
+    expect(
+      reconcileTimes(prev, {
+        ...prev,
+        choice: { kind: 'tutor', tutorId: 6, tutorName: 'Hadeer' },
+      }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, choice: { kind: 'match' } }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, choice: undefined }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, schedule: { ...prev.schedule } }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, courseId: 11 }).times,
+    ).toBeUndefined();
+  });
+
+  it('asks for one per lesson a week, one when not said', () => {
+    expect(timesRequired({ days: [], windows: [], time_zone: 'UTC' })).toBe(1);
+    expect(
+      timesRequired({
+        days: [],
+        windows: [],
+        time_zone: 'UTC',
+        lessons_per_week: 2,
+      }),
+    ).toBe(2);
+  });
+
+  it('finds the times a bought line was sent with, by child and course', () => {
+    const basket = [
+      line({ key: 'a', times: [sun4] }),
+      line({ key: 'b', courseName: 'IGCSE - Year 10 - Physics' }),
+    ];
+    expect(
+      timesSentFor(
+        { student_id: 1, course_name: 'IGCSE - Year 10 - Mathematics' },
+        basket,
+      ),
+    ).toEqual([sun4]);
+    expect(
+      timesSentFor(
+        { student_id: 1, course_name: 'IGCSE - Year 10 - Physics' },
+        basket,
+      ),
+    ).toBeUndefined();
+    expect(
+      timesSentFor(
+        { student_id: 2, course_name: 'IGCSE - Year 10 - Mathematics' },
+        basket,
+      ),
+    ).toBeUndefined();
   });
 });
 
