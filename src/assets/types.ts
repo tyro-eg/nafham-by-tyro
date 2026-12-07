@@ -163,6 +163,20 @@ export type Package = {
     effective_from: string;
     expires_at: string;
   } | null;
+  /**
+   * The 14-day renewal hold: every hour used and the last lesson done, so
+   * the usual weekly times are kept until expires_at for the family to renew
+   */
+  renewal_hold?: {
+    starts_at: string;
+    expires_at: string;
+    pattern: {
+      wday: number;
+      minute_of_day: number;
+      duration_minutes: number;
+    }[];
+    renewed_at?: string | null;
+  } | null;
 };
 
 export type PackageHours = {
