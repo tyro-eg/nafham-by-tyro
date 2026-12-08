@@ -1,18 +1,28 @@
 /**
  * A package's usual weekly times (`usual_times` on the package JSON): UTC
- * entries { wday, minute_of_day, duration_minutes }, Sunday = 0. They are
- * placed on a fixed reference week in UTC, the same one weeklyEntryLabel
- * uses, and read back in the viewer's time zone, so a UTC Saturday 23:00
- * shows as Sunday 1:00 AM in Cairo.
+ * entries { wday, minute_of_day, duration_minutes }, Sunday = 0. The backend
+ * works them out for the current week (WeeklyTime.to_utc), so they are
+ * placed on this week in UTC and read back in the viewer's time zone: a UTC
+ * Saturday 23:00 shows as Sunday 1:00 AM in Cairo, and a viewer whose clocks
+ * change sees this week's hour, not one from another season.
  */
 import type { WeeklyEntry } from '../hooks/useFreezes';
 
-/** A Sunday at midnight UTC: the week the entries are placed on */
-export const WEEK_BASE = Date.UTC(2026, 10, 1);
+const DAY_MS = 86_400_000;
 
-/** The instant of a UTC weekly entry in the reference week */
-export const weeklyEntryDate = (entry: WeeklyEntry) =>
-  new Date(WEEK_BASE + entry.wday * 86_400_000 + entry.minute_of_day * 60_000);
+/** Sunday at midnight UTC of the week `now` falls in */
+export const weekBaseOf = (now: Date = new Date()) => {
+  const midnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+  return midnight - now.getUTCDay() * DAY_MS;
+};
+
+/** The instant of a UTC weekly entry in the week of `now` */
+export const weeklyEntryDate = (entry: WeeklyEntry, now: Date = new Date()) =>
+  new Date(weekBaseOf(now) + entry.wday * DAY_MS + entry.minute_of_day * 60_000);
 
 /** Weekday (0 = Sunday) and minutes past midnight of an instant, in a zone */
 const localSlot = (date: Date, timeZone?: string) => {

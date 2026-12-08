@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   sortUsualTimes,
   usualTimeLabel,
@@ -14,9 +14,30 @@ const entry = (wday: number, minute: number, duration = 60) => ({
 });
 
 describe('usual weekly times (UTC entries)', () => {
-  it('places an entry on the reference week in UTC', () => {
+  // A Wednesday in November: Cairo is UTC+2
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-04T10:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('places an entry on the current week in UTC', () => {
     expect(weeklyEntryDate(entry(2, 16 * 60)).toISOString()).toBe(
       '2026-11-03T16:00:00.000Z',
+    );
+    expect(
+      weeklyEntryDate(entry(0, 0), new Date('2027-07-10T23:59:00Z')),
+    ).toEqual(new Date('2027-07-04T00:00:00Z'));
+  });
+
+  it('reads a summer week with the summer clock, as the backend sends it', () => {
+    // In July Cairo is UTC+3: the backend sends a 6:00 PM Cairo lesson as 15:00 UTC
+    vi.setSystemTime(new Date('2027-07-07T10:00:00Z'));
+    expect(usualTimeLabel(entry(0, 15 * 60), 'en-US', 'Africa/Cairo')).toBe(
+      'Sun 6:00 PM',
+    );
+    expect(usualTimeLabel(entry(0, 15 * 60), 'en-US', 'Europe/London')).toBe(
+      'Sun 4:00 PM',
     );
   });
 

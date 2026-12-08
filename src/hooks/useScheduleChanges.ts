@@ -224,7 +224,7 @@ export const weeklyEntryLabel = (
   locale: string,
   long = false,
 ) => {
-  // A fixed week, Sunday first, at midnight UTC, as the entries are stored
+  // This week in UTC, as the backend works the entries out (WeeklyTime.to_utc)
   const date = weeklyEntryDate(entry);
   const day = date.toLocaleDateString(locale, {
     weekday: long ? 'long' : 'short',
