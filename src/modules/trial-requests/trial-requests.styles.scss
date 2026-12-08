@@ -5,12 +5,68 @@
 // student, course, note and deadline in the middle, the answers last.
 
 .trial-offers {
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 0.4rem;
+    padding: 0.3rem;
+    border-radius: $radius-pill;
+    background: $surface;
+    box-shadow: $shadow-xs;
+  }
+
+  &__tab {
+    padding: 0.6rem 1.4rem;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $text-body;
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+
+    &:hover {
+      color: $text-strong;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &.is-on {
+      background: $brand-50;
+      color: $brand-700;
+    }
+  }
+
   &__list {
     display: grid;
     gap: $space-4;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  &__empty {
+    display: grid;
+    justify-items: center;
+    gap: $space-3;
+    padding: $space-7 $space-5;
+    border-radius: $radius-lg;
+    background-color: $surface;
+    color: $text-body;
+    text-align: center;
+    box-shadow: $shadow-xs;
+
+    p {
+      max-width: 52rem;
+      margin: 0;
+    }
   }
 }
 

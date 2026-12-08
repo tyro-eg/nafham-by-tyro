@@ -2793,7 +2793,16 @@
     }
   },
   "TRIAL_OFFERS": {
+    "TITLE": "Trial requests",
     "SUBTITLE": "Families asking you for a free trial. Times are in your timezone ({{tz}}).",
+    "TABS": {
+      "PENDING": "Waiting for you",
+      "ANSWERED": "Answered"
+    },
+    "ERROR_LOADING": "We couldn't load your trial requests. Please try again.",
+    "EMPTY": "No trial requests right now. We email you and message you in the support chat when a family asks for you.",
+    "EMPTY_ANSWERED": "Requests you answered will show here.",
+    "MORE_STUDENTS": "Want more students? Open your profile",
     "ON_CALENDAR": "On your calendar",
     "OFF_CALENDAR": "Outside your calendar",
     "OFF_HINT": "Accepting adds this half hour to your calendar.",
