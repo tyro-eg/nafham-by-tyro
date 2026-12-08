@@ -415,7 +415,8 @@ const FamilyHome: FC = () => {
     const kids = children ?? [];
     const weekAhead = Date.now() + 7 * DAY_MS;
     return {
-      hours: kids.reduce((sum, c) => sum + c.hours_left, 0),
+      // Decimals arrive as strings ("8.0"); adding strings would join them
+      hours: kids.reduce((sum, c) => sum + Number(c.hours_left), 0),
       packagesWithHours: kids.reduce(
         (sum, c) => sum + c.packages.filter((p) => p.hours_left > 0).length,
         0,
