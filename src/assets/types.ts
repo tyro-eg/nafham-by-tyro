@@ -139,7 +139,7 @@ export type Package = {
     ends_on: string;
     resumes_on: string;
     reason?: string | null;
-    /** kept: the usual times stay the student's; released: over 30 days */
+    /** kept: the usual times stay the student's; released: over 14 days */
     hold_mode?: 'kept' | 'released' | 'legacy';
     /** Times inside the pause given to another student meanwhile */
     lent_times?: string[];
