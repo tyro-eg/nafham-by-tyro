@@ -22,13 +22,9 @@ import { formatMoney } from '../../lib/money';
 import { appPaymentCompleteUrl } from '../../lib/from-app';
 import { trackPurchase } from '../../lib/analytics';
 import { subjectName } from '../dashboard/dashboard.utils';
-import {
-  loadDraft,
-  settleCheckout,
-  timesSentFor,
-  type BasketLine,
-} from '../buy/buy.types';
-import { pickedTimesLabel } from '../buy/pick-times';
+import { settleCheckout } from '../buy/buy.types';
+import { sortUsualTimes, usualTimeLabel } from '../../lib/usual-times';
+import { allTimesBooked, lineTimesWording } from './return-lines';
 import { rememberReturnTo } from '../../lib/return-to';
 import './payments.styles.scss';
 
@@ -95,13 +91,6 @@ const PaymentReturn: FC = () => {
   // kept for another try when the payment failed or was cancelled
   const settledStatus = payment.data?.final ? payment.data.status : undefined;
   const payerId = currentUser?.id;
-  // The basket sent to this payment, read before it is emptied: it holds
-  // the weekly times picked for each tutor
-  const sentBasket = useRef<BasketLine[] | null>(null);
-  if (sentBasket.current === null && payerId && slug) {
-    const draft = loadDraft(payerId);
-    sentBasket.current = draft.checkoutSlug === slug ? draft.basket : [];
-  }
   useEffect(() => {
     if (slug && settledStatus && payerId) {
       settleCheckout(payerId, slug, settledStatus);
@@ -251,14 +240,12 @@ const PaymentReturn: FC = () => {
     ? '/buy'
     : `/my_packages?renew=${packageId ?? ''}`;
 
-  const timesOf = (line: PaymentLine) =>
-    line.kind === 'new_package'
-      ? timesSentFor(line, sentBasket.current ?? [])
-      : undefined;
-  const timesSent = (line: PaymentLine) =>
-    !!timesOf(line)?.length ||
-    (line.kind === 'new_package' && !!line.pattern?.length);
-  const anyTimesSent = data.lines.some(timesSent);
+  // The weekly times as the backend reports them, booked or not
+  const timesBooked = allTimesBooked(data.lines);
+  const timesLabel = (line: PaymentLine) =>
+    sortUsualTimes(line.picked_times ?? [])
+      .map((entry) => usualTimeLabel(entry, locale))
+      .join(' · ');
 
   const lineText = (line: PaymentLine) => {
     const values = {
@@ -267,14 +254,23 @@ const PaymentReturn: FC = () => {
       student: line.student_first_name,
       tutor: line.tutor_name ?? '',
     };
-    const times = timesOf(line);
-    if (times?.length) {
-      return t('PAYMENTS.RETURN.LINE_TIMES_SENT', {
-        ...values,
-        times: pickedTimesLabel(times, locale),
-      });
+    const wording = lineTimesWording(line);
+    const times = timesLabel(line);
+    if (wording === 'booked') {
+      return times
+        ? t('PAYMENTS.RETURN.LINE_TIMES_SENT', { ...values, times })
+        : t('PAYMENTS.RETURN.LINE_SENT', values);
     }
-    if (timesSent(line)) return t('PAYMENTS.RETURN.LINE_SENT', values);
+    if (wording === 'support') {
+      return times
+        ? t('PAYMENTS.RETURN.LINE_TIMES_SUPPORT', { ...values, times })
+        : t('PAYMENTS.RETURN.LINE_SUPPORT', values);
+    }
+    if (wording === 'pending') {
+      return times
+        ? t('PAYMENTS.RETURN.LINE_TIMES_PENDING', { ...values, times })
+        : t('PAYMENTS.RETURN.LINE_PENDING', values);
+    }
     switch (line.kind) {
       case 'top_up':
         return t('PAYMENTS.RETURN.LINE_TOP_UP', values);
@@ -302,7 +298,7 @@ const PaymentReturn: FC = () => {
         </ul>
         {newCourses && (
           <p className="pay-return__next">
-            {anyTimesSent
+            {timesBooked
               ? t('PAYMENTS.RETURN.NEXT_STEPS_TIMES')
               : t('PAYMENTS.RETURN.NEXT_STEPS')}
           </p>

@@ -137,9 +137,19 @@ export interface PaymentLine {
   price: number;
   kind: PaymentLineKind;
   package_id: number | null;
-  /** The weekly times picked for the tutor, when the API sends them */
-  pattern?: WeeklyEntry[] | null;
+  /** The weekly times picked for the tutor (UTC entries); none for a top-up,
+   * a match, or a line bought without times */
+  picked_times?: WeeklyEntry[] | null;
+  /** What became of the picked times; null when none were picked */
+  times_status?: PaymentTimesStatus | null;
 }
+
+/** Whether a line's picked weekly times were booked after the payment */
+export type PaymentTimesStatus =
+  | 'booked'
+  | 'partly_booked'
+  | 'not_booked'
+  | 'pending';
 
 export type PaymentStatus =
   | 'created'

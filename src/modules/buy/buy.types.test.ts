@@ -12,7 +12,6 @@ import {
   saveDraft,
   settleCheckout,
   timesRequired,
-  timesSentFor,
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
@@ -194,31 +193,6 @@ describe('picked weekly times', () => {
         lessons_per_week: 2,
       }),
     ).toBe(2);
-  });
-
-  it('finds the times a bought line was sent with, by child and course', () => {
-    const basket = [
-      line({ key: 'a', times: [sun4] }),
-      line({ key: 'b', courseName: 'IGCSE - Year 10 - Physics' }),
-    ];
-    expect(
-      timesSentFor(
-        { student_id: 1, course_name: 'IGCSE - Year 10 - Mathematics' },
-        basket,
-      ),
-    ).toEqual([sun4]);
-    expect(
-      timesSentFor(
-        { student_id: 1, course_name: 'IGCSE - Year 10 - Physics' },
-        basket,
-      ),
-    ).toBeUndefined();
-    expect(
-      timesSentFor(
-        { student_id: 2, course_name: 'IGCSE - Year 10 - Mathematics' },
-        basket,
-      ),
-    ).toBeUndefined();
   });
 });
 

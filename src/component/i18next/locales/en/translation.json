@@ -2570,6 +2570,10 @@
       "BACK_TO_PACKAGE": "Back to my packages",
       "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) are booked every week.",
       "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times are booked every week.",
+      "LINE_TIMES_SUPPORT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: hours added. Not all of your times ({{times}}) could be booked, so our support team will be in touch about them.",
+      "LINE_SUPPORT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: hours added. Not all of your times could be booked, so our support team will be in touch about them.",
+      "LINE_TIMES_PENDING": "{{hours}}h {{course}} for {{student}} with {{tutor}}: hours added. Your times ({{times}}) are being booked.",
+      "LINE_PENDING": "{{hours}}h {{course}} for {{student}} with {{tutor}}: hours added. Your times are being booked.",
       "NEXT_STEPS_TIMES": "Every week is booked at your times until the hours run out. If the first lesson is less than 2 days away, the tutor confirms it first; if they can't, it moves to the same time the next week. The chat with the tutor opens in Messages."
     },
     "STATUS": {

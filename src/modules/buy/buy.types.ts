@@ -329,20 +329,3 @@ export const draftFrom = (
   if (draft.basket.length > 0 && !course && !child) draft.step = 'basket';
   return { draft, preferredTutorId: tutor > 0 ? tutor : undefined };
 };
-
-/**
- * The weekly times picked for a bought line, from the basket that was sent
- * to pay (the payment does not repeat them): the same child and course,
- * with a chosen tutor.
- */
-export const timesSentFor = (
-  line: { student_id: number; course_name: string },
-  basket: BasketLine[],
-): TutorOpening[] | undefined =>
-  basket.find(
-    (item) =>
-      item.studentId === line.student_id &&
-      item.courseName === line.course_name &&
-      item.choice.kind === 'tutor' &&
-      !!item.times?.length,
-  )?.times;
