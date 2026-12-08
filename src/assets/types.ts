@@ -139,7 +139,7 @@ export type Package = {
     ends_on: string;
     resumes_on: string;
     reason?: string | null;
-    /** kept: the usual times stay the student's; released: over 30 days */
+    /** kept: the usual times stay the student's; released: over 14 days */
     hold_mode?: 'kept' | 'released' | 'legacy';
   } | null;
   /** An open proposal to change the weekly times */

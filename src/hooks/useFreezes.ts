@@ -7,7 +7,7 @@ import type { ChangeHeaders } from './useSessionChanges';
 /**
  * Pausing a package: the family pauses lessons for one week to two months;
  * the lessons inside the window are cancelled with their hours back. Up to
- * 30 days the usual weekly times stay the student's and are booked again on
+ * 14 days the usual weekly times stay the student's and are booked again on
  * return; longer, they are released and every lesson from the first day on
  * is cancelled, which the family must confirm (release_times)
  * (PackageFreeze, Freezes::*). Hooks stay silent; components surface errors.
@@ -23,7 +23,7 @@ export type FreezeReason = (typeof FREEZE_REASONS)[number];
 
 export type FreezeStatus = 'scheduled' | 'active' | 'ended' | 'cancelled';
 
-/** kept: the usual times stay the student's; released: over 30 days */
+/** kept: the usual times stay the student's; released: over 14 days */
 export type FreezeHoldMode = 'kept' | 'released' | 'legacy';
 
 /** One weekly time, as SlotHold.pattern stores it (UTC) */
@@ -107,7 +107,7 @@ export function useCreateFreeze() {
       ends_on: string;
       reason: FreezeReason;
       note?: string;
-      /** The family confirmed a pause over 30 days releases the times */
+      /** The family confirmed a pause over 14 days releases the times */
       release_times?: boolean;
       headers?: ChangeHeaders;
     }) => {

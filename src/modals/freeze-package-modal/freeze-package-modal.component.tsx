@@ -34,7 +34,7 @@ const NOTE_LENGTH = 500;
 /**
  * Pause a package: pick the first and last day (one week to two months,
  * from the day after tomorrow), a reason and a note. The lessons in between
- * are cancelled with their hours back. Up to 30 days the usual times are
+ * are cancelled with their hours back. Up to 14 days the usual times are
  * kept and booked again from the day after the last day; longer, they are
  * released and the family ticks that they understand before saving.
  */
@@ -78,7 +78,7 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
   const maxDays = limits.data?.max_days ?? 28;
   const lengthOk = days >= minDays && days <= maxDays;
   // Longer than this releases the usual times (PackageFreeze::HOLD_MAX_DAYS)
-  const holdMaxDays = limits.data?.hold_max_days ?? 30;
+  const holdMaxDays = limits.data?.hold_max_days ?? 14;
   const releases = lengthOk && days > holdMaxDays;
   const confirmed = !releases || releaseOk;
 
