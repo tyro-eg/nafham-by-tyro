@@ -39,6 +39,7 @@ import { ReactComponent as EmptyImg } from '../../assets/images/empty.svg';
 import '../sessions/dashboard-shell.styles.scss';
 import './index.styles.scss';
 import { hoursLeft } from '../../lib/package-hours';
+import { formatInstant } from '../../lib/format-instant';
 
 const UPCOMING = ['scheduled', 'open'];
 
@@ -171,13 +172,7 @@ const TutorCard: FC<TutorCardProps> = ({ tutor, packages, next, isParent }) => {
                 <EventNoteRounded aria-hidden="true" />
                 <span dir="auto">
                   {formatRelative(next.start_time, i18n.language)} ·{' '}
-                  {new Date(next.start_time).toLocaleString(locale, {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'short',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
+                  {formatInstant(next.start_time, locale)}
                   {isParent && next.student?.first_name
                     ? ` · ${next.student.first_name}`
                     : ''}

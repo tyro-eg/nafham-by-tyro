@@ -3,6 +3,7 @@ import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 
 import { isOverdue, type Assignment } from '../../hooks/useAssignments';
+import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
 
@@ -14,13 +15,7 @@ export { fullName } from '../../lib/people';
 
 /** Absolute date + time, e.g. "Mon, 3 Nov, 6:00 PM", Latin digits in Arabic */
 export const formatDateTime = (iso: string, language: string) =>
-  new Date(iso).toLocaleString(`${language}-u-nu-latn`, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  formatInstant(iso, `${language}-u-nu-latn`);
 
 /**
  * Relative distance to now, e.g. "in 3 days" / "2 hours ago". Rounded down

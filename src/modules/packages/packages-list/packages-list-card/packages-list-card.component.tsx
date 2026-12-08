@@ -17,6 +17,7 @@ import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedu
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
+import { formatInstant } from '../../../../lib/format-instant';
 import { useCancelFreeze, useEndFreeze } from '../../../../hooks/useFreezes';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
@@ -537,15 +538,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                   {t('SESSION_CHANGES.FREEZE.END_EARLY_LENT', {
                     count: lentTimes.length,
                     times: lentTimes
-                      .map((time) =>
-                        new Date(time).toLocaleString(locale, {
-                          weekday: 'short',
-                          day: 'numeric',
-                          month: 'short',
-                          hour: 'numeric',
-                          minute: '2-digit',
-                        }),
-                      )
+                      .map((time) => formatInstant(time, locale))
                       .join(' · '),
                   })}
                 </span>
@@ -593,16 +586,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                         locale,
                         minutes,
                       ),
-                      deadline: new Date(change.expires_at).toLocaleString(
-                        locale,
-                        {
-                          weekday: 'short',
-                          day: 'numeric',
-                          month: 'short',
-                          hour: 'numeric',
-                          minute: '2-digit',
-                        },
-                      ),
+                      deadline: formatInstant(change.expires_at, locale),
                     },
                   )
                 : t('SESSION_CHANGES.WEEKLY.STRIP', {
