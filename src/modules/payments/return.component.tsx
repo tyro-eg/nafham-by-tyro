@@ -23,8 +23,12 @@ import { appPaymentCompleteUrl } from '../../lib/from-app';
 import { trackPurchase } from '../../lib/analytics';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { settleCheckout } from '../buy/buy.types';
-import { sortUsualTimes, usualTimeLabel } from '../../lib/usual-times';
-import { allTimesBooked, lineTimesWording } from './return-lines';
+import { usualTimesList } from '../../lib/usual-times';
+import {
+  allTimesBooked,
+  lineTimesWording,
+  type LineTimesWording,
+} from './return-lines';
 import { rememberReturnTo } from '../../lib/return-to';
 import './payments.styles.scss';
 
@@ -42,6 +46,26 @@ const TONES: Record<PaymentStatus, Tone> = {
   refunded: 'info',
   partially_refunded: 'info',
   disputed: 'info',
+};
+
+/** A line's sentence for what became of its weekly times, naming the
+ * times when the backend sent them */
+const TIMES_LINES: Record<
+  NonNullable<LineTimesWording>,
+  { times: string; plain: string }
+> = {
+  booked: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_SENT',
+    plain: 'PAYMENTS.RETURN.LINE_SENT',
+  },
+  support: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_SUPPORT',
+    plain: 'PAYMENTS.RETURN.LINE_SUPPORT',
+  },
+  pending: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_PENDING',
+    plain: 'PAYMENTS.RETURN.LINE_PENDING',
+  },
 };
 
 /** A line bought as a new course (with a tutor or to be matched), not a top-up */
@@ -242,10 +266,6 @@ const PaymentReturn: FC = () => {
 
   // The weekly times as the backend reports them, booked or not
   const timesBooked = allTimesBooked(data.lines);
-  const timesLabel = (line: PaymentLine) =>
-    sortUsualTimes(line.picked_times ?? [])
-      .map((entry) => usualTimeLabel(entry, locale))
-      .join(' · ');
 
   const lineText = (line: PaymentLine) => {
     const values = {
@@ -255,21 +275,12 @@ const PaymentReturn: FC = () => {
       tutor: line.tutor_name ?? '',
     };
     const wording = lineTimesWording(line);
-    const times = timesLabel(line);
-    if (wording === 'booked') {
+    if (wording) {
+      const keys = TIMES_LINES[wording];
+      const times = usualTimesList(line.picked_times ?? [], locale);
       return times
-        ? t('PAYMENTS.RETURN.LINE_TIMES_SENT', { ...values, times })
-        : t('PAYMENTS.RETURN.LINE_SENT', values);
-    }
-    if (wording === 'support') {
-      return times
-        ? t('PAYMENTS.RETURN.LINE_TIMES_SUPPORT', { ...values, times })
-        : t('PAYMENTS.RETURN.LINE_SUPPORT', values);
-    }
-    if (wording === 'pending') {
-      return times
-        ? t('PAYMENTS.RETURN.LINE_TIMES_PENDING', { ...values, times })
-        : t('PAYMENTS.RETURN.LINE_PENDING', values);
+        ? t(keys.times, { ...values, times })
+        : t(keys.plain, values);
     }
     switch (line.kind) {
       case 'top_up':

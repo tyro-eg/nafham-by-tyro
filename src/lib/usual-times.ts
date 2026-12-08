@@ -72,6 +72,16 @@ export const usualTimeLabel = (
   return `${day} ${time}`;
 };
 
+/** "Sun 6:00 PM · Tue 6:00 PM": every weekly time in week order */
+export const usualTimesList = (
+  pattern: WeeklyEntry[],
+  locale: string,
+  timeZone?: string,
+) =>
+  sortUsualTimes(pattern, timeZone)
+    .map((entry) => usualTimeLabel(entry, locale, timeZone))
+    .join(' · ');
+
 /**
  * "Sun 6:00 PM · Tue 6:00 PM (60 min)": every weekly time in week order,
  * with the lesson length when they all share one. Empty for no times.
@@ -83,9 +93,7 @@ export const usualTimesLabel = (
   timeZone?: string,
 ) => {
   if (!pattern?.length) return '';
-  const times = sortUsualTimes(pattern, timeZone)
-    .map((entry) => usualTimeLabel(entry, locale, timeZone))
-    .join(' · ');
+  const times = usualTimesList(pattern, locale, timeZone);
   const lengths = Array.from(new Set(pattern.map((e) => e.duration_minutes)));
   return lengths.length === 1
     ? `${times} (${minutesLabel(lengths[0])})`
