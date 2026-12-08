@@ -243,17 +243,20 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
         inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
       />
 
-      <TextField
-        className="trial__guardian"
-        type="tel"
-        fullWidth
-        label={t('TRIAL.CONFIRM.GUARDIAN_PHONE')}
-        helperText={t('TRIAL.CONFIRM.GUARDIAN_HINT')}
-        placeholder="+20 10 1234 5678"
-        value={guardianPhone}
-        onChange={(event) => onGuardianPhone(event.target.value)}
-        inputProps={{ maxLength: 20, dir: 'ltr' }}
-      />
+      {/* A parent booking for their child is the parent: no parent's phone */}
+      {childId === undefined && (
+        <TextField
+          className="trial__guardian"
+          type="tel"
+          fullWidth
+          label={t('TRIAL.CONFIRM.GUARDIAN_PHONE')}
+          helperText={t('TRIAL.CONFIRM.GUARDIAN_HINT')}
+          placeholder="+20 10 1234 5678"
+          value={guardianPhone}
+          onChange={(event) => onGuardianPhone(event.target.value)}
+          inputProps={{ maxLength: 20, dir: 'ltr' }}
+        />
+      )}
 
       {errors.length > 0 && (
         <Alert severity="error">

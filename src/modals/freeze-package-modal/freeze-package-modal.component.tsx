@@ -176,7 +176,14 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
               (lengthOk
                 ? t('SESSION_CHANGES.FREEZE.LENGTH', {
                     count: days,
-                    resume: addDays(endsOn, 1),
+                    // yyyy-mm-dd as the reader's calendar writes it
+                    resume: new Date(
+                      `${addDays(endsOn, 1)}T00:00:00`,
+                    ).toLocaleDateString(locale, {
+                      weekday: 'short',
+                      day: 'numeric',
+                      month: 'short',
+                    }),
                   })
                 : t('SESSION_CHANGES.FREEZE.LENGTH_WRONG', {
                     min: minDays,
