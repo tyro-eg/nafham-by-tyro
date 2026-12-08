@@ -158,3 +158,31 @@ describe('held slots', () => {
     expect(weekSummary(map, week)).toEqual({ open: 1, booked: 1, held: 1 });
   });
 });
+
+describe('a paused student’s time', () => {
+  const paused = (): SavedSlot => ({
+    ...held(),
+    pausedUntil: '2026-12-16',
+    releasable: true,
+  });
+  const key = '2026-10-19T08:00:00.000Z';
+
+  it('shows inside the pause as paused, which the instructor may free', () => {
+    expect(cellState(paused(), undefined, false)).toBe('paused');
+    expect(paintModeFor('paused')).toBe('remove');
+  });
+
+  it('can be marked for removal and put back', () => {
+    const removing = togglePending(new Map(), key, paused(), false);
+    expect(removing.get(key)).toBe('remove');
+    expect(cellState(paused(), removing.get(key), false)).toBe('removing');
+    const back = togglePending(removing, key, paused(), false);
+    expect(back.has(key)).toBe(false);
+  });
+
+  it('stays locked after the return (not releasable)', () => {
+    const after = { ...paused(), releasable: false };
+    expect(cellState(after, undefined, false)).toBe('held');
+    expect(togglePending(new Map(), key, after, false).size).toBe(0);
+  });
+});

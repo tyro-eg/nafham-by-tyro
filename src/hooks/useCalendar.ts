@@ -98,6 +98,17 @@ export interface RawAvailability {
   held_until?: string | null;
   /** The student's first name; only on the tutor's own calendar */
   held_for?: string | null;
+  /** Held for a student on a pause of up to 14 days: the pause's last day */
+  paused_until?: string | null;
+  /** Inside that pause: the tutor may take this time back */
+  releasable?: boolean;
+}
+
+/** A time the backend kept when asked to remove it, and why */
+export interface KeptSlot {
+  id: number;
+  start_time: string;
+  reason: string;
 }
 
 /**
@@ -150,11 +161,19 @@ export function useSaveAvailability() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ add, removeIds }: SaveAvailabilityPayload) => {
+    mutationFn: async ({
+      add,
+      removeIds,
+    }: SaveAvailabilityPayload): Promise<{ kept: KeptSlot[] }> => {
       if (add.length) await post(`/availabilities`, { availabilities: add });
       if (removeIds.length) {
-        await remove(`/availabilities`, { data: { ids: removeIds } });
+        const response = await remove(`/availabilities`, {
+          data: { ids: removeIds },
+        });
+        // Times kept (a lesson, a paused student's time after their return)
+        return { kept: (response?.data?.data?.kept ?? []) as KeptSlot[] };
       }
+      return { kept: [] };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
