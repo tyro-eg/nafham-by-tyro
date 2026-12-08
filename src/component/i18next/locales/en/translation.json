@@ -2919,6 +2919,10 @@
       "STRIP_KEPT": "Your usual times are kept.",
       "STRIP_RELEASED": "The usual times were released; pick new times with Nafham Support to come back.",
       "END_EARLY": "Come back early",
+      "END_EARLY_LENT_one": "While you were away, {{times}} was given to another student and stays theirs. Your sessions restart from the next free week, and Nafham Support will sort out that week with you.",
+      "END_EARLY_LENT_other": "While you were away, these times were given to another student and stay theirs: {{times}}. Your sessions restart from the next free week, and Nafham Support will sort out those weeks with you.",
+      "END_EARLY_CONFIRM": "Come back anyway",
+      "END_EARLY_KEEP": "Keep the pause",
       "CALL_OFF": "Call it off"
     },
     "WEEKLY": {

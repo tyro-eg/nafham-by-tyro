@@ -147,6 +147,8 @@ export type Package = {
     reason?: string | null;
     /** kept: the usual times stay the student's; released: over 14 days */
     hold_mode?: 'kept' | 'released' | 'legacy';
+    /** Times inside the pause given to another student meanwhile */
+    lent_times?: string[];
   } | null;
   /** The viewer (student or parent) may set the first weekly times */
   can_set_weekly_times?: boolean;
