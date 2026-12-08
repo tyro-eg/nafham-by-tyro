@@ -1,7 +1,25 @@
 import type { Package } from '../../assets/types';
+import type { WeeklyEntry } from '../../hooks/useFreezes';
 import type { SummaryStudent } from '../../hooks/useSessions';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { hoursLeft } from '../../lib/package-hours';
+
+/** A running private package's weekly times, as the tutor sees them */
+export interface StudentWeekly {
+  packageId: number;
+  course: string;
+  /** The usual weekly times, UTC entries (none yet: []) */
+  times: WeeklyEntry[];
+  /** First weekly times the family sent, waiting for the tutor's answer */
+  waiting: boolean;
+}
+
+/** What the tutor earns per hour with this student on one course */
+export interface StudentRate {
+  course: string;
+  rate: number;
+  currency: string;
+}
 
 export interface StudentSummary {
   id: number;
@@ -20,7 +38,30 @@ export interface StudentSummary {
   lastSessionAt?: string;
   lastCourse?: string;
   active: boolean;
+  /** Each running private package with its weekly times */
+  weekly: StudentWeekly[];
+  /**
+   * The tutor's hourly rate with this student, per course: the newest
+   * package's (only on the tutor's own package list)
+   */
+  rates: StudentRate[];
 }
+
+/**
+ * A private package with hours left: its weekly times, or none yet and
+ * whether the family's first times wait for the tutor. Other packages: null.
+ */
+export const studentWeekly = (pkg: Package): StudentWeekly | null => {
+  if (pkg.package_type !== 'private_session' || hoursLeft(pkg) <= 0) {
+    return null;
+  }
+  return {
+    packageId: pkg.id,
+    course: subjectName(pkg.grade_subject?.full_course_name) || '',
+    times: pkg.usual_times ?? [],
+    waiting: pkg.pending_schedule_change?.kind === 'first_times',
+  };
+};
 
 /**
  * Builds the tutor's student list from their packages and the server's
@@ -55,6 +96,8 @@ export const buildStudents = (
         completedSessions: 0,
         hoursTaught: 0,
         active: false,
+        weekly: [],
+        rates: [],
       };
       byId.set(id, student);
     }
@@ -66,6 +109,26 @@ export const buildStudents = (
   const addCourse = (student: StudentSummary, fullCourseName?: string) => {
     const name = subjectName(fullCourseName);
     if (name && !student.courses.includes(name)) student.courses.push(name);
+  };
+
+  // The newest package per student and course sets the rate shown
+  const rateSince = new Map<string, number>();
+  const addRate = (student: StudentSummary, pkg: Package) => {
+    const rate = Number(pkg.tutor_rate);
+    if (pkg.tutor_rate == null || !Number.isFinite(rate) || rate <= 0) return;
+    const course = subjectName(pkg.grade_subject?.full_course_name) || '';
+    const key = `${student.id}|${course}`;
+    const since = new Date(pkg.created_at).getTime() || 0;
+    if ((rateSince.get(key) ?? -Infinity) > since) return;
+    rateSince.set(key, since);
+    const entry = {
+      course,
+      rate,
+      currency: pkg.tutor_rate_currency || 'EGP',
+    };
+    const at = student.rates.findIndex((r) => r.course === course);
+    if (at >= 0) student.rates[at] = entry;
+    else student.rates.push(entry);
   };
 
   packages.forEach((pkg) => {
@@ -80,6 +143,9 @@ export const buildStudents = (
     s.hoursRemaining += hoursLeft(pkg);
     s.hoursPurchased += Number(pkg.original_hours) || 0;
     addCourse(s, pkg.grade_subject?.full_course_name);
+    const weekly = studentWeekly(pkg);
+    if (weekly) s.weekly.push(weekly);
+    addRate(s, pkg);
   });
 
   summaryStudents.forEach((row) => {

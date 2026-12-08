@@ -86,6 +86,21 @@
     color: $text-body;
   }
 
+  &__release {
+    margin-top: $space-3;
+    text-align: start;
+
+    &-text {
+      margin: 0 0 $space-1;
+      font-size: $font-sm;
+    }
+
+    .MuiFormControlLabel-label {
+      font-size: $font-sm;
+      font-weight: 600;
+    }
+  }
+
   &__label {
     margin: $space-4 0 $space-2;
     font-size: $font-sm;

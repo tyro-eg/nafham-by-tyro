@@ -16,7 +16,6 @@ import RenewDialog from '../../payments/renew-dialog.component';
 import RenewAllSheet from '../../payments/renew-all-sheet.component';
 import RenewAllBanner from '../../payments/renew-all-banner.component';
 import OpenPaymentBanner from '../../payments/open-payment-banner.component';
-import RequestSessionsModal from '../../../modals/request-sessions-modal/request-sessions-modal.component';
 
 import './packages-list.styles.scss';
 import { hoursLeft } from '../../../lib/package-hours';
@@ -51,7 +50,6 @@ const PackagesList: FC = () => {
   const [renewingAll, setRenewingAll] = useState(
     () => searchParams.get('renew') === 'all' && renewal === 'renew',
   );
-  const [requesting, setRequesting] = useState(false);
   const dropParam = () => {
     if (searchParams.has('renew')) {
       searchParams.delete('renew');
@@ -70,15 +68,7 @@ const PackagesList: FC = () => {
     <>
       <OpenPaymentBanner />
       <RenewAllBanner onOpen={() => setRenewingAll(true)} />
-      {renewingAll && (
-        <RenewAllSheet
-          onClose={closeRenewAll}
-          onRequestInstead={() => {
-            closeRenewAll();
-            setRequesting(true);
-          }}
-        />
-      )}
+      {renewingAll && <RenewAllSheet onClose={closeRenewAll} />}
     </>
   );
   const cardProps = {
@@ -229,16 +219,6 @@ const PackagesList: FC = () => {
             hoursLeft={renewingHours}
             packageType={renewingType}
             onClose={closeRenew}
-            onRequestInstead={() => {
-              closeRenew();
-              setRequesting(true);
-            }}
-          />
-        )}
-        {requesting && (
-          <RequestSessionsModal
-            handleClose={() => setRequesting(false)}
-            defaultKind="more_hours"
           />
         )}
       </div>
@@ -265,16 +245,6 @@ const PackagesList: FC = () => {
           hoursLeft={renewingHours}
           packageType={renewingType}
           onClose={closeRenew}
-          onRequestInstead={() => {
-            closeRenew();
-            setRequesting(true);
-          }}
-        />
-      )}
-      {requesting && (
-        <RequestSessionsModal
-          handleClose={() => setRequesting(false)}
-          defaultKind="more_hours"
         />
       )}
     </>

@@ -274,3 +274,18 @@
     justify-self: end;
   }
 }
+
+// The chosen tutor's weekly times, one row of chips per day
+.buy-times {
+  display: grid;
+  gap: $space-3;
+
+  &__count {
+    margin: 0;
+  }
+
+  .trial-choice__item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

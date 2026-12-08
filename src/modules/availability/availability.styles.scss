@@ -347,6 +347,20 @@ html[dir='rtl'] .av-flip svg {
     }
   }
 
+  // A paused student's time inside the pause: the instructor may take it back
+  &--paused {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba($av-held, 0.1);
+    outline: 1px dashed rgba($av-held, 0.6);
+    outline-offset: -2px;
+
+    .av-cell__lock {
+      color: darken($av-held, 8%);
+    }
+  }
+
   // Kept for a student who is renewing: locked like a booking, amber
   &--held {
     display: flex;
@@ -396,6 +410,11 @@ html[dir='rtl'] .av-flip svg {
 
 .av-legend__swatch.av-cell--held {
   background-color: rgba($av-held, 0.22);
+}
+
+.av-legend__swatch.av-cell--paused {
+  background-color: rgba($av-held, 0.1);
+  outline: 1px dashed rgba($av-held, 0.6);
 }
 
 // ---------- Day menu ----------

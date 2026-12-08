@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Button,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   IconButton,
   TextField,
 } from '@mui/material';
@@ -30,10 +32,11 @@ interface FreezePackageModalProps {
 const NOTE_LENGTH = 500;
 
 /**
- * Pause a package: pick the first and last day (one to four weeks, from
- * the day after tomorrow), a reason and a note. The lessons in between are
- * cancelled with their hours back, the usual times are kept and booked
- * again from the day after the last day.
+ * Pause a package: pick the first and last day (one week to two months,
+ * from the day after tomorrow), a reason and a note. The lessons in between
+ * are cancelled with their hours back. Up to 14 days the usual times are
+ * kept and booked again from the day after the last day; longer, they are
+ * released and the family ticks that they understand before saving.
  */
 const FreezePackageModal: FC<FreezePackageModalProps> = ({
   packageData,
@@ -46,6 +49,7 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
   const [endsOn, setEndsOn] = useState('');
   const [reason, setReason] = useState<FreezeReason | null>(null);
   const [note, setNote] = useState('');
+  const [releaseOk, setReleaseOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const limits = useFreezeOptions(packageData.id, {});
@@ -73,9 +77,16 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
   const minDays = limits.data?.min_days ?? 7;
   const maxDays = limits.data?.max_days ?? 28;
   const lengthOk = days >= minDays && days <= maxDays;
+  // Longer than this releases the usual times (PackageFreeze::HOLD_MAX_DAYS)
+  const holdMaxDays = limits.data?.hold_max_days ?? 14;
+  const releases = lengthOk && days > holdMaxDays;
+  const confirmed = !releases || releaseOk;
+
+  // A new length asks again
+  useEffect(() => setReleaseOk(false), [startsOn, endsOn]);
 
   const submit = async () => {
-    if (!reason || !lengthOk) return;
+    if (!reason || !lengthOk || !confirmed) return;
     setError(null);
     try {
       await create.mutateAsync({
@@ -84,6 +95,7 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
         ends_on: endsOn,
         reason,
         note,
+        release_times: releases,
       });
       handleClose();
     } catch (err) {
@@ -110,6 +122,7 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
               tutor: packageData.tutor.first_name,
               min: minDays,
               max: maxDays,
+              hold: holdMaxDays,
             })}
           </p>
         </div>
@@ -189,7 +202,37 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
                     ))}
                   </ul>
                 )}
-                {preview.data.weekly_pattern.length > 0 ? (
+                {releases ? (
+                  <Alert severity="warning" className="freeze-modal__release">
+                    <p className="freeze-modal__release-text">
+                      {preview.data.weekly_pattern.length > 0
+                        ? t('SESSION_CHANGES.FREEZE.RELEASE_WARNING', {
+                            hold: holdMaxDays,
+                            times: weeklyPatternLabel(
+                              preview.data.weekly_pattern,
+                              locale,
+                              minutes,
+                            ),
+                          })
+                        : t('SESSION_CHANGES.FREEZE.RELEASE_WARNING_NO_TIMES', {
+                            hold: holdMaxDays,
+                          })}
+                    </p>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          id="freeze-release-ok"
+                          size="small"
+                          checked={releaseOk}
+                          onChange={(event) =>
+                            setReleaseOk(event.target.checked)
+                          }
+                        />
+                      }
+                      label={t('SESSION_CHANGES.FREEZE.RELEASE_CONFIRM')}
+                    />
+                  </Alert>
+                ) : preview.data.weekly_pattern.length > 0 ? (
                   <p className="freeze-modal__kept">
                     {t('SESSION_CHANGES.FREEZE.KEPT', {
                       times: weeklyPatternLabel(
@@ -258,7 +301,13 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
         <Button
           variant="contained"
           onClick={submit}
-          disabled={!reason || !lengthOk || create.isPending || !limits.data}
+          disabled={
+            !reason ||
+            !lengthOk ||
+            !confirmed ||
+            create.isPending ||
+            !limits.data
+          }
         >
           {t('SESSION_CHANGES.FREEZE.SUBMIT')}
         </Button>

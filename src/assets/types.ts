@@ -130,6 +130,12 @@ export type Package = {
   hours?: PackageHours;
   /** The purchase, top-ups and hours moved in, oldest first */
   purchases?: PackagePurchase[];
+  /** The usual weekly times (UTC entries), saved on the package or worked out from its lessons */
+  usual_times?: {
+    wday: number;
+    minute_of_day: number;
+    duration_minutes: number;
+  }[];
   /** A pause running or about to start */
   freeze?: {
     id: number;
@@ -139,11 +145,17 @@ export type Package = {
     ends_on: string;
     resumes_on: string;
     reason?: string | null;
+    /** kept: the usual times stay the student's; released: over 14 days */
+    hold_mode?: 'kept' | 'released' | 'legacy';
   } | null;
+  /** The viewer (student or parent) may set the first weekly times */
+  can_set_weekly_times?: boolean;
   /** An open proposal to change the weekly times */
   pending_schedule_change?: {
     id: number;
     slug: string;
+    /** A new student's first weekly times, picked when buying */
+    kind?: 'change' | 'first_times';
     proposer_role: 'student' | 'tutor';
     pattern: {
       wday: number;
@@ -151,7 +163,24 @@ export type Package = {
       duration_minutes: number;
     }[];
     effective_from: string;
+    /** First times: until when the tutor can confirm the short-notice lessons */
     expires_at: string;
+    /** First times: lessons within 48 hours the tutor still has to confirm */
+    short_notice_starts?: string[];
+  } | null;
+  /**
+   * The 14-day renewal hold: every hour used and the last lesson done, so
+   * the usual weekly times are kept until expires_at for the family to renew
+   */
+  renewal_hold?: {
+    starts_at: string;
+    expires_at: string;
+    pattern: {
+      wday: number;
+      minute_of_day: number;
+      duration_minutes: number;
+    }[];
+    renewed_at?: string | null;
   } | null;
 };
 
