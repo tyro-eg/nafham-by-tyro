@@ -16,6 +16,7 @@ import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-p
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
+import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { useCancelFreeze, useEndFreeze } from '../../../../hooks/useFreezes';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
@@ -363,6 +364,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
           <span>
             <strong>
               {t('PAYMENTS.RENEW.HOLD_TITLE', {
+                count: renewalHoldDays(renewalHold),
                 date: format(parseISO(renewalHold.expires_at), 'PPp', {
                   locale,
                 }),
