@@ -2,6 +2,7 @@ import { FC, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, CircularProgress } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircleRounded,
   ErrorOutlineRounded,
@@ -90,13 +91,17 @@ const PaymentReturn: FC = () => {
   const signedIn = !!currentUser;
   const payment = usePayment(slug, signedIn);
   const tracked = useRef(false);
+  const queryClient = useQueryClient();
   const locale = `${i18n.language}-u-nu-latn`;
 
-  // One purchase event per fulfilled payment seen here
+  // One purchase event per fulfilled payment seen here. Paying changes the
+  // packages, lessons and family totals, so everything cached from before
+  // the payment is refetched; otherwise "See my packages" shows no package
   useEffect(() => {
     const data = payment.data;
     if (!data || data.status !== 'fulfilled' || tracked.current) return;
     tracked.current = true;
+    queryClient.invalidateQueries();
     trackPurchase(
       data.slug,
       data.amount,
@@ -109,7 +114,7 @@ const PaymentReturn: FC = () => {
         item_category: line.kind,
       })),
     );
-  }, [payment.data]);
+  }, [payment.data, queryClient]);
 
   // The basket this payment came from: emptied once the money was taken,
   // kept for another try when the payment failed or was cancelled
