@@ -15,14 +15,11 @@ import { changeErrorMessage } from '../../hooks/useSessionChanges';
 import { localTimeZone } from '../../lib/weekly-schedule';
 import { WEEKLY_COUNTS } from '../../lib/usual-times';
 import {
-  canPick,
-  groupOpeningsByDay,
-  isPicked,
   pickedTimesLabel,
   toPattern,
-  togglePick,
   type TutorOpening,
 } from '../../modules/buy/pick-times';
+import WeeklyTimesPicker from '../../component/weekly-times-picker/weekly-times-picker.component';
 import type { Package } from '../../assets/types';
 
 import '../schedule-change-modal/schedule-change-modal.styles.scss';
@@ -52,15 +49,6 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
   const [sent, setSent] = useState(false);
   const tutorName = packageData.tutor?.first_name ?? '';
   const list = useMemo(() => openings.data ?? [], [openings.data]);
-  const days = useMemo(() => groupOpeningsByDay(list), [list]);
-
-  const dayName = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, { weekday: 'long' });
-  const timeOf = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
 
   const changeCount = (value: number) => {
     setError(null);
@@ -183,41 +171,18 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
         </Alert>
       )}
 
-      {days.length > 0 && (
-        <div className="weekly-modal__days">
-          {days.map((day) => (
-            <div key={day.weekday} className="weekly-modal__day">
-              <span className="weekly-modal__day-name">
-                {dayName(day.openings[0].next_start)}
-              </span>
-              <div className="weekly-modal__day-times">
-                {day.openings.map((opening) => {
-                  const selected = isPicked(picked, opening);
-                  const blocked = !canPick(picked, opening, count);
-                  return (
-                    <button
-                      key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
-                      type="button"
-                      className={`weekly-modal__time${selected ? ' is-selected' : ''}`}
-                      aria-pressed={selected}
-                      disabled={blocked}
-                      title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
-                      onClick={() => {
-                        setError(null);
-                        setPicked(togglePick(picked, opening, count));
-                      }}
-                    >
-                      {timeOf(opening.next_start)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <WeeklyTimesPicker
+        look="modal"
+        openings={list}
+        picked={picked}
+        required={count}
+        onChange={(next) => {
+          setError(null);
+          setPicked(next);
+        }}
+      />
 
-      {days.length > 0 && (
+      {list.length > 0 && (
         <p className="weekly-modal__hours">
           {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}{' '}
           {t('SESSION_CHANGES.SET_TIMES.AFTER', { name: tutorName })}

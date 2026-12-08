@@ -9,13 +9,8 @@ import {
 
 import type { PurchaseTutor } from '../../../hooks/usePurchases';
 import { localTimeZone } from '../../../lib/weekly-schedule';
-import {
-  canPick,
-  groupOpeningsByDay,
-  isPicked,
-  togglePick,
-  type TutorOpening,
-} from '../pick-times';
+import type { TutorOpening } from '../pick-times';
+import WeeklyTimesPicker from '../../../component/weekly-times-picker/weekly-times-picker.component';
 
 interface TimesStepProps {
   /** Who teaches: only a chosen tutor's times are picked here */
@@ -49,10 +44,8 @@ const TimesStep: FC<TimesStepProps> = ({
   onBack,
   onNext,
 }) => {
-  const { t, i18n } = useTranslation();
-  const locale = `${i18n.language}-u-nu-latn`;
+  const { t } = useTranslation();
   const openings = useMemo(() => tutor?.openings ?? [], [tutor]);
-  const days = useMemo(() => groupOpeningsByDay(openings), [openings]);
 
   const back = (
     <Button
@@ -115,13 +108,6 @@ const TimesStep: FC<TimesStepProps> = ({
   const nothingToPick = openings.length === 0;
   const tooFew = !nothingToPick && openings.length < required;
   const done = nothingToPick || picked.length === required;
-  const dayName = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, { weekday: 'long' });
-  const timeOf = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
 
   return (
     <div className="trial__step">
@@ -160,43 +146,18 @@ const TimesStep: FC<TimesStepProps> = ({
         </Alert>
       )}
 
-      {days.length > 0 && (
+      {!nothingToPick && (
         <>
           <p className="trial-choice__label buy-times__count">
             {t('BUY.TIMES.PICKED', { count: picked.length, max: required })}
           </p>
-          <div className="buy-times">
-            {days.map((day) => (
-              <div key={day.weekday} className="trial-choice buy-times__day">
-                <p className="trial-choice__label">
-                  {dayName(day.openings[0].next_start)}
-                </p>
-                <div className="trial__times">
-                  {day.openings.map((opening) => {
-                    const selected = isPicked(picked, opening);
-                    const blocked = !canPick(picked, opening, required);
-                    return (
-                      <button
-                        key={`${opening.wday}-${opening.minute_of_day}`}
-                        type="button"
-                        className={`trial-choice__item ${selected ? 'is-selected' : ''}`}
-                        aria-pressed={selected}
-                        disabled={blocked}
-                        title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
-                        onClick={() =>
-                          onChange(togglePick(picked, opening, required))
-                        }
-                      >
-                        <span className="trial-choice__name">
-                          {timeOf(opening.next_start)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+          <WeeklyTimesPicker
+            look="wizard"
+            openings={openings}
+            picked={picked}
+            required={required}
+            onChange={onChange}
+          />
           <p className="trial__hint">
             {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}{' '}
             {t('BUY.TIMES.AFTER_PAY', { name: tutor.first_name })}
