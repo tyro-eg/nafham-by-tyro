@@ -33,9 +33,7 @@ describe('lineTimesWording: what the backend says became of the times', () => {
   });
 
   it('says the times are being booked while pending', () => {
-    expect(lineTimesWording(line({ times_status: 'pending' }))).toBe(
-      'pending',
-    );
+    expect(lineTimesWording(line({ times_status: 'pending' }))).toBe('pending');
   });
 
   it('says nothing about times when none were picked', () => {

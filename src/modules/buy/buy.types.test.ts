@@ -384,7 +384,7 @@ describe('settleCheckout', () => {
   });
 });
 
-describe('picking a basket line\'s times again', () => {
+describe("picking a basket line's times again", () => {
   const sun = {
     wday: 0,
     minute_of_day: 16 * 60,
@@ -449,7 +449,9 @@ describe('picking a basket line\'s times again', () => {
     ).toBe(true);
     expect(pickedTimesRefused(refusal({ code: 'times_not_open' }))).toBe(true);
     expect(
-      pickedTimesRefused(refusal({ errors: ['Choose one of the package sizes'] })),
+      pickedTimesRefused(
+        refusal({ errors: ['Choose one of the package sizes'] }),
+      ),
     ).toBe(false);
     expect(pickedTimesRefused(new Error('network'))).toBe(false);
   });

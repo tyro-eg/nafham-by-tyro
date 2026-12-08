@@ -100,7 +100,9 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
                   aria-pressed={selected}
                   disabled={blocked}
                   title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
-                  onClick={() => onChange(togglePick(picked, opening, required))}
+                  onClick={() =>
+                    onChange(togglePick(picked, opening, required))
+                  }
                 >
                   {css.timeLabel ? (
                     <span className={css.timeLabel}>{time}</span>

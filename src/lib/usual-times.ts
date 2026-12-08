@@ -22,7 +22,9 @@ export const weekBaseOf = (now: Date = new Date()) => {
 
 /** The instant of a UTC weekly entry in the week of `now` */
 export const weeklyEntryDate = (entry: WeeklyEntry, now: Date = new Date()) =>
-  new Date(weekBaseOf(now) + entry.wday * DAY_MS + entry.minute_of_day * 60_000);
+  new Date(
+    weekBaseOf(now) + entry.wday * DAY_MS + entry.minute_of_day * 60_000,
+  );
 
 /** Weekday (0 = Sunday) and minutes past midnight of an instant, in a zone */
 export const localParts = (instant: Date | string, timeZone?: string) => {
@@ -52,9 +54,7 @@ export const sortUsualTimes = <T extends WeeklyEntry>(
   pattern: T[],
   timeZone?: string,
 ): T[] =>
-  [...pattern].sort(
-    (a, b) => localSlot(a, timeZone) - localSlot(b, timeZone),
-  );
+  [...pattern].sort((a, b) => localSlot(a, timeZone) - localSlot(b, timeZone));
 
 /** "Sun 6:00 PM", in the viewer's time zone */
 export const usualTimeLabel = (
