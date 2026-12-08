@@ -14,6 +14,7 @@ import {
   AddRounded,
   ArrowBackRounded,
   DeleteOutlineRounded,
+  EditCalendarRounded,
   LockRounded,
 } from '@mui/icons-material';
 
@@ -22,6 +23,7 @@ import {
   paymentErrorCode,
   paymentErrorDetails,
   paymentErrorMessage,
+  pickedTimesRefused,
   useStartCheckout,
 } from '../../../hooks/usePayments';
 import { useAcceptTerms } from '../../../hooks/useFamily';
@@ -56,6 +58,8 @@ interface BasketStepProps {
   countryMissing: boolean;
   bundle: { minSubjects: number; discountPercent: number };
   onRemove: (key: string) => void;
+  /** Pick a line's tutor times again (back to the times step) */
+  onPickTimesAgain: (key: string) => void;
   onAddAnother: () => void;
   onBack: () => void;
   /** The basket is on its way to Nomod's page to pay this payment */
@@ -79,6 +83,7 @@ const BasketStep: FC<BasketStepProps> = ({
   countryMissing,
   bundle,
   onRemove,
+  onPickTimesAgain,
   onAddAnother,
   onBack,
   onCheckout,
@@ -109,6 +114,8 @@ const BasketStep: FC<BasketStepProps> = ({
     }));
   }, [i18n.language, needCountry]);
   const [error, setError] = useState<string | null>(null);
+  // A picked time was taken since: the lines with times offer to pick again
+  const [timesTaken, setTimesTaken] = useState(false);
   const [newTotal, setNewTotal] = useState<number | null>(null);
   const [pending, setPending] = useState<{
     slug: string;
@@ -130,6 +137,7 @@ const BasketStep: FC<BasketStepProps> = ({
     setError(null);
     setNewTotal(null);
     setPending(null);
+    setTimesTaken(false);
     try {
       if (needTerms && !acceptTerms.isSuccess) await acceptTerms.mutateAsync();
       const payment = await start.mutateAsync({
@@ -170,6 +178,10 @@ const BasketStep: FC<BasketStepProps> = ({
         setTermsAsked(true);
         setTerms(false);
         setError(t('BUY.BASKET.TERMS_NEEDED'));
+        return;
+      } else if (pickedTimesRefused(err)) {
+        setTimesTaken(true);
+        setError(t('BUY.BASKET.TIMES_TAKEN'));
         return;
       }
       setError(
@@ -247,6 +259,16 @@ const BasketStep: FC<BasketStepProps> = ({
                       money(Math.round(line.price * 100))
                     )}
                   </span>
+                  {line.choice.kind === 'tutor' && !!line.times?.length && (
+                    <Button
+                      size="small"
+                      variant={timesTaken ? 'outlined' : 'text'}
+                      startIcon={<EditCalendarRounded />}
+                      onClick={() => onPickTimesAgain(line.key)}
+                    >
+                      {t('BUY.BASKET.PICK_AGAIN')}
+                    </Button>
+                  )}
                   <Button
                     size="small"
                     variant="text"

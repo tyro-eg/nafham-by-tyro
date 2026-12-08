@@ -333,6 +333,26 @@ export const paymentErrorMessage = (
   return fallback;
 };
 
+/**
+ * The checkout was refused because a picked weekly time is no longer open
+ * on the tutor's calendar (another family took it). The API names no code
+ * for it yet, only an English sentence (Purchases::PickedTimes), so the
+ * sentence is matched too; a `times_not_open` code is read when sent.
+ */
+export const pickedTimesRefused = (error: unknown): boolean => {
+  const data = responseData(error);
+  if (data?.code === 'times_not_open') return true;
+  const errors = data?.errors;
+  return (
+    Array.isArray(errors) &&
+    errors.some(
+      (message) =>
+        typeof message === 'string' &&
+        /no longer open on the tutor's calendar/i.test(message),
+    )
+  );
+};
+
 /** The refusal code the API named, when it named one */
 export const paymentErrorCode = (
   error: unknown,

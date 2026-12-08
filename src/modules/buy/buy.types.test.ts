@@ -9,6 +9,7 @@ import {
   loadDraft,
   openDraftAfterCheckout,
   reconcileTimes,
+  reopenLineTimes,
   saveDraft,
   settleCheckout,
   timesRequired,
@@ -17,6 +18,7 @@ import {
   type BuyDraft,
 } from './buy.types';
 import { blockedStorage, memoryStorage } from '../../test/memory-storage';
+import { pickedTimesRefused } from '../../hooks/usePayments';
 
 const line = (overrides: Partial<BasketLine> = {}): BasketLine => ({
   key: overrides.key ?? 'k',
@@ -379,5 +381,76 @@ describe('settleCheckout', () => {
     settleCheckout(7, 'renewal9', 'fulfilled');
     expect(loadDraft(7).basket).toHaveLength(1);
     expect(loadDraft(7).checkoutSlug).toBe('pay1');
+  });
+});
+
+describe('picking a basket line\'s times again', () => {
+  const sun = {
+    wday: 0,
+    minute_of_day: 16 * 60,
+    duration_minutes: 60,
+    next_start: '2026-12-13T14:00:00Z',
+  };
+  const schedule: BasketLine['schedule'] = {
+    days: ['sun'],
+    windows: [],
+    time_zone: 'Asia/Dubai',
+    lessons_per_week: 1,
+  };
+
+  it('takes the line out and opens the times step with its picks', () => {
+    const draft: BuyDraft = {
+      ...emptyDraft(),
+      step: 'basket',
+      basket: [
+        line({ key: 'a', studentId: 3, times: [sun], schedule }),
+        line({ key: 'b', courseId: 11 }),
+      ],
+      times: [sun],
+    };
+    const next = reopenLineTimes(draft, 'a', true);
+    expect(next.step).toBe('times');
+    expect(next.basket.map((item) => item.key)).toEqual(['b']);
+    expect(next).toMatchObject({
+      childId: 3,
+      courseId: 10,
+      schedule,
+      hours: 8,
+      choice: { kind: 'tutor', tutorId: 5, tutorName: 'Mona' },
+    });
+    expect(next.times).toBeUndefined();
+  });
+
+  it('keeps an adult payer without a child, and leaves other lines alone', () => {
+    const draft: BuyDraft = {
+      ...emptyDraft(),
+      step: 'basket',
+      basket: [line({ key: 'a', times: [sun] })],
+    };
+    expect(reopenLineTimes(draft, 'a', false).childId).toBeUndefined();
+    const match: BuyDraft = {
+      ...draft,
+      basket: [line({ key: 'm', choice: { kind: 'match' } })],
+    };
+    expect(reopenLineTimes(match, 'm', true)).toBe(match);
+    expect(reopenLineTimes(draft, 'missing', true)).toBe(draft);
+  });
+
+  it('knows the refusal for a picked time taken since', () => {
+    const refusal = (data: unknown) => ({ response: { status: 422, data } });
+    expect(
+      pickedTimesRefused(
+        refusal({
+          errors: [
+            "Sun 4:00 PM (Cairo time) is no longer open on the tutor's calendar; please pick another time",
+          ],
+        }),
+      ),
+    ).toBe(true);
+    expect(pickedTimesRefused(refusal({ code: 'times_not_open' }))).toBe(true);
+    expect(
+      pickedTimesRefused(refusal({ errors: ['Choose one of the package sizes'] })),
+    ).toBe(false);
+    expect(pickedTimesRefused(new Error('network'))).toBe(false);
   });
 });

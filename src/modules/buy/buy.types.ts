@@ -244,6 +244,33 @@ export const reconcileTimes = (prev: BuyDraft, next: BuyDraft): BuyDraft => {
   return rest;
 };
 
+/**
+ * A basket line whose tutor times are to be picked again (one was taken, or
+ * the payer changed their mind): it leaves the basket and the wizard opens
+ * on the times step with its child, course, tutor, range and size, so the
+ * tutor's openings are read afresh and the line is added back from there.
+ */
+export const reopenLineTimes = (
+  draft: BuyDraft,
+  key: string,
+  parent: boolean,
+): BuyDraft => {
+  const line = draft.basket.find((item) => item.key === key);
+  if (!line || line.choice.kind !== 'tutor') return draft;
+  const { times: _dropped, ...rest } = draft;
+  return {
+    ...rest,
+    step: 'times',
+    basket: draft.basket.filter((item) => item.key !== key),
+    childId: parent ? line.studentId : draft.childId,
+    courseId: line.courseId,
+    examBoardId: line.examBoardId,
+    schedule: line.schedule,
+    choice: line.choice,
+    hours: line.hours,
+  };
+};
+
 /** How many weekly times the payer picks: one per lesson a week */
 export const timesRequired = (schedule: WeeklySchedule) =>
   Math.min(Math.max(schedule.lessons_per_week ?? 1, 1), 3);

@@ -36,6 +36,7 @@ import {
   draftFrom,
   loadDraft,
   reconcileTimes,
+  reopenLineTimes,
   saveDraft,
   stepsFor,
   timesRequired,
@@ -528,6 +529,10 @@ const BuyPage: FC = () => {
                     basket: draft.basket.filter((line) => line.key !== key),
                   })
                 }
+                onPickTimesAgain={(key) => {
+                  setDraft((prev) => reopenLineTimes(prev, key, isParent));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 onAddAnother={() => {
                   update({
                     courseId: undefined,
