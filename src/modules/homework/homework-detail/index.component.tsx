@@ -210,6 +210,19 @@ const HomeworkDetail: FC = () => {
             </div>
           )}
 
+          {(assignment.materials ?? []).some((m) => m.file) && (
+            <div className="hwd-head__block">
+              <h2 className="hw-section__subtitle">
+                {t('HOMEWORK.DETAIL.MATERIALS')}
+              </h2>
+              <AttachmentList
+                files={(assignment.materials ?? []).flatMap((m) =>
+                  m.file ? [{ ...m.file, filename: m.title }] : [],
+                )}
+              />
+            </div>
+          )}
+
           {canDelete && (
             <div className="hwd-head__danger">
               {confirmDelete ? (

@@ -54,6 +54,7 @@
     "CALENDAR": "Calendar",
     "AVAILABILITY": "Availability",
     "HOMEWORK": "Homework",
+    "MATERIALS": "Materials",
     "ASSISTANT": "AI Teaching Assistant",
     "FREE_TRIAL": "Book a free trial",
     "FAMILY": "My family",
@@ -2058,7 +2059,8 @@
       "INSTRUCTIONS": "Instructions",
       "NO_INSTRUCTIONS": "No instructions were added.",
       "ATTACHMENTS": "Attachments",
-      "OPEN_FILE": "Open {{name}} in a new tab"
+      "OPEN_FILE": "Open {{name}} in a new tab",
+      "MATERIALS": "Materials"
     },
     "SUBMISSION": {
       "TITLE": "Your answer",
@@ -2143,7 +2145,70 @@
       "TITLE_MAX": "Keep the title under 200 characters",
       "INSTRUCTIONS_MAX": "Keep the instructions under 5000 characters",
       "DUE_INVALID": "Enter a valid date and time",
-      "DUE_PAST": "The due date must be in the future"
+      "DUE_PAST": "The due date must be in the future",
+      "MATERIALS": "Materials to go with it (optional)",
+      "MATERIALS_HINT": "Files already shared with this student on the Materials page"
+    }
+  },
+  "MATERIALS": {
+    "TITLE": "Materials",
+    "SUBTITLE_TUTOR": "Files you and your students share: uploaded here, attached to homework or sent in chat.",
+    "SUBTITLE_STUDENT": "Files you and your teachers share: uploaded here, with homework or sent in chat.",
+    "PICK_CHILD": "Pick a child at the top to upload files for them.",
+    "NO_STUDENTS": "Once you have students, you can share files with them here.",
+    "NO_TEACHERS": "Once you have a teacher, you can share files with them here.",
+    "STUDENT": "Student",
+    "TEACHER": "Teacher",
+    "ALL_STUDENTS": "All students",
+    "ALL_TEACHERS": "All teachers",
+    "LOAD_FAILED": "Could not load materials.",
+    "FILTER": {
+      "ALL": "All",
+      "SENT": "Sent",
+      "RECEIVED": "Received"
+    },
+    "EMPTY_TITLE": "No materials yet",
+    "EMPTY_TEXT_TUTOR": "Upload a worksheet or notes for a student; they are told in your chat.",
+    "EMPTY_TEXT_STUDENT": "Files from your teachers show up here. You can send them your work too.",
+    "NO_MATCH_TITLE": "Nothing here",
+    "NO_MATCH_TEXT": "No files match this filter.",
+    "CARD": {
+      "FROM_YOU": "From you",
+      "FROM": "From {{name}}",
+      "FROM_PARENT": "From {{name}} (parent)",
+      "FOR_STUDENT": "Student:",
+      "TEACHER": "Teacher:",
+      "HOMEWORK": "Homework: {{title}}",
+      "FROM_CHAT": "Sent in chat"
+    },
+    "UPLOAD": {
+      "ACTION": "Upload files",
+      "TITLE": "Share files",
+      "COURSE": "Course (optional)",
+      "ANY_COURSE": "No specific course",
+      "NOTE": "Note (optional)",
+      "NOTE_HINT": "e.g. Read pages 4 to 6 before Sunday",
+      "ADD_FILES": "Add files",
+      "REMOVE": "Remove file",
+      "LIMITS": "PDF, Word, PowerPoint, Excel, text or images, up to 25 MB each and 10 at a time.",
+      "TOO_BIG": "Over 25 MB: {{names}}",
+      "TOO_MANY": "Up to {{count}} files at a time",
+      "CANCEL": "Cancel",
+      "SEND": "Share",
+      "SENDING": "Sharing…",
+      "DONE_one": "File shared",
+      "DONE_other": "{{count}} files shared",
+      "FAILED": "Could not share the files."
+    },
+    "DELETE": {
+      "ACTION": "Delete",
+      "ACTION_NAMED": "Delete {{name}}",
+      "TITLE": "Delete this file?",
+      "TEXT": "\"{{name}}\" will be removed for both of you.",
+      "KEEP": "Keep it",
+      "CONFIRM": "Delete",
+      "DONE": "File deleted",
+      "FAILED": "Could not delete the file."
     }
   },
   "ASSISTANT": {

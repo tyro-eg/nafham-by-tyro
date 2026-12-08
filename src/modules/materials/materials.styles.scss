@@ -1,0 +1,340 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+@import '../homework/hw-tokens';
+
+.materials {
+  background:
+    radial-gradient(
+      60rem 30rem at 100% 0%,
+      rgba($brand-400, 0.08),
+      transparent 70%
+    ),
+    $surface-alt;
+  padding: $space-6 0 $space-8;
+  min-height: 60vh;
+
+  .container.mt-container {
+    margin-bottom: 0;
+  }
+}
+
+// ---------- Header ----------
+.mt-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-5;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    font-size: $font-h2;
+    color: $text-strong;
+
+    @include respond(phone) {
+      font-size: 2.8rem;
+    }
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.6rem;
+    height: 3.6rem;
+    padding: 0 1rem;
+    border-radius: $radius-pill;
+    background-color: $brand-50;
+    color: $brand-700;
+    font-size: $font-base;
+    font-weight: 700;
+  }
+
+  &__subtitle {
+    margin-top: $space-1;
+    font-size: $font-base;
+    color: $text-body;
+  }
+
+  &__hint {
+    margin-top: $space-2;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
+  &__upload.MuiButton-root {
+    flex: none;
+    border-radius: $radius-pill;
+    padding-inline: $space-5;
+
+    @include respond(phone) {
+      width: 100%;
+    }
+  }
+}
+
+// ---------- Toolbar ----------
+.mt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  margin-bottom: $space-5;
+  padding: $space-3;
+  border-radius: $hw-radius;
+  background-color: $surface;
+  box-shadow: 0 2px 6px rgba(15, 27, 45, 0.04);
+
+  &__select {
+    flex: 0 1 26rem;
+
+    @include respond(phone) {
+      flex: 1 1 100%;
+    }
+  }
+
+  .MuiOutlinedInput-root {
+    border-radius: $radius-pill;
+  }
+}
+
+.mt-segment {
+  display: inline-flex;
+  padding: 0.4rem;
+  border-radius: $radius-pill;
+  background-color: $gray-100;
+
+  @include respond(phone) {
+    width: 100%;
+  }
+
+  &__btn {
+    flex: 1;
+    padding: 0.7rem 1.6rem;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    font: inherit;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-body;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: $text-strong;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--on {
+      background-color: #fff;
+      color: $brand-700;
+      box-shadow: 0 1px 3px rgba(15, 27, 45, 0.08);
+    }
+  }
+}
+
+// ---------- List ----------
+.mt-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-card {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-4;
+  padding: $space-4;
+  border-radius: $hw-radius;
+  background-color: $surface;
+  box-shadow: $hw-shadow;
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 1.4rem;
+
+    svg {
+      font-size: 2.6rem;
+    }
+
+    &--pdf {
+      background-color: map-get(map-get($hw-tones, coral), bg);
+      color: map-get(map-get($hw-tones, coral), fg);
+    }
+    &--image {
+      background-color: map-get(map-get($hw-tones, lilac), bg);
+      color: map-get(map-get($hw-tones, lilac), fg);
+    }
+    &--slides {
+      background-color: map-get(map-get($hw-tones, sun), bg);
+      color: map-get(map-get($hw-tones, sun), fg);
+    }
+    &--sheet {
+      background-color: map-get(map-get($hw-tones, mint), bg);
+      color: map-get(map-get($hw-tones, mint), fg);
+    }
+    &--doc {
+      background-color: map-get(map-get($hw-tones, sky), bg);
+      color: map-get(map-get($hw-tones, sky), fg);
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    max-width: 100%;
+    font-size: $font-lg;
+    font-weight: 700;
+    color: $text-strong;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    svg {
+      flex: none;
+      font-size: 1.8rem;
+      color: $text-muted;
+    }
+
+    &:hover {
+      color: $brand-700;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-1 $space-3;
+    margin-top: $space-1;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+
+  &__note {
+    margin-top: $space-2;
+    padding: $space-2 $space-3;
+    border-radius: 1.2rem;
+    background-color: $surface-alt;
+    font-size: $font-sm;
+    color: $text-body;
+    white-space: pre-line;
+  }
+
+  &__delete.MuiIconButton-root {
+    flex: none;
+    color: $text-muted;
+
+    &:hover {
+      color: map-get(map-get($hw-tones, coral), fg);
+    }
+  }
+}
+
+.mt-chip {
+  @include hw-chip;
+
+  &--sent {
+    background-color: map-get(map-get($hw-tones, sky), bg);
+    color: map-get(map-get($hw-tones, sky), fg);
+  }
+  &--received {
+    background-color: map-get(map-get($hw-tones, mint), bg);
+    color: map-get(map-get($hw-tones, mint), fg);
+  }
+  &--homework {
+    background-color: map-get(map-get($hw-tones, sun), bg);
+    color: map-get(map-get($hw-tones, sun), fg);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  &--chat {
+    background-color: map-get(map-get($hw-tones, lilac), bg);
+    color: map-get(map-get($hw-tones, lilac), fg);
+  }
+  &--child {
+    background-color: map-get(map-get($hw-tones, lilac), bg);
+    color: map-get(map-get($hw-tones, lilac), fg);
+  }
+}
+
+.mt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-7 $space-4;
+  border-radius: $hw-radius;
+  background-color: $surface;
+  text-align: center;
+
+  img {
+    width: 16rem;
+    margin-bottom: $space-3;
+  }
+
+  h2 {
+    font-size: 2rem;
+  }
+
+  p {
+    max-width: 44rem;
+    color: $text-body;
+  }
+
+  .MuiButton-root {
+    margin-top: $space-3;
+    border-radius: $radius-pill;
+  }
+}
+
+// ---------- Upload dialog ----------
+.materials-upload {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  &__files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+    margin-top: $space-2;
+  }
+
+  &__hint {
+    font-size: $font-xs;
+    color: $text-muted;
+  }
+}

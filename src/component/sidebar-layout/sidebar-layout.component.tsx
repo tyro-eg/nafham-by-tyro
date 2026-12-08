@@ -6,6 +6,7 @@ import {
   AccountCircleRounded,
   AddShoppingCartRounded,
   AssignmentRounded,
+  FolderSharedRounded,
   CalendarMonthRounded,
   CloseRounded,
   ChevronLeftRounded,
@@ -207,6 +208,11 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       label: t('NAVIGATION.HOMEWORK'),
     },
     {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
+    },
+    {
       to: '/assistant',
       icon: <AutoAwesomeRounded />,
       label: t('NAVIGATION.ASSISTANT'),
@@ -268,6 +274,11 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       label: t('NAVIGATION.HOMEWORK'),
     },
     {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
+    },
+    {
       to: '/calendar',
       icon: <CalendarMonthRounded />,
       label: t('NAVIGATION.CALENDAR'),
@@ -317,6 +328,12 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       to: '/homework',
       icon: <AssignmentRounded />,
       label: t('NAVIGATION.HOMEWORK'),
+      group: learning,
+    },
+    {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
       group: learning,
     },
     {
