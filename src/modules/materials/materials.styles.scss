@@ -266,6 +266,23 @@
     background-color: map-get(map-get($hw-tones, mint), bg);
     color: map-get(map-get($hw-tones, mint), fg);
   }
+  &--homework {
+    background-color: map-get(map-get($hw-tones, sun), bg);
+    color: map-get(map-get($hw-tones, sun), fg);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  &--chat {
+    background-color: map-get(map-get($hw-tones, lilac), bg);
+    color: map-get(map-get($hw-tones, lilac), fg);
+  }
   &--child {
     background-color: map-get(map-get($hw-tones, lilac), bg);
     color: map-get(map-get($hw-tones, lilac), fg);

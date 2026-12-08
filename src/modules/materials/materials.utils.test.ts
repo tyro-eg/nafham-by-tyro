@@ -14,6 +14,8 @@ const material = (overrides: Partial<Material> = {}): Material => ({
   note: null,
   created_at: '2026-12-08T10:00:00Z',
   uploaded_as: 'tutor',
+  source: 'upload',
+  homework: [],
   file: {
     id: 1,
     filename: 'sheet.pdf',

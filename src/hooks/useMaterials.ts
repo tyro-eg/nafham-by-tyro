@@ -11,6 +11,9 @@ import type { AttachmentFile } from './useAssignments';
  */
 export type MaterialUploader = 'tutor' | 'student' | 'parent';
 
+/** upload: put on this page; homework: a homework file; chat: sent in the lesson chat */
+export type MaterialSource = 'upload' | 'homework' | 'chat';
+
 export interface MaterialPerson {
   id: number;
   name: string;
@@ -22,6 +25,9 @@ export interface Material {
   note: string | null;
   created_at: string;
   uploaded_as: MaterialUploader;
+  source: MaterialSource;
+  /** The homework it goes with, if any */
+  homework: { slug: string; title: string }[];
   file: AttachmentFile | null;
   tutor: MaterialPerson;
   student: MaterialPerson;

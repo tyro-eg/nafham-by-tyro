@@ -1,4 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -199,6 +200,20 @@ const Materials: FC = () => {
             {isParent && (
               <span className="mt-chip mt-chip--child">
                 {material.student.name}
+              </span>
+            )}
+            {material.homework.map((homework) => (
+              <Link
+                key={homework.slug}
+                className="mt-chip mt-chip--homework"
+                to={`/homework/${homework.slug}`}
+              >
+                {t('MATERIALS.CARD.HOMEWORK', { title: homework.title })}
+              </Link>
+            ))}
+            {material.source === 'chat' && (
+              <span className="mt-chip mt-chip--chat">
+                {t('MATERIALS.CARD.FROM_CHAT')}
               </span>
             )}
             {material.grade_subject && (
