@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   canPick,
   groupOpeningsByDay,
-  localParts,
   openingsOverlap,
   pickedTimesLabel,
   toPattern,
   togglePick,
   type TutorOpening,
 } from './pick-times';
+import { localParts } from '../../lib/usual-times';
 
 // Cairo is UTC+2 in December; the openings are Cairo-based entries
 const opening = (

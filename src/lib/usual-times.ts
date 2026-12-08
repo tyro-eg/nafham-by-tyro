@@ -25,21 +25,26 @@ export const weeklyEntryDate = (entry: WeeklyEntry, now: Date = new Date()) =>
   new Date(weekBaseOf(now) + entry.wday * DAY_MS + entry.minute_of_day * 60_000);
 
 /** Weekday (0 = Sunday) and minutes past midnight of an instant, in a zone */
-const localSlot = (date: Date, timeZone?: string) => {
+export const localParts = (instant: Date | string, timeZone?: string) => {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  }).formatToParts(date);
+  }).formatToParts(new Date(instant));
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
   const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
     get('weekday'),
   );
-  return (
-    weekday * 1440 + (Number(get('hour')) % 24) * 60 + Number(get('minute'))
-  );
+  const minutes = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
+  return { weekday, minutes };
+};
+
+/** Minutes into the viewer's week (Sunday 0:00 = 0) of a UTC weekly entry */
+const localSlot = (entry: WeeklyEntry, timeZone?: string) => {
+  const { weekday, minutes } = localParts(weeklyEntryDate(entry), timeZone);
+  return weekday * 1440 + minutes;
 };
 
 /** The entries in the viewer's week order: Sunday first, then by clock */
@@ -48,9 +53,7 @@ export const sortUsualTimes = <T extends WeeklyEntry>(
   timeZone?: string,
 ): T[] =>
   [...pattern].sort(
-    (a, b) =>
-      localSlot(weeklyEntryDate(a), timeZone) -
-      localSlot(weeklyEntryDate(b), timeZone),
+    (a, b) => localSlot(a, timeZone) - localSlot(b, timeZone),
   );
 
 /** "Sun 6:00 PM", in the viewer's time zone */

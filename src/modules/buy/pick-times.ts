@@ -7,6 +7,7 @@
  * Cairo entries untouched, as the line's `pattern`.
  */
 import type { WeeklyEntry } from '../../hooks/useFreezes';
+import { localParts } from '../../lib/usual-times';
 
 /** One weekly time the tutor is open for, inside the payer's range */
 export interface TutorOpening extends WeeklyEntry {
@@ -73,23 +74,6 @@ export const toPattern = (picked: WeeklyEntry[]): WeeklyEntry[] =>
   picked
     .map(toWeeklyEntry)
     .sort((a, b) => a.wday - b.wday || a.minute_of_day - b.minute_of_day);
-
-/** Weekday (0 = Sunday) and minutes past midnight of an instant, in a zone */
-export const localParts = (iso: string, timeZone?: string) => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
-    get('weekday'),
-  );
-  const minutes = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
-  return { weekday, minutes };
-};
 
 export interface OpeningDay<T extends TutorOpening> {
   /** 0 = Sunday, in the viewer's time zone */
