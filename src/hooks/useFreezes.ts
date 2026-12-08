@@ -140,12 +140,30 @@ export function useFreezes(enabled = true) {
   });
 }
 
+/** A parent acts for the package's child (X-Child-Id), whichever child the
+ *  page shows: on "All children" the backend would otherwise see the parent,
+ *  and only the student side may pause */
+export const childHeaders = (
+  viewerType: string | undefined,
+  studentId: number | undefined,
+): ChangeHeaders =>
+  viewerType === 'Parent' && studentId
+    ? { 'X-Child-Id': String(studentId) }
+    : undefined;
+
 /** PATCH /freezes/:id/end: back to lessons now */
 export function useEndFreeze() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (freezeId: number) => {
-      const response = await patch(`/freezes/${freezeId}/end`, {});
+    mutationFn: async (input: {
+      freezeId: number;
+      headers?: ChangeHeaders;
+    }) => {
+      const response = await patch(
+        `/freezes/${input.freezeId}/end`,
+        {},
+        input.headers ? { headers: input.headers } : {},
+      );
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
@@ -156,8 +174,15 @@ export function useEndFreeze() {
 export function useCancelFreeze() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (freezeId: number) => {
-      const response = await patch(`/freezes/${freezeId}/cancel`, {});
+    mutationFn: async (input: {
+      freezeId: number;
+      headers?: ChangeHeaders;
+    }) => {
+      const response = await patch(
+        `/freezes/${input.freezeId}/cancel`,
+        {},
+        input.headers ? { headers: input.headers } : {},
+      );
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),

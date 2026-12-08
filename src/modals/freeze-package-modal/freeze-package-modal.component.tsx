@@ -13,6 +13,7 @@ import { Close, PauseCircleRounded } from '@mui/icons-material';
 
 import {
   FREEZE_REASONS,
+  childHeaders,
   useCreateFreeze,
   useFreezeOptions,
   type FreezeReason,
@@ -21,6 +22,8 @@ import { weeklyPatternLabel } from '../../hooks/useScheduleChanges';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
 import { addDays, formatSlot } from '../../modules/trial/trial.types';
 import type { Package } from '../../assets/types';
+import { useAppSelector } from '../../redux/store';
+import { selectCurrentUser } from '../../redux/user/user.selectors';
 
 import './freeze-package-modal.styles.scss';
 
@@ -45,6 +48,9 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const create = useCreateFreeze();
+  const currentUser = useAppSelector(selectCurrentUser);
+  // A parent pauses for the package's child, even on "All children"
+  const asChild = childHeaders(currentUser?.type, packageData.student?.id);
   const [startsOn, setStartsOn] = useState('');
   const [endsOn, setEndsOn] = useState('');
   const [reason, setReason] = useState<FreezeReason | null>(null);
@@ -52,11 +58,12 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
   const [releaseOk, setReleaseOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const limits = useFreezeOptions(packageData.id, {});
+  const limits = useFreezeOptions(packageData.id, {}, true, asChild);
   const preview = useFreezeOptions(
     packageData.id,
     { starts_on: startsOn, ends_on: endsOn },
     !!startsOn && !!endsOn,
+    asChild,
   );
 
   // Start at the earliest allowed day for the shortest pause
@@ -96,6 +103,7 @@ const FreezePackageModal: FC<FreezePackageModalProps> = ({
         reason,
         note,
         release_times: releases,
+        headers: asChild,
       });
       handleClose();
     } catch (err) {

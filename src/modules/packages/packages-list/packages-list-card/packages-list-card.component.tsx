@@ -18,7 +18,11 @@ import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-w
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
-import { useCancelFreeze, useEndFreeze } from '../../../../hooks/useFreezes';
+import {
+  childHeaders,
+  useCancelFreeze,
+  useEndFreeze,
+} from '../../../../hooks/useFreezes';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
@@ -434,6 +438,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   const [error, setError] = useState<string | null>(null);
   const endFreeze = useEndFreeze();
   const cancelFreeze = useCancelFreeze();
+  const asChild = childHeaders(currentUser?.type, packageData.student?.id);
   const freeze = packageData.freeze;
   // Times inside the pause given to another student meanwhile: they stay
   // if the family comes back early, which is said before confirming
@@ -505,7 +510,12 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                     onClick={() =>
                       lentTimes.length
                         ? setConfirmEnd(true)
-                        : run(() => endFreeze.mutateAsync(freeze.id))
+                        : run(() =>
+                            endFreeze.mutateAsync({
+                              freezeId: freeze.id,
+                              headers: asChild,
+                            }),
+                          )
                     }
                   >
                     {t('SESSION_CHANGES.FREEZE.END_EARLY')}
@@ -517,7 +527,12 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                     variant="text"
                     disabled={cancelFreeze.isPending}
                     onClick={() =>
-                      run(() => cancelFreeze.mutateAsync(freeze.id))
+                      run(() =>
+                        cancelFreeze.mutateAsync({
+                          freezeId: freeze.id,
+                          headers: asChild,
+                        }),
+                      )
                     }
                   >
                     {t('SESSION_CHANGES.FREEZE.CALL_OFF')}
@@ -542,7 +557,10 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                     disabled={endFreeze.isPending}
                     onClick={() =>
                       run(async () => {
-                        await endFreeze.mutateAsync(freeze.id);
+                        await endFreeze.mutateAsync({
+                          freezeId: freeze.id,
+                          headers: asChild,
+                        });
                         setConfirmEnd(false);
                       })
                     }
