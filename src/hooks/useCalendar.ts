@@ -98,7 +98,7 @@ export interface RawAvailability {
   held_until?: string | null;
   /** The student's first name; only on the tutor's own calendar */
   held_for?: string | null;
-  /** Held for a student on a pause of up to 30 days: the pause's last day */
+  /** Held for a student on a pause of up to 14 days: the pause's last day */
   paused_until?: string | null;
   /** Inside that pause: the tutor may take this time back */
   releasable?: boolean;

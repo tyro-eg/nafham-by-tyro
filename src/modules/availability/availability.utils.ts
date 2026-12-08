@@ -34,7 +34,7 @@ export interface SavedSlot {
   held?: boolean;
   heldUntil?: string | null;
   heldFor?: string | null;
-  /** Held for a student on a pause of up to 30 days: its last day */
+  /** Held for a student on a pause of up to 14 days: its last day */
   pausedUntil?: string | null;
   /** Inside that pause: the instructor may take this time back */
   releasable?: boolean;
