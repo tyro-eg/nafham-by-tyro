@@ -40,6 +40,22 @@ describe('stageOf (Nafham System: grades count to stages)', () => {
     expect(stageOf('Adults')).toBe('ADULTS');
     expect(stageOf('Unspecified')).toBe('OTHER');
   });
+
+  it('reads "Year N" as grade N, as Nafham System does', () => {
+    expect(stageOf('Year 10', 'IGCSE')).toBe('SECONDARY');
+    expect(stageOf('Year 12', 'IGCSE')).toBe('SECONDARY');
+    expect(stageOf('Year 8', 'British System')).toBe('PREPARATORY');
+    expect(stageOf('Year 3', 'British System')).toBe('PRIMARY');
+    expect(stageOf('Year 7', 'IB')).toBe('MYP');
+    expect(stageOf('Year 2', 'University')).toBe('UNIVERSITY');
+  });
+
+  it('keeps IGCSE courses on grades named "Year N"', () => {
+    expect(offersStage('IGCSE', stageOf('Year 10', 'IGCSE'))).toBe(true);
+    expect(
+      offersStage('British System', stageOf('Year 11', 'British System')),
+    ).toBe(false);
+  });
 });
 
 describe('asksLevel', () => {

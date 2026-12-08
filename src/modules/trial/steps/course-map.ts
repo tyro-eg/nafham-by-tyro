@@ -9,6 +9,9 @@
  * - A level (OL, AS, A2…) only for IGCSE, American and IB, and only at
  *   Secondary (DP for IB). Every other curriculum is grade and subject only.
  * - An exam board (Cambridge, Edexcel, Oxford…) only for IGCSE.
+ * - "Year N" is grade N, as in Nafham System (its importer reads "Year 10"
+ *   as G10): staging's IGCSE grade is "Year 10", which is Secondary. Only
+ *   under a University curriculum is "Year N" a university year.
  */
 
 export const STAGES = [
@@ -30,6 +33,8 @@ const isIB = (curriculum: string) =>
 const isBritishSystem = (curriculum: string) =>
   /^british\b/i.test(curriculum.trim());
 const isIGCSE = (curriculum: string) => /^igcse\b/i.test(curriculum.trim());
+const isUniversity = (curriculum: string) =>
+  /^universit/i.test(curriculum.trim());
 
 /** The stage a grade belongs to, as Nafham System counts it */
 export const stageOf = (grade: string, curriculum = ''): Stage => {
@@ -41,9 +46,10 @@ export const stageOf = (grade: string, curriculum = ''): Stage => {
   if (/^KS[12]$/.test(g) || g === 'PRIMARY') return 'PRIMARY';
   if (g === 'PREPARATORY' || g === 'CHECKPOINT') return 'PREPARATORY';
   if (g === 'SECONDARY') return 'SECONDARY';
-  if (/^(UNIVERSITY|YEAR \d)/.test(g)) return 'UNIVERSITY';
+  if (/^UNIVERSITY/.test(g)) return 'UNIVERSITY';
+  if (/^YEAR\s*\d/.test(g) && isUniversity(curriculum)) return 'UNIVERSITY';
   if (/^ADULT/.test(g)) return 'ADULTS';
-  const number = /^(?:G|GRADE)\s*-?\s*(\d{1,2})$/.exec(g);
+  const number = /^(?:G|GRADE|YEAR)\s*-?\s*(\d{1,2})$/.exec(g);
   if (!number) return 'OTHER';
   const n = Number(number[1]);
   if (n < 1) return 'OTHER';
