@@ -208,3 +208,27 @@ export function useDeleteSlots() {
     },
   });
 }
+
+/**
+ * Has the tutor opened next week (Sunday to Saturday, Cairo time)? While
+ * not, `reminder` says which reminder to show: "first" on Thursday and
+ * Friday, "last" on Saturday, null on other days.
+ */
+export interface NextWeekStatus {
+  starts_on: string;
+  ends_on: string;
+  opened: boolean;
+  reminder: 'first' | 'last' | null;
+}
+
+export function useNextWeek(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.calendar.nextWeek(),
+    queryFn: async (): Promise<NextWeekStatus> => {
+      const res = await get(`/availabilities/next_week`);
+      return res.data.data;
+    },
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+}

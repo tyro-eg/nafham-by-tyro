@@ -45,6 +45,7 @@ import logo from '../../assets/images/logo.png';
 
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
+import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
 const SIDEBAR_KEY = 'nafham.sidebar';
 
@@ -577,6 +578,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
 
       <main className="side-layout__main">
         <StaffBanner />
+        <NextWeekBanner />
         {children}
       </main>
     </div>
