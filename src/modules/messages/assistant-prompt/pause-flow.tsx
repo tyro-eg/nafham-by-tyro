@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, CircularProgress, TextField } from '@mui/material';
+import { Alert, CircularProgress, TextField, Typography } from '@mui/material';
 
 import type { ChatPackage } from '../../../hooks/useChatAction';
 import { changeErrorMessage } from '../../../hooks/useSessionChanges';
@@ -47,7 +47,11 @@ const PauseFlow: FC<PackageFlowProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const minDays = limits.data?.min_days ?? 7;
-  const maxDays = limits.data?.max_days ?? 28;
+  // The chat doesn't ask the family to confirm that a longer pause releases
+  // the usual times, so it offers only pauses that keep them; longer ones
+  // go through the pause form on My packages
+  const holdDays = limits.data?.hold_max_days ?? 14;
+  const maxDays = Math.min(limits.data?.max_days ?? 28, holdDays);
   const endsOn =
     startsOn && weeks ? addDays(startsOn, weeks * 7 - 1) : undefined;
   const preview = useFreezeOptions(
@@ -152,6 +156,9 @@ const PauseFlow: FC<PackageFlowProps> = ({
               ),
             )}
           </Chips>
+          <Typography variant="body2" color="text.secondary">
+            {t('SESSION_CHANGES.CHAT.PROMPT.LONGER_PAUSE')}
+          </Typography>
         </>
       )}
 

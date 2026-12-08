@@ -3205,6 +3205,7 @@
         "WEEKS_few": "{{count}} أسابيع",
         "WEEKS_many": "{{count}} أسبوعاً",
         "WEEKS_other": "{{count}} أسبوع",
+        "LONGER_PAUSE": "لإيقاف أطول، استخدموا «إيقاف الحصص مؤقتاً» في «باقاتي».",
         "SEND_PAUSE": "إيقاف الحصص مؤقتاً",
         "LESSON_LENGTH": "مدة الحصة",
         "PICK_WEEKLY": "اختر حتى {{max}} مواعيد أسبوعية",
