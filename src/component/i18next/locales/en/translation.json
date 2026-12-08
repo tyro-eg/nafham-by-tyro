@@ -2027,7 +2027,8 @@
       "INSTRUCTIONS": "Instructions",
       "NO_INSTRUCTIONS": "No instructions were added.",
       "ATTACHMENTS": "Attachments",
-      "OPEN_FILE": "Open {{name}} in a new tab"
+      "OPEN_FILE": "Open {{name}} in a new tab",
+      "MATERIALS": "Materials"
     },
     "SUBMISSION": {
       "TITLE": "Your answer",
@@ -2112,13 +2113,15 @@
       "TITLE_MAX": "Keep the title under 200 characters",
       "INSTRUCTIONS_MAX": "Keep the instructions under 5000 characters",
       "DUE_INVALID": "Enter a valid date and time",
-      "DUE_PAST": "The due date must be in the future"
+      "DUE_PAST": "The due date must be in the future",
+      "MATERIALS": "Materials to go with it (optional)",
+      "MATERIALS_HINT": "Files already shared with this student on the Materials page"
     }
   },
   "MATERIALS": {
     "TITLE": "Materials",
-    "SUBTITLE_TUTOR": "Share worksheets, notes and pictures with your students, and see what they send you.",
-    "SUBTITLE_STUDENT": "Files your teachers share with you, and what you send them.",
+    "SUBTITLE_TUTOR": "Files you and your students share: uploaded here, attached to homework or sent in chat.",
+    "SUBTITLE_STUDENT": "Files you and your teachers share: uploaded here, with homework or sent in chat.",
     "PICK_CHILD": "Pick a child at the top to upload files for them.",
     "NO_STUDENTS": "Once you have students, you can share files with them here.",
     "NO_TEACHERS": "Once you have a teacher, you can share files with them here.",
@@ -2142,7 +2145,9 @@
       "FROM": "From {{name}}",
       "FROM_PARENT": "From {{name}} (parent)",
       "FOR_STUDENT": "Student:",
-      "TEACHER": "Teacher:"
+      "TEACHER": "Teacher:",
+      "HOMEWORK": "Homework: {{title}}",
+      "FROM_CHAT": "Sent in chat"
     },
     "UPLOAD": {
       "ACTION": "Upload files",
