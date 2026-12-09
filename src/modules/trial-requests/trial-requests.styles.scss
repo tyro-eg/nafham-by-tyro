@@ -175,6 +175,44 @@
     color: $text-muted;
   }
 
+  // The family's worksheets and photos
+  &__files {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    font-size: $font-sm;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $space-2;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: $space-1;
+      padding: $space-1 $space-2;
+      border-radius: $radius-sm;
+      background-color: $surface-alt;
+      color: $brand-800;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    svg {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__files-label {
+    font-weight: 600;
+    color: $text-muted;
+  }
+
   &__note {
     display: flex;
     gap: $space-2;

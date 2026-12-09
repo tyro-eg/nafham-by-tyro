@@ -1860,7 +1860,13 @@
       "HOW_FASTEST": "We ask several instructors at once; the first to confirm teaches your trial.",
       "HOW_BEST": "We ask our best-ranked instructor first, then the next, until one confirms.",
       "NOTE": "A note for the instructor (optional)",
-      "NOTE_HINT": "What would you like to work on? Anything they should know?"
+      "NOTE_HINT": "What would you like to work on? Anything they should know?",
+      "FILES": "Files for the instructor (optional)",
+      "FILES_ADD": "Add files",
+      "FILES_HINT": "A worksheet, homework or a photo of a question. Documents or images, up to {{count}} files, 25 MB each.",
+      "FILES_TOO_BIG": "Too big (over 25 MB): {{names}}",
+      "FILES_TOO_MANY": "You can add up to {{count}} files",
+      "FILE_REMOVE": "Remove file"
     },
     "ACTIONS": {
       "BACK": "Back",
@@ -2828,6 +2834,7 @@
     "DECLINE_CONFIRM": "Decline request",
     "BACK": "Back",
     "OPEN_SESSIONS": "Open my sessions",
+    "FILES": "Files from the family",
     "ERROR": "We couldn't save your answer. Please try again.",
     "WAITING_COUNT_one": "{{count}} trial request waiting",
     "WAITING_COUNT_other": "{{count}} trial requests waiting"
