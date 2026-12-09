@@ -32,6 +32,7 @@ import {
   VisibilityOff,
 } from '@mui/icons-material';
 import NafhamMark from '../../../component/nafham-mark/nafham-mark.component';
+import HomeStudyScene from '../../home/home-intro/home-study-scene.component';
 import LanguageSelector from '../../../component/i18next/LanguageSelector';
 
 import '../signin/signin.styles.scss';
@@ -136,6 +137,9 @@ const Register: FC = () => {
         <Link to="/" className="signin__logo" aria-label="Nafham">
           <NafhamMark size="md" />
         </Link>
+        <div className="signin__scene">
+          <HomeStudyScene />
+        </div>
         <div className="signin__panel-copy">
           <h2 className="signin__headline">
             {t('REGISTER.PANEL.TITLE_START')}{' '}
