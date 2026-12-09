@@ -2074,9 +2074,14 @@
         "PENDING": "بانتظار التأكيد",
         "UNMATCHED": "لم نجد مدرسًا",
         "BOOKED": "تم التأكيد",
-        "CANCELLED": "أُلغي"
+        "CANCELLED": "أُلغي",
+        "REFUSED": "لم تتم الموافقة"
       },
       "ASKED_TUTOR": "سألنا {{name}}",
+      "WITH_TUTOR": "مع {{name}}",
+      "TEAM_REPLY": "فريقنا: {{reply}}",
+      "REFUSED_HINT": "لم يتمكن فريقنا من الموافقة على تجربة مجانية أخرى هذه المرة.",
+      "SECTION": "التجارب المجانية",
       "ASKED_zero": "لم نسأل أي مدرس بعد",
       "ASKED_two": "سألنا مدرسَين",
       "ASKED_few": "سألنا {{count}} مدرسين",

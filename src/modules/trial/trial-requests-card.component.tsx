@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Alert, Button } from '@mui/material';
 import {
+  BlockRounded,
+  EventAvailableRounded,
   HourglassTopRounded,
   SearchOffRounded,
   ScheduleSendRounded,
@@ -56,7 +58,7 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
       </header>
       <ul className="trial-reqs__list">
         {open.map((request) => (
-          <RequestRow
+          <TrialRequestRow
             key={request.id}
             request={request}
             showStudent={showStudent}
@@ -67,10 +69,15 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
   );
 };
 
-const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
-  request,
-  showStudent,
-}) => {
+/**
+ * One trial request, whatever its status: waiting (for our team or an
+ * instructor), unmatched, booked, refused by our team, or cancelled. Also
+ * listed on the Requests page (Sent and History).
+ */
+export const TrialRequestRow: FC<{
+  request: TrialRequest;
+  showStudent?: boolean;
+}> = ({ request, showStudent = false }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const cancel = useCancelTrialRequest();
@@ -80,12 +87,24 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
   const awaiting = request.status === 'awaiting_approval';
   // Waiting for someone: an instructor, or our team for a trial past the limit
   const pending = request.status === 'pending' || awaiting;
+  const unmatched = request.status === 'unmatched';
+  const booked = request.status === 'booked';
+  const refused = request.status === 'refused';
 
   const asked = awaiting
     ? t('TRIAL.EXCEPTION.WAITING')
-    : request.dispatch === 'direct' && request.tutor
-      ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
-      : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
+    : booked && request.tutor
+      ? t('TRIAL.REQUESTS.WITH_TUTOR', { name: request.tutor.first_name })
+      : request.dispatch === 'direct' && request.tutor
+        ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
+        : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
+  const Icon = pending
+    ? HourglassTopRounded
+    : booked
+      ? EventAvailableRounded
+      : unmatched
+        ? SearchOffRounded
+        : BlockRounded;
 
   const doCancel = async () => {
     setError(null);
@@ -113,7 +132,7 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
   return (
     <li className={`trial-req trial-req--${request.status}`}>
       <span className="trial-req__icon" aria-hidden="true">
-        {pending ? <HourglassTopRounded /> : <SearchOffRounded />}
+        <Icon />
       </span>
       <div className="trial-req__body">
         <div className="trial-req__top">
@@ -133,7 +152,8 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
           {request.exam_board ? ` · ${request.exam_board.name}` : ''}
         </p>
         <p className="trial-req__meta">
-          {formatSlot(request.start_time, locale)} · {asked}
+          {formatSlot(request.start_time, locale)}
+          {refused || request.status === 'cancelled' ? '' : ` · ${asked}`}
         </p>
         {!awaiting && pending && request.pending_until && (
           <p className="trial-req__deadline">
@@ -142,11 +162,20 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
             })}
           </p>
         )}
-        {!pending && (
+        {unmatched && (
           <p className="trial-req__deadline">
             {t(
               `TRIAL.REQUESTS.REASON.${(request.unmatched_reason ?? 'no_candidates').toUpperCase()}`,
             )}
+          </p>
+        )}
+        {refused && (
+          <p className="trial-req__deadline" dir="auto">
+            {request.exception_reply
+              ? t('TRIAL.REQUESTS.TEAM_REPLY', {
+                  reply: request.exception_reply,
+                })
+              : t('TRIAL.REQUESTS.REFUSED_HINT')}
           </p>
         )}
         {error && (
@@ -156,7 +185,17 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
         )}
       </div>
       <div className="trial-req__actions">
-        {!pending && (
+        {booked && (
+          <Button
+            component={Link}
+            to="/my_sessions"
+            variant="outlined"
+            size="small"
+          >
+            {t('TRIAL_OFFERS.OPEN_SESSIONS')}
+          </Button>
+        )}
+        {unmatched && (
           <Button
             component={Link}
             to="/trial"
@@ -168,7 +207,7 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
             {t('TRIAL.REQUESTS.PICK_AGAIN')}
           </Button>
         )}
-        {confirming ? (
+        {!request.actionable ? null : confirming ? (
           <>
             <Button
               size="small"

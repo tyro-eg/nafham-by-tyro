@@ -1945,9 +1945,14 @@
         "PENDING": "Waiting for confirmation",
         "UNMATCHED": "No instructor found",
         "BOOKED": "Confirmed",
-        "CANCELLED": "Cancelled"
+        "CANCELLED": "Cancelled",
+        "REFUSED": "Not approved"
       },
       "ASKED_TUTOR": "asked {{name}}",
+      "WITH_TUTOR": "with {{name}}",
+      "TEAM_REPLY": "Our team: {{reply}}",
+      "REFUSED_HINT": "Our team couldn't approve another free trial this time.",
+      "SECTION": "Free trials",
       "ASKED_one": "{{count}} instructor asked",
       "ASKED_other": "{{count}} instructors asked",
       "REASON": {
