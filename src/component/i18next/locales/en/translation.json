@@ -3075,6 +3075,7 @@
         "LENGTH": "For how long?",
         "WEEKS_one": "{{count}} week",
         "WEEKS_other": "{{count}} weeks",
+        "LONGER_PAUSE": "For a longer pause, use Pause sessions on My packages.",
         "SEND_PAUSE": "Pause the sessions",
         "LESSON_LENGTH": "Session length",
         "PICK_WEEKLY": "Pick up to {{max}} weekly times",
