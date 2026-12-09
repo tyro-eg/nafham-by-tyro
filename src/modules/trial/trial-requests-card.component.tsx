@@ -77,10 +77,13 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
   const isParent = useAppSelector(selectCurrentUser)?.type === 'Parent';
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const pending = request.status === 'pending';
+  const awaiting = request.status === 'awaiting_approval';
+  // Waiting for someone: an instructor, or our team for a trial past the limit
+  const pending = request.status === 'pending' || awaiting;
 
-  const asked =
-    request.dispatch === 'direct' && request.tutor
+  const asked = awaiting
+    ? t('TRIAL.EXCEPTION.WAITING')
+    : request.dispatch === 'direct' && request.tutor
       ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
       : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
 
@@ -132,7 +135,7 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
         <p className="trial-req__meta">
           {formatSlot(request.start_time, locale)} · {asked}
         </p>
-        {pending && request.pending_until && (
+        {!awaiting && pending && request.pending_until && (
           <p className="trial-req__deadline">
             {t('TRIAL.SENT.BY', {
               time: formatSlot(request.pending_until, locale),

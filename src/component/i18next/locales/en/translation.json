@@ -1879,7 +1879,18 @@
       "TITLE": "You have used all your free trials",
       "TEXT": "Each student gets {{count}} free trials, and you have had them all. Buy a course to keep learning with a tutor.",
       "PARENT": "Each child gets {{count}} free trials, and your children have had them all. Buy a course to keep learning with a tutor.",
-      "BUY": "Buy a course"
+      "BUY": "Buy a course",
+      "ASK_HINT": "Need one more trial?",
+      "ASK": "Ask our team for another trial"
+    },
+    "EXCEPTION": {
+      "BANNER": "You have used all {{count}} free trials. This request goes to our team first, and we only ask instructors once they approve it. We'll email you either way.",
+      "REASON": "Why another trial? (optional)",
+      "REASON_HINT": "For our team, e.g. a new subject, or the last tutor wasn't the right fit.",
+      "SEND": "Send to our team",
+      "SENT": "Sent to our team for approval",
+      "SENT_TEXT": "We'll email you once our team decides. If they approve it, we ask instructors straight away.",
+      "WAITING": "waiting for our team's approval"
     },
     "ERROR": "We couldn't send your request. Please pick another time.",
     "ERROR_LOADING": "We couldn't load the tutors. Please try again.",
@@ -1892,7 +1903,8 @@
       "TEXT": "Pick the child; the tutors and times are matched to them.",
       "ADD": "Add a child",
       "NONE": "No children yet. Add your first child, then come back to book the trial.",
-      "NO_TRIALS": "No free trials left"
+      "NO_TRIALS": "No free trials left",
+      "NO_TRIALS_ASK": "No free trials left: you can ask our team for one more"
     },
     "MATCH": {
       "TITLE": "Let us find your instructor",
@@ -1929,6 +1941,7 @@
     "REQUESTS": {
       "TITLE": "Free trial requests",
       "STATUS": {
+        "AWAITING_APPROVAL": "Waiting for our team",
         "PENDING": "Waiting for confirmation",
         "UNMATCHED": "No instructor found",
         "BOOKED": "Confirmed",

@@ -55,6 +55,10 @@ export interface TrialDraft {
   guardianPhone: string;
   /** The tutor whose profile sent them here: listed first once tutors load */
   wantTutorId?: number;
+  /** Out of free trials, they chose to ask our team for one more */
+  exception?: boolean;
+  /** Why they want another trial, optional, for our team */
+  exceptionReason?: string;
 }
 
 /** The tutor a profile asked for goes to the top; the rest keep their order */

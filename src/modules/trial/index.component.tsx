@@ -1,7 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 import {
   CheckRounded,
   EventRounded,
@@ -115,11 +115,9 @@ const TrialPage: FC = () => {
     !!allowance.data?.length && allowance.data.every((a) => a.left === 0);
   const childUsedUp =
     isParent && draft.childId !== undefined && trialsLeft[draft.childId] === 0;
-  // A parent whose chosen child has none left picks again
-  useEffect(() => {
-    if (childUsedUp && !usedUp && draft.step !== 'child')
-      setDraft((prev) => ({ ...prev, childId: undefined, step: 'child' }));
-  }, [childUsedUp, usedUp, draft.step]);
+  // Past the limit (the student, or the parent's chosen child, has none
+  // left): the request goes to our team before any instructor
+  const pastLimit = isParent ? childUsedUp : usedUp;
 
   useEffect(() => {
     saveDraft(draft);
@@ -218,7 +216,7 @@ const TrialPage: FC = () => {
     );
   }
 
-  if (usedUp && !sent) {
+  if (usedUp && !sent && !draft.exception) {
     return (
       <div className={`trial ${rtlClass}`}>
         <div className="trial__container container">
@@ -247,6 +245,21 @@ const TrialPage: FC = () => {
                 {t('TRIAL.NO_TRIALS.BUY')}
               </Button>
             </div>
+            <p className="trial__hint trial__out-ask">
+              {t('TRIAL.NO_TRIALS.ASK_HINT')}{' '}
+              <Button
+                variant="text"
+                className="trial__link"
+                onClick={() =>
+                  update({
+                    exception: true,
+                    step: isParent ? 'child' : 'course',
+                  })
+                }
+              >
+                {t('TRIAL.NO_TRIALS.ASK')}
+              </Button>
+            </p>
           </div>
         </div>
       </div>
@@ -310,6 +323,12 @@ const TrialPage: FC = () => {
           <h1 className="trial__title">{t('TRIAL.TITLE')}</h1>
           <p className="trial__subtitle">{t('TRIAL.SUBTITLE')}</p>
         </header>
+
+        {pastLimit && (
+          <Alert severity="info" className="trial__exception">
+            {t('TRIAL.EXCEPTION.BANNER', { count: maxTrials })}
+          </Alert>
+        )}
 
         <div className="trial__layout">
           <aside className="trial__rail">
@@ -442,6 +461,7 @@ const TrialPage: FC = () => {
                   });
                   goTo('confirm');
                 }}
+                pastLimit={pastLimit}
                 onBack={() => goTo('when')}
               />
             )}
@@ -480,6 +500,11 @@ const TrialPage: FC = () => {
                   (isParent ? (currentUser?.phone_number ?? '') : '')
                 }
                 onGuardianPhone={(guardianPhone) => update({ guardianPhone })}
+                exception={pastLimit}
+                exceptionReason={draft.exceptionReason ?? ''}
+                onExceptionReason={(exceptionReason) =>
+                  update({ exceptionReason })
+                }
                 signedIn={!!currentUser}
                 childId={isParent ? draft.childId : undefined}
                 needsChild={isParent}

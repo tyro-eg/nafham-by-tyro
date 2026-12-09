@@ -57,6 +57,10 @@ interface ConfirmStepProps {
   onNote: (value: string) => void;
   guardianPhone: string;
   onGuardianPhone: (value: string) => void;
+  /** Out of free trials: the request goes to our team, with an optional reason */
+  exception?: boolean;
+  exceptionReason?: string;
+  onExceptionReason?: (value: string) => void;
   signedIn: boolean;
   /** A parent's pick: the child the trial is for */
   childId?: number;
@@ -88,6 +92,9 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
   onNote,
   guardianPhone,
   onGuardianPhone,
+  exception = false,
+  exceptionReason = '',
+  onExceptionReason,
   signedIn,
   childId,
   needsChild = false,
@@ -130,6 +137,12 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
         note: note.trim() || undefined,
         guardian_phone: guardianPhone.trim() || undefined,
         files,
+        ...(exception
+          ? {
+              exception: true,
+              exception_reason: exceptionReason.trim() || undefined,
+            }
+          : {}),
         childId,
       });
       onSent(request);
@@ -312,6 +325,19 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
           </Alert>
         )}
       </div>
+      {exception && (
+        <TextField
+          className="trial__guardian"
+          fullWidth
+          multiline
+          minRows={2}
+          label={t('TRIAL.EXCEPTION.REASON')}
+          helperText={t('TRIAL.EXCEPTION.REASON_HINT')}
+          value={exceptionReason}
+          onChange={(event) => onExceptionReason?.(event.target.value)}
+          inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
+        />
+      )}
 
       {/* A parent booking for their child is the parent: no parent's phone */}
       {childId === undefined && (
@@ -368,7 +394,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
           >
             {createRequest.isPending
               ? t('TRIAL.CONFIRM.BOOKING')
-              : t('TRIAL.CONFIRM.BOOK')}
+              : t(exception ? 'TRIAL.EXCEPTION.SEND' : 'TRIAL.CONFIRM.BOOK')}
           </Button>
         ) : (
           <>
