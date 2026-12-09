@@ -446,7 +446,7 @@ const FamilyHome: FC = () => {
             child: next.child.first_name,
           })
         : t('FAMILY.TILES.COMING_UP'),
-      to: '/my_sessions?view=calendar',
+      to: '/calendar',
     },
     {
       key: 'homework',
@@ -638,7 +638,7 @@ const FamilyHome: FC = () => {
                   </h2>
                   <Link
                     className="fam-card__link"
-                    to="/my_sessions?view=calendar"
+                    to="/calendar"
                     onClick={() => choose('all')}
                   >
                     {t('NAVIGATION.CALENDAR')}

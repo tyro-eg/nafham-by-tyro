@@ -12,6 +12,7 @@ import {
   CardGiftcardRounded,
   DashboardRounded,
   EditCalendarRounded,
+  CalendarMonthRounded,
   EventNoteRounded,
   GroupsRounded,
   Inventory2Rounded,
@@ -185,6 +186,13 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       label: t('NAVIGATION.SESSIONS'),
       group: teaching,
     },
+    // Its own page again, like staging (9 Dec 2026)
+    {
+      to: '/calendar',
+      icon: <CalendarMonthRounded />,
+      label: t('NAVIGATION.CALENDAR'),
+      group: teaching,
+    },
     {
       to: '/availability',
       icon: <EditCalendarRounded />,
@@ -257,6 +265,12 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       icon: <EventNoteRounded />,
       label: t('NAVIGATION.SESSIONS'),
     },
+    // Its own page again, like staging (9 Dec 2026)
+    {
+      to: '/calendar',
+      icon: <CalendarMonthRounded />,
+      label: t('NAVIGATION.CALENDAR'),
+    },
     requestsItem,
     {
       to: '/homework',
@@ -296,6 +310,13 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       to: '/my_sessions',
       icon: <EventNoteRounded />,
       label: t('NAVIGATION.SESSIONS'),
+      group: learning,
+    },
+    // Its own page again, like staging (9 Dec 2026)
+    {
+      to: '/calendar',
+      icon: <CalendarMonthRounded />,
+      label: t('NAVIGATION.CALENDAR'),
       group: learning,
     },
     {
