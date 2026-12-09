@@ -87,6 +87,14 @@
   background-color: $surface;
   box-shadow: 0 2px 6px rgba(15, 27, 45, 0.04);
 
+  &__search {
+    flex: 1 1 18rem;
+
+    @include respond(phone) {
+      flex: 1 1 100%;
+    }
+  }
+
   &__select {
     flex: 0 1 26rem;
 
@@ -144,6 +152,12 @@
 }
 
 // ---------- Grid / cards ----------
+.hw-more {
+  display: flex;
+  justify-content: center;
+  margin-top: $space-5;
+}
+
 .hw-grid {
   list-style: none;
   margin: 0;

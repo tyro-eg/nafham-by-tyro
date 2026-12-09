@@ -2061,7 +2061,10 @@
       "NO_INSTRUCTIONS": "No instructions were added.",
       "ATTACHMENTS": "Attachments",
       "OPEN_FILE": "Open {{name}} in a new tab",
-      "MATERIALS": "Materials"
+      "MATERIALS": "Materials",
+      "FILES": "Files",
+      "FILES_HINT_TUTOR": "Your files for this homework and the shared materials you picked.",
+      "FILES_HINT_STUDENT": "Files from your tutor for this homework."
     },
     "SUBMISSION": {
       "TITLE": "Your answer",
@@ -2077,7 +2080,12 @@
       "NONE_HINT": "The student's work will show up here once they hand it in.",
       "EMPTY": "Write an answer or attach at least one file.",
       "SUCCESS": "Your work was submitted.",
-      "ERROR": "Could not submit your work."
+      "ERROR": "Could not submit your work.",
+      "FILES_HINT": "Up to {{count}} files, 25 MB each.",
+      "FILE_TOO_BIG": "Over 25 MB, not added: {{names}}.",
+      "FILE_EMPTY": "Empty, not added: {{names}}.",
+      "FILE_LIMIT": "You can attach up to {{count}} files; the rest were not added.",
+      "DRAFT_RESTORED": "We kept the answer you were writing. Submit it when you are ready."
     },
     "REVIEW": {
       "TITLE": "Review",
@@ -2149,7 +2157,14 @@
       "DUE_PAST": "The due date must be in the future",
       "MATERIALS": "Materials to go with it (optional)",
       "MATERIALS_HINT": "Files already shared with this student on the Materials page"
-    }
+    },
+    "SEARCH": "Search by title",
+    "FILTER_CHILD": "Filter by child",
+    "ALL_CHILDREN": "All children",
+    "FILTER_COURSE": "Filter by course",
+    "ALL_COURSES": "All courses",
+    "SHOW_MORE": "Show more ({{shown}} of {{total}})",
+    "LOADING_MORE": "Loading…"
   },
   "MATERIALS": {
     "TITLE": "Materials",

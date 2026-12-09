@@ -43,6 +43,8 @@ export interface AssignmentFilters {
   status?: string;
   student_id?: number;
   grade_subject_id?: number;
+  /** Words in the title */
+  q?: string;
 }
 
 export interface MaterialFilters {
