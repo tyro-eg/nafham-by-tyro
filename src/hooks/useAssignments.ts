@@ -104,6 +104,13 @@ export interface Assignment {
   grade_subject: { id: number; full_course_name: string };
   rubric: AssignmentRubric | null;
   attachments: AttachmentFile[];
+  /** Shared materials picked to go with it (its own files are in attachments) */
+  materials?: {
+    id: number;
+    title: string;
+    source: string;
+    file: AttachmentFile | null;
+  }[];
   submission: AssignmentSubmission | null;
   /** A student only ever receives a released review; a tutor also sees drafts */
   review: AssignmentReview | null;
@@ -119,6 +126,8 @@ export interface AssignmentPayload {
   grade_subject_id: number;
   rubric_id?: number | null;
   attachments?: File[];
+  /** Shared materials that go with it; leave out to keep the earlier picks */
+  material_ids?: number[];
 }
 
 export interface SubmissionPayload {
@@ -170,6 +179,11 @@ const assignmentFormData = (payload: AssignmentPayload): FormData => {
   payload.attachments?.forEach((file) =>
     form.append('assignment[attachments][]', file, file.name),
   );
+  if (payload.material_ids) {
+    // An empty list still has to reach Rails to clear the picks
+    const ids = payload.material_ids.length ? payload.material_ids : [''];
+    ids.forEach((id) => form.append('assignment[material_ids][]', String(id)));
+  }
   return form;
 };
 

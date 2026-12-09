@@ -2,6 +2,7 @@ import { FC, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, CircularProgress } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircleRounded,
   ErrorOutlineRounded,
@@ -23,6 +24,12 @@ import { appPaymentCompleteUrl } from '../../lib/from-app';
 import { trackPurchase } from '../../lib/analytics';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { settleCheckout } from '../buy/buy.types';
+import { usualTimesList } from '../../lib/usual-times';
+import {
+  allTimesBooked,
+  lineTimesWording,
+  type LineTimesWording,
+} from './return-lines';
 import { rememberReturnTo } from '../../lib/return-to';
 import './payments.styles.scss';
 
@@ -40,6 +47,26 @@ const TONES: Record<PaymentStatus, Tone> = {
   refunded: 'info',
   partially_refunded: 'info',
   disputed: 'info',
+};
+
+/** A line's sentence for what became of its weekly times, naming the
+ * times when the backend sent them */
+const TIMES_LINES: Record<
+  NonNullable<LineTimesWording>,
+  { times: string; plain: string }
+> = {
+  booked: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_SENT',
+    plain: 'PAYMENTS.RETURN.LINE_SENT',
+  },
+  support: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_SUPPORT',
+    plain: 'PAYMENTS.RETURN.LINE_SUPPORT',
+  },
+  pending: {
+    times: 'PAYMENTS.RETURN.LINE_TIMES_PENDING',
+    plain: 'PAYMENTS.RETURN.LINE_PENDING',
+  },
 };
 
 /** A line bought as a new course (with a tutor or to be matched), not a top-up */
@@ -64,12 +91,17 @@ const PaymentReturn: FC = () => {
   const signedIn = !!currentUser;
   const payment = usePayment(slug, signedIn);
   const tracked = useRef(false);
+  const queryClient = useQueryClient();
+  const locale = `${i18n.language}-u-nu-latn`;
 
-  // One purchase event per fulfilled payment seen here
+  // One purchase event per fulfilled payment seen here. Paying changes the
+  // packages, lessons and family totals, so everything cached from before
+  // the payment is refetched; otherwise "See my packages" shows no package
   useEffect(() => {
     const data = payment.data;
     if (!data || data.status !== 'fulfilled' || tracked.current) return;
     tracked.current = true;
+    queryClient.invalidateQueries();
     trackPurchase(
       data.slug,
       data.amount,
@@ -82,7 +114,7 @@ const PaymentReturn: FC = () => {
         item_category: line.kind,
       })),
     );
-  }, [payment.data]);
+  }, [payment.data, queryClient]);
 
   // The basket this payment came from: emptied once the money was taken,
   // kept for another try when the payment failed or was cancelled
@@ -237,6 +269,9 @@ const PaymentReturn: FC = () => {
     ? '/buy'
     : `/my_packages?renew=${packageId ?? ''}`;
 
+  // The weekly times as the backend reports them, booked or not
+  const timesBooked = allTimesBooked(data.lines);
+
   const lineText = (line: PaymentLine) => {
     const values = {
       hours: line.hours,
@@ -244,6 +279,14 @@ const PaymentReturn: FC = () => {
       student: line.student_first_name,
       tutor: line.tutor_name ?? '',
     };
+    const wording = lineTimesWording(line);
+    if (wording) {
+      const keys = TIMES_LINES[wording];
+      const times = usualTimesList(line.picked_times ?? [], locale);
+      return times
+        ? t(keys.times, { ...values, times })
+        : t(keys.plain, values);
+    }
     switch (line.kind) {
       case 'top_up':
         return t('PAYMENTS.RETURN.LINE_TOP_UP', values);
@@ -270,7 +313,11 @@ const PaymentReturn: FC = () => {
           ))}
         </ul>
         {newCourses && (
-          <p className="pay-return__next">{t('PAYMENTS.RETURN.NEXT_STEPS')}</p>
+          <p className="pay-return__next">
+            {timesBooked
+              ? t('PAYMENTS.RETURN.NEXT_STEPS_TIMES')
+              : t('PAYMENTS.RETURN.NEXT_STEPS')}
+          </p>
         )}
       </div>
     ) : undefined;

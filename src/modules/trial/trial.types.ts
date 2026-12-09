@@ -1,4 +1,5 @@
 import type { TrialDispatch, TrialSlot } from '../../hooks/useTrial';
+import { formatInstant } from '../../lib/format-instant';
 
 /** Time-of-day windows the student can narrow the search to (local hours) */
 export type TimeWindow = 'any' | 'morning' | 'afternoon' | 'evening';
@@ -255,13 +256,7 @@ export const localTimeZone = () =>
 
 /** A slot's start as the student reads it, e.g. "Tue 3 Nov, 7:00 AM" */
 export const formatSlot = (iso: string, locale: string) =>
-  new Date(iso).toLocaleString(locale, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  formatInstant(iso, locale);
 
 export const formatTime = (iso: string, locale: string) =>
   new Date(iso).toLocaleTimeString(locale, {

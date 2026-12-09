@@ -8,13 +8,17 @@ import {
   emptyDraft,
   loadDraft,
   openDraftAfterCheckout,
+  reconcileTimes,
+  reopenLineTimes,
   saveDraft,
   settleCheckout,
+  timesRequired,
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
 } from './buy.types';
 import { blockedStorage, memoryStorage } from '../../test/memory-storage';
+import { pickedTimesRefused } from '../../hooks/usePayments';
 
 const line = (overrides: Partial<BasketLine> = {}): BasketLine => ({
   key: overrides.key ?? 'k',
@@ -120,6 +124,77 @@ describe('toCheckoutLine', () => {
       student_id: 1,
       grade_subject_id: 10,
     });
+  });
+});
+
+describe('picked weekly times', () => {
+  const sun4 = {
+    wday: 0,
+    minute_of_day: 960,
+    duration_minutes: 60,
+    next_start: '2026-12-06T16:00:00+02:00',
+  };
+  const tue5 = {
+    wday: 2,
+    minute_of_day: 1020,
+    duration_minutes: 45,
+    next_start: '2026-12-08T17:00:00+02:00',
+  };
+
+  it('sends them as the tutor line pattern, without next_start', () => {
+    expect(toCheckoutLine(line({ times: [tue5, sun4] }))).toMatchObject({
+      tutor_id: 5,
+      pattern: [
+        { wday: 0, minute_of_day: 960, duration_minutes: 60 },
+        { wday: 2, minute_of_day: 1020, duration_minutes: 45 },
+      ],
+    });
+    expect(toCheckoutLine(line())).not.toHaveProperty('pattern');
+    expect(toCheckoutLine(line({ times: [] }))).not.toHaveProperty('pattern');
+    // A match never carries times
+    expect(
+      toCheckoutLine(line({ choice: { kind: 'match' }, times: [sun4] })),
+    ).not.toHaveProperty('pattern');
+  });
+
+  it('keeps them with the same tutor and range, drops them otherwise', () => {
+    const prev: BuyDraft = {
+      ...emptyDraft(),
+      courseId: 10,
+      choice: { kind: 'tutor', tutorId: 5, tutorName: 'Mona' },
+      times: [sun4],
+    };
+    expect(reconcileTimes(prev, { ...prev, hours: 12 }).times).toEqual([sun4]);
+    expect(
+      reconcileTimes(prev, {
+        ...prev,
+        choice: { kind: 'tutor', tutorId: 6, tutorName: 'Hadeer' },
+      }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, choice: { kind: 'match' } }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, choice: undefined }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, schedule: { ...prev.schedule } }).times,
+    ).toBeUndefined();
+    expect(
+      reconcileTimes(prev, { ...prev, courseId: 11 }).times,
+    ).toBeUndefined();
+  });
+
+  it('asks for one per lesson a week, one when not said', () => {
+    expect(timesRequired({ days: [], windows: [], time_zone: 'UTC' })).toBe(1);
+    expect(
+      timesRequired({
+        days: [],
+        windows: [],
+        time_zone: 'UTC',
+        lessons_per_week: 2,
+      }),
+    ).toBe(2);
   });
 });
 
@@ -306,5 +381,78 @@ describe('settleCheckout', () => {
     settleCheckout(7, 'renewal9', 'fulfilled');
     expect(loadDraft(7).basket).toHaveLength(1);
     expect(loadDraft(7).checkoutSlug).toBe('pay1');
+  });
+});
+
+describe("picking a basket line's times again", () => {
+  const sun = {
+    wday: 0,
+    minute_of_day: 16 * 60,
+    duration_minutes: 60,
+    next_start: '2026-12-13T14:00:00Z',
+  };
+  const schedule: BasketLine['schedule'] = {
+    days: ['sun'],
+    windows: [],
+    time_zone: 'Asia/Dubai',
+    lessons_per_week: 1,
+  };
+
+  it('takes the line out and opens the times step with its picks', () => {
+    const draft: BuyDraft = {
+      ...emptyDraft(),
+      step: 'basket',
+      basket: [
+        line({ key: 'a', studentId: 3, times: [sun], schedule }),
+        line({ key: 'b', courseId: 11 }),
+      ],
+      times: [sun],
+    };
+    const next = reopenLineTimes(draft, 'a', true);
+    expect(next.step).toBe('times');
+    expect(next.basket.map((item) => item.key)).toEqual(['b']);
+    expect(next).toMatchObject({
+      childId: 3,
+      courseId: 10,
+      schedule,
+      hours: 8,
+      choice: { kind: 'tutor', tutorId: 5, tutorName: 'Mona' },
+    });
+    expect(next.times).toBeUndefined();
+  });
+
+  it('keeps an adult payer without a child, and leaves other lines alone', () => {
+    const draft: BuyDraft = {
+      ...emptyDraft(),
+      step: 'basket',
+      basket: [line({ key: 'a', times: [sun] })],
+    };
+    expect(reopenLineTimes(draft, 'a', false).childId).toBeUndefined();
+    const match: BuyDraft = {
+      ...draft,
+      basket: [line({ key: 'm', choice: { kind: 'match' } })],
+    };
+    expect(reopenLineTimes(match, 'm', true)).toBe(match);
+    expect(reopenLineTimes(draft, 'missing', true)).toBe(draft);
+  });
+
+  it('knows the refusal for a picked time taken since', () => {
+    const refusal = (data: unknown) => ({ response: { status: 422, data } });
+    expect(
+      pickedTimesRefused(
+        refusal({
+          errors: [
+            "Sun 4:00 PM (Cairo time) is no longer open on the tutor's calendar; please pick another time",
+          ],
+        }),
+      ),
+    ).toBe(true);
+    expect(pickedTimesRefused(refusal({ code: 'times_not_open' }))).toBe(true);
+    expect(
+      pickedTimesRefused(
+        refusal({ errors: ['Choose one of the package sizes'] }),
+      ),
+    ).toBe(false);
+    expect(pickedTimesRefused(new Error('network'))).toBe(false);
   });
 });

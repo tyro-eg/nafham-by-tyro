@@ -1,0 +1,122 @@
+import { FC, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  canPick,
+  groupOpeningsByDay,
+  isPicked,
+  togglePick,
+  type TutorOpening,
+} from '../../modules/buy/pick-times';
+
+/** The buy wizard's chips, or the "set weekly times" window's */
+type Look = 'wizard' | 'modal';
+
+const LOOKS: Record<
+  Look,
+  {
+    days: string;
+    day: string;
+    dayName: string;
+    times: string;
+    time: string;
+    /** The wizard wraps the time in its own span */
+    timeLabel?: string;
+  }
+> = {
+  wizard: {
+    days: 'buy-times',
+    day: 'trial-choice buy-times__day',
+    dayName: 'trial-choice__label',
+    times: 'trial__times',
+    time: 'trial-choice__item',
+    timeLabel: 'trial-choice__name',
+  },
+  modal: {
+    days: 'weekly-modal__days',
+    day: 'weekly-modal__day',
+    dayName: 'weekly-modal__day-name',
+    times: 'weekly-modal__day-times',
+    time: 'weekly-modal__time',
+  },
+};
+
+interface WeeklyTimesPickerProps {
+  /** The tutor's open weekly times, each with its next start */
+  openings: TutorOpening[];
+  picked: TutorOpening[];
+  /** How many to pick: one replaces another when it is 1 */
+  required: number;
+  onChange: (picked: TutorOpening[]) => void;
+  look: Look;
+}
+
+/**
+ * A tutor's open weekly times grouped by day in the viewer's time zone, the
+ * soonest day first. A tap picks or drops a time; a time that would run
+ * into one already picked, or one past the count, is disabled. Used when
+ * buying a course and when setting a package's first weekly times.
+ */
+const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
+  openings,
+  picked,
+  required,
+  onChange,
+  look,
+}) => {
+  const { t, i18n } = useTranslation();
+  const locale = `${i18n.language}-u-nu-latn`;
+  const days = useMemo(() => groupOpeningsByDay(openings), [openings]);
+  const css = LOOKS[look];
+  const DayName = look === 'wizard' ? 'p' : 'span';
+
+  if (days.length === 0) return null;
+
+  const dayName = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale, { weekday: 'long' });
+  const timeOf = (iso: string) =>
+    new Date(iso).toLocaleTimeString(locale, {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+  return (
+    <div className={css.days}>
+      {days.map((day) => (
+        <div key={day.weekday} className={css.day}>
+          <DayName className={css.dayName}>
+            {dayName(day.openings[0].next_start)}
+          </DayName>
+          <div className={css.times}>
+            {day.openings.map((opening) => {
+              const selected = isPicked(picked, opening);
+              const blocked = !canPick(picked, opening, required);
+              const time = timeOf(opening.next_start);
+              return (
+                <button
+                  key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
+                  type="button"
+                  className={`${css.time}${selected ? ' is-selected' : ''}`}
+                  aria-pressed={selected}
+                  disabled={blocked}
+                  title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
+                  onClick={() =>
+                    onChange(togglePick(picked, opening, required))
+                  }
+                >
+                  {css.timeLabel ? (
+                    <span className={css.timeLabel}>{time}</span>
+                  ) : (
+                    time
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default WeeklyTimesPicker;

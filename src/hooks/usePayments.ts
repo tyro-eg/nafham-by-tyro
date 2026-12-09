@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
 import type { WeeklySchedule } from '../lib/weekly-schedule';
+import type { WeeklyEntry } from './useFreezes';
 import { isFromApp } from '../lib/from-app';
 
 /**
@@ -50,6 +51,9 @@ export interface NewCourseCheckoutLine {
   hours: number;
   exam_board_id?: number;
   schedule?: WeeklySchedule;
+  /** The tutor's weekly times the payer picked (Cairo-based, exactly as the
+   * tutor list gave them); sent to the tutor once the payment is through */
+  pattern?: WeeklyEntry[];
 }
 
 /** A new course with no tutor yet: ops match one that fits the weekly times */
@@ -133,7 +137,19 @@ export interface PaymentLine {
   price: number;
   kind: PaymentLineKind;
   package_id: number | null;
+  /** The weekly times picked for the tutor (UTC entries); none for a top-up,
+   * a match, or a line bought without times */
+  picked_times?: WeeklyEntry[] | null;
+  /** What became of the picked times; null when none were picked */
+  times_status?: PaymentTimesStatus | null;
 }
+
+/** Whether a line's picked weekly times were booked after the payment */
+export type PaymentTimesStatus =
+  | 'booked'
+  | 'partly_booked'
+  | 'not_booked'
+  | 'pending';
 
 export type PaymentStatus =
   | 'created'
@@ -315,6 +331,26 @@ export const paymentErrorMessage = (
   const errors = responseData(error)?.errors;
   if (Array.isArray(errors) && errors.length) return errors.join(', ');
   return fallback;
+};
+
+/**
+ * The checkout was refused because a picked weekly time is no longer open
+ * on the tutor's calendar (another family took it). The API names no code
+ * for it yet, only an English sentence (Purchases::PickedTimes), so the
+ * sentence is matched too; a `times_not_open` code is read when sent.
+ */
+export const pickedTimesRefused = (error: unknown): boolean => {
+  const data = responseData(error);
+  if (data?.code === 'times_not_open') return true;
+  const errors = data?.errors;
+  return (
+    Array.isArray(errors) &&
+    errors.some(
+      (message) =>
+        typeof message === 'string' &&
+        /no longer open on the tutor's calendar/i.test(message),
+    )
+  );
 };
 
 /** The refusal code the API named, when it named one */

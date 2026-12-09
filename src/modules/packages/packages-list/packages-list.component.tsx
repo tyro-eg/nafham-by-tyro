@@ -51,7 +51,6 @@ const PackagesList: FC = () => {
   const [renewingAll, setRenewingAll] = useState(
     () => searchParams.get('renew') === 'all' && renewal === 'renew',
   );
-  const [requesting, setRequesting] = useState(false);
   const dropParam = () => {
     if (searchParams.has('renew')) {
       searchParams.delete('renew');
@@ -66,6 +65,19 @@ const PackagesList: FC = () => {
     setRenewingAll(false);
     dropParam();
   };
+  // A package that cannot be renewed online: ask the office for hours instead
+  const [requesting, setRequesting] = useState(false);
+  const requestInstead = () => {
+    closeRenew();
+    closeRenewAll();
+    setRequesting(true);
+  };
+  const requestModal = requesting && (
+    <RequestSessionsModal
+      handleClose={() => setRequesting(false)}
+      defaultKind="more_hours"
+    />
+  );
   const sheet = renewal === 'renew' && (
     <>
       <OpenPaymentBanner />
@@ -73,10 +85,7 @@ const PackagesList: FC = () => {
       {renewingAll && (
         <RenewAllSheet
           onClose={closeRenewAll}
-          onRequestInstead={() => {
-            closeRenewAll();
-            setRequesting(true);
-          }}
+          onRequestInstead={requestInstead}
         />
       )}
     </>
@@ -229,18 +238,10 @@ const PackagesList: FC = () => {
             hoursLeft={renewingHours}
             packageType={renewingType}
             onClose={closeRenew}
-            onRequestInstead={() => {
-              closeRenew();
-              setRequesting(true);
-            }}
+            onRequestInstead={requestInstead}
           />
         )}
-        {requesting && (
-          <RequestSessionsModal
-            handleClose={() => setRequesting(false)}
-            defaultKind="more_hours"
-          />
-        )}
+        {requestModal}
       </div>
     );
   }
@@ -265,18 +266,10 @@ const PackagesList: FC = () => {
           hoursLeft={renewingHours}
           packageType={renewingType}
           onClose={closeRenew}
-          onRequestInstead={() => {
-            closeRenew();
-            setRequesting(true);
-          }}
+          onRequestInstead={requestInstead}
         />
       )}
-      {requesting && (
-        <RequestSessionsModal
-          handleClose={() => setRequesting(false)}
-          defaultKind="more_hours"
-        />
-      )}
+      {requestModal}
     </>
   );
 };

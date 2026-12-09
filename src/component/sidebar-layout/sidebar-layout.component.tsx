@@ -6,6 +6,7 @@ import {
   AccountCircleRounded,
   AddShoppingCartRounded,
   AssignmentRounded,
+  FolderSharedRounded,
   CalendarMonthRounded,
   CloseRounded,
   ChevronLeftRounded,
@@ -45,6 +46,7 @@ import logo from '../../assets/images/logo.png';
 
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
+import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
 const SIDEBAR_KEY = 'nafham.sidebar';
 
@@ -206,6 +208,11 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       label: t('NAVIGATION.HOMEWORK'),
     },
     {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
+    },
+    {
       to: '/assistant',
       icon: <AutoAwesomeRounded />,
       label: t('NAVIGATION.ASSISTANT'),
@@ -267,6 +274,11 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       label: t('NAVIGATION.HOMEWORK'),
     },
     {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
+    },
+    {
       to: '/calendar',
       icon: <CalendarMonthRounded />,
       label: t('NAVIGATION.CALENDAR'),
@@ -316,6 +328,12 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
       to: '/homework',
       icon: <AssignmentRounded />,
       label: t('NAVIGATION.HOMEWORK'),
+      group: learning,
+    },
+    {
+      to: '/materials',
+      icon: <FolderSharedRounded />,
+      label: t('NAVIGATION.MATERIALS'),
       group: learning,
     },
     {
@@ -577,6 +595,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
 
       <main className="side-layout__main">
         <StaffBanner />
+        <NextWeekBanner />
         {children}
       </main>
     </div>

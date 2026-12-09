@@ -24,6 +24,7 @@ import {
 } from '@mui/icons-material';
 
 import { useTutorStudents } from '../../hooks/useTutorStudents';
+import { useMaterials } from '../../hooks/useMaterials';
 import {
   assignmentErrorMessage,
   useCreateAssignment,
@@ -108,6 +109,19 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
   /** Courses the chosen student has a package for */
   const courses = useMemo(() => coursesFor(studentId), [coursesFor, studentId]);
 
+  /** Files already shared with the chosen student, to go with the homework */
+  const [materialIds, setMaterialIds] = useState<number[]>([]);
+  const materialsQuery = useMaterials(
+    studentId && studentId !== NONE ? { student_id: Number(studentId) } : {},
+    !!studentId && studentId !== NONE,
+  );
+  const studentMaterials = useMemo(
+    () =>
+      studentId && studentId !== NONE ? (materialsQuery.data?.data ?? []) : [],
+    [materialsQuery.data, studentId],
+  );
+  useEffect(() => setMaterialIds([]), [studentId]);
+
   // Auto-fill the course when the student has only one; drop a stale pick
   useEffect(() => {
     if (courseId && !courses.some((c) => String(c.id) === courseId)) {
@@ -163,6 +177,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
         grade_subject_id: Number(data.grade_subject_id),
         rubric_id: rubricIdToSend,
         attachments: files,
+        material_ids: materialIds,
       });
       snackActions.success(t('HOMEWORK.FORM.SUCCESS'));
       handleClose();
@@ -482,6 +497,36 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
               </Button>
             </div>
           </fieldset>
+        )}
+
+        {studentMaterials.length > 0 && (
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label={t('HOMEWORK.FORM.MATERIALS')}
+            helperText={t('HOMEWORK.FORM.MATERIALS_HINT')}
+            value={materialIds.map(String)}
+            SelectProps={{
+              multiple: true,
+              renderValue: (selected) =>
+                studentMaterials
+                  .filter((m) => (selected as string[]).includes(String(m.id)))
+                  .map((m) => m.title)
+                  .join(', '),
+            }}
+            onChange={(e) => {
+              const value = e.target.value as unknown as string[] | string;
+              const list = Array.isArray(value) ? value : value.split(',');
+              setMaterialIds(list.filter(Boolean).map(Number));
+            }}
+          >
+            {studentMaterials.map((material) => (
+              <MenuItem key={material.id} value={String(material.id)}>
+                {material.title}
+              </MenuItem>
+            ))}
+          </TextField>
         )}
 
         <div className="assign-homework-modal__files">

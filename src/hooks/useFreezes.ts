@@ -5,9 +5,11 @@ import type { Package } from '../assets/types';
 import type { ChangeHeaders } from './useSessionChanges';
 
 /**
- * Pausing a package: the family pauses lessons for one to four weeks; the
- * lessons inside the window are cancelled with their hours back, the usual
- * weekly times are held from the resume date and booked again then
+ * Pausing a package: the family pauses lessons for one week to two months;
+ * the lessons inside the window are cancelled with their hours back. Up to
+ * 14 days the usual weekly times stay the student's and are booked again on
+ * return; longer, they are released and every lesson from the first day on
+ * is cancelled, which the family must confirm (release_times)
  * (PackageFreeze, Freezes::*). Hooks stay silent; components surface errors.
  */
 export const FREEZE_REASONS = [
@@ -20,6 +22,9 @@ export const FREEZE_REASONS = [
 export type FreezeReason = (typeof FREEZE_REASONS)[number];
 
 export type FreezeStatus = 'scheduled' | 'active' | 'ended' | 'cancelled';
+
+/** kept: the usual times stay the student's; released: over 14 days */
+export type FreezeHoldMode = 'kept' | 'released' | 'legacy';
 
 /** One weekly time, as SlotHold.pattern stores it (UTC) */
 export interface WeeklyEntry {
@@ -45,6 +50,7 @@ export interface PackageFreeze {
   unbooked_count: number;
   ended_at?: string | null;
   created_at: string;
+  hold_mode?: FreezeHoldMode;
   can_end: boolean;
   can_cancel: boolean;
   package: Package;
@@ -55,6 +61,10 @@ export interface FreezeOptions {
   earliest_start: string;
   min_days: number;
   max_days: number;
+  /** Longer than this releases the usual times */
+  hold_max_days?: number;
+  /** What the chosen dates would do with the usual times */
+  hold_mode?: FreezeHoldMode | null;
   reasons: FreezeReason[];
   weekly_pattern: WeeklyEntry[];
   current_freeze: PackageFreeze | null;
@@ -97,6 +107,8 @@ export function useCreateFreeze() {
       ends_on: string;
       reason: FreezeReason;
       note?: string;
+      /** The family confirmed a pause over 14 days releases the times */
+      release_times?: boolean;
       headers?: ChangeHeaders;
     }) => {
       const response = await post(
@@ -106,6 +118,7 @@ export function useCreateFreeze() {
           ends_on: input.ends_on,
           reason: input.reason,
           note: input.note?.trim() || undefined,
+          release_times: input.release_times || undefined,
         },
         input.headers ? { headers: input.headers } : {},
       );
@@ -127,12 +140,30 @@ export function useFreezes(enabled = true) {
   });
 }
 
+/** A parent acts for the package's child (X-Child-Id), whichever child the
+ *  page shows: on "All children" the backend would otherwise see the parent,
+ *  and only the student side may pause */
+export const childHeaders = (
+  viewerType: string | undefined,
+  studentId: number | undefined,
+): ChangeHeaders =>
+  viewerType === 'Parent' && studentId
+    ? { 'X-Child-Id': String(studentId) }
+    : undefined;
+
 /** PATCH /freezes/:id/end: back to lessons now */
 export function useEndFreeze() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (freezeId: number) => {
-      const response = await patch(`/freezes/${freezeId}/end`, {});
+    mutationFn: async (input: {
+      freezeId: number;
+      headers?: ChangeHeaders;
+    }) => {
+      const response = await patch(
+        `/freezes/${input.freezeId}/end`,
+        {},
+        input.headers ? { headers: input.headers } : {},
+      );
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
@@ -143,8 +174,15 @@ export function useEndFreeze() {
 export function useCancelFreeze() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (freezeId: number) => {
-      const response = await patch(`/freezes/${freezeId}/cancel`, {});
+    mutationFn: async (input: {
+      freezeId: number;
+      headers?: ChangeHeaders;
+    }) => {
+      const response = await patch(
+        `/freezes/${input.freezeId}/cancel`,
+        {},
+        input.headers ? { headers: input.headers } : {},
+      );
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),

@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { Package } from '../../assets/types';
 import type { SessionSummary } from '../../hooks/useSessions';
-import { buildStudents } from './my-students.utils';
-import { studentInsights, subjectBreakdown, weeklyHours } from '../dashboard/dashboard.utils';
+import { buildStudents, studentWeekly } from './my-students.utils';
+import {
+  studentInsights,
+  subjectBreakdown,
+  weeklyHours,
+} from '../dashboard/dashboard.utils';
 
 const summary: SessionSummary = {
-  totals: { completed: 361, missed: 4, cancelled: 19, hours_completed: 431.5, hours_this_month: 140 },
+  totals: {
+    completed: 361,
+    missed: 4,
+    cancelled: 19,
+    hours_completed: 431.5,
+    hours_this_month: 140,
+  },
   weeks: [
     { start: '2026-11-09', hours: 25.5 },
     { start: '2026-11-16', hours: 10.5 },
@@ -51,7 +61,12 @@ describe('totals from the server summary', () => {
 
   it('weeks start at local midnight on the Monday the server gives', () => {
     const [first] = weeklyHours(summary);
-    expect([first.start.getFullYear(), first.start.getMonth(), first.start.getDate(), first.start.getHours()]).toEqual([2026, 10, 9, 0]);
+    expect([
+      first.start.getFullYear(),
+      first.start.getMonth(),
+      first.start.getDate(),
+      first.start.getHours(),
+    ]).toEqual([2026, 10, 9, 0]);
   });
 
   it('subjects with the same name join into one row', () => {
@@ -62,12 +77,94 @@ describe('totals from the server summary', () => {
   });
 
   it('students: next and last session, and active with a session to come or hours left', () => {
-    const pkg = { student: { id: 8, first_name: 'Ali', last_name: 'B' }, original_hours: 10, remaining_hours: 0 } as unknown as Package;
+    const pkg = {
+      student: { id: 8, first_name: 'Ali', last_name: 'B' },
+      original_hours: 10,
+      remaining_hours: 0,
+    } as unknown as Package;
     const students = buildStudents([pkg], summary.students || []);
-    expect(students.map((s) => [s.id, s.active, s.nextSessionAt, s.lastCourse])).toEqual([
+    expect(
+      students.map((s) => [s.id, s.active, s.nextSessionAt, s.lastCourse]),
+    ).toEqual([
       [7, true, '2026-11-20T06:00:00Z', 'IB - DP2 - Physics'],
       [8, false, undefined, undefined],
     ]);
     expect(students[0].courses).toEqual(['Physics']);
+  });
+
+  it('weekly times: each running private package, with its times or none yet', () => {
+    const base = {
+      id: 3,
+      package_type: 'private_session',
+      student: { id: 8, first_name: 'Ali', last_name: 'B' },
+      grade_subject: { full_course_name: 'IGCSE OL - G10 - Math' },
+      original_hours: 10,
+      remaining_hours: 4,
+    };
+    const times = [{ wday: 0, minute_of_day: 960, duration_minutes: 60 }];
+    const withTimes = { ...base, usual_times: times } as unknown as Package;
+    const waiting = {
+      ...base,
+      id: 4,
+      usual_times: [],
+      pending_schedule_change: { kind: 'first_times' },
+    } as unknown as Package;
+    const done = { ...base, id: 5, remaining_hours: 0 } as unknown as Package;
+    const trial = {
+      ...base,
+      id: 6,
+      package_type: 'trial_session',
+    } as unknown as Package;
+
+    expect(studentWeekly(withTimes)).toEqual({
+      packageId: 3,
+      course: 'Math',
+      times,
+      waiting: false,
+    });
+    expect(studentWeekly(waiting)).toEqual({
+      packageId: 4,
+      course: 'Math',
+      times: [],
+      waiting: true,
+    });
+    expect(studentWeekly(done)).toBeNull();
+    expect(studentWeekly(trial)).toBeNull();
+    const [student] = buildStudents([withTimes, waiting, done, trial], []);
+    expect(student.weekly.map((w) => w.packageId)).toEqual([3, 4]);
+  });
+
+  it("hourly rate: the tutor's rate with the student per course, from the newest package", () => {
+    const pkg = (
+      id: number,
+      course: string,
+      rate: number | undefined,
+      createdAt: string,
+    ) =>
+      ({
+        id,
+        package_type: 'private_session',
+        student: { id: 8, first_name: 'Ali', last_name: 'B' },
+        grade_subject: { full_course_name: `IGCSE OL - G10 - ${course}` },
+        original_hours: 10,
+        remaining_hours: 4,
+        tutor_rate: rate,
+        tutor_rate_currency: 'EGP',
+        created_at: createdAt,
+      }) as unknown as Package;
+
+    const [student] = buildStudents(
+      [
+        pkg(1, 'Math', 150, '2026-12-01T10:00:00Z'),
+        pkg(2, 'Math', 120, '2026-10-01T10:00:00Z'),
+        pkg(3, 'Physics', 100, '2026-11-01T10:00:00Z'),
+        pkg(4, 'Chemistry', undefined, '2026-11-01T10:00:00Z'),
+      ],
+      [],
+    );
+    expect(student.rates).toEqual([
+      { course: 'Math', rate: 150, currency: 'EGP' },
+      { course: 'Physics', rate: 100, currency: 'EGP' },
+    ]);
   });
 });

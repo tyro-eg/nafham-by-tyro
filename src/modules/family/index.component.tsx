@@ -47,7 +47,6 @@ import RenewAllBanner from '../payments/renew-all-banner.component';
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 import {
   greetingKey,
   hoursText,
@@ -360,7 +359,6 @@ const FamilyHome: FC = () => {
   const children = family.data?.children;
   const { choose } = useActiveChild(children);
   const [topUpFor, setTopUpFor] = useState<FamilyChild | null>(null);
-  const [requesting, setRequesting] = useState(false);
   const [renewing, setRenewing] = useState<{
     pkg: FamilyPackage;
     child: FamilyChild;
@@ -417,7 +415,8 @@ const FamilyHome: FC = () => {
     const kids = children ?? [];
     const weekAhead = Date.now() + 7 * DAY_MS;
     return {
-      hours: kids.reduce((sum, c) => sum + c.hours_left, 0),
+      // Decimals arrive as strings ("8.0"); adding strings would join them
+      hours: kids.reduce((sum, c) => sum + Number(c.hours_left), 0),
       packagesWithHours: kids.reduce(
         (sum, c) => sum + c.packages.filter((p) => p.hours_left > 0).length,
         0,
@@ -509,12 +508,12 @@ const FamilyHome: FC = () => {
               {t('FAMILY.SETTINGS.TITLE')}
             </Button>
             <Button
+              component={Link}
+              to="/my_packages"
               variant="contained"
               startIcon={<EventAvailableRounded />}
-              onClick={() => setRequesting(true)}
-              disabled={!children || children.length === 0}
             >
-              {t('FAMILY.HERO.REQUEST')}
+              {t('NAVIGATION.PACKAGES')}
             </Button>
           </div>
         </header>
@@ -643,11 +642,12 @@ const FamilyHome: FC = () => {
                     <strong>{t('FAMILY.UPCOMING.NONE')}</strong>
                     <p>{t('FAMILY.UPCOMING.NONE_TEXT')}</p>
                     <Button
+                      component={Link}
+                      to="/my_packages"
                       variant="contained"
                       size="small"
-                      onClick={() => setRequesting(true)}
                     >
-                      {t('FAMILY.HERO.REQUEST')}
+                      {t('NAVIGATION.PACKAGES')}
                     </Button>
                   </div>
                 )}
@@ -749,17 +749,6 @@ const FamilyHome: FC = () => {
       </div>
       {topUpFor && (
         <TopUpDialog child={topUpFor} onClose={() => setTopUpFor(null)} />
-      )}
-      {requesting && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={() => setRequesting(false)}
-          aria-labelledby="request-sessions-dialog"
-        >
-          <RequestSessionsModal handleClose={() => setRequesting(false)} />
-        </Dialog>
       )}
     </div>
   );

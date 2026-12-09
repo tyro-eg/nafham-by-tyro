@@ -50,6 +50,7 @@ const MyInstructors = lazy(
 const Sessions = lazy(() => import('../../modules/sessions/index.component'));
 const Messages = lazy(() => import('../../modules/messages/index.component'));
 const Homework = lazy(() => import('../../modules/homework/index.component'));
+const Materials = lazy(() => import('../../modules/materials/index.component'));
 const HomeworkDetail = lazy(
   () => import('../../modules/homework/homework-detail/index.component'),
 );
@@ -270,6 +271,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
         <Route
           path="/homework"
           element={<GuardedRoute element={<Homework />} auth={!!currentUser} />}
+        />
+        <Route
+          path="/materials"
+          element={
+            <GuardedRoute element={<Materials />} auth={!!currentUser} />
+          }
         />
         <Route
           path="/homework/:slug"

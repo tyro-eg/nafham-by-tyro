@@ -45,6 +45,11 @@ export interface AssignmentFilters {
   grade_subject_id?: number;
 }
 
+export interface MaterialFilters {
+  student_id?: number;
+  tutor_id?: number;
+}
+
 export const queryKeys = {
   // User/Instructor keys
   users: {
@@ -129,6 +134,7 @@ export const queryKeys = {
       [...queryKeys.calendar.slots(), params] as const,
     availabilities: () =>
       [...queryKeys.calendar.all, 'availabilities'] as const,
+    nextWeek: () => [...queryKeys.calendar.all, 'nextWeek'] as const,
     availability: (params: AvailabilityParams) =>
       [...queryKeys.calendar.availabilities(), params] as const,
   },
@@ -150,6 +156,9 @@ export const queryKeys = {
     /** The limits of a pause and the lessons it would cancel */
     freezeOptions: (id: number, range: unknown) =>
       [...queryKeys.packages.all, 'freeze-options', id, range] as const,
+    /** The tutor's open weekly starts, to set a package's first times */
+    weeklyOpenings: (id: number) =>
+      [...queryKeys.packages.all, 'weekly-openings', id] as const,
   },
 
   // Grade Subject keys
@@ -194,6 +203,14 @@ export const queryKeys = {
     details: () => [...queryKeys.assignments.all, 'detail'] as const,
     detail: (slug: string) =>
       [...queryKeys.assignments.details(), slug] as const,
+  },
+
+  // Materials page: files a tutor and a student share
+  materials: {
+    all: ['materials'] as const,
+    list: (filters?: MaterialFilters) =>
+      [...queryKeys.materials.all, 'list', filters] as const,
+    contacts: () => [...queryKeys.materials.all, 'contacts'] as const,
   },
 
   // Rubric keys (the tutor's own rubrics plus shared ones)

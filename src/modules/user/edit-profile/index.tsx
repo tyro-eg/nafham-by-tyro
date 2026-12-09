@@ -1,12 +1,7 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog } from '@mui/material';
-import {
-  ChatBubbleOutlineRounded,
-  Check,
-  Edit,
-  EventAvailableRounded,
-} from '@mui/icons-material';
+import { Button } from '@mui/material';
+import { ChatBubbleOutlineRounded, Check, Edit } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useAppSelector } from '../../../redux/store';
@@ -28,8 +23,6 @@ import ProfileReviewsList from './profile-reviews-list/profile-reviews-list.comp
 import ProfileInfo from './profile-info/profile-info.component';
 import ProfileFields from './profile-fields/profile-fields.component';
 import ProfilePreferences from './profile-preferences/profile-preferences.component';
-import RequestSessionsModal from '../../../modals/request-sessions-modal/request-sessions-modal.component';
-import type { SessionRequestKind } from '../../../hooks/useSessionRequests';
 import { getYoutubeId } from './edit-profile.utils';
 import WantsStudents from './wants-students/wants-students.component';
 
@@ -195,16 +188,9 @@ const EditProfile: FC = () => {
   const onBlockingMissingInformation = (flag: boolean) =>
     setMissingInformationFlag(flag);
 
-  // Students cannot book sessions themselves; they send a request to support
-  const [requestKind, setRequestKind] = useState<SessionRequestKind | null>(
-    null,
-  );
-  const openRequestModal = (kind?: SessionRequestKind) =>
-    setRequestKind(kind ?? 'schedule');
-  const closeRequestModal = () => setRequestKind(null);
   // The free trial is booked in the trial flow, with this tutor listed first
   const openFreeTrialModal = () =>
-    id ? navigate(`/trial?tutor=${id}`) : openRequestModal('trial');
+    navigate(id ? `/trial?tutor=${id}` : '/trial');
 
   const freeTrailCardFlag = () =>
     !showEditMode &&
@@ -285,9 +271,11 @@ const EditProfile: FC = () => {
         {renderProfileInfo()}
         <div className="profile__container container">
           {showEditMode && renderProfileMissingInfoBanner()}
-          {!showEditMode && currentUser?.type === 'Student' && !!instructor && (
-            <div className="profile__visitor-actions">
-              {canMessage && (
+          {!showEditMode &&
+            currentUser?.type === 'Student' &&
+            !!instructor &&
+            canMessage && (
+              <div className="profile__visitor-actions">
                 <Button
                   variant="outlined"
                   color="secondary"
@@ -303,33 +291,8 @@ const EditProfile: FC = () => {
                 >
                   {t('MESSAGES.MESSAGE_BUTTON')}
                 </Button>
-              )}
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<EventAvailableRounded />}
-                className="profile__request"
-                onClick={() => openRequestModal()}
-              >
-                {t('SESSION_REQUEST.BUTTON')}
-              </Button>
-            </div>
-          )}
-          {requestKind && !!instructor && (
-            <Dialog
-              maxWidth="sm"
-              fullWidth
-              open
-              onClose={closeRequestModal}
-              aria-labelledby="request-sessions-dialog"
-            >
-              <RequestSessionsModal
-                instructor={instructor}
-                defaultKind={requestKind}
-                handleClose={closeRequestModal}
-              />
-            </Dialog>
-          )}
+              </div>
+            )}
           {showEditMode && (
             <div className="profile__owner-actions">
               <Button

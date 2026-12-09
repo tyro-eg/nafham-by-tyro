@@ -19,6 +19,32 @@
     opacity: 0.8;
   }
 
+  // The 14-day renewal hold: how long the family has to renew
+  &__hold {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $warning-50;
+    color: #6b4a00;
+    font-size: $font-sm;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    > span {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-note {
+      line-height: 1.4;
+    }
+  }
+
   // Pauses and weekly-time changes: a strip for what is running, then the buttons
   &__changes {
     display: grid;
@@ -53,6 +79,20 @@
       display: grid;
       gap: 0.2rem;
       min-width: 0;
+    }
+
+    &-note {
+      line-height: 1.4;
+    }
+
+    &-confirm {
+      display: grid;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      padding: 0.8rem 1rem;
+      border-radius: $radius-sm;
+      background: $surface;
+      color: $text-body;
     }
 
     &-actions {
@@ -267,6 +307,50 @@
 
     &--free::before {
       background: #2f9a3a;
+    }
+  }
+
+  // The weekly times the lessons repeat at, or that there are none yet
+  &__weekly {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $gray-100;
+    color: $text-body;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      color: $brand-600;
+    }
+
+    &-text {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-label {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $text-muted;
+
+      html[dir='rtl'] & {
+        letter-spacing: 0;
+      }
+    }
+
+    &-value {
+      font-size: $font-sm;
+      color: $text-strong;
+    }
+
+    &-none {
+      font-size: $font-sm;
+      color: $text-muted;
     }
   }
 
