@@ -126,6 +126,7 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
         <SubmissionView
           submission={existing}
           footnote={t('HOMEWORK.SUBMISSION.REPLACE_HINT')}
+          notes={{ slug: assignment.slug, canWrite: false }}
         />
       )}
 
