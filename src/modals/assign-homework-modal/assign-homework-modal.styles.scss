@@ -172,6 +172,24 @@
     }
   }
 
+  &__past {
+    display: grid;
+    min-width: 0;
+
+    small {
+      font-size: 1.2rem;
+      color: $text-muted;
+    }
+  }
+
+  &__toggle {
+    margin-top: -$space-2;
+
+    .MuiFormHelperText-root {
+      margin: 0;
+    }
+  }
+
   &__footer {
     @include modal-footer;
   }

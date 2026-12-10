@@ -1,0 +1,246 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import type { Assignment } from '../../hooks/useAssignments';
+import {
+  MAX_ANSWER_FILE_BYTES,
+  answerDraftKey,
+  checkAnswerFiles,
+  courseOptions,
+  formatRelative,
+  isSentBack,
+  pastHomeworkOptions,
+  readAnswerDraft,
+  reuseFrom,
+  saveAnswerDraft,
+  sharedCourses,
+  statusChip,
+  summaryItems,
+} from './homework.utils';
+
+const at = (iso: string) => new Date(iso);
+
+describe('due dates', () => {
+  // Wednesday 9 Dec, 18:30; due Tuesday 15 Dec at 18:00 (5 days 23.5 hours)
+  const now = at('2026-12-09T18:30:00');
+  const due = '2026-12-15T18:00:00';
+
+  it('the chip and the date line count the same days', () => {
+    const chip = statusChip(
+      { status: 'assigned', due_at: due } as Assignment,
+      'student',
+      now,
+    );
+    expect(chip.values?.count).toBe(6);
+    expect(formatRelative(due, 'en', now)).toBe('in 6 days');
+  });
+
+  it('says tomorrow, yesterday, or the hours on the day', () => {
+    expect(formatRelative('2026-12-10T09:00:00', 'en', now)).toBe('tomorrow');
+    expect(formatRelative('2026-12-08T09:00:00', 'en', now)).toBe('yesterday');
+    expect(formatRelative('2026-12-09T08:00:00', 'en', now)).toMatch(/ago$/);
+  });
+
+  it('keeps Latin digits in Arabic', () => {
+    expect(formatRelative(due, 'ar', now)).toMatch(/6/);
+  });
+});
+
+describe('answer files', () => {
+  const file = (name: string, size: number) =>
+    ({ name, size }) as unknown as File;
+
+  it('leaves out files over 25 MB, empty ones, and any past ten', () => {
+    const current = Array.from({ length: 8 }, (_, i) => file(`a${i}`, 10));
+    const result = checkAnswerFiles(current, [
+      file('big.pdf', MAX_ANSWER_FILE_BYTES + 1),
+      file('blank.txt', 0),
+      file('one.pdf', 10),
+      file('two.pdf', 10),
+      file('three.pdf', 10),
+    ]);
+    expect(result.kept.map((f) => f.name)).toEqual(['one.pdf', 'two.pdf']);
+    expect(result.tooBig).toEqual(['big.pdf']);
+    expect(result.empty).toEqual(['blank.txt']);
+    expect(result.overLimit).toBe(1);
+  });
+});
+
+describe('answer drafts', () => {
+  // A small stand-in for the browser's storage (the tests run outside a browser)
+  const store = new Map<string, string>();
+  Object.assign(globalThis, {
+    window: {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
+    },
+  });
+  afterEach(() => store.clear());
+
+  it('keeps an unsent answer per person and homework, and clears it', () => {
+    const key = answerDraftKey('HW-1', 7);
+    saveAnswerDraft(key, 'half an answer');
+    expect(readAnswerDraft(key)).toBe('half an answer');
+    expect(readAnswerDraft(answerDraftKey('HW-1', 8))).toBe('');
+    saveAnswerDraft(key, '   ');
+    expect(readAnswerDraft(key)).toBe('');
+  });
+});
+
+describe('course filter', () => {
+  const pkg = (studentId: number, id: number, name: string) => ({
+    student: { id: studentId },
+    grade_subject: { id, full_course_name: name },
+  });
+
+  it('lists each course once by name, or one student’s', () => {
+    const packages = [
+      pkg(1, 20, 'IGCSE - Physics'),
+      pkg(1, 10, 'IGCSE - Math'),
+      pkg(2, 10, 'IGCSE - Math'),
+    ];
+    expect(courseOptions(packages).map((c) => c.name)).toEqual([
+      'IGCSE - Math',
+      'IGCSE - Physics',
+    ]);
+    expect(courseOptions(packages, '2').map((c) => c.id)).toEqual([10]);
+  });
+});
+
+describe('sent back and closed', () => {
+  const now = at('2026-12-09T18:30:00');
+  const past = '2026-12-08T18:00:00';
+
+  it('says sent back while it waits for the redo, even past due', () => {
+    const sent = {
+      status: 'assigned',
+      due_at: past,
+      changes_requested_at: '2026-12-07T10:00:00',
+    } as Assignment;
+    expect(isSentBack(sent)).toBe(true);
+    expect(statusChip(sent, 'student', now).key).toBe('SENT_BACK');
+    expect(statusChip(sent, 'tutor', now).key).toBe('SENT_BACK');
+    // Handed in again: no longer waiting on the student
+    const redone = { ...sent, status: 'submitted' } as Assignment;
+    expect(isSentBack(redone)).toBe(false);
+    expect(statusChip(redone, 'tutor', now).key).toBe('TO_REVIEW');
+  });
+
+  it('says closed when no late answers are taken, else overdue', () => {
+    const open = { status: 'assigned', due_at: past } as Assignment;
+    expect(statusChip({ ...open, closed: true }, 'student', now).key).toBe(
+      'CLOSED',
+    );
+    expect(statusChip(open, 'student', now).key).toBe('OVERDUE');
+  });
+});
+
+describe('several students', () => {
+  const math = { id: 10, name: 'Math' };
+  const physics = { id: 20, name: 'Physics' };
+  const art = { id: 30, name: 'Art' };
+
+  it('offers only the courses every picked student takes', () => {
+    expect(
+      sharedCourses([
+        [math, physics],
+        [physics, math, art],
+      ]),
+    ).toEqual([math, physics]);
+    expect(sharedCourses([[math], [art]])).toEqual([]);
+    expect(sharedCourses([[art, math]])).toEqual([art, math]);
+    expect(sharedCourses([])).toEqual([]);
+  });
+});
+
+describe('use again', () => {
+  const homework = (
+    slug: string,
+    title: string,
+    courseId: number,
+    created: string,
+  ) =>
+    ({
+      slug,
+      title,
+      instructions: null,
+      created_at: created,
+      grade_subject: { id: courseId, full_course_name: 'Math' },
+      rubric: null,
+    }) as unknown as Assignment;
+
+  it('lists past homework newest first, one per title and course', () => {
+    const list = pastHomeworkOptions([
+      homework('HW-1', 'Fractions', 10, '2026-12-01T10:00:00Z'),
+      homework('HW-2', 'fractions ', 10, '2026-12-05T10:00:00Z'),
+      homework('HW-3', 'Fractions', 20, '2026-12-02T10:00:00Z'),
+      homework('HW-4', 'Algebra', 10, '2026-12-03T10:00:00Z'),
+    ]);
+    expect(list.map((a) => a.slug)).toEqual(['HW-2', 'HW-4', 'HW-3']);
+  });
+
+  it('copies the fields, not the students or the due date', () => {
+    const source = {
+      ...homework('HW-9', 'Fractions', 10, '2026-12-01T10:00:00Z'),
+      instructions: 'Page 4',
+      rubric: { id: 3 },
+      accept_late: false,
+    } as unknown as Assignment;
+    expect(reuseFrom(source)).toEqual({
+      title: 'Fractions',
+      instructions: 'Page 4',
+      grade_subject_id: '10',
+      rubric_id: '3',
+      accept_late: false,
+      copy_of: 'HW-9',
+    });
+    // Older homework without the flag takes late answers, as the server
+    const plain = homework('HW-8', 'Algebra', 10, '2026-12-01T10:00:00Z');
+    expect(reuseFrom(plain)).toMatchObject({
+      instructions: '',
+      rubric_id: '',
+      accept_late: true,
+    });
+  });
+});
+
+describe('summary strip', () => {
+  const summary = {
+    to_do: 3,
+    late: 1,
+    handed_in: 0,
+    reviewed: 2,
+    sent_back: 1,
+  };
+
+  it('puts what waits on the viewer first and leaves out zeros', () => {
+    expect(summaryItems(summary, 'student').map((i) => i.key)).toEqual([
+      'to_do',
+      'late',
+      'sent_back',
+      'reviewed',
+    ]);
+    expect(
+      summaryItems({ ...summary, handed_in: 5 }, 'tutor').map((i) => i.key),
+    ).toEqual(['handed_in', 'late', 'sent_back', 'to_do', 'reviewed']);
+  });
+
+  it('points each count at the status filter that lists it', () => {
+    const byKey = Object.fromEntries(
+      summaryItems({ ...summary, handed_in: 4 }, 'tutor').map((i) => [
+        i.key,
+        i.status,
+      ]),
+    );
+    expect(byKey).toEqual({
+      handed_in: 'submitted',
+      late: 'assigned',
+      sent_back: 'assigned',
+      to_do: 'assigned',
+      reviewed: 'reviewed',
+    });
+    expect(summaryItems(undefined, 'tutor')).toEqual([]);
+  });
+});

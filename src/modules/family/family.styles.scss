@@ -553,6 +553,47 @@ $hw-border: $border;
   }
 }
 
+// ---------- a child's homework ----------
+.fam-hw {
+  margin-bottom: $space-4;
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: $radius-pill;
+      background-color: $surface-alt;
+      font-size: $font-sm;
+      color: $text-body;
+    }
+
+    strong {
+      font-size: $font-base;
+      font-weight: 800;
+      color: $text-strong;
+    }
+  }
+
+  &__late strong {
+    color: $danger-500;
+  }
+
+  &__note {
+    font-size: 1.2rem;
+    color: $text-muted;
+  }
+}
+
 // ---------- package rows ----------
 .fam-pks {
   margin: 0;

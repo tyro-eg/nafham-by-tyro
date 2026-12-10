@@ -43,6 +43,8 @@ export interface AssignmentFilters {
   status?: string;
   student_id?: number;
   grade_subject_id?: number;
+  /** Words in the title */
+  q?: string;
 }
 
 export interface MaterialFilters {
@@ -203,6 +205,7 @@ export const queryKeys = {
     details: () => [...queryKeys.assignments.all, 'detail'] as const,
     detail: (slug: string) =>
       [...queryKeys.assignments.details(), slug] as const,
+    summary: () => [...queryKeys.assignments.all, 'summary'] as const,
   },
 
   // Materials page: files a tutor and a student share

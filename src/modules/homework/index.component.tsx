@@ -1,32 +1,45 @@
 import { FC, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog, MenuItem, Skeleton, TextField } from '@mui/material';
+import {
+  Button,
+  Dialog,
+  InputAdornment,
+  MenuItem,
+  Skeleton,
+  TextField,
+} from '@mui/material';
 import {
   AddRounded,
   ArrowForwardRounded,
   EventRounded,
   MenuBookRounded,
   PersonRounded,
+  SearchRounded,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import {
   assignmentErrorMessage,
+  useAssignmentSummary,
   useAssignments,
   type Assignment,
   type AssignmentStatus,
 } from '../../hooks/useAssignments';
 import { useTutorStudents } from '../../hooks/useTutorStudents';
+import { useFamily } from '../../hooks/useFamily';
+import { useAllPackages } from '../../hooks/usePackages';
 import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
 import AssignHomeworkModal from '../../modals/assign-homework-modal/assign-homework-modal.component';
 import {
+  courseOptions,
   formatDateTime,
   formatRelative,
   fullName,
   statusChip,
+  summaryItems,
 } from './homework.utils';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
@@ -57,14 +70,59 @@ const Homework: FC = () => {
   const viewer = isTutor ? 'tutor' : 'student';
 
   const [status, setStatus] = useState<StatusFilter>(ALL);
-  const [studentId, setStudentId] = useState(ALL);
+  // The family page links here with ?student=<child id>
+  const [searchParams] = useSearchParams();
+  const [studentId, setStudentId] = useState(
+    () => searchParams.get('student') ?? ALL,
+  );
+  const [courseId, setCourseId] = useState(ALL);
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
   const [assignOpen, setAssignOpen] = useState(false);
+
+  // Search as they type, once they pause
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const assignmentsQuery = useAssignments({
     ...(status !== ALL ? { status } : {}),
     ...(studentId !== ALL ? { student_id: Number(studentId) } : {}),
+    ...(courseId !== ALL ? { grade_subject_id: Number(courseId) } : {}),
+    ...(query ? { q: query } : {}),
   });
-  const { students } = useTutorStudents(isTutor);
+  const summary = useAssignmentSummary(Boolean(currentUser));
+  const counts = summaryItems(summary.data, viewer);
+  const { students: tutorStudents } = useTutorStudents(isTutor);
+  // A parent picks among their children, as a tutor among their students
+  const family = useFamily(isParent);
+  const students = useMemo(
+    () =>
+      isTutor
+        ? tutorStudents
+        : (family.data?.children ?? []).map((child) => ({
+            id: child.id,
+            name: fullName(child),
+          })),
+    [isTutor, tutorStudents, family.data],
+  );
+  const packages = useAllPackages(Boolean(currentUser));
+  const courses = useMemo(
+    () =>
+      courseOptions(
+        packages.data?.data ?? [],
+        studentId !== ALL ? studentId : undefined,
+      ),
+    [packages.data, studentId],
+  );
+  // A course the picked student does not take is dropped
+  useEffect(() => {
+    if (courseId !== ALL && !courses.some((c) => String(c.id) === courseId)) {
+      setCourseId(ALL);
+    }
+  }, [courses, courseId]);
+  const showStudents = (isTutor || isParent) && students.length > 1;
 
   useEffect(() => {
     if (assignmentsQuery.isError) {
@@ -78,13 +136,11 @@ const Homework: FC = () => {
   }, [assignmentsQuery.isError, assignmentsQuery.error, t]);
 
   const now = useMemo(() => new Date(), []);
-  const assignments = useMemo(
-    () => assignmentsQuery.data?.data ?? [],
-    [assignmentsQuery.data],
-  );
+  const { assignments, total } = assignmentsQuery;
 
   const loading = assignmentsQuery.isLoading;
-  const filtered = status !== ALL || studentId !== ALL;
+  const filtered =
+    status !== ALL || studentId !== ALL || courseId !== ALL || Boolean(query);
 
   const renderCard = (assignment: Assignment) => {
     const chip = statusChip(assignment, viewer, now);
@@ -107,6 +163,11 @@ const Homework: FC = () => {
               <span className={`hw-chip hw-chip--${chip.tone}`}>
                 {t(`HOMEWORK.STATUS.${chip.key}`, chip.values)}
               </span>
+              {assignment.late && (
+                <span className="hw-chip hw-chip--coral">
+                  {t('HOMEWORK.STATUS.LATE')}
+                </span>
+              )}
             </span>
           </div>
 
@@ -161,11 +222,7 @@ const Homework: FC = () => {
           <div>
             <h1 className="hw-header__title">
               {t('HOMEWORK.TITLE')}
-              {!loading && (
-                <span className="hw-header__count">
-                  {assignmentsQuery.data?.total ?? assignments.length}
-                </span>
-              )}
+              {!loading && <span className="hw-header__count">{total}</span>}
             </h1>
             <p className="hw-header__subtitle">
               {isTutor
@@ -185,20 +242,82 @@ const Homework: FC = () => {
           )}
         </header>
 
+        {counts.length > 0 && (
+          <ul className="hw-summary" aria-label={t('HOMEWORK.SUMMARY.LABEL')}>
+            {counts.map((item) => (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  className={`hw-summary__item hw-summary__item--${item.key}`}
+                  aria-pressed={status === item.status}
+                  onClick={() =>
+                    setStatus(status === item.status ? ALL : item.status)
+                  }
+                >
+                  <strong>{item.count}</strong>
+                  {t(
+                    `HOMEWORK.SUMMARY.${viewer.toUpperCase()}.${item.key.toUpperCase()}`,
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="hw-toolbar">
-          {isTutor && (
+          <TextField
+            size="small"
+            className="hw-toolbar__search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('HOMEWORK.SEARCH')}
+            inputProps={{ 'aria-label': t('HOMEWORK.SEARCH'), dir: 'auto' }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRounded fontSize="small" />
+                </InputAdornment>
+              ),
+            }}
+          />
+          {showStudents && (
             <TextField
               select
               size="small"
               className="hw-toolbar__select"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              aria-label={t('HOMEWORK.FILTER_STUDENT')}
+              aria-label={
+                isParent
+                  ? t('HOMEWORK.FILTER_CHILD')
+                  : t('HOMEWORK.FILTER_STUDENT')
+              }
             >
-              <MenuItem value={ALL}>{t('HOMEWORK.ALL_STUDENTS')}</MenuItem>
+              <MenuItem value={ALL}>
+                {isParent
+                  ? t('HOMEWORK.ALL_CHILDREN')
+                  : t('HOMEWORK.ALL_STUDENTS')}
+              </MenuItem>
               {students.map((student) => (
                 <MenuItem key={student.id} value={String(student.id)}>
                   {student.name}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+          {courses.length > 1 && (
+            <TextField
+              select
+              size="small"
+              className="hw-toolbar__select"
+              value={courseId}
+              onChange={(e) => setCourseId(e.target.value)}
+              aria-label={t('HOMEWORK.FILTER_COURSE')}
+            >
+              <MenuItem value={ALL}>{t('HOMEWORK.ALL_COURSES')}</MenuItem>
+              {courses.map((course) => (
+                <MenuItem key={course.id} value={String(course.id)}>
+                  {course.name}
                 </MenuItem>
               ))}
             </TextField>
@@ -259,6 +378,23 @@ const Homework: FC = () => {
 
         {!loading && assignments.length > 0 && (
           <ul className="hw-grid">{assignments.map(renderCard)}</ul>
+        )}
+
+        {assignmentsQuery.hasNextPage && (
+          <div className="hw-more">
+            <Button
+              variant="outlined"
+              onClick={() => assignmentsQuery.fetchNextPage()}
+              disabled={assignmentsQuery.isFetchingNextPage}
+            >
+              {assignmentsQuery.isFetchingNextPage
+                ? t('HOMEWORK.LOADING_MORE')
+                : t('HOMEWORK.SHOW_MORE', {
+                    shown: assignments.length,
+                    total,
+                  })}
+            </Button>
+          </div>
         )}
       </div>
 

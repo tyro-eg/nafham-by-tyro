@@ -47,7 +47,8 @@ export type NewRubricFormData = z.infer<typeof newRubricSchema>;
  * Validates the "Assign homework" modal.
  *
  * Fields:
- * - student_id: Required, the student's id as a select value
+ * - student_ids: Required, 1 to 30 student ids as select values; more than
+ *   one sends the same homework to each
  * - grade_subject_id: Required, the course id as a select value
  * - title: Required, max 200 characters
  * - instructions: Optional, max 5000 characters
@@ -55,6 +56,7 @@ export type NewRubricFormData = z.infer<typeof newRubricSchema>;
  * - rubric_id: Optional select value; '' means none, 'new' means the inline
  *   form is used and `new_rubric` must validate
  * - new_rubric: The inline rubric form, only validated when rubric_id is 'new'
+ * - accept_late: Whether answers are taken after the due date
  *
  * Attachments live outside the form state (File objects in local state).
  *
@@ -65,7 +67,10 @@ export type NewRubricFormData = z.infer<typeof newRubricSchema>;
  */
 export const assignHomeworkSchema = z
   .object({
-    student_id: z.string().min(1, { message: required() }),
+    student_ids: z
+      .array(z.string())
+      .min(1, { message: required() })
+      .max(30, { message: i18n.t('HOMEWORK.FORM.STUDENTS_MAX') }),
     grade_subject_id: z.string().min(1, { message: required() }),
     title: z
       .string()
@@ -87,6 +92,7 @@ export const assignHomeworkSchema = z
         message: i18n.t('HOMEWORK.FORM.DUE_PAST'),
       }),
     rubric_id: z.string(),
+    accept_late: z.boolean(),
     // Loose here; checked strictly below only when a rubric is being created
     new_rubric: z
       .object({

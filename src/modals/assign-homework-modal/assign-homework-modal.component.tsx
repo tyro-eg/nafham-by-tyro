@@ -8,11 +8,13 @@ import {
   Button,
   Chip,
   FormControl,
+  FormControlLabel,
   FormHelperText,
   IconButton,
   InputLabel,
   MenuItem,
   Select,
+  Switch,
   TextField,
 } from '@mui/material';
 import {
@@ -27,10 +29,18 @@ import { useTutorStudents } from '../../hooks/useTutorStudents';
 import { useMaterials } from '../../hooks/useMaterials';
 import {
   assignmentErrorMessage,
+  useAssignments,
+  useBulkAssign,
   useCreateAssignment,
   useCreateRubric,
   useRubrics,
+  type Assignment,
 } from '../../hooks/useAssignments';
+import {
+  pastHomeworkOptions,
+  reuseFrom,
+  sharedCourses,
+} from '../../modules/homework/homework.utils';
 import { snackActions } from '../../assets/utils/toaster';
 import {
   assignHomeworkSchema,
@@ -41,6 +51,10 @@ import './assign-homework-modal.styles.scss';
 
 interface AssignHomeworkModalProps {
   handleClose: () => void;
+  /** "Use again": start from this homework (students and due date fresh) */
+  copyFrom?: Assignment;
+  /** "Set homework" from a session: that student, course and session */
+  fromSession?: { studentId: number; courseId: number; sessionId: number };
 }
 
 const NONE = '';
@@ -61,13 +75,21 @@ const defaultDueAt = () =>
 const emptyCriterion = () => ({ name: '', description: '', max_points: '10' });
 
 /**
- * Tutor form to assign homework to one of their students: student and
- * course from the tutor's packages, title, instructions, due date, an
- * optional rubric (existing or created inline) and file attachments.
+ * Tutor form to assign homework to one or several of their students:
+ * students and course from the tutor's packages, title, instructions, due
+ * date, an optional rubric (existing or created inline), whether late
+ * answers are taken and file attachments. It can start from a past
+ * homework, whose files then come along unless new ones are attached.
+ * Several students share one course and get no material picks.
  */
-const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
+const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
+  handleClose,
+  copyFrom,
+  fromSession,
+}) => {
   const { t } = useTranslation();
   const createAssignment = useCreateAssignment();
+  const bulkAssign = useBulkAssign();
   const createRubric = useCreateRubric();
   const {
     students,
@@ -75,7 +97,22 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
     isLoading: packagesLoading,
   } = useTutorStudents();
   const { data: rubricsData } = useRubrics();
+  // The tutor's own homework, to start a new one from
+  const { assignments: pastAssignments } = useAssignments();
+  const pastOptions = useMemo(
+    () => pastHomeworkOptions(pastAssignments),
+    [pastAssignments],
+  );
 
+  const prefill = copyFrom ? reuseFrom(copyFrom) : null;
+  // The homework this one starts from, if any (its files come along)
+  const [source, setSource] = useState<Assignment | null>(copyFrom ?? null);
+  // The course to pick once the students allow it
+  const [preferredCourse, setPreferredCourse] = useState(
+    fromSession
+      ? String(fromSession.courseId)
+      : (prefill?.grade_subject_id ?? NONE),
+  );
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,49 +126,79 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
   } = useForm<AssignHomeworkFormData>({
     resolver: zodResolver(assignHomeworkSchema),
     defaultValues: {
-      student_id: NONE,
+      student_ids: fromSession ? [String(fromSession.studentId)] : [],
       grade_subject_id: NONE,
-      title: '',
-      instructions: '',
+      title: prefill?.title ?? '',
+      instructions: prefill?.instructions ?? '',
       due_at: defaultDueAt(),
-      rubric_id: NONE,
+      rubric_id: prefill?.rubric_id ?? NONE,
+      accept_late: prefill?.accept_late ?? true,
       new_rubric: { title: '', criteria: [emptyCriterion()] },
     },
   });
 
   const criteria = useFieldArray({ control, name: 'new_rubric.criteria' });
 
-  const studentId = watch('student_id');
+  const studentIds = watch('student_ids');
   const courseId = watch('grade_subject_id');
   const rubricId = watch('rubric_id');
   const creatingRubric = rubricId === NEW_RUBRIC;
+  const several = studentIds.length > 1;
+  // Materials belong to one student, so only one student can have picks
+  const studentId = studentIds.length === 1 ? studentIds[0] : NONE;
 
-  /** Courses the chosen student has a package for */
-  const courses = useMemo(() => coursesFor(studentId), [coursesFor, studentId]);
+  /** Courses every chosen student has a package for */
+  const courses = useMemo(
+    () => sharedCourses(studentIds.map((id) => coursesFor(id))),
+    [coursesFor, studentIds],
+  );
 
   /** Files already shared with the chosen student, to go with the homework */
   const [materialIds, setMaterialIds] = useState<number[]>([]);
   const materialsQuery = useMaterials(
-    studentId && studentId !== NONE ? { student_id: Number(studentId) } : {},
-    !!studentId && studentId !== NONE,
+    studentId !== NONE ? { student_id: Number(studentId) } : {},
+    studentId !== NONE,
   );
   const studentMaterials = useMemo(
-    () =>
-      studentId && studentId !== NONE ? (materialsQuery.data?.data ?? []) : [],
+    () => (studentId !== NONE ? (materialsQuery.data?.data ?? []) : []),
     [materialsQuery.data, studentId],
   );
   useEffect(() => setMaterialIds([]), [studentId]);
 
-  // Auto-fill the course when the student has only one; drop a stale pick
+  // Pick the wanted course (or the only one) once the students take it;
+  // drop a pick they do not all take
   useEffect(() => {
     if (courseId && !courses.some((c) => String(c.id) === courseId)) {
-      setValue('grade_subject_id', NONE);
-    } else if (!courseId && courses.length === 1) {
-      setValue('grade_subject_id', String(courses[0].id), {
-        shouldValidate: false,
-      });
+      if (!packagesLoading) setValue('grade_subject_id', NONE);
+    } else if (!courseId) {
+      const wanted = courses.find((c) => String(c.id) === preferredCourse);
+      const pick = wanted ?? (courses.length === 1 ? courses[0] : null);
+      if (pick) {
+        setValue('grade_subject_id', String(pick.id), {
+          shouldValidate: false,
+        });
+      }
     }
-  }, [courseId, courses, setValue]);
+  }, [courseId, courses, preferredCourse, packagesLoading, setValue]);
+
+  /** "Start from a past homework": copy its fields, keep the students */
+  const startFrom = (slug: string) => {
+    const picked = pastOptions.find((a) => a.slug === slug) ?? null;
+    setSource(picked);
+    if (!picked) return;
+    const values = reuseFrom(picked);
+    setValue('title', values.title);
+    setValue('instructions', values.instructions);
+    setValue('accept_late', values.accept_late);
+    const rubricKnown = (rubricsData?.data ?? []).some(
+      (rubric) => String(rubric.id) === values.rubric_id,
+    );
+    setValue('rubric_id', rubricKnown ? values.rubric_id : NONE);
+    setPreferredCourse(values.grade_subject_id);
+    if (courses.some((c) => String(c.id) === values.grade_subject_id)) {
+      setValue('grade_subject_id', values.grade_subject_id);
+    }
+  };
 
   const rubrics = rubricsData?.data ?? [];
 
@@ -168,18 +235,36 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
       rubricIdToSend = Number(data.rubric_id);
     }
 
+    const ids = data.student_ids.map(Number);
+    const common = {
+      title: data.title.trim(),
+      instructions: data.instructions?.trim(),
+      due_at: new Date(data.due_at).toISOString(),
+      grade_subject_id: Number(data.grade_subject_id),
+      rubric_id: rubricIdToSend,
+      attachments: files,
+      accept_late: data.accept_late,
+      copy_of: source?.slug ?? null,
+    };
     try {
-      await createAssignment.mutateAsync({
-        title: data.title.trim(),
-        instructions: data.instructions?.trim(),
-        due_at: new Date(data.due_at).toISOString(),
-        student_id: Number(data.student_id),
-        grade_subject_id: Number(data.grade_subject_id),
-        rubric_id: rubricIdToSend,
-        attachments: files,
-        material_ids: materialIds,
-      });
-      snackActions.success(t('HOMEWORK.FORM.SUCCESS'));
+      if (ids.length > 1) {
+        await bulkAssign.mutateAsync({ ...common, student_ids: ids });
+        snackActions.success(
+          t('HOMEWORK.FORM.SUCCESS_MANY', { count: ids.length }),
+        );
+      } else {
+        await createAssignment.mutateAsync({
+          ...common,
+          student_id: ids[0],
+          material_ids: materialIds,
+          // Still linked to the session only if it is still for its student
+          session_id:
+            fromSession && fromSession.studentId === ids[0]
+              ? fromSession.sessionId
+              : null,
+        });
+        snackActions.success(t('HOMEWORK.FORM.SUCCESS'));
+      }
       handleClose();
     } catch (err) {
       setError(assignmentErrorMessage(err, t('HOMEWORK.FORM.ERROR')));
@@ -187,7 +272,13 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
   };
 
   const busy =
-    isSubmitting || createAssignment.isPending || createRubric.isPending;
+    isSubmitting ||
+    createAssignment.isPending ||
+    bulkAssign.isPending ||
+    createRubric.isPending;
+  const noSharedCourse = several && !packagesLoading && courses.length === 0;
+  const studentName = (id: string) =>
+    students.find((student) => String(student.id) === id)?.name ?? id;
   const noStudents = !packagesLoading && students.length === 0;
 
   return (
@@ -208,7 +299,9 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
             {t('HOMEWORK.FORM.TITLE')}
           </h4>
           <p className="assign-homework-modal__subtitle">
-            {t('HOMEWORK.FORM.SUBTITLE')}
+            {fromSession
+              ? t('HOMEWORK.FORM.SUBTITLE_SESSION')
+              : t('HOMEWORK.FORM.SUBTITLE')}
           </p>
         </div>
         <IconButton
@@ -225,24 +318,59 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
           <Alert severity="info">{t('HOMEWORK.FORM.NO_STUDENTS')}</Alert>
         )}
 
+        {pastOptions.length > 0 && (
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label={t('HOMEWORK.FORM.START_FROM')}
+            value={source?.slug ?? NONE}
+            onChange={(e) => startFrom(e.target.value)}
+          >
+            <MenuItem value={NONE}>{t('HOMEWORK.FORM.START_FRESH')}</MenuItem>
+            {/* "Use again" may start from one past the first page */}
+            {source && !pastOptions.some((a) => a.slug === source.slug) && (
+              <MenuItem value={source.slug}>{source.title}</MenuItem>
+            )}
+            {pastOptions.map((past) => (
+              <MenuItem key={past.slug} value={past.slug}>
+                <span className="assign-homework-modal__past" dir="auto">
+                  {past.title}
+                  <small>{past.grade_subject.full_course_name}</small>
+                </span>
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
+
         <div className="assign-homework-modal__row">
           <Controller
-            name="student_id"
+            name="student_ids"
             control={control}
             render={({ field }) => (
               <FormControl
                 className="assign-homework-modal__field"
                 size="small"
-                error={!!errors.student_id}
+                error={!!errors.student_ids}
               >
                 <InputLabel id="assign-student-label">
-                  {t('HOMEWORK.FORM.STUDENT')}
+                  {t('HOMEWORK.FORM.STUDENTS')}
                 </InputLabel>
                 <Select
                   {...field}
+                  multiple
                   labelId="assign-student-label"
-                  label={t('HOMEWORK.FORM.STUDENT')}
+                  label={t('HOMEWORK.FORM.STUDENTS')}
                   disabled={packagesLoading}
+                  renderValue={(selected) =>
+                    (selected as string[]).map(studentName).join(', ')
+                  }
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    field.onChange(
+                      typeof value === 'string' ? value.split(',') : value,
+                    );
+                  }}
                 >
                   {students.map((student) => (
                     <MenuItem key={student.id} value={String(student.id)}>
@@ -250,9 +378,14 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.student_id && (
-                  <FormHelperText>{errors.student_id.message}</FormHelperText>
-                )}
+                <FormHelperText>
+                  {errors.student_ids?.message ??
+                    (several
+                      ? t('HOMEWORK.FORM.STUDENTS_SEVERAL', {
+                          count: studentIds.length,
+                        })
+                      : t('HOMEWORK.FORM.STUDENTS_HINT'))}
+                </FormHelperText>
               </FormControl>
             )}
           />
@@ -273,7 +406,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
                   {...field}
                   labelId="assign-course-label"
                   label={t('HOMEWORK.FORM.COURSE')}
-                  disabled={!studentId || courses.length === 0}
+                  disabled={studentIds.length === 0 || courses.length === 0}
                 >
                   {courses.map((course) => (
                     <MenuItem key={course.id} value={String(course.id)}>
@@ -281,9 +414,11 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.grade_subject_id && (
-                  <FormHelperText>
-                    {errors.grade_subject_id.message}
+                {(errors.grade_subject_id || noSharedCourse) && (
+                  <FormHelperText error>
+                    {noSharedCourse
+                      ? t('HOMEWORK.FORM.NO_SHARED_COURSE')
+                      : errors.grade_subject_id?.message}
                   </FormHelperText>
                 )}
               </FormControl>
@@ -382,6 +517,29 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
             )}
           />
         </div>
+
+        <Controller
+          name="accept_late"
+          control={control}
+          render={({ field }) => (
+            <div className="assign-homework-modal__toggle">
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                  />
+                }
+                label={t('HOMEWORK.FORM.ACCEPT_LATE')}
+              />
+              <FormHelperText>
+                {field.value
+                  ? t('HOMEWORK.FORM.ACCEPT_LATE_ON')
+                  : t('HOMEWORK.FORM.ACCEPT_LATE_OFF')}
+              </FormHelperText>
+            </div>
+          )}
+        />
 
         {!creatingRubric && (
           <button
@@ -499,7 +657,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
           </fieldset>
         )}
 
-        {studentMaterials.length > 0 && (
+        {!several && studentMaterials.length > 0 && (
           <TextField
             select
             fullWidth
@@ -561,6 +719,14 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
               {t('HOMEWORK.FORM.ADD_FILES')}
             </Button>
           </div>
+          {source && source.attachments.length > 0 && files.length === 0 && (
+            <FormHelperText>
+              {t('HOMEWORK.FORM.COPY_FILES', {
+                count: source.attachments.length,
+                title: source.title,
+              })}
+            </FormHelperText>
+          )}
         </div>
 
         {error && <Alert severity="error">{error}</Alert>}
@@ -574,9 +740,11 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({ handleClose }) => {
           type="submit"
           variant="contained"
           color="primary"
-          disabled={busy || noStudents}
+          disabled={busy || noStudents || noSharedCourse}
         >
-          {t('HOMEWORK.FORM.SUBMIT')}
+          {several
+            ? t('HOMEWORK.FORM.SUBMIT_MANY', { count: studentIds.length })
+            : t('HOMEWORK.FORM.SUBMIT')}
         </Button>
       </footer>
     </form>

@@ -44,6 +44,17 @@ export interface FamilySessionSummary extends FamilySession {
   status: string;
 }
 
+export interface FamilyChildHomework {
+  /** Not handed in yet */
+  open: number;
+  /** Open and past the due date */
+  late: number;
+  handed_in_this_week: number;
+  handed_in_late_this_week: number;
+  /** Average released mark, 0 to 100, or null before any */
+  average_mark: number | null;
+}
+
 export interface FamilyChild {
   id: number;
   first_name: string;
@@ -56,6 +67,8 @@ export interface FamilyChild {
   upcoming: FamilySessionSummary[];
   hours_left: number;
   homework_due: number;
+  /** Where the child's homework stands (older servers leave it out) */
+  homework?: FamilyChildHomework;
   latest_note_at: string | null;
   lessons_completed: number;
   packages: FamilyPackage[];

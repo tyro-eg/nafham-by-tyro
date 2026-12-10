@@ -192,6 +192,27 @@
     flex-direction: column;
   }
 
+  &__chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    padding-top: $space-3;
+    border-top: 1px solid $border;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+      text-transform: none;
+    }
+  }
+
   &__danger {
     display: flex;
     justify-content: flex-end;
@@ -434,5 +455,31 @@
     .MuiButton-root {
       border-radius: $radius-pill;
     }
+  }
+}
+
+// ---------- Sent back for changes ----------
+.hwd-sent-back.MuiAlert-root {
+  border-radius: $hw-radius;
+
+  .hw-prose,
+  .hw-muted {
+    margin: $space-1 0 0;
+  }
+}
+
+.hw-send-back {
+  display: grid;
+  gap: $space-3;
+  padding: $space-4;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
   }
 }

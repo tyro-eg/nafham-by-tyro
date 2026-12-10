@@ -2,7 +2,12 @@ import { differenceInCalendarDays, formatDistanceToNowStrict } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 
-import { isOverdue, type Assignment } from '../../hooks/useAssignments';
+import {
+  isOverdue,
+  type Assignment,
+  type AssignmentStatus,
+  type AssignmentSummary,
+} from '../../hooks/useAssignments';
 import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
@@ -13,26 +18,109 @@ export const dateFnsLocale = (language: string) =>
 
 export { fullName } from '../../lib/people';
 
+/**
+ * The courses to filter by, read off the viewer's packages: every course,
+ * or one student's when a student (or child) is picked. By name.
+ */
+export const courseOptions = (
+  packages: {
+    student: { id: number };
+    grade_subject: { id: number; full_course_name: string };
+  }[],
+  studentId?: string,
+) => {
+  const byId = new Map<number, string>();
+  packages
+    .filter((pkg) => !studentId || String(pkg.student.id) === studentId)
+    .forEach((pkg) =>
+      byId.set(pkg.grade_subject.id, pkg.grade_subject.full_course_name),
+    );
+  return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+};
+
 /** Absolute date + time, e.g. "Mon, 3 Nov, 6:00 PM", Latin digits in Arabic */
 export const formatDateTime = (iso: string, language: string) =>
   formatInstant(iso, `${language}-u-nu-latn`);
 
 /**
- * Relative distance to now, e.g. "in 3 days" / "2 hours ago". Rounded down
- * so it agrees with the "Due in X days" chip (7 days 16 hours is "7 days").
+ * Relative distance to now in calendar days, as the "Due in X days" chip
+ * counts them: "tomorrow", "in 6 days", "2 days ago". On the day itself it
+ * says the hours ("in 3 hours", "2 hours ago").
  */
-export const formatRelative = (iso: string, language: string) =>
-  formatDistanceToNowStrict(new Date(iso), {
+export const formatRelative = (
+  iso: string,
+  language: string,
+  now = new Date(),
+) => {
+  const due = new Date(iso);
+  const days = differenceInCalendarDays(due, now);
+  if (days !== 0) {
+    return new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, {
+      numeric: 'auto',
+    }).format(days, 'day');
+  }
+  return formatDistanceToNowStrict(due, {
     addSuffix: true,
     roundingMethod: 'floor',
     locale: dateFnsLocale(language),
   });
+};
+
+/** An answer takes up to 10 files of up to 25 MB each (as the server) */
+export const MAX_ANSWER_FILES = 10;
+export const MAX_ANSWER_FILE_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The files that can join an answer, and why any were left out: too big,
+ * empty, or past the 10-file limit. Checked before upload so the student
+ * is told at once, not after a failed submit.
+ */
+export const checkAnswerFiles = (current: File[], added: File[]) => {
+  const kept: File[] = [];
+  const tooBig: string[] = [];
+  const empty: string[] = [];
+  let overLimit = 0;
+  added.forEach((file) => {
+    if (file.size === 0) empty.push(file.name);
+    else if (file.size > MAX_ANSWER_FILE_BYTES) tooBig.push(file.name);
+    else if (current.length + kept.length >= MAX_ANSWER_FILES) overLimit += 1;
+    else kept.push(file);
+  });
+  return { kept, tooBig, empty, overLimit };
+};
+
+/** Where an unsent answer is kept on this device: one per person and homework */
+export const answerDraftKey = (slug: string, userId: number | string) =>
+  `hw-answer-draft:${userId}:${slug}`;
+
+export const readAnswerDraft = (key: string) => {
+  try {
+    return window.localStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+export const saveAnswerDraft = (key: string, body: string) => {
+  try {
+    if (body.trim()) window.localStorage.setItem(key, body);
+    else window.localStorage.removeItem(key);
+  } catch {
+    // Private mode or full storage: the draft just is not kept
+  }
+};
 
 export const formatFileSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
+
+/** Handed in, then sent back by the tutor and open again */
+export const isSentBack = (assignment: Assignment) =>
+  assignment.status === 'assigned' && Boolean(assignment.changes_requested_at);
 
 export type StatusTone = 'sky' | 'mint' | 'sun' | 'lilac' | 'coral';
 
@@ -63,9 +151,107 @@ export const statusChip = (
       ? { key: 'SUBMITTED', tone: 'mint' }
       : { key: 'TO_REVIEW', tone: 'mint' };
   }
+  if (isSentBack(assignment)) return { key: 'SENT_BACK', tone: 'sun' };
+  if (assignment.closed) return { key: 'CLOSED', tone: 'coral' };
   if (isOverdue(assignment, now)) return { key: 'OVERDUE', tone: 'coral' };
 
   const days = differenceInCalendarDays(new Date(assignment.due_at), now);
   if (days <= 0) return { key: 'DUE_TODAY', tone: 'sun' };
   return { key: 'DUE_IN_DAYS', values: { count: days }, tone: 'sky' };
 };
+
+/**
+ * The courses every picked student takes with this tutor, in the first
+ * student's order: one homework for several students needs one course.
+ */
+export const sharedCourses = <T extends { id: number }>(lists: T[][]): T[] => {
+  if (lists.length === 0) return [];
+  const [first, ...rest] = lists;
+  return first.filter((course) =>
+    rest.every((list) => list.some((other) => other.id === course.id)),
+  );
+};
+
+/**
+ * The tutor's past homework to start a new one from: newest first, and
+ * the same title in the same course only once (set for several students,
+ * it is one homework to them)
+ */
+export const pastHomeworkOptions = (assignments: Assignment[]) => {
+  const seen = new Set<string>();
+  return [...assignments]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .filter((assignment) => {
+      const key = `${assignment.grade_subject.id}:${assignment.title
+        .trim()
+        .toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+};
+
+/** What a new homework copies from a past one ("Use again") */
+export interface HomeworkPrefill {
+  title: string;
+  instructions: string;
+  grade_subject_id: string;
+  rubric_id: string;
+  accept_late: boolean;
+  /** The source's slug, so its files come along */
+  copy_of: string;
+}
+
+/**
+ * The fields to carry over: title, instructions, course, rubric and
+ * whether late answers are taken. Students and the due date start fresh.
+ */
+export const reuseFrom = (assignment: Assignment): HomeworkPrefill => ({
+  title: assignment.title,
+  instructions: assignment.instructions ?? '',
+  grade_subject_id: String(assignment.grade_subject.id),
+  rubric_id: assignment.rubric ? String(assignment.rubric.id) : '',
+  accept_late: assignment.accept_late ?? true,
+  copy_of: assignment.slug,
+});
+
+export type SummaryKey = keyof AssignmentSummary;
+
+export interface SummaryItem {
+  key: SummaryKey;
+  count: number;
+  /** The status filter that lists these */
+  status: AssignmentStatus;
+}
+
+// What each side cares about first
+const SUMMARY_ORDER: Record<'tutor' | 'student', SummaryKey[]> = {
+  tutor: ['handed_in', 'late', 'sent_back', 'to_do', 'reviewed'],
+  student: ['to_do', 'late', 'sent_back', 'reviewed', 'handed_in'],
+};
+
+const SUMMARY_STATUS: Record<SummaryKey, AssignmentStatus> = {
+  to_do: 'assigned',
+  late: 'assigned',
+  sent_back: 'assigned',
+  handed_in: 'submitted',
+  reviewed: 'reviewed',
+};
+
+/**
+ * The counts for the strip above the list, in the viewer's order, leaving
+ * out the ones at zero
+ */
+export const summaryItems = (
+  summary: AssignmentSummary | undefined,
+  viewer: 'tutor' | 'student',
+): SummaryItem[] =>
+  summary
+    ? SUMMARY_ORDER[viewer]
+        .map((key) => ({
+          key,
+          count: summary[key] ?? 0,
+          status: SUMMARY_STATUS[key],
+        }))
+        .filter((item) => item.count > 0)
+    : [];
