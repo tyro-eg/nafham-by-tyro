@@ -9,6 +9,7 @@ import {
   type ActiveChild,
 } from '../lib/family-child';
 import type { PackageType } from './usePayments';
+import type { MarksOverTime } from './useAssignments';
 
 /**
  * The family account: the parent's children with where each stands, the
@@ -53,6 +54,9 @@ export interface FamilyChildHomework {
   handed_in_late_this_week: number;
   /** Average released mark, 0 to 100, or null before any */
   average_mark: number | null;
+  /** The latest marks of any age, oldest first (older servers leave them out) */
+  marks?: MarksOverTime['marks'];
+  trend?: MarksOverTime['trend'];
 }
 
 export interface FamilyChild {

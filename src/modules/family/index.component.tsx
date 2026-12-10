@@ -39,6 +39,7 @@ import {
 import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
 import { formatRelative } from '../homework/homework.utils';
+import MarksTrendStrip from '../homework/marks-trend.component';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { childColor, findChildPackage } from '../../lib/family-child';
 import RenewDialog from '../payments/renew-dialog.component';
@@ -341,6 +342,13 @@ const ChildCard: FC<{
                 : t('FAMILY.HW.AVERAGE')}
             </li>
           </ul>
+          {child.homework.marks && child.homework.marks.length > 0 && (
+            <MarksTrendStrip
+              className="fam-hw__marks"
+              marks={child.homework.marks}
+              trend={child.homework.trend}
+            />
+          )}
         </div>
       )}
 
