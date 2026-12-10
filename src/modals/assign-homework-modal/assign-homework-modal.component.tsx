@@ -12,6 +12,8 @@ import {
   FormHelperText,
   IconButton,
   InputLabel,
+  ListItemText,
+  Menu,
   MenuItem,
   Select,
   Switch,
@@ -23,6 +25,7 @@ import {
   AttachFileRounded,
   Close,
   DeleteOutlineRounded,
+  LibraryBooksRounded,
 } from '@mui/icons-material';
 
 import { useTutorStudents } from '../../hooks/useTutorStudents';
@@ -33,12 +36,15 @@ import {
   useBulkAssign,
   useCreateAssignment,
   useCreateRubric,
+  useRubricTemplates,
   useRubrics,
   type Assignment,
+  type Rubric,
 } from '../../hooks/useAssignments';
 import {
   pastHomeworkOptions,
   reuseFrom,
+  rubricFormFrom,
   sharedCourses,
 } from '../../modules/homework/homework.utils';
 import { snackActions } from '../../assets/utils/toaster';
@@ -77,7 +83,8 @@ const emptyCriterion = () => ({ name: '', description: '', max_points: '10' });
 /**
  * Tutor form to assign homework to one or several of their students:
  * students and course from the tutor's packages, title, instructions, due
- * date, an optional rubric (existing or created inline), whether late
+ * date, an optional rubric (existing, created inline from scratch or from a
+ * ready template the tutor then adjusts), whether late
  * answers are taken and file attachments. It can start from a past
  * homework, whose files then come along unless new ones are attached.
  * Several students share one course and get no material picks.
@@ -97,6 +104,11 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
     isLoading: packagesLoading,
   } = useTutorStudents();
   const { data: rubricsData } = useRubrics();
+  const { data: templatesData } = useRubricTemplates();
+  const templates = templatesData?.data ?? [];
+  // "Start from a template": the menu's anchor and the template picked
+  const [templateMenu, setTemplateMenu] = useState<HTMLElement | null>(null);
+  const [fromTemplate, setFromTemplate] = useState<Rubric | null>(null);
   // The tutor's own homework, to start a new one from
   const { assignments: pastAssignments } = useAssignments();
   const pastOptions = useMemo(
@@ -138,6 +150,24 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
   });
 
   const criteria = useFieldArray({ control, name: 'new_rubric.criteria' });
+
+  /** "Create your own": an empty new-rubric form */
+  const createOwnRubric = () => {
+    setFromTemplate(null);
+    setValue('new_rubric.title', '');
+    criteria.replace([emptyCriterion()]);
+    setValue('rubric_id', NEW_RUBRIC);
+  };
+
+  /** "Start from a template": the form filled with its copy, to adjust */
+  const startFromTemplate = (template: Rubric) => {
+    setTemplateMenu(null);
+    setFromTemplate(template);
+    const values = rubricFormFrom(template);
+    setValue('new_rubric.title', values.title);
+    criteria.replace(values.criteria);
+    setValue('rubric_id', NEW_RUBRIC);
+  };
 
   const studentIds = watch('student_ids');
   const courseId = watch('grade_subject_id');
@@ -542,19 +572,64 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
         />
 
         {!creatingRubric && (
-          <button
-            type="button"
-            className="assign-homework-modal__link"
-            onClick={() => setValue('rubric_id', NEW_RUBRIC)}
-          >
-            <AddRounded />
-            {t('HOMEWORK.FORM.CREATE_RUBRIC')}
-          </button>
+          <div className="assign-homework-modal__links">
+            <button
+              type="button"
+              className="assign-homework-modal__link"
+              onClick={createOwnRubric}
+            >
+              <AddRounded />
+              {t('HOMEWORK.FORM.CREATE_RUBRIC')}
+            </button>
+            {templates.length > 0 && (
+              <button
+                type="button"
+                className="assign-homework-modal__link"
+                aria-haspopup="menu"
+                onClick={(event) => setTemplateMenu(event.currentTarget)}
+              >
+                <LibraryBooksRounded />
+                {t('HOMEWORK.FORM.FROM_TEMPLATE')}
+              </button>
+            )}
+          </div>
         )}
+
+        <Menu
+          anchorEl={templateMenu}
+          open={!!templateMenu}
+          onClose={() => setTemplateMenu(null)}
+        >
+          {templates.map((template) => (
+            <MenuItem
+              key={template.id}
+              onClick={() => startFromTemplate(template)}
+            >
+              <ListItemText
+                primary={template.title}
+                secondary={t('HOMEWORK.FORM.TEMPLATE_META', {
+                  criteria: template.criteria.length,
+                  points: template.criteria.reduce(
+                    (sum, c) => sum + c.max_points,
+                    0,
+                  ),
+                })}
+              />
+            </MenuItem>
+          ))}
+        </Menu>
 
         {creatingRubric && (
           <fieldset className="assign-homework-modal__rubric">
             <legend>{t('HOMEWORK.FORM.NEW_RUBRIC')}</legend>
+
+            {fromTemplate && (
+              <FormHelperText>
+                {t('HOMEWORK.FORM.FROM_TEMPLATE_NOTE', {
+                  title: fromTemplate.title,
+                })}
+              </FormHelperText>
+            )}
 
             <Controller
               name="new_rubric.title"
@@ -649,7 +724,10 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
               <Button
                 size="small"
                 color="inherit"
-                onClick={() => setValue('rubric_id', NONE)}
+                onClick={() => {
+                  setFromTemplate(null);
+                  setValue('rubric_id', NONE);
+                }}
               >
                 {t('HOMEWORK.FORM.CANCEL_RUBRIC')}
               </Button>

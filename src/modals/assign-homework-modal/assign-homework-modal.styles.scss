@@ -67,6 +67,13 @@
     font-weight: 600;
   }
 
+  // "Create your own" and "Start from a template", side by side
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2 $space-4;
+  }
+
   // Link-style button that reveals the inline rubric form
   &__link {
     display: inline-flex;

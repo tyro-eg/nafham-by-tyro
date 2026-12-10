@@ -220,6 +220,8 @@ export const queryKeys = {
   rubrics: {
     all: ['rubrics'] as const,
     list: () => [...queryKeys.rubrics.all, 'list'] as const,
+    // The ready rubrics a tutor can start from
+    templates: () => [...queryKeys.rubrics.all, 'templates'] as const,
   },
 
   // AI Teaching Assistant keys (tutor only), per student and course
