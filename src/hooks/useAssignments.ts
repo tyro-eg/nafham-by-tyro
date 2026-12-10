@@ -83,6 +83,23 @@ export interface CriterionMark {
   points: number;
 }
 
+/** Who wrote a message under the feedback, or said "Got it" */
+export type FeedbackPersonRole = 'student' | 'parent' | 'tutor';
+
+export interface FeedbackPerson {
+  id: number;
+  name: string;
+  role: FeedbackPersonRole;
+}
+
+/** One message in the thread under released feedback */
+export interface FeedbackReply {
+  id: number;
+  body: string;
+  created_at: string;
+  author: FeedbackPerson;
+}
+
 export interface AssignmentReview {
   id: number;
   criterion_marks: CriterionMark[];
@@ -91,6 +108,11 @@ export interface AssignmentReview {
   feedback: string | null;
   status: ReviewStatus;
   released_at: string | null;
+  /** When the student (or a parent) said "Got it"; the first one counts */
+  feedback_read_at?: string | null;
+  feedback_read_by?: FeedbackPerson | null;
+  /** The thread under the feedback, oldest first */
+  replies?: FeedbackReply[];
 }
 
 export interface Assignment {
@@ -443,6 +465,39 @@ export function useReviewAssignment() {
       ...review
     }: ReviewPayload & { slug: string }) => {
       const response = await patch(`/assignments/${slug}/review`, { review });
+      return response.data.data as Assignment;
+    },
+    onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * Student or parent: "Got it" on released feedback; the tutor sees when.
+ * Returns the full assignment.
+ */
+export function useMarkFeedbackRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (slug: string) => {
+      const response = await post(`/assignments/${slug}/feedback_read`, {});
+      return response.data.data as Assignment;
+    },
+    onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * Reply under released feedback (student, parent or tutor; up to 2000
+ * characters). The other side is told in the lesson chat; a student's or
+ * parent's reply also marks the feedback read. Returns the full assignment.
+ */
+export function useReplyToFeedback() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ slug, body }: { slug: string; body: string }) => {
+      const response = await post(`/assignments/${slug}/replies`, { body });
       return response.data.data as Assignment;
     },
     onSuccess: refreshAssignments(queryClient),

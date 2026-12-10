@@ -6,6 +6,9 @@ import {
   answerDraftKey,
   checkAnswerFiles,
   courseOptions,
+  feedbackHint,
+  MAX_FEEDBACK_REPLY,
+  replyProblem,
   formatRelative,
   isSentBack,
   pastHomeworkOptions,
@@ -242,5 +245,59 @@ describe('summary strip', () => {
       reviewed: 'reviewed',
     });
     expect(summaryItems(undefined, 'tutor')).toEqual([]);
+  });
+});
+
+describe('feedback replies', () => {
+  const reply = (role: 'student' | 'parent' | 'tutor', id: number) => ({
+    id,
+    body: 'x',
+    created_at: '2026-12-10T10:00:00Z',
+    author: { id, name: 'Someone', role },
+  });
+  const reviewed = (review: Partial<Assignment['review']> = {}) =>
+    ({
+      status: 'reviewed',
+      review: {
+        status: 'released',
+        feedback_read_at: null,
+        replies: [],
+        ...review,
+      },
+    }) as unknown as Assignment;
+
+  it('takes a reply that is not blank and at most 2000 characters', () => {
+    expect(replyProblem('  ')).toBe('EMPTY');
+    expect(replyProblem('x'.repeat(MAX_FEEDBACK_REPLY + 1))).toBe('TOO_LONG');
+    expect(replyProblem(` ${'x'.repeat(MAX_FEEDBACK_REPLY)} `)).toBeNull();
+  });
+
+  it('tells the tutor when the student replied last, else when it was read', () => {
+    expect(feedbackHint(reviewed())).toBeNull();
+    expect(feedbackHint(reviewed({ feedback_read_at: '2026-12-10' }))).toBe(
+      'READ',
+    );
+    expect(
+      feedbackHint(
+        reviewed({
+          feedback_read_at: '2026-12-10',
+          replies: [reply('parent', 1)],
+        }),
+      ),
+    ).toBe('REPLIED');
+    expect(
+      feedbackHint(
+        reviewed({
+          feedback_read_at: '2026-12-10',
+          replies: [reply('student', 1), reply('tutor', 2)],
+        }),
+      ),
+    ).toBe('READ');
+    expect(
+      feedbackHint({
+        status: 'submitted',
+        review: { status: 'draft' },
+      } as unknown as Assignment),
+    ).toBeNull();
   });
 });

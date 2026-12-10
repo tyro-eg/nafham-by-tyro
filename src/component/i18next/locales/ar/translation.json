@@ -2263,6 +2263,28 @@
       "EDIT": "تعديل",
       "RELEASED_AT": "أُرسلت {{date}}"
     },
+    "FEEDBACK_THREAD": {
+      "TITLE": "الردود",
+      "TUTOR_TITLE": "القراءة والردود",
+      "GOT_IT": "فهمت",
+      "READ_AT": "قُرئت {{date}}",
+      "READ_BY": "قرأها {{name}} {{date}}",
+      "NOT_READ": "لم تُقرأ بعد.",
+      "EMPTY_STUDENT": "هل لديك أسئلة عن الملاحظات؟ اسأل معلمك هنا.",
+      "EMPTY_TUTOR": "لا توجد ردود بعد. يمكنك إضافة ملاحظة للطالب هنا.",
+      "PLACEHOLDER_STUDENT": "اكتب ردًا لمعلمك…",
+      "PLACEHOLDER_TUTOR": "اكتب ردًا للطالب…",
+      "REPLY": "رد",
+      "SENT": "تم إرسال الرد.",
+      "ERROR": "تعذر الإرسال. حاول مرة أخرى.",
+      "HINT_READ": "قُرئت",
+      "HINT_REPLIED": "ردّ",
+      "ROLE": {
+        "student": "طالب",
+        "parent": "ولي أمر",
+        "tutor": "معلم"
+      }
+    },
     "DELETE": {
       "BUTTON": "حذف الواجب",
       "CONFIRM_TITLE": "حذف هذا الواجب؟",
