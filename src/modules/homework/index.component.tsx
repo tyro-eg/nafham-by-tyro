@@ -1,5 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -22,6 +22,7 @@ import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import {
   assignmentErrorMessage,
+  useAssignmentSummary,
   useAssignments,
   type Assignment,
   type AssignmentStatus,
@@ -38,6 +39,7 @@ import {
   formatRelative,
   fullName,
   statusChip,
+  summaryItems,
 } from './homework.utils';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
@@ -68,7 +70,11 @@ const Homework: FC = () => {
   const viewer = isTutor ? 'tutor' : 'student';
 
   const [status, setStatus] = useState<StatusFilter>(ALL);
-  const [studentId, setStudentId] = useState(ALL);
+  // The family page links here with ?student=<child id>
+  const [searchParams] = useSearchParams();
+  const [studentId, setStudentId] = useState(
+    () => searchParams.get('student') ?? ALL,
+  );
   const [courseId, setCourseId] = useState(ALL);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -86,6 +92,8 @@ const Homework: FC = () => {
     ...(courseId !== ALL ? { grade_subject_id: Number(courseId) } : {}),
     ...(query ? { q: query } : {}),
   });
+  const summary = useAssignmentSummary(Boolean(currentUser));
+  const counts = summaryItems(summary.data, viewer);
   const { students: tutorStudents } = useTutorStudents(isTutor);
   // A parent picks among their children, as a tutor among their students
   const family = useFamily(isParent);
@@ -155,6 +163,11 @@ const Homework: FC = () => {
               <span className={`hw-chip hw-chip--${chip.tone}`}>
                 {t(`HOMEWORK.STATUS.${chip.key}`, chip.values)}
               </span>
+              {assignment.late && (
+                <span className="hw-chip hw-chip--coral">
+                  {t('HOMEWORK.STATUS.LATE')}
+                </span>
+              )}
             </span>
           </div>
 
@@ -228,6 +241,28 @@ const Homework: FC = () => {
             </Button>
           )}
         </header>
+
+        {counts.length > 0 && (
+          <ul className="hw-summary" aria-label={t('HOMEWORK.SUMMARY.LABEL')}>
+            {counts.map((item) => (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  className={`hw-summary__item hw-summary__item--${item.key}`}
+                  aria-pressed={status === item.status}
+                  onClick={() =>
+                    setStatus(status === item.status ? ALL : item.status)
+                  }
+                >
+                  <strong>{item.count}</strong>
+                  {t(
+                    `HOMEWORK.SUMMARY.${viewer.toUpperCase()}.${item.key.toUpperCase()}`,
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="hw-toolbar">
           <TextField

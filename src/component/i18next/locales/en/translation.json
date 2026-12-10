@@ -2031,7 +2031,10 @@
       "SUBMITTED": "Submitted",
       "TO_REVIEW": "To review",
       "REVIEWED": "Reviewed",
-      "FEEDBACK_READY": "Feedback ready"
+      "FEEDBACK_READY": "Feedback ready",
+      "SENT_BACK": "Sent back",
+      "CLOSED": "Closed",
+      "LATE": "Submitted late"
     },
     "CARD": {
       "STUDENT": "Student",
@@ -2085,7 +2088,12 @@
       "FILE_TOO_BIG": "Over 25 MB, not added: {{names}}.",
       "FILE_EMPTY": "Empty, not added: {{names}}.",
       "FILE_LIMIT": "You can attach up to {{count}} files; the rest were not added.",
-      "DRAFT_RESTORED": "We kept the answer you were writing. Submit it when you are ready."
+      "DRAFT_RESTORED": "We kept the answer you were writing. Submit it when you are ready.",
+      "CLOSED": "This homework closed at its due date",
+      "CLOSED_HINT": "Your tutor does not take late answers for it. Message them if you need more time.",
+      "LATE_HINT": "The due date has passed, so your answer will be marked late.",
+      "TAKE_PHOTO": "Take a photo",
+      "HAND_IN_AGAIN": "Hand in again"
     },
     "REVIEW": {
       "TITLE": "Review",
@@ -2120,7 +2128,7 @@
     },
     "FORM": {
       "TITLE": "Assign homework",
-      "SUBTITLE": "Pick a student, describe the work and set a due date.",
+      "SUBTITLE": "Pick one or more students, describe the work and set a due date.",
       "STUDENT": "Student",
       "COURSE": "Course",
       "TITLE_FIELD": "Title",
@@ -2156,7 +2164,21 @@
       "DUE_INVALID": "Enter a valid date and time",
       "DUE_PAST": "The due date must be in the future",
       "MATERIALS": "Materials to go with it (optional)",
-      "MATERIALS_HINT": "Files already shared with this student on the Materials page"
+      "MATERIALS_HINT": "Files already shared with this student on the Materials page",
+      "SUBTITLE_SESSION": "Homework from this session: the student and course are filled in.",
+      "STUDENTS": "Students",
+      "STUDENTS_HINT": "Pick one, or several to give each the same homework.",
+      "STUDENTS_SEVERAL": "Each of the {{count}} students gets their own copy. Only courses they all take are shown.",
+      "STUDENTS_MAX": "Pick up to 30 students",
+      "NO_SHARED_COURSE": "These students take no course with you in common. Pick students from the same course.",
+      "START_FROM": "Start from a past homework",
+      "START_FRESH": "Start from scratch",
+      "COPY_FILES": "The files from “{{title}}” ({{count}}) come along unless you attach new ones.",
+      "ACCEPT_LATE": "Accept late answers",
+      "ACCEPT_LATE_ON": "Answers handed in after the due date are marked late.",
+      "ACCEPT_LATE_OFF": "The homework closes at the due date.",
+      "SUBMIT_MANY": "Assign to {{count}} students",
+      "SUCCESS_MANY": "Homework assigned to {{count}} students."
     },
     "SEARCH": "Search by title",
     "FILTER_CHILD": "Filter by child",
@@ -2164,7 +2186,44 @@
     "FILTER_COURSE": "Filter by course",
     "ALL_COURSES": "All courses",
     "SHOW_MORE": "Show more ({{shown}} of {{total}})",
-    "LOADING_MORE": "Loading…"
+    "LOADING_MORE": "Loading…",
+    "SUMMARY": {
+      "LABEL": "Homework at a glance",
+      "TUTOR": {
+        "HANDED_IN": "to review",
+        "LATE": "late",
+        "SENT_BACK": "sent back",
+        "TO_DO": "waiting for answers",
+        "REVIEWED": "reviewed"
+      },
+      "STUDENT": {
+        "TO_DO": "to do",
+        "LATE": "late",
+        "SENT_BACK": "sent back",
+        "REVIEWED": "with feedback",
+        "HANDED_IN": "waiting for feedback"
+      }
+    },
+    "USE_AGAIN": "Use again",
+    "USE_AGAIN_HINT": "Set this homework for other students or with a new due date.",
+    "SET_FROM_SESSION": "Set homework",
+    "SEND_BACK": {
+      "BUTTON": "Send back for changes",
+      "HINT": "Not quite there? Send it back with a note on what to change.",
+      "NOTE": "What should they change?",
+      "NOTE_PLACEHOLDER": "e.g. Show your working for questions 3 and 4",
+      "NOTE_REQUIRED": "Say what to change.",
+      "CONFIRM": "Send back",
+      "SUCCESS": "Sent back. The student is told in your chat.",
+      "ERROR": "Could not send it back.",
+      "TUTOR_BANNER": "You sent this back {{date}}. Waiting for the new answer.",
+      "YOUR_NOTE": "Your note:",
+      "STUDENT_TITLE": "Your tutor asked for changes",
+      "STUDENT_TEXT": "Make the changes and hand it in again.",
+      "PARENT_TEXT": "{{name}} needs to make the changes and hand it in again.",
+      "ROUND": "redo #{{count}}",
+      "HANDED_IN_AGAIN": "Handed in again after your changes (redo #{{count}})."
+    }
   },
   "MATERIALS": {
     "TITLE": "Materials",
@@ -2520,6 +2579,16 @@
     },
     "NOTES_CARD": {
       "EMPTY": "Notes appear here after a recorded session. Recording is set per course in Family settings."
+    },
+    "HW": {
+      "TITLE": "Homework",
+      "OPEN_LINK": "Homework",
+      "OPEN": "open",
+      "LATE": "late",
+      "HANDED_IN_WEEK": "handed in this week",
+      "OF_THEM_LATE": "({{count}} late)",
+      "AVERAGE": "average mark",
+      "NO_MARKS": "no marks yet"
     }
   },
   "PAYMENTS": {

@@ -2,7 +2,12 @@ import { differenceInCalendarDays, formatDistanceToNowStrict } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 
-import { isOverdue, type Assignment } from '../../hooks/useAssignments';
+import {
+  isOverdue,
+  type Assignment,
+  type AssignmentStatus,
+  type AssignmentSummary,
+} from '../../hooks/useAssignments';
 import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
@@ -113,6 +118,10 @@ export const formatFileSize = (bytes: number) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+/** Handed in, then sent back by the tutor and open again */
+export const isSentBack = (assignment: Assignment) =>
+  assignment.status === 'assigned' && Boolean(assignment.changes_requested_at);
+
 export type StatusTone = 'sky' | 'mint' | 'sun' | 'lilac' | 'coral';
 
 export interface StatusChip {
@@ -142,9 +151,107 @@ export const statusChip = (
       ? { key: 'SUBMITTED', tone: 'mint' }
       : { key: 'TO_REVIEW', tone: 'mint' };
   }
+  if (isSentBack(assignment)) return { key: 'SENT_BACK', tone: 'sun' };
+  if (assignment.closed) return { key: 'CLOSED', tone: 'coral' };
   if (isOverdue(assignment, now)) return { key: 'OVERDUE', tone: 'coral' };
 
   const days = differenceInCalendarDays(new Date(assignment.due_at), now);
   if (days <= 0) return { key: 'DUE_TODAY', tone: 'sun' };
   return { key: 'DUE_IN_DAYS', values: { count: days }, tone: 'sky' };
 };
+
+/**
+ * The courses every picked student takes with this tutor, in the first
+ * student's order: one homework for several students needs one course.
+ */
+export const sharedCourses = <T extends { id: number }>(lists: T[][]): T[] => {
+  if (lists.length === 0) return [];
+  const [first, ...rest] = lists;
+  return first.filter((course) =>
+    rest.every((list) => list.some((other) => other.id === course.id)),
+  );
+};
+
+/**
+ * The tutor's past homework to start a new one from: newest first, and
+ * the same title in the same course only once (set for several students,
+ * it is one homework to them)
+ */
+export const pastHomeworkOptions = (assignments: Assignment[]) => {
+  const seen = new Set<string>();
+  return [...assignments]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .filter((assignment) => {
+      const key = `${assignment.grade_subject.id}:${assignment.title
+        .trim()
+        .toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+};
+
+/** What a new homework copies from a past one ("Use again") */
+export interface HomeworkPrefill {
+  title: string;
+  instructions: string;
+  grade_subject_id: string;
+  rubric_id: string;
+  accept_late: boolean;
+  /** The source's slug, so its files come along */
+  copy_of: string;
+}
+
+/**
+ * The fields to carry over: title, instructions, course, rubric and
+ * whether late answers are taken. Students and the due date start fresh.
+ */
+export const reuseFrom = (assignment: Assignment): HomeworkPrefill => ({
+  title: assignment.title,
+  instructions: assignment.instructions ?? '',
+  grade_subject_id: String(assignment.grade_subject.id),
+  rubric_id: assignment.rubric ? String(assignment.rubric.id) : '',
+  accept_late: assignment.accept_late ?? true,
+  copy_of: assignment.slug,
+});
+
+export type SummaryKey = keyof AssignmentSummary;
+
+export interface SummaryItem {
+  key: SummaryKey;
+  count: number;
+  /** The status filter that lists these */
+  status: AssignmentStatus;
+}
+
+// What each side cares about first
+const SUMMARY_ORDER: Record<'tutor' | 'student', SummaryKey[]> = {
+  tutor: ['handed_in', 'late', 'sent_back', 'to_do', 'reviewed'],
+  student: ['to_do', 'late', 'sent_back', 'reviewed', 'handed_in'],
+};
+
+const SUMMARY_STATUS: Record<SummaryKey, AssignmentStatus> = {
+  to_do: 'assigned',
+  late: 'assigned',
+  sent_back: 'assigned',
+  handed_in: 'submitted',
+  reviewed: 'reviewed',
+};
+
+/**
+ * The counts for the strip above the list, in the viewer's order, leaving
+ * out the ones at zero
+ */
+export const summaryItems = (
+  summary: AssignmentSummary | undefined,
+  viewer: 'tutor' | 'student',
+): SummaryItem[] =>
+  summary
+    ? SUMMARY_ORDER[viewer]
+        .map((key) => ({
+          key,
+          count: summary[key] ?? 0,
+          status: SUMMARY_STATUS[key],
+        }))
+        .filter((item) => item.count > 0)
+    : [];

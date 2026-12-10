@@ -7,9 +7,14 @@ import {
   checkAnswerFiles,
   courseOptions,
   formatRelative,
+  isSentBack,
+  pastHomeworkOptions,
   readAnswerDraft,
+  reuseFrom,
   saveAnswerDraft,
+  sharedCourses,
   statusChip,
+  summaryItems,
 } from './homework.utils';
 
 const at = (iso: string) => new Date(iso);
@@ -101,5 +106,141 @@ describe('course filter', () => {
       'IGCSE - Physics',
     ]);
     expect(courseOptions(packages, '2').map((c) => c.id)).toEqual([10]);
+  });
+});
+
+describe('sent back and closed', () => {
+  const now = at('2026-12-09T18:30:00');
+  const past = '2026-12-08T18:00:00';
+
+  it('says sent back while it waits for the redo, even past due', () => {
+    const sent = {
+      status: 'assigned',
+      due_at: past,
+      changes_requested_at: '2026-12-07T10:00:00',
+    } as Assignment;
+    expect(isSentBack(sent)).toBe(true);
+    expect(statusChip(sent, 'student', now).key).toBe('SENT_BACK');
+    expect(statusChip(sent, 'tutor', now).key).toBe('SENT_BACK');
+    // Handed in again: no longer waiting on the student
+    const redone = { ...sent, status: 'submitted' } as Assignment;
+    expect(isSentBack(redone)).toBe(false);
+    expect(statusChip(redone, 'tutor', now).key).toBe('TO_REVIEW');
+  });
+
+  it('says closed when no late answers are taken, else overdue', () => {
+    const open = { status: 'assigned', due_at: past } as Assignment;
+    expect(statusChip({ ...open, closed: true }, 'student', now).key).toBe(
+      'CLOSED',
+    );
+    expect(statusChip(open, 'student', now).key).toBe('OVERDUE');
+  });
+});
+
+describe('several students', () => {
+  const math = { id: 10, name: 'Math' };
+  const physics = { id: 20, name: 'Physics' };
+  const art = { id: 30, name: 'Art' };
+
+  it('offers only the courses every picked student takes', () => {
+    expect(
+      sharedCourses([
+        [math, physics],
+        [physics, math, art],
+      ]),
+    ).toEqual([math, physics]);
+    expect(sharedCourses([[math], [art]])).toEqual([]);
+    expect(sharedCourses([[art, math]])).toEqual([art, math]);
+    expect(sharedCourses([])).toEqual([]);
+  });
+});
+
+describe('use again', () => {
+  const homework = (
+    slug: string,
+    title: string,
+    courseId: number,
+    created: string,
+  ) =>
+    ({
+      slug,
+      title,
+      instructions: null,
+      created_at: created,
+      grade_subject: { id: courseId, full_course_name: 'Math' },
+      rubric: null,
+    }) as unknown as Assignment;
+
+  it('lists past homework newest first, one per title and course', () => {
+    const list = pastHomeworkOptions([
+      homework('HW-1', 'Fractions', 10, '2026-12-01T10:00:00Z'),
+      homework('HW-2', 'fractions ', 10, '2026-12-05T10:00:00Z'),
+      homework('HW-3', 'Fractions', 20, '2026-12-02T10:00:00Z'),
+      homework('HW-4', 'Algebra', 10, '2026-12-03T10:00:00Z'),
+    ]);
+    expect(list.map((a) => a.slug)).toEqual(['HW-2', 'HW-4', 'HW-3']);
+  });
+
+  it('copies the fields, not the students or the due date', () => {
+    const source = {
+      ...homework('HW-9', 'Fractions', 10, '2026-12-01T10:00:00Z'),
+      instructions: 'Page 4',
+      rubric: { id: 3 },
+      accept_late: false,
+    } as unknown as Assignment;
+    expect(reuseFrom(source)).toEqual({
+      title: 'Fractions',
+      instructions: 'Page 4',
+      grade_subject_id: '10',
+      rubric_id: '3',
+      accept_late: false,
+      copy_of: 'HW-9',
+    });
+    // Older homework without the flag takes late answers, as the server
+    const plain = homework('HW-8', 'Algebra', 10, '2026-12-01T10:00:00Z');
+    expect(reuseFrom(plain)).toMatchObject({
+      instructions: '',
+      rubric_id: '',
+      accept_late: true,
+    });
+  });
+});
+
+describe('summary strip', () => {
+  const summary = {
+    to_do: 3,
+    late: 1,
+    handed_in: 0,
+    reviewed: 2,
+    sent_back: 1,
+  };
+
+  it('puts what waits on the viewer first and leaves out zeros', () => {
+    expect(summaryItems(summary, 'student').map((i) => i.key)).toEqual([
+      'to_do',
+      'late',
+      'sent_back',
+      'reviewed',
+    ]);
+    expect(
+      summaryItems({ ...summary, handed_in: 5 }, 'tutor').map((i) => i.key),
+    ).toEqual(['handed_in', 'late', 'sent_back', 'to_do', 'reviewed']);
+  });
+
+  it('points each count at the status filter that lists it', () => {
+    const byKey = Object.fromEntries(
+      summaryItems({ ...summary, handed_in: 4 }, 'tutor').map((i) => [
+        i.key,
+        i.status,
+      ]),
+    );
+    expect(byKey).toEqual({
+      handed_in: 'submitted',
+      late: 'assigned',
+      sent_back: 'assigned',
+      to_do: 'assigned',
+      reviewed: 'reviewed',
+    });
+    expect(summaryItems(undefined, 'tutor')).toEqual([]);
   });
 });

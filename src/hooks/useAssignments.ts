@@ -72,6 +72,8 @@ export interface AssignmentSubmission {
   id: number;
   body: string | null;
   submitted_at: string;
+  /** When it was first handed in; a redo keeps this */
+  first_submitted_at?: string | null;
   files: AttachmentFile[];
 }
 
@@ -100,6 +102,19 @@ export interface Assignment {
   status: AssignmentStatus;
   opened_at: string | null;
   created_at: string;
+  /** Whether answers are taken after the due date */
+  accept_late?: boolean;
+  /** The session it was set from, if any */
+  session_id?: number | null;
+  /** When the tutor last sent it back for changes, and what to change */
+  changes_requested_at?: string | null;
+  changes_note?: string | null;
+  /** How many times it was sent back */
+  redo_count?: number;
+  /** First handed in after the due date */
+  late?: boolean;
+  /** Past due, nothing handed in, and no late answers taken */
+  closed?: boolean;
   updated_at: string;
   tutor: AssignmentTutor;
   student: AssignmentStudent;
@@ -130,6 +145,28 @@ export interface AssignmentPayload {
   attachments?: File[];
   /** Shared materials that go with it; leave out to keep the earlier picks */
   material_ids?: number[];
+  /** Take answers after the due date (the server defaults to yes) */
+  accept_late?: boolean;
+  /** The session it is set from */
+  session_id?: number | null;
+  /** "Use again": the slug of the tutor's homework it starts from; its files
+   * come along when no new ones are attached */
+  copy_of?: string | null;
+}
+
+/** The same homework for several students at once (all or none) */
+export type BulkAssignmentPayload = Omit<
+  AssignmentPayload,
+  'student_id' | 'material_ids' | 'session_id'
+> & { student_ids: number[] };
+
+/** How many of the viewer's homework are in each state */
+export interface AssignmentSummary {
+  to_do: number;
+  late: number;
+  handed_in: number;
+  reviewed: number;
+  sent_back: number;
 }
 
 export interface SubmissionPayload {
@@ -164,19 +201,32 @@ interface RubricsResponse {
 // One page of the list; "Show more" loads the next
 export const ASSIGNMENTS_PAGE_SIZE = 30;
 
-/** Every list and detail of homework is stale once any of it changes */
+/** Every list and detail of homework is stale once any of it changes, and
+ * so are the family page's homework counts */
 const refreshAssignments = (queryClient: QueryClient) => () => {
   queryClient.invalidateQueries({ queryKey: queryKeys.assignments.all });
+  queryClient.invalidateQueries({ queryKey: ['family', 'overview'] });
 };
 
 /** Rails nested keys: assignment[title], assignment[attachments][] ... */
-const assignmentFormData = (payload: AssignmentPayload): FormData => {
+const assignmentFormData = (
+  payload: Omit<AssignmentPayload, 'student_id'> & { student_id?: number },
+): FormData => {
   const form = new FormData();
   form.append('assignment[title]', payload.title);
   form.append('assignment[instructions]', payload.instructions ?? '');
   form.append('assignment[due_at]', payload.due_at);
-  form.append('assignment[student_id]', String(payload.student_id));
+  if (payload.student_id) {
+    form.append('assignment[student_id]', String(payload.student_id));
+  }
   form.append('assignment[grade_subject_id]', String(payload.grade_subject_id));
+  if (payload.accept_late !== undefined) {
+    form.append('assignment[accept_late]', String(payload.accept_late));
+  }
+  if (payload.session_id) {
+    form.append('assignment[session_id]', String(payload.session_id));
+  }
+  if (payload.copy_of) form.append('copy_of', payload.copy_of);
   if (payload.rubric_id) {
     form.append('assignment[rubric_id]', String(payload.rubric_id));
   }
@@ -267,6 +317,58 @@ export function useCreateAssignment() {
       return response.data.data as Assignment;
     },
     onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * Tutor: the same homework for several students (1 to 30); all are made
+ * or none. Shared materials are not picked here.
+ */
+export function useBulkAssign() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ student_ids, ...payload }: BulkAssignmentPayload) => {
+      const form = assignmentFormData(payload);
+      student_ids.forEach((id) => form.append('student_ids[]', String(id)));
+      const response = await post('/assignments/bulk', form);
+      return response.data.data as Assignment[];
+    },
+    onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * Tutor: send handed-in work back with a note on what to change; it opens
+ * again for the student to hand in once more
+ */
+export function useRequestChanges() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ slug, note }: { slug: string; note: string }) => {
+      const response = await post(`/assignments/${slug}/request_changes`, {
+        note,
+      });
+      return response.data.data as Assignment;
+    },
+    onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * How many of the viewer's homework are to do, late, handed in, reviewed
+ * and sent back (a tutor's, a student's or a parent's children's)
+ */
+export function useAssignmentSummary(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.assignments.summary(),
+    queryFn: async () => {
+      const response = await get('/assignments/summary');
+      return response.data.data as AssignmentSummary;
+    },
+    enabled,
+    staleTime: 60 * 1000,
   });
 }
 

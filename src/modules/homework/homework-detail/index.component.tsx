@@ -1,9 +1,10 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Skeleton } from '@mui/material';
+import { Alert, AlertTitle, Button, Dialog, Skeleton } from '@mui/material';
 import {
   ArrowBackRounded,
+  ContentCopyRounded,
   DeleteOutlineRounded,
   EventRounded,
   MenuBookRounded,
@@ -24,10 +25,12 @@ import ReviewView from './review-view.component';
 import StudentSubmission from './student-submission.component';
 import SubmissionView from './submission-view.component';
 import TutorReview from './tutor-review.component';
+import AssignHomeworkModal from '../../../modals/assign-homework-modal/assign-homework-modal.component';
 import {
   formatDateTime,
   formatRelative,
   fullName,
+  isSentBack,
   statusChip,
 } from '../homework.utils';
 
@@ -54,6 +57,7 @@ const HomeworkDetail: FC = () => {
   const query = useAssignment(slug);
   const deleteMutation = useDeleteAssignment();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reusing, setReusing] = useState(false);
 
   const notFound =
     query.isError &&
@@ -123,6 +127,7 @@ const HomeworkDetail: FC = () => {
   const chip = statusChip(assignment, viewer, now);
   const person = isTutor ? assignment.student : assignment.tutor;
   const canDelete = isTutor && !assignment.submission;
+  const sentBack = isSentBack(assignment);
   // The tutor's own files and the shared materials picked for it, as one list
   const homeworkFiles = [
     ...assignment.attachments,
@@ -144,8 +149,15 @@ const HomeworkDetail: FC = () => {
                 {assignment.title}
               </h1>
             </div>
-            <span className={`hw-chip hw-chip--${chip.tone}`}>
-              {t(`HOMEWORK.STATUS.${chip.key}`, chip.values)}
+            <span className="hwd-head__chips">
+              <span className={`hw-chip hw-chip--${chip.tone}`}>
+                {t(`HOMEWORK.STATUS.${chip.key}`, chip.values)}
+              </span>
+              {assignment.late && (
+                <span className="hw-chip hw-chip--coral">
+                  {t('HOMEWORK.STATUS.LATE')}
+                </span>
+              )}
             </span>
           </div>
 
@@ -222,6 +234,20 @@ const HomeworkDetail: FC = () => {
             </div>
           )}
 
+          {isTutor && (
+            <div className="hwd-head__actions">
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<ContentCopyRounded />}
+                onClick={() => setReusing(true)}
+              >
+                {t('HOMEWORK.USE_AGAIN')}
+              </Button>
+              <span className="hw-muted">{t('HOMEWORK.USE_AGAIN_HINT')}</span>
+            </div>
+          )}
+
           {canDelete && (
             <div className="hwd-head__danger">
               {confirmDelete ? (
@@ -264,6 +290,29 @@ const HomeworkDetail: FC = () => {
             </div>
           )}
         </header>
+
+        {/* Student and parent: what the tutor asked to change */}
+        {!isTutor && sentBack && (
+          <Alert severity="warning" className="hwd-sent-back">
+            <AlertTitle>{t('HOMEWORK.SEND_BACK.STUDENT_TITLE')}</AlertTitle>
+            {assignment.changes_note && (
+              <p className="hw-prose" dir="auto">
+                {assignment.changes_note}
+              </p>
+            )}
+            <p className="hw-muted">
+              {isParent
+                ? t('HOMEWORK.SEND_BACK.PARENT_TEXT', {
+                    name: assignment.student.first_name,
+                  })
+                : t('HOMEWORK.SEND_BACK.STUDENT_TEXT')}
+              {(assignment.redo_count ?? 0) > 1 &&
+                ` · ${t('HOMEWORK.SEND_BACK.ROUND', {
+                  count: assignment.redo_count,
+                })}`}
+            </p>
+          </Alert>
+        )}
 
         {/* Student: answer until reviewed, then the released review */}
         {!isTutor &&
@@ -320,6 +369,14 @@ const HomeworkDetail: FC = () => {
               <h2 className="hw-section__title">
                 {t('HOMEWORK.SUBMISSION.TITLE_TUTOR')}
               </h2>
+              {assignment.status === 'submitted' &&
+                (assignment.redo_count ?? 0) > 0 && (
+                  <p className="hw-muted">
+                    {t('HOMEWORK.SEND_BACK.HANDED_IN_AGAIN', {
+                      count: assignment.redo_count,
+                    })}
+                  </p>
+                )}
               {assignment.submission ? (
                 <SubmissionView submission={assignment.submission} />
               ) : (
@@ -343,6 +400,21 @@ const HomeworkDetail: FC = () => {
           </>
         )}
       </div>
+
+      {isTutor && reusing && (
+        <Dialog
+          maxWidth="sm"
+          fullWidth
+          open
+          onClose={() => setReusing(false)}
+          aria-labelledby="assign-homework-title"
+        >
+          <AssignHomeworkModal
+            copyFrom={assignment}
+            handleClose={() => setReusing(false)}
+          />
+        </Dialog>
+      )}
     </div>
   );
 };
