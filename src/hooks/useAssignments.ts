@@ -152,6 +152,9 @@ export interface AssignmentPayload {
   /** "Use again": the slug of the tutor's homework it starts from; its files
    * come along when no new ones are attached */
   copy_of?: string | null;
+  /** Set from the tutor's bank: its files come along when no new ones are
+   * attached */
+  bank_item_id?: number | null;
 }
 
 /** The same homework for several students at once (all or none) */
@@ -227,6 +230,9 @@ const assignmentFormData = (
     form.append('assignment[session_id]', String(payload.session_id));
   }
   if (payload.copy_of) form.append('copy_of', payload.copy_of);
+  if (payload.bank_item_id) {
+    form.append('bank_item_id', String(payload.bank_item_id));
+  }
   if (payload.rubric_id) {
     form.append('assignment[rubric_id]', String(payload.rubric_id));
   }

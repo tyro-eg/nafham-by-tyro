@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { addDays, format, setHours, setMinutes } from 'date-fns';
 import {
   Alert,
+  Autocomplete,
   Button,
   Chip,
   FormControl,
@@ -37,10 +38,19 @@ import {
   type Assignment,
 } from '../../hooks/useAssignments';
 import {
+  useBankCategories,
+  useBankItems,
+  type BankItem,
+} from '../../hooks/useHomeworkBank';
+import {
   pastHomeworkOptions,
   reuseFrom,
   sharedCourses,
 } from '../../modules/homework/homework.utils';
+import {
+  bankPrefill,
+  groupBankItems,
+} from '../../modules/homework/homework-bank.utils';
 import { snackActions } from '../../assets/utils/toaster';
 import {
   assignHomeworkSchema,
@@ -53,9 +63,29 @@ interface AssignHomeworkModalProps {
   handleClose: () => void;
   /** "Use again": start from this homework (students and due date fresh) */
   copyFrom?: Assignment;
+  /** "Assign" from the bank: start from this bank homework */
+  fromBank?: BankItem;
   /** "Set homework" from a session: that student, course and session */
   fromSession?: { studentId: number; courseId: number; sessionId: number };
 }
+
+/** What the new homework starts from: its files come along */
+type Source =
+  | { kind: 'past'; assignment: Assignment }
+  | { kind: 'bank'; item: BankItem };
+
+const sourceFiles = (source: Source | null) =>
+  !source
+    ? []
+    : source.kind === 'bank'
+      ? source.item.attachments
+      : source.assignment.attachments;
+
+const sourceTitle = (source: Source) =>
+  source.kind === 'bank' ? source.item.title : source.assignment.title;
+
+// Bank homework the picker lists for the words typed
+const BANK_PICKER_SIZE = 50;
 
 const NONE = '';
 const NEW_RUBRIC = 'new';
@@ -78,13 +108,15 @@ const emptyCriterion = () => ({ name: '', description: '', max_points: '10' });
  * Tutor form to assign homework to one or several of their students:
  * students and course from the tutor's packages, title, instructions, due
  * date, an optional rubric (existing or created inline), whether late
- * answers are taken and file attachments. It can start from a past
- * homework, whose files then come along unless new ones are attached.
+ * answers are taken and file attachments. It can start from the tutor's
+ * bank (searchable, grouped by category) or a past homework, whose files
+ * then come along unless new ones are attached.
  * Several students share one course and get no material picks.
  */
 const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
   handleClose,
   copyFrom,
+  fromBank,
   fromSession,
 }) => {
   const { t } = useTranslation();
@@ -104,9 +136,47 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
     [pastAssignments],
   );
 
-  const prefill = copyFrom ? reuseFrom(copyFrom) : null;
+  // The tutor's bank, searched as they type
+  const [bankSearch, setBankSearch] = useState('');
+  const [bankQuery, setBankQuery] = useState('');
+  useEffect(() => {
+    const timer = window.setTimeout(() => setBankQuery(bankSearch.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [bankSearch]);
+  const { data: bankCategories } = useBankCategories();
+  const bankHasItems = (bankCategories?.meta.total ?? 0) > 0;
+  const bankQueryResult = useBankItems(bankQuery ? { q: bankQuery } : {}, {
+    enabled: bankHasItems,
+    pageSize: BANK_PICKER_SIZE,
+  });
+  const [showPast, setShowPast] = useState(Boolean(copyFrom));
+
+  const prefill = fromBank
+    ? bankPrefill(fromBank)
+    : copyFrom
+      ? reuseFrom(copyFrom)
+      : null;
   // The homework this one starts from, if any (its files come along)
-  const [source, setSource] = useState<Assignment | null>(copyFrom ?? null);
+  const [source, setSource] = useState<Source | null>(
+    fromBank
+      ? { kind: 'bank', item: fromBank }
+      : copyFrom
+        ? { kind: 'past', assignment: copyFrom }
+        : null,
+  );
+  const bankItem = source?.kind === 'bank' ? source.item : null;
+  const pastSource = source?.kind === 'past' ? source.assignment : null;
+  /** The picker's choices in category order (the picked one always there) */
+  const bankOptions = useMemo(() => {
+    const items = bankQueryResult.items;
+    const all =
+      bankItem && !items.some((item) => item.id === bankItem.id)
+        ? [bankItem, ...items]
+        : items;
+    return groupBankItems(all, bankCategories?.data ?? []).flatMap(
+      (group) => group.items,
+    );
+  }, [bankQueryResult.items, bankItem, bankCategories]);
   // The course to pick once the students allow it
   const [preferredCourse, setPreferredCourse] = useState(
     fromSession
@@ -181,12 +251,14 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
     }
   }, [courseId, courses, preferredCourse, packagesLoading, setValue]);
 
-  /** "Start from a past homework": copy its fields, keep the students */
-  const startFrom = (slug: string) => {
-    const picked = pastOptions.find((a) => a.slug === slug) ?? null;
-    setSource(picked);
-    if (!picked) return;
-    const values = reuseFrom(picked);
+  /** Copy a source's fields into the form, keep the students */
+  const fillFrom = (values: {
+    title: string;
+    instructions: string;
+    accept_late: boolean;
+    rubric_id: string;
+    grade_subject_id: string;
+  }) => {
     setValue('title', values.title);
     setValue('instructions', values.instructions);
     setValue('accept_late', values.accept_late);
@@ -194,10 +266,25 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
       (rubric) => String(rubric.id) === values.rubric_id,
     );
     setValue('rubric_id', rubricKnown ? values.rubric_id : NONE);
+    // Bank homework without a course leaves the tutor's pick alone
+    if (!values.grade_subject_id) return;
     setPreferredCourse(values.grade_subject_id);
     if (courses.some((c) => String(c.id) === values.grade_subject_id)) {
       setValue('grade_subject_id', values.grade_subject_id);
     }
+  };
+
+  /** "Start from a past homework" */
+  const startFrom = (slug: string) => {
+    const picked = pastOptions.find((a) => a.slug === slug) ?? null;
+    setSource(picked ? { kind: 'past', assignment: picked } : null);
+    if (picked) fillFrom(reuseFrom(picked));
+  };
+
+  /** "Start from your bank" */
+  const startFromBank = (item: BankItem | null) => {
+    setSource(item ? { kind: 'bank', item } : null);
+    if (item) fillFrom(bankPrefill(item));
   };
 
   const rubrics = rubricsData?.data ?? [];
@@ -244,7 +331,8 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
       rubric_id: rubricIdToSend,
       attachments: files,
       accept_late: data.accept_late,
-      copy_of: source?.slug ?? null,
+      copy_of: pastSource?.slug ?? null,
+      bank_item_id: bankItem?.id ?? null,
     };
     try {
       if (ids.length > 1) {
@@ -318,20 +406,78 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
           <Alert severity="info">{t('HOMEWORK.FORM.NO_STUDENTS')}</Alert>
         )}
 
-        {pastOptions.length > 0 && (
+        {bankHasItems && (
+          <Autocomplete
+            size="small"
+            options={bankOptions}
+            value={bankItem}
+            onChange={(_, item) => startFromBank(item)}
+            inputValue={bankSearch}
+            onInputChange={(_, value, reason) => {
+              // Picking fills the box with the title; only typing searches
+              if (reason === 'input' || reason === 'clear') {
+                setBankSearch(value);
+              }
+            }}
+            // The server already searched title and instructions
+            filterOptions={(options) => options}
+            groupBy={(item) =>
+              item.category?.name ?? t('HOMEWORK.BANK.UNCATEGORISED')
+            }
+            getOptionLabel={(item) => item.title}
+            isOptionEqualToValue={(a, b) => a.id === b.id}
+            loading={bankQueryResult.isFetching}
+            noOptionsText={t('HOMEWORK.BANK.PICKER_EMPTY')}
+            renderOption={(props, item) => {
+              const { key, ...rest } = props as typeof props & {
+                key: string;
+              };
+              return (
+                <li key={key} {...rest}>
+                  <span className="assign-homework-modal__past" dir="auto">
+                    {item.title}
+                    {item.grade_subject && (
+                      <small>{item.grade_subject.full_course_name}</small>
+                    )}
+                  </span>
+                </li>
+              );
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={t('HOMEWORK.FORM.START_FROM_BANK')}
+                placeholder={t('HOMEWORK.BANK.SEARCH')}
+              />
+            )}
+          />
+        )}
+
+        {bankHasItems && !showPast && pastOptions.length > 0 && (
+          <button
+            type="button"
+            className="assign-homework-modal__link"
+            onClick={() => setShowPast(true)}
+          >
+            {t('HOMEWORK.FORM.START_FROM_PAST')}
+          </button>
+        )}
+
+        {pastOptions.length > 0 && (showPast || !bankHasItems) && (
           <TextField
             select
             fullWidth
             size="small"
             label={t('HOMEWORK.FORM.START_FROM')}
-            value={source?.slug ?? NONE}
+            value={pastSource?.slug ?? NONE}
             onChange={(e) => startFrom(e.target.value)}
           >
             <MenuItem value={NONE}>{t('HOMEWORK.FORM.START_FRESH')}</MenuItem>
             {/* "Use again" may start from one past the first page */}
-            {source && !pastOptions.some((a) => a.slug === source.slug) && (
-              <MenuItem value={source.slug}>{source.title}</MenuItem>
-            )}
+            {pastSource &&
+              !pastOptions.some((a) => a.slug === pastSource.slug) && (
+                <MenuItem value={pastSource.slug}>{pastSource.title}</MenuItem>
+              )}
             {pastOptions.map((past) => (
               <MenuItem key={past.slug} value={past.slug}>
                 <span className="assign-homework-modal__past" dir="auto">
@@ -719,11 +865,11 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
               {t('HOMEWORK.FORM.ADD_FILES')}
             </Button>
           </div>
-          {source && source.attachments.length > 0 && files.length === 0 && (
+          {source && sourceFiles(source).length > 0 && files.length === 0 && (
             <FormHelperText>
               {t('HOMEWORK.FORM.COPY_FILES', {
-                count: source.attachments.length,
-                title: source.title,
+                count: sourceFiles(source).length,
+                title: sourceTitle(source),
               })}
             </FormHelperText>
           )}
