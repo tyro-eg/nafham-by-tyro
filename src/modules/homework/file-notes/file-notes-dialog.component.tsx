@@ -126,7 +126,9 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
   const [box, setBox] = useState({ width: 0, height: 0 });
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
 
-  const stageRef = useRef<HTMLDivElement>(null);
+  // Held in state: the dialog draws its content a moment after it opens,
+  // so the area is measured once it is there
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const pdfCanvasRef = useRef<HTMLCanvasElement>(null);
   const liveRef = useRef<Stroke | null>(null);
@@ -183,7 +185,6 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
 
   // The space the page can take
   useLayoutEffect(() => {
-    const stage = stageRef.current;
     if (!stage) return undefined;
     const measure = () =>
       setBox({ width: stage.clientWidth, height: stage.clientHeight });
@@ -191,7 +192,7 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, []);
+  }, [stage]);
 
   // The page fills the space without scrolling, so a finger always draws
   const size = useMemo(() => {
@@ -544,7 +545,7 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
         <p className="hw-notes__hint">{t('HOMEWORK.NOTES.VIEW_HINT')}</p>
       )}
 
-      <div className="hw-notes__stage" ref={stageRef}>
+      <div className="hw-notes__stage" ref={setStage}>
         {loadError ? (
           <Alert
             severity="warning"
