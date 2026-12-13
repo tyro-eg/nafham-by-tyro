@@ -770,6 +770,38 @@ const rubrics: Rubric[] = [
   },
 ];
 
+// Ready rubrics a tutor starts from ("Start from a template")
+const rubricTemplates: Rubric[] = [
+  {
+    id: 901,
+    title: 'Essay / writing',
+    shared: false,
+    template: true,
+    created_at: TS,
+    criteria: [
+      { name: 'Ideas and argument', description: null, max_points: 10 },
+      { name: 'Structure', description: null, max_points: 5 },
+      {
+        name: 'Spelling, grammar and punctuation',
+        description: null,
+        max_points: 5,
+      },
+    ],
+  },
+  {
+    id: 902,
+    title: 'Problem solving (maths)',
+    shared: false,
+    template: true,
+    created_at: TS,
+    criteria: [
+      { name: 'Method and working', description: null, max_points: 5 },
+      { name: 'Accuracy', description: null, max_points: 5 },
+      { name: 'Explanation', description: null, max_points: 2 },
+    ],
+  },
+];
+
 const assignmentPerson = (id: number) => {
   const s = studentById.get(id)!;
   return {
@@ -1087,6 +1119,9 @@ export function resolveDemoRequest(
     }
 
     if (cleanPath === '/rubrics') return ok({ data: rubrics });
+    if (cleanPath === '/rubrics/templates') {
+      return ok({ data: rubricTemplates });
+    }
 
     if ((match = cleanPath.match(/^\/sessions\/(\d+)\/(cancel|end)$/))) {
       return ok({ data: { id: Number(match[1]) } });
