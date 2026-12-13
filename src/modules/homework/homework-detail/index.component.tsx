@@ -322,7 +322,10 @@ const HomeworkDetail: FC = () => {
                 {t('HOMEWORK.REVIEW.FEEDBACK_TITLE')}
               </h2>
               {assignment.submission && (
-                <SubmissionView submission={assignment.submission} />
+                <SubmissionView
+                  submission={assignment.submission}
+                  notes={{ slug: assignment.slug, canWrite: false }}
+                />
               )}
               <ReviewView review={assignment.review} />
             </section>
@@ -346,7 +349,10 @@ const HomeworkDetail: FC = () => {
                       {assignment.submission.body}
                     </p>
                   )}
-                  <AttachmentList files={assignment.submission.files} />
+                  <AttachmentList
+                    files={assignment.submission.files}
+                    notes={{ slug: assignment.slug, canWrite: false }}
+                  />
                 </div>
               ) : (
                 <div className="hw-submission hw-submission--empty">
@@ -378,7 +384,10 @@ const HomeworkDetail: FC = () => {
                   </p>
                 )}
               {assignment.submission ? (
-                <SubmissionView submission={assignment.submission} />
+                <SubmissionView
+                  submission={assignment.submission}
+                  notes={{ slug: assignment.slug, canWrite: true }}
+                />
               ) : (
                 <div className="hw-submission hw-submission--empty">
                   <strong>{t('HOMEWORK.SUBMISSION.NONE')}</strong>

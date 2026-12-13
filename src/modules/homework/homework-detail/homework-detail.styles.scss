@@ -276,6 +276,22 @@
   }
 }
 
+// The answer file list: notes buttons under each image or PDF
+.hw-files__notes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin-top: $space-1;
+  padding-inline-start: $space-3;
+}
+
+.hw-files__notes-flag {
+  font-size: $font-xs;
+  font-weight: 700;
+  color: map-get(map-get($hw-tones, mint), fg);
+}
+
 // ---------- Submission ----------
 .hw-submission {
   display: flex;
