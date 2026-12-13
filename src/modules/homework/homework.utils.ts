@@ -6,7 +6,10 @@ import {
   isOverdue,
   type Assignment,
   type AssignmentStatus,
+  type AssignmentCounts,
   type AssignmentSummary,
+  type MarkPoint,
+  type MarksTrend,
 } from '../../hooks/useAssignments';
 import { formatInstant } from '../../lib/format-instant';
 
@@ -215,7 +218,7 @@ export const reuseFrom = (assignment: Assignment): HomeworkPrefill => ({
   copy_of: assignment.slug,
 });
 
-export type SummaryKey = keyof AssignmentSummary;
+export type SummaryKey = keyof AssignmentCounts;
 
 export interface SummaryItem {
   key: SummaryKey;
@@ -255,3 +258,83 @@ export const summaryItems = (
         }))
         .filter((item) => item.count > 0)
     : [];
+
+/** One row of marks over time: the viewer's own, or one child's */
+export interface MarksStrip {
+  key: string;
+  /** The child's first name, for a parent */
+  name?: string;
+  marks: MarkPoint[];
+  trend: MarksTrend;
+}
+
+/**
+ * The marks-over-time rows for the homework page: the student's own (or the
+ * one child the parent picked in the header), else each child's, or only
+ * the child picked in the filter. Rows without any mark are left out.
+ */
+export const marksStrips = (
+  summary: AssignmentSummary | undefined,
+  studentId?: string,
+): MarksStrip[] => {
+  if (!summary) return [];
+  const strips: MarksStrip[] = summary.children
+    ? summary.children
+        .filter((child) => !studentId || String(child.id) === studentId)
+        .map((child) => ({
+          key: `child-${child.id}`,
+          name: child.first_name,
+          marks: child.marks,
+          trend: child.trend,
+        }))
+    : [
+        {
+          key: 'own',
+          marks: summary.marks ?? [],
+          trend: summary.trend ?? 'not_enough',
+        },
+      ];
+  return strips.filter((strip) => strip.marks.length > 0);
+};
+
+const TREND_KEYS: Record<MarksTrend, string> = {
+  up: 'UP',
+  down: 'DOWN',
+  steady: 'STEADY',
+  not_enough: 'NOT_ENOUGH',
+};
+
+/** The HOMEWORK.MARKS.* key for a direction (unknown ones read as too few) */
+export const trendKey = (trend: MarksTrend | undefined) =>
+  (trend && TREND_KEYS[trend]) ?? TREND_KEYS.not_enough;
+
+export interface MarkBar {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  percent: number;
+}
+
+/**
+ * Bars for the little marks chart, oldest on the left: each as tall as its
+ * percent of the chart's height (at least 2 so a zero still shows)
+ */
+export const markBars = (
+  percents: number[],
+  { width, height, gap = 3 }: { width: number; height: number; gap?: number },
+): MarkBar[] => {
+  if (percents.length === 0) return [];
+  const barWidth = (width - gap * (percents.length - 1)) / percents.length;
+  return percents.map((percent, i) => {
+    const clamped = Math.min(100, Math.max(0, percent));
+    const barHeight = Math.max(2, (clamped / 100) * height);
+    return {
+      x: i * (barWidth + gap),
+      y: height - barHeight,
+      width: barWidth,
+      height: barHeight,
+      percent,
+    };
+  });
+};

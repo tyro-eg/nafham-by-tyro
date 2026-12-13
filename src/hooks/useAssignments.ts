@@ -161,12 +161,47 @@ export type BulkAssignmentPayload = Omit<
 > & { student_ids: number[] };
 
 /** How many of the viewer's homework are in each state */
-export interface AssignmentSummary {
+export interface AssignmentCounts {
   to_do: number;
   late: number;
   handed_in: number;
   reviewed: number;
   sent_back: number;
+}
+
+/** Which way the latest marks go; "not_enough" with fewer than three */
+export type MarksTrend = 'up' | 'down' | 'steady' | 'not_enough';
+
+/** One marked homework: the released review's percent */
+export interface MarkPoint {
+  slug: string;
+  title: string;
+  course: string | null;
+  percent: number;
+  released_at: string;
+}
+
+/** The latest marks (up to eight), oldest first, and their direction */
+export interface MarksOverTime {
+  marks: MarkPoint[];
+  trend: MarksTrend;
+}
+
+export interface ChildMarks extends MarksOverTime {
+  id: number;
+  first_name: string;
+  last_name: string;
+}
+
+/**
+ * The counts, plus marks over time: a student's own (or one child's when
+ * the parent picked one), or each child's for a parent on all children.
+ * Tutors (and older servers) get neither.
+ */
+export interface AssignmentSummary
+  extends AssignmentCounts,
+    Partial<MarksOverTime> {
+  children?: ChildMarks[];
 }
 
 export interface SubmissionPayload {

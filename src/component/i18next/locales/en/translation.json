@@ -2187,6 +2187,15 @@
     "ALL_COURSES": "All courses",
     "SHOW_MORE": "Show more ({{shown}} of {{total}})",
     "LOADING_MORE": "Loading…",
+    "MARKS": {
+      "TITLE": "Marks over time",
+      "LATEST": "Latest marks",
+      "CHART": "Latest marks, oldest first: {{marks}}",
+      "UP": "Going up",
+      "DOWN": "Going down",
+      "STEADY": "Steady",
+      "NOT_ENOUGH": "Too few marks to tell"
+    },
     "SUMMARY": {
       "LABEL": "Homework at a glance",
       "TUTOR": {
