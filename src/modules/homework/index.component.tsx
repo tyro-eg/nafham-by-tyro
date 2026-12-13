@@ -38,6 +38,7 @@ import {
   formatDateTime,
   formatRelative,
   fullName,
+  feedbackHint,
   statusChip,
   summaryItems,
 } from './homework.utils';
@@ -146,6 +147,8 @@ const Homework: FC = () => {
     const chip = statusChip(assignment, viewer, now);
     const person = isTutor ? assignment.student : assignment.tutor;
     const showReview = isTutor && assignment.status === 'submitted';
+    // The tutor sees whether the student read or answered the feedback
+    const hint = isTutor ? feedbackHint(assignment) : null;
 
     return (
       <li key={assignment.slug} className="hw-card">
@@ -166,6 +169,13 @@ const Homework: FC = () => {
               {assignment.late && (
                 <span className="hw-chip hw-chip--coral">
                   {t('HOMEWORK.STATUS.LATE')}
+                </span>
+              )}
+              {hint && (
+                <span
+                  className={`hw-chip hw-chip--${hint === 'REPLIED' ? 'sun' : 'mint'}`}
+                >
+                  {t(`HOMEWORK.FEEDBACK_THREAD.HINT_${hint}`)}
                 </span>
               )}
             </span>
