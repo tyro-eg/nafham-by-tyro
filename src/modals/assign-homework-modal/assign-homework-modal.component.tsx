@@ -138,6 +138,8 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
 
   // The tutor's bank, searched as they type
   const [bankSearch, setBankSearch] = useState('');
+  // What the box shows: the picked item's title, or what is being typed
+  const [bankInput, setBankInput] = useState(fromBank?.title ?? '');
   const [bankQuery, setBankQuery] = useState('');
   useEffect(() => {
     const timer = window.setTimeout(() => setBankQuery(bankSearch.trim()), 300);
@@ -412,8 +414,9 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
             options={bankOptions}
             value={bankItem}
             onChange={(_, item) => startFromBank(item)}
-            inputValue={bankSearch}
+            inputValue={bankInput}
             onInputChange={(_, value, reason) => {
+              setBankInput(value);
               // Picking fills the box with the title; only typing searches
               if (reason === 'input' || reason === 'clear') {
                 setBankSearch(value);
