@@ -3,6 +3,8 @@
  * Using factory pattern for type-safe, predictable query keys
  */
 
+import type { AssignmentCounts } from '../hooks/useAssignments';
+
 // Type definitions for query filters
 export interface UserFilters {
   role?: string;
@@ -41,7 +43,18 @@ export interface AvailabilityParams {
 
 export interface AssignmentFilters {
   status?: string;
+  /** A summary tile: lists exactly what the tile counts */
+  filter?: keyof AssignmentCounts;
   student_id?: number;
+  grade_subject_id?: number;
+  /** Words in the title */
+  q?: string;
+}
+
+/** The tutor's homework bank: words, a category (or 'none') and a course */
+export interface BankItemFilters {
+  q?: string;
+  category_id?: number | 'none';
   grade_subject_id?: number;
 }
 
@@ -203,6 +216,15 @@ export const queryKeys = {
     details: () => [...queryKeys.assignments.all, 'detail'] as const,
     detail: (slug: string) =>
       [...queryKeys.assignments.details(), slug] as const,
+    summary: () => [...queryKeys.assignments.all, 'summary'] as const,
+  },
+
+  // The tutor's homework bank and its categories
+  homeworkBank: {
+    all: ['homework-bank'] as const,
+    items: (filters?: BankItemFilters) =>
+      [...queryKeys.homeworkBank.all, 'items', filters] as const,
+    categories: () => [...queryKeys.homeworkBank.all, 'categories'] as const,
   },
 
   // Materials page: files a tutor and a student share
@@ -217,6 +239,8 @@ export const queryKeys = {
   rubrics: {
     all: ['rubrics'] as const,
     list: () => [...queryKeys.rubrics.all, 'list'] as const,
+    // The ready rubrics a tutor can start from
+    templates: () => [...queryKeys.rubrics.all, 'templates'] as const,
   },
 
   // AI Teaching Assistant keys (tutor only), per student and course

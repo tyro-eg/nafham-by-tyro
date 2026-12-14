@@ -1,15 +1,18 @@
-import { FC, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, FC, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Button,
+  Chip,
   CircularProgress,
   Dialog,
   TextField,
 } from '@mui/material';
 import {
   ArrowBackRounded,
+  AttachFileRounded,
   CardGiftcardRounded,
+  Close,
   EventRounded,
   LockOutlined,
   MenuBookRounded,
@@ -17,6 +20,7 @@ import {
 
 import type { GradeSubject } from '../../../assets/types';
 import {
+  MAX_TRIAL_FILES,
   useCreateTrialRequest,
   type ExamBoardOption,
   type TrialDispatch,
@@ -24,6 +28,8 @@ import {
   type TrialTutor,
 } from '../../../hooks/useTrial';
 import { bookingErrorList } from '../../../hooks/useSessions';
+import { ACCEPTED_FILES, tooBig } from '../../../hooks/useMaterials';
+import { formatFileSize } from '../../homework/homework.utils';
 import { trackFunnel } from '../../../lib/funnel';
 import RegisterModal from '../../../modals/register-modal/register-modal.component';
 import LoginModal from '../../../modals/login-modal/login-modal.component';
@@ -64,8 +70,9 @@ const SLOT_MINUTES = 30;
 const NOTE_LENGTH = 1000;
 
 /**
- * The summary, a note for the instructor, an optional parent's phone, and
- * the request itself. A visitor creates an account (or signs in) first;
+ * The summary, a note for the instructor, files they may want to see (a
+ * worksheet, a photo of a question), an optional parent's phone, and the
+ * request itself. A visitor creates an account (or signs in) first;
  * the auth modals bring them back here, the draft is restored, and the
  * request goes out on its own: they already said "book" once.
  */
@@ -92,12 +99,24 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
   const createRequest = useCreateTrialRequest();
   const [errors, setErrors] = useState<string[]>([]);
   const [auth, setAuth] = useState<'register' | 'login' | null>(null);
+  // Kept here only: a page reload (signing up) starts the files afresh
+  const [files, setFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    if (picked.length) setFiles((prev) => [...prev, ...picked]);
+    event.target.value = '';
+  };
+  const bigFiles = files.filter(tooBig);
+  const tooManyFiles = files.length > MAX_TRIAL_FILES;
+  const filesOk = !bigFiles.length && !tooManyFiles;
 
   const complete =
     !!course && !!startTime && !!dispatch && (dispatch !== 'direct' || !!tutor);
 
   const send = async () => {
-    if (!course || !startTime || !dispatch) return;
+    if (!course || !startTime || !dispatch || !filesOk) return;
     setErrors([]);
     trackFunnel('trial_submitted', { dispatch, on_calendar: onCalendar });
     try {
@@ -110,6 +129,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
         tutor_id: dispatch === 'direct' ? tutor?.id : undefined,
         note: note.trim() || undefined,
         guardian_phone: guardianPhone.trim() || undefined,
+        files,
         childId,
       });
       onSent(request);
@@ -243,6 +263,56 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
         inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
       />
 
+      <div className="trial__files">
+        <span className="trial__files-label">{t('TRIAL.CONFIRM.FILES')}</span>
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          hidden
+          accept={ACCEPTED_FILES}
+          onChange={addFiles}
+          data-testid="trial-file-input"
+        />
+        <div className="trial__files-list">
+          {files.map((file, index) => (
+            <Chip
+              key={`${file.name}-${index}`}
+              label={`${file.name} · ${formatFileSize(file.size)}`}
+              color={tooBig(file) ? 'error' : 'default'}
+              size="small"
+              onDelete={() =>
+                setFiles((prev) => prev.filter((_, i) => i !== index))
+              }
+              deleteIcon={<Close aria-label={t('TRIAL.CONFIRM.FILE_REMOVE')} />}
+            />
+          ))}
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<AttachFileRounded />}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t('TRIAL.CONFIRM.FILES_ADD')}
+          </Button>
+        </div>
+        <p className="trial__files-hint">
+          {t('TRIAL.CONFIRM.FILES_HINT', { count: MAX_TRIAL_FILES })}
+        </p>
+        {bigFiles.length > 0 && (
+          <Alert severity="warning">
+            {t('TRIAL.CONFIRM.FILES_TOO_BIG', {
+              names: bigFiles.map((file) => file.name).join(', '),
+            })}
+          </Alert>
+        )}
+        {tooManyFiles && (
+          <Alert severity="warning">
+            {t('TRIAL.CONFIRM.FILES_TOO_MANY', { count: MAX_TRIAL_FILES })}
+          </Alert>
+        )}
+      </div>
+
       {/* A parent booking for their child is the parent: no parent's phone */}
       {childId === undefined && (
         <TextField
@@ -293,7 +363,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
             className="trial__cta trial__cta--gold"
             variant="contained"
             startIcon={<CardGiftcardRounded />}
-            disabled={createRequest.isPending}
+            disabled={createRequest.isPending || !filesOk}
             onClick={send}
           >
             {createRequest.isPending

@@ -9,6 +9,7 @@ import {
   TextField,
 } from '@mui/material';
 import {
+  AttachFileRounded,
   CheckRounded,
   CloseRounded,
   EventAvailableRounded,
@@ -40,7 +41,7 @@ const REASON_LENGTH = 500;
  * A tutor's free-trial requests: families who asked for them, or for
  * whoever is free first. Each shows the student's first name and course,
  * the time in the tutor's zone, whether it is on their calendar, the
- * family's note and the deadline, with Accept and Decline. Emails and the
+ * family's note and files, and the deadline, with Accept and Decline. Emails and the
  * support chat link here (/trial_requests).
  */
 const TrialRequestsPage: FC = () => {
@@ -205,6 +206,23 @@ const OfferCard: FC<{ offer: TrialOffer }> = ({ offer }) => {
             <FormatQuoteRounded aria-hidden="true" />
             {offer.note}
           </blockquote>
+        )}
+        {!!offer.files?.length && (
+          <div className="trial-offer__files">
+            <span className="trial-offer__files-label">
+              {t('TRIAL_OFFERS.FILES')}
+            </span>
+            <ul>
+              {offer.files.map((file) => (
+                <li key={file.url}>
+                  <a href={file.url} target="_blank" rel="noopener noreferrer">
+                    <AttachFileRounded aria-hidden="true" />
+                    <span dir="auto">{file.filename}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {pending && (
           <p className="trial-offer__deadline">

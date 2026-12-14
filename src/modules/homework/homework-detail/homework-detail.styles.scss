@@ -192,6 +192,27 @@
     flex-direction: column;
   }
 
+  &__chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    padding-top: $space-3;
+    border-top: 1px solid $border;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+      text-transform: none;
+    }
+  }
+
   &__danger {
     display: flex;
     justify-content: flex-end;
@@ -253,6 +274,22 @@
     font-size: 1.6rem;
     color: $text-muted;
   }
+}
+
+// The answer file list: notes buttons under each image or PDF
+.hw-files__notes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin-top: $space-1;
+  padding-inline-start: $space-3;
+}
+
+.hw-files__notes-flag {
+  font-size: $font-xs;
+  font-weight: 700;
+  color: map-get(map-get($hw-tones, mint), fg);
 }
 
 // ---------- Submission ----------
@@ -434,5 +471,79 @@
     .MuiButton-root {
       border-radius: $radius-pill;
     }
+  }
+}
+
+// ---------- Sent back for changes ----------
+.hwd-sent-back.MuiAlert-root {
+  border-radius: $hw-radius;
+
+  .hw-prose,
+  .hw-muted {
+    margin: $space-1 0 0;
+  }
+}
+
+.hw-send-back {
+  display: grid;
+  gap: $space-3;
+  padding: $space-4;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+}
+
+// ---------- Under released feedback: read status and replies ----------
+.hw-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+  &__read .hw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 1rem 1.4rem;
+    border-radius: 1.2rem;
+    background-color: rgba(23, 146, 186, 0.06);
+
+    &--tutor {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  &__meta {
+    margin: 0 0 0.4rem;
+    font-size: 1.3rem;
+    opacity: 0.75;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
   }
 }

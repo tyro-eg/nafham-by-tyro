@@ -419,6 +419,31 @@ $gold-fg: #b07800;
     border-radius: $radius-sm;
   }
 
+  // Files for the tutor: a worksheet, a photo of a question
+  &__files {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__files-label {
+    font-size: $font-sm;
+    font-weight: 600;
+  }
+
+  &__files-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__files-hint {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
   // ---------- Actions ----------
   &__actions {
     display: flex;

@@ -81,6 +81,17 @@ export type TrialRequestStatus =
   | 'unmatched'
   | 'cancelled';
 
+/** A file the family added to their request (AttachmentBlueprint) */
+export interface TrialFile {
+  filename: string;
+  content_type: string;
+  byte_size: number;
+  url: string;
+}
+
+/** Same limits as the backend (TrialRequest::MAX_FILES, Material::MAX_BYTES) */
+export const MAX_TRIAL_FILES = 5;
+
 export interface TrialRequestPerson {
   id: number;
   first_name: string;
@@ -112,6 +123,8 @@ export interface TrialRequest {
   tutor?: TrialRequestPerson | null;
   grade_subject?: { id: number; full_course_name: string } | null;
   session?: { id: number } | null;
+  /** Files the family added for the tutor */
+  files?: TrialFile[];
 }
 
 export interface TrialRequestData {
@@ -124,6 +137,8 @@ export interface TrialRequestData {
   tutor_id?: number;
   note?: string;
   guardian_phone?: string;
+  /** Worksheets or photos for the tutor; sent as multipart when present */
+  files?: File[];
 }
 
 export type TrialOfferStatus =
@@ -156,6 +171,8 @@ export interface TrialOffer {
   exam_board?: ExamBoardOption | null;
   /** Set once this tutor accepted */
   session_id?: number | null;
+  /** Files the family added for the tutor */
+  files?: TrialFile[];
 }
 
 export type TrialOfferTab = 'pending' | 'answered';
@@ -282,6 +299,24 @@ export function useTrialCandidates(search: TrialCandidatesSearch | null) {
 }
 
 /**
+ * JSON, or multipart (Rails nested keys: trial_request[files][]) when the
+ * family added files
+ */
+export const trialRequestBody = ({ files, ...data }: TrialRequestData) => {
+  if (!files?.length) return { trial_request: data };
+  const form = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      form.append(`trial_request[${key}]`, String(value));
+    }
+  });
+  files.forEach((file) =>
+    form.append('trial_request[files][]', file, file.name),
+  );
+  return form;
+};
+
+/**
  * Ask for a free trial. The request becomes a session once an instructor
  * accepts; the caller shows the backend's reasons when it is refused
  * (bookingErrorMessage).
@@ -300,7 +335,7 @@ export function useCreateTrialRequest() {
         : {};
       const response = await post(
         '/trial_requests',
-        { trial_request: data },
+        trialRequestBody(data),
         config,
       );
       return response.data.data as TrialRequest;

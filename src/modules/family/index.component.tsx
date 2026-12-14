@@ -39,6 +39,7 @@ import {
 import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
 import { formatRelative } from '../homework/homework.utils';
+import MarksTrendStrip from '../homework/marks-trend.component';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { childColor, findChildPackage } from '../../lib/family-child';
 import RenewDialog from '../payments/renew-dialog.component';
@@ -296,6 +297,60 @@ const ChildCard: FC<{
           </dd>
         </div>
       </dl>
+
+      {child.homework && (
+        <div className="fam-hw">
+          <div className="fam-card__header">
+            <h3 className="fam-card__title">{t('FAMILY.HW.TITLE')}</h3>
+            <button
+              type="button"
+              className="fam-card__link"
+              onClick={() => onOpen(`/homework?student=${child.id}`)}
+            >
+              {t('FAMILY.HW.OPEN_LINK')}
+              <ArrowForwardRounded className="sd-flip" />
+            </button>
+          </div>
+          <ul className="fam-hw__facts">
+            <li>
+              <strong>{child.homework.open}</strong>
+              {t('FAMILY.HW.OPEN')}
+            </li>
+            <li className={child.homework.late > 0 ? 'fam-hw__late' : ''}>
+              <strong>{child.homework.late}</strong>
+              {t('FAMILY.HW.LATE')}
+            </li>
+            <li>
+              <strong>{child.homework.handed_in_this_week}</strong>
+              {t('FAMILY.HW.HANDED_IN_WEEK')}
+              {child.homework.handed_in_late_this_week > 0 && (
+                <span className="fam-hw__note">
+                  {t('FAMILY.HW.OF_THEM_LATE', {
+                    count: child.homework.handed_in_late_this_week,
+                  })}
+                </span>
+              )}
+            </li>
+            <li>
+              <strong>
+                {child.homework.average_mark === null
+                  ? '–'
+                  : `${Math.round(child.homework.average_mark)}%`}
+              </strong>
+              {child.homework.average_mark === null
+                ? t('FAMILY.HW.NO_MARKS')
+                : t('FAMILY.HW.AVERAGE')}
+            </li>
+          </ul>
+          {child.homework.marks && child.homework.marks.length > 0 && (
+            <MarksTrendStrip
+              className="fam-hw__marks"
+              marks={child.homework.marks}
+              trend={child.homework.trend}
+            />
+          )}
+        </div>
+      )}
 
       <div className="fam-card__header">
         <h3 className="fam-card__title">{t('FAMILY.CARD.WITH_HOURS')}</h3>
