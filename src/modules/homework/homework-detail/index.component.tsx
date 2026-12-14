@@ -21,6 +21,7 @@ import {
 import { useRtlClass } from '../../../assets/utils/utils';
 import { snackActions } from '../../../assets/utils/toaster';
 import AttachmentList from './attachment-list.component';
+import FeedbackThread from './feedback-thread.component';
 import ReviewView from './review-view.component';
 import StudentSubmission from './student-submission.component';
 import SubmissionView from './submission-view.component';
@@ -30,6 +31,7 @@ import {
   formatDateTime,
   formatRelative,
   fullName,
+  feedbackReleased,
   isSentBack,
   statusChip,
 } from '../homework.utils';
@@ -325,6 +327,7 @@ const HomeworkDetail: FC = () => {
                 <SubmissionView submission={assignment.submission} />
               )}
               <ReviewView review={assignment.review} />
+              <FeedbackThread assignment={assignment} isTutor={false} />
             </section>
           ) : isParent ? (
             <section className="hw-section">
@@ -396,6 +399,15 @@ const HomeworkDetail: FC = () => {
                 }`}
                 assignment={assignment}
               />
+            )}
+
+            {feedbackReleased(assignment) && (
+              <section className="hw-section">
+                <h2 className="hw-section__title">
+                  {t('HOMEWORK.FEEDBACK_THREAD.TUTOR_TITLE')}
+                </h2>
+                <FeedbackThread assignment={assignment} isTutor />
+              </section>
             )}
           </>
         )}

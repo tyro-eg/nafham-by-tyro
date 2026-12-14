@@ -2124,6 +2124,28 @@
       "EDIT": "Edit",
       "RELEASED_AT": "Released {{date}}"
     },
+    "FEEDBACK_THREAD": {
+      "TITLE": "Replies",
+      "TUTOR_TITLE": "Read and replies",
+      "GOT_IT": "Got it",
+      "READ_AT": "Read {{date}}",
+      "READ_BY": "Read by {{name}} {{date}}",
+      "NOT_READ": "Not read yet.",
+      "EMPTY_STUDENT": "Any questions about the feedback? Ask your tutor here.",
+      "EMPTY_TUTOR": "No replies yet. You can add a note for the student here.",
+      "PLACEHOLDER_STUDENT": "Write a reply to your tutor…",
+      "PLACEHOLDER_TUTOR": "Write a reply to the student…",
+      "REPLY": "Reply",
+      "SENT": "Reply sent.",
+      "ERROR": "Could not send. Please try again.",
+      "HINT_READ": "Read",
+      "HINT_REPLIED": "Replied",
+      "ROLE": {
+        "student": "Student",
+        "parent": "Parent",
+        "tutor": "Tutor"
+      }
+    },
     "DELETE": {
       "BUTTON": "Delete assignment",
       "CONFIRM_TITLE": "Delete this assignment?",

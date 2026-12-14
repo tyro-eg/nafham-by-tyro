@@ -255,3 +255,33 @@ export const summaryItems = (
         }))
         .filter((item) => item.count > 0)
     : [];
+
+/** Longest reply under the feedback the server takes */
+export const MAX_FEEDBACK_REPLY = 2000;
+
+/** A reply that can be sent: not blank, not over the limit */
+export const replyProblem = (body: string): 'EMPTY' | 'TOO_LONG' | null => {
+  const text = body.trim();
+  if (!text) return 'EMPTY';
+  if (text.length > MAX_FEEDBACK_REPLY) return 'TOO_LONG';
+  return null;
+};
+
+/** Feedback the student (or a parent) can read, mark read and reply to */
+export const feedbackReleased = (assignment: Assignment) =>
+  assignment.status === 'reviewed' && assignment.review?.status === 'released';
+
+/**
+ * The tutor's hint on a reviewed homework: REPLIED when the student or a
+ * parent wrote last under the feedback (waiting on the tutor), READ when
+ * they said "Got it" (or the tutor answered last), else nothing
+ */
+export const feedbackHint = (
+  assignment: Assignment,
+): 'REPLIED' | 'READ' | null => {
+  const review = assignment.review;
+  if (!review || !feedbackReleased(assignment)) return null;
+  const last = review.replies?.[review.replies.length - 1];
+  if (last && last.author.role !== 'tutor') return 'REPLIED';
+  return review.feedback_read_at ? 'READ' : null;
+};
