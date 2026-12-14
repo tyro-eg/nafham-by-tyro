@@ -2368,6 +2368,8 @@
       "CANCEL": "Cancel",
       "LOADING": "Opening the file…",
       "LOAD_FAILED": "This file could not be opened here.",
+      "NOTES_FAILED": "The notes could not be loaded.",
+      "RETRY": "Try again",
       "OPEN_FILE": "Open in a new tab",
       "NO_NOTES_PAGE": "No notes on this page.",
       "ORIGINAL_KEPT": "The student's file stays as they sent it; your notes are kept alongside it."

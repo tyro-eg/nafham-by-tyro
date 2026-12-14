@@ -541,6 +541,26 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
           {saveError}
         </Alert>
       )}
+      {/* Without the saved notes the tutor cannot draw (nothing to start
+          from) and a student would read "no notes": say so instead */}
+      {notesQuery.isError && (
+        <Alert
+          severity="error"
+          className="hw-notes__alert"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => notesQuery.refetch()}
+              disabled={notesQuery.isFetching}
+            >
+              {t('HOMEWORK.NOTES.RETRY')}
+            </Button>
+          }
+        >
+          {t('HOMEWORK.NOTES.NOTES_FAILED')}
+        </Alert>
+      )}
       {readOnly && (
         <p className="hw-notes__hint">{t('HOMEWORK.NOTES.VIEW_HINT')}</p>
       )}
@@ -674,7 +694,7 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
             </IconButton>
           </div>
         )}
-        {readOnly && size && isBlankPage(pageMarks) && (
+        {readOnly && size && history && isBlankPage(pageMarks) && (
           <span className="hw-muted">{t('HOMEWORK.NOTES.NO_NOTES_PAGE')}</span>
         )}
         {!readOnly && (
