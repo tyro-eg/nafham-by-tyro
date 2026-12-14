@@ -592,6 +592,10 @@ $hw-border: $border;
     font-size: 1.2rem;
     color: $text-muted;
   }
+
+  &__marks {
+    margin-top: $space-2;
+  }
 }
 
 // ---------- package rows ----------

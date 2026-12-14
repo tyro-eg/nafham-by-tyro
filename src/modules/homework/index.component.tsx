@@ -42,8 +42,10 @@ import {
   fullName,
   feedbackHint,
   statusChip,
+  marksStrips,
   summaryItems,
 } from './homework.utils';
+import MarksTrendStrip from './marks-trend.component';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
 import './homework.styles.scss';
@@ -112,6 +114,10 @@ const Homework: FC = () => {
   });
   const summary = useAssignmentSummary(Boolean(currentUser));
   const counts = summaryItems(summary.data, viewer);
+  // Marks over time: the student's own, or the children's (one when picked)
+  const marks = isTutor
+    ? []
+    : marksStrips(summary.data, studentId !== ALL ? studentId : undefined);
   const { students: tutorStudents } = useTutorStudents(isTutor);
   // A parent picks among their children, as a tutor among their students
   const family = useFamily(isParent);
@@ -320,6 +326,22 @@ const Homework: FC = () => {
 
         {!showBank && (
           <>
+            {marks.length > 0 && (
+              <div
+                className="hw-marks-row"
+                aria-label={t('HOMEWORK.MARKS.TITLE')}
+              >
+                {marks.map((strip) => (
+                  <MarksTrendStrip
+                    key={strip.key}
+                    name={strip.name}
+                    marks={strip.marks}
+                    trend={strip.trend}
+                  />
+                ))}
+              </div>
+            )}
+
             <div className="hw-toolbar">
               <TextField
                 size="small"

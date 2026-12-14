@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { Assignment } from '../../hooks/useAssignments';
+import type {
+  Assignment,
+  AssignmentSummary,
+  MarkPoint,
+} from '../../hooks/useAssignments';
 import {
   MAX_ANSWER_FILE_BYTES,
   answerDraftKey,
@@ -11,6 +15,8 @@ import {
   replyProblem,
   formatRelative,
   isSentBack,
+  markBars,
+  marksStrips,
   pastHomeworkOptions,
   readAnswerDraft,
   reuseFrom,
@@ -19,6 +25,7 @@ import {
   sharedCourses,
   statusChip,
   summaryItems,
+  trendKey,
 } from './homework.utils';
 
 const at = (iso: string) => new Date(iso);
@@ -338,5 +345,88 @@ describe('rubricFormFrom', () => {
     const form = rubricFormFrom(template);
     form.criteria[0].name = 'Changed';
     expect(template.criteria[0].name).toBe('Method');
+  });
+});
+
+describe('marks over time', () => {
+  const mark = (percent: number, slug = `HW-${percent}`): MarkPoint => ({
+    slug,
+    title: `Homework ${percent}`,
+    course: 'IGCSE - Grade 9 - Physics',
+    percent,
+    released_at: '2026-12-01T10:00:00Z',
+  });
+  const counts = {
+    to_do: 0,
+    late: 0,
+    handed_in: 0,
+    reviewed: 0,
+    sent_back: 0,
+  };
+
+  it("shows a student's own marks, none for a tutor or an older server", () => {
+    const own: AssignmentSummary = {
+      ...counts,
+      marks: [mark(60), mark(80)],
+      trend: 'not_enough',
+    };
+    expect(marksStrips(own)).toEqual([
+      { key: 'own', marks: own.marks, trend: 'not_enough' },
+    ]);
+    expect(marksStrips({ ...counts })).toEqual([]);
+    expect(marksStrips(undefined)).toEqual([]);
+  });
+
+  it("shows each child's marks to a parent, or the picked child's", () => {
+    const summary: AssignmentSummary = {
+      ...counts,
+      children: [
+        {
+          id: 1,
+          first_name: 'Omar',
+          last_name: 'Hassan',
+          marks: [mark(50), mark(60), mark(70)],
+          trend: 'up',
+        },
+        {
+          id: 2,
+          first_name: 'Lina',
+          last_name: 'Hassan',
+          marks: [mark(90)],
+          trend: 'not_enough',
+        },
+        {
+          id: 3,
+          first_name: 'Ali',
+          last_name: 'Hassan',
+          marks: [],
+          trend: 'not_enough',
+        },
+      ],
+    };
+    expect(marksStrips(summary).map((s) => [s.name, s.trend])).toEqual([
+      ['Omar', 'up'],
+      ['Lina', 'not_enough'],
+    ]);
+    expect(marksStrips(summary, '2').map((s) => s.key)).toEqual(['child-2']);
+    expect(marksStrips(summary, '3')).toEqual([]);
+  });
+
+  it('names each direction, reading unknown ones as too few', () => {
+    expect(trendKey('up')).toBe('UP');
+    expect(trendKey('down')).toBe('DOWN');
+    expect(trendKey('steady')).toBe('STEADY');
+    expect(trendKey('not_enough')).toBe('NOT_ENOUGH');
+    expect(trendKey(undefined)).toBe('NOT_ENOUGH');
+  });
+
+  it('draws bars as tall as the percent, oldest on the left', () => {
+    const bars = markBars([100, 50, 0], { width: 38, height: 20, gap: 4 });
+    expect(bars.map((b) => b.x)).toEqual([0, 14, 28]);
+    expect(bars.map((b) => b.width)).toEqual([10, 10, 10]);
+    expect(bars.map((b) => b.height)).toEqual([20, 10, 2]);
+    expect(bars.map((b) => b.y)).toEqual([0, 10, 18]);
+    expect(markBars([140], { width: 10, height: 20 })[0].height).toBe(20);
+    expect(markBars([], { width: 10, height: 20 })).toEqual([]);
   });
 });
