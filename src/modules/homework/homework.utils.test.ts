@@ -14,6 +14,7 @@ import {
   pastHomeworkOptions,
   readAnswerDraft,
   reuseFrom,
+  rubricFormFrom,
   saveAnswerDraft,
   sharedCourses,
   statusChip,
@@ -299,5 +300,43 @@ describe('feedback replies', () => {
         review: { status: 'draft' },
       } as unknown as Assignment),
     ).toBeNull();
+  });
+});
+
+describe('rubricFormFrom', () => {
+  it('fills the new-rubric form from a template, points as text', () => {
+    expect(
+      rubricFormFrom({
+        title: 'Essay / writing',
+        criteria: [
+          {
+            name: 'Structure',
+            description: 'Intro and conclusion',
+            max_points: 5,
+          },
+          { name: 'Spelling', description: null, max_points: 3 },
+        ],
+      }),
+    ).toEqual({
+      title: 'Essay / writing',
+      criteria: [
+        {
+          name: 'Structure',
+          description: 'Intro and conclusion',
+          max_points: '5',
+        },
+        { name: 'Spelling', description: '', max_points: '3' },
+      ],
+    });
+  });
+
+  it('gives fresh rows, so editing the form leaves the template alone', () => {
+    const template = {
+      title: 'Maths',
+      criteria: [{ name: 'Method', description: null, max_points: 5 }],
+    };
+    const form = rubricFormFrom(template);
+    form.criteria[0].name = 'Changed';
+    expect(template.criteria[0].name).toBe('Method');
   });
 });

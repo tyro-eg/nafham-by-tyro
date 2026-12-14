@@ -7,7 +7,9 @@ import {
   type Assignment,
   type AssignmentStatus,
   type AssignmentSummary,
+  type Rubric,
 } from '../../hooks/useAssignments';
+import type { NewRubricFormData } from '../../schemas/assignmentSchemas';
 import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
@@ -213,6 +215,21 @@ export const reuseFrom = (assignment: Assignment): HomeworkPrefill => ({
   rubric_id: assignment.rubric ? String(assignment.rubric.id) : '',
   accept_late: assignment.accept_late ?? true,
   copy_of: assignment.slug,
+});
+
+/**
+ * "Start from a template": the new-rubric form filled with a template's
+ * title and criteria, for the tutor to change and save as their own.
+ */
+export const rubricFormFrom = (
+  rubric: Pick<Rubric, 'title' | 'criteria'>,
+): NewRubricFormData => ({
+  title: rubric.title,
+  criteria: rubric.criteria.map((criterion) => ({
+    name: criterion.name,
+    description: criterion.description ?? '',
+    max_points: String(criterion.max_points),
+  })),
 });
 
 export type SummaryKey = keyof AssignmentSummary;

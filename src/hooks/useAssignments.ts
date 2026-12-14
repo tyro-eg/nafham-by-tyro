@@ -36,6 +36,8 @@ export interface Rubric {
   title: string;
   criteria: RubricCriterion[];
   shared: boolean;
+  /** A ready rubric to start from: copied into the tutor's own, never used as is */
+  template?: boolean;
   created_at: string;
 }
 
@@ -522,6 +524,22 @@ export function useRubrics(enabled = true) {
     },
     enabled,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+/**
+ * Tutor: the ready rubrics to start from (Essay, Problem solving, ...).
+ * Picking one fills the new-rubric form; saving it makes the tutor's own.
+ */
+export function useRubricTemplates(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.rubrics.templates(),
+    queryFn: async () => {
+      const response = await get('/rubrics/templates');
+      return response.data as RubricsResponse;
+    },
+    enabled,
+    staleTime: 30 * 60 * 1000,
   });
 }
 
