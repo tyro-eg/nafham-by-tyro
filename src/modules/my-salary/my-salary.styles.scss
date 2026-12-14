@@ -394,6 +394,12 @@ $sal-radius: 2rem;
   color: #8a5a00;
 }
 
+/* A completed or late-cancelled free trial: a label, not a warning */
+.sal-chip--trial {
+  background-color: $brand-50;
+  color: $brand-700;
+}
+
 .sal-missing {
   color: $danger-500;
   font-weight: 600;

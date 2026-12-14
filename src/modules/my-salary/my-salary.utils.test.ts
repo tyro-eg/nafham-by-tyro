@@ -7,6 +7,7 @@ import {
   lateCancelChip,
   lateCancelNotice,
   monthKey,
+  sessionKindChip,
   splitCourse,
   toSalaryReport,
   type MySalaryLine,
@@ -226,6 +227,43 @@ describe('the late-cancel chip', () => {
       for (const texts of [en.MY_SALARY, ar.MY_SALARY]) {
         expect(texts[key]).toBeTruthy();
         expect(texts[key].includes('{{hours}}')).toBe(!key.endsWith('_PLAIN'));
+      }
+    }
+  });
+});
+
+describe('the session-kind chip', () => {
+  it('names a free trial the student missed as both', () => {
+    expect(
+      sessionKindChip(line({ session_type: 'trial', status: 'missed' })),
+    ).toBe('MY_SALARY.TRIAL_STUDENT_MISSED');
+    expect(sessionKindChip(line({ status: 'missed' }))).toBe(
+      'MY_SALARY.STUDENT_MISSED',
+    );
+  });
+
+  it('labels completed and late-cancelled free trials', () => {
+    expect(
+      sessionKindChip(line({ session_type: 'trial', status: 'completed' })),
+    ).toBe('MY_SALARY.FREE_TRIAL');
+    expect(
+      sessionKindChip(line({ session_type: 'trial', status: 'cancelled' })),
+    ).toBe('MY_SALARY.FREE_TRIAL');
+  });
+
+  it('says nothing for a completed or late-cancelled regular session', () => {
+    expect(sessionKindChip(line({ status: 'completed' }))).toBeNull();
+    expect(sessionKindChip(line({ status: 'cancelled' }))).toBeNull();
+  });
+
+  it('has every label in both languages', () => {
+    for (const key of [
+      'FREE_TRIAL',
+      'TRIAL_STUDENT_MISSED',
+      'STUDENT_MISSED',
+    ] as const) {
+      for (const texts of [en.MY_SALARY, ar.MY_SALARY]) {
+        expect(texts[key]).toBeTruthy();
       }
     }
   });

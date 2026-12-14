@@ -19,6 +19,7 @@ import {
   lateCancelChip,
   monthKey,
   SALARY_CURRENCY,
+  sessionKindChip,
   toSalaryReport,
 } from './my-salary.utils';
 
@@ -311,6 +312,8 @@ const MySalary: FC = () => {
                 const name = line.student_name || '';
                 // Paid although cancelled: the family cancelled late
                 const lateCancel = lateCancelChip(line);
+                // Free trial / student missed (or both)
+                const kindChip = sessionKindChip(line);
                 const initials = name
                   .split(' ')
                   .filter(Boolean)
@@ -329,9 +332,13 @@ const MySalary: FC = () => {
                       <span>
                         <strong>{name}</strong>
                         <span dir="auto">{line.course}</span>
-                        {line.status === 'missed' && (
-                          <span className="sal-chip sal-chip--missed">
-                            {t('MY_SALARY.STUDENT_MISSED')}
+                        {kindChip && (
+                          <span
+                            className={`sal-chip sal-chip--missed${
+                              line.status === 'missed' ? '' : ' sal-chip--trial'
+                            }`}
+                          >
+                            {t(kindChip)}
                           </span>
                         )}
                         {lateCancel && (
