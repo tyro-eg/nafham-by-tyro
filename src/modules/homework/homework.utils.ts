@@ -9,6 +9,7 @@ import {
   type AssignmentCounts,
   type AssignmentSummary,
   type Rubric,
+  type RubricPayload,
   type MarkPoint,
   type MarksTrend,
 } from '../../hooks/useAssignments';
@@ -262,6 +263,30 @@ export const rubricFormFrom = (
     max_points: String(criterion.max_points),
   })),
 });
+
+/** The new-rubric form as the server takes it: trimmed, points as numbers */
+export const newRubricPayload = (form: NewRubricFormData): RubricPayload => ({
+  title: form.title.trim(),
+  criteria: form.criteria.map((criterion) => ({
+    name: criterion.name.trim(),
+    description: criterion.description?.trim() || undefined,
+    max_points: Number(criterion.max_points),
+  })),
+});
+
+/**
+ * The rubric to send with the homework when the tutor made one in the
+ * form: the one made on an earlier try if the form still says the same
+ * (so a failed send then a retry does not make it twice), else null to
+ * make it now.
+ */
+export const reusableRubricId = (
+  payload: RubricPayload,
+  made: { payload: RubricPayload; id: number } | null,
+): number | null =>
+  made && JSON.stringify(made.payload) === JSON.stringify(payload)
+    ? made.id
+    : null;
 
 export type SummaryKey = keyof AssignmentCounts;
 

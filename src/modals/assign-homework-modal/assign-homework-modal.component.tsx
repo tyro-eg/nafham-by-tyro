@@ -42,6 +42,7 @@ import {
   useRubrics,
   type Assignment,
   type Rubric,
+  type RubricPayload,
 } from '../../hooks/useAssignments';
 import {
   useBankCategories,
@@ -49,7 +50,9 @@ import {
   type BankItem,
 } from '../../hooks/useHomeworkBank';
 import {
+  newRubricPayload,
   pastHomeworkOptions,
+  reusableRubricId,
   reuseFrom,
   rubricFormFrom,
   sharedCourses,
@@ -204,6 +207,10 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The rubric made on an earlier try, reused if sending the homework failed
+  const madeRubric = useRef<{ payload: RubricPayload; id: number } | null>(
+    null,
+  );
 
   const {
     control,
@@ -340,16 +347,14 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
 
     let rubricIdToSend: number | null = null;
     if (data.rubric_id === NEW_RUBRIC && data.new_rubric) {
+      const payload = newRubricPayload(data.new_rubric);
+      rubricIdToSend = reusableRubricId(payload, madeRubric.current);
       try {
-        const rubric = await createRubric.mutateAsync({
-          title: data.new_rubric.title.trim(),
-          criteria: data.new_rubric.criteria.map((c) => ({
-            name: c.name.trim(),
-            description: c.description?.trim() || undefined,
-            max_points: Number(c.max_points),
-          })),
-        });
-        rubricIdToSend = rubric.id;
+        if (rubricIdToSend === null) {
+          const rubric = await createRubric.mutateAsync(payload);
+          madeRubric.current = { payload, id: rubric.id };
+          rubricIdToSend = rubric.id;
+        }
       } catch (err) {
         setError(assignmentErrorMessage(err, t('HOMEWORK.FORM.RUBRIC_ERROR')));
         return;

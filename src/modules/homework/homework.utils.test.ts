@@ -13,6 +13,8 @@ import {
   draftToKeep,
   feedbackHint,
   MAX_FEEDBACK_REPLY,
+  newRubricPayload,
+  reusableRubricId,
   replyProblem,
   formatRelative,
   isSentBack,
@@ -480,5 +482,38 @@ describe('draftToKeep', () => {
   it('keeps a changed answer as it was typed', () => {
     expect(draftToKeep('Answer, longer ', 'Answer')).toBe('Answer, longer ');
     expect(draftToKeep('New', null)).toBe('New');
+  });
+});
+
+describe('rubric made in the assign form', () => {
+  const form = {
+    title: ' Essay ',
+    criteria: [
+      { name: ' Structure ', description: ' ', max_points: '5' },
+      { name: 'Spelling', description: 'Each word', max_points: '3' },
+    ],
+  };
+
+  it('is sent trimmed with points as numbers', () => {
+    expect(newRubricPayload(form)).toEqual({
+      title: 'Essay',
+      criteria: [
+        { name: 'Structure', description: undefined, max_points: 5 },
+        { name: 'Spelling', description: 'Each word', max_points: 3 },
+      ],
+    });
+  });
+
+  it('is made once: a retry after a failed send reuses it', () => {
+    const payload = newRubricPayload(form);
+    expect(reusableRubricId(payload, null)).toBeNull();
+    const made = { payload, id: 41 };
+    expect(reusableRubricId(newRubricPayload({ ...form }), made)).toBe(41);
+    // Changed before the retry: a new rubric is made
+    const changed = newRubricPayload({
+      ...form,
+      criteria: [{ ...form.criteria[0], max_points: '6' }, form.criteria[1]],
+    });
+    expect(reusableRubricId(changed, made)).toBeNull();
   });
 });
