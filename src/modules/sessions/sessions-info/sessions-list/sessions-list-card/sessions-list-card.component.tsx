@@ -13,9 +13,11 @@ import {
   AutoAwesomeRounded,
   EventRepeatRounded,
   EventBusyRounded,
+  AssignmentRounded,
 } from '@mui/icons-material';
 import CancelSessionModal from '../../../../../modals/cancel-session-modal/cancel-session-modal.component';
 import RescheduleSessionModal from '../../../../../modals/reschedule-session-modal/reschedule-session-modal.component';
+import AssignHomeworkModal from '../../../../../modals/assign-homework-modal/assign-homework-modal.component';
 import { formatSlot } from '../../../../trial/trial.types';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -119,6 +121,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
     null,
   );
   const [changeOpen, setChangeOpen] = useState(false);
+  const [settingHomework, setSettingHomework] = useState(false);
   const proposal = session.pending_reschedule_request;
 
   const locales = { ar: arSA, en: enUS };
@@ -201,6 +204,13 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
     .split(' - ')
     .map((part) => part.trim())
     .filter(Boolean);
+  // The tutor sets homework from a one-to-one session that is on or done
+  const canSetHomework =
+    isInstructor &&
+    session.session_type !== 'group' &&
+    !!session.student?.id &&
+    !!session.grade_subject?.id &&
+    (session.status === 'completed' || isLive || phase === 'awaiting');
   const typeVariant =
     session.session_type === 'group'
       ? 'group'
@@ -493,6 +503,35 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
                   : t('ASSISTANT.SESSION.RECORDING')}
             </Button>
           )}
+        {canSetHomework && (
+          <Button
+            className="sessions-card__actions-button"
+            variant="outlined"
+            color="secondary"
+            startIcon={<AssignmentRounded />}
+            onClick={() => setSettingHomework(true)}
+          >
+            {t('HOMEWORK.SET_FROM_SESSION')}
+          </Button>
+        )}
+        {settingHomework && (
+          <Dialog
+            maxWidth="sm"
+            fullWidth
+            open
+            onClose={() => setSettingHomework(false)}
+            aria-labelledby="assign-homework-title"
+          >
+            <AssignHomeworkModal
+              fromSession={{
+                studentId: session.student.id,
+                courseId: session.grade_subject.id,
+                sessionId: session.id,
+              }}
+              handleClose={() => setSettingHomework(false)}
+            />
+          </Dialog>
+        )}
         {/* The back office for what the family can't do here themselves
             (catchup: only the pair's next session can be cancelled or moved
             from the website; for the others, ask) */}

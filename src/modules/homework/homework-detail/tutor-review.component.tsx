@@ -1,21 +1,112 @@
 import { FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, TextField } from '@mui/material';
-import { EditRounded, SaveRounded, SendRounded } from '@mui/icons-material';
+import {
+  EditRounded,
+  ReplayRounded,
+  SaveRounded,
+  SendRounded,
+} from '@mui/icons-material';
 
 import {
   assignmentErrorMessage,
+  useRequestChanges,
   useReviewAssignment,
   type Assignment,
   type CriterionMark,
 } from '../../../hooks/useAssignments';
 import { snackActions } from '../../../assets/utils/toaster';
 import ReviewView from './review-view.component';
-import { formatDateTime } from '../homework.utils';
+import { formatDateTime, isSentBack } from '../homework.utils';
 
 interface TutorReviewProps {
   assignment: Assignment;
 }
+
+/**
+ * "Send back for changes": handed-in work goes back to the student with a
+ * note on what to change, and opens again for them to hand in once more
+ */
+const SendBack: FC<{ slug: string }> = ({ slug }) => {
+  const { t } = useTranslation();
+  const requestChanges = useRequestChanges();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    setError(null);
+    if (!note.trim()) {
+      setError(t('HOMEWORK.SEND_BACK.NOTE_REQUIRED'));
+      return;
+    }
+    try {
+      await requestChanges.mutateAsync({ slug, note: note.trim() });
+      snackActions.success(t('HOMEWORK.SEND_BACK.SUCCESS'));
+      setOpen(false);
+      setNote('');
+    } catch (err) {
+      setError(assignmentErrorMessage(err, t('HOMEWORK.SEND_BACK.ERROR')));
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="hw-send-back__row">
+        <span className="hw-muted">{t('HOMEWORK.SEND_BACK.HINT')}</span>
+        <Button
+          variant="outlined"
+          color="warning"
+          startIcon={<ReplayRounded />}
+          onClick={() => setOpen(true)}
+        >
+          {t('HOMEWORK.SEND_BACK.BUTTON')}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="hw-send-back">
+      <TextField
+        multiline
+        minRows={3}
+        fullWidth
+        autoFocus
+        required
+        label={t('HOMEWORK.SEND_BACK.NOTE')}
+        placeholder={t('HOMEWORK.SEND_BACK.NOTE_PLACEHOLDER')}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        error={!!error && !note.trim()}
+        inputProps={{ maxLength: 2000, dir: 'auto' }}
+      />
+      {error && <Alert severity="error">{error}</Alert>}
+      <div className="hw-form__actions">
+        <Button
+          variant="text"
+          color="inherit"
+          onClick={() => {
+            setOpen(false);
+            setError(null);
+          }}
+          disabled={requestChanges.isPending}
+        >
+          {t('HOMEWORK.REVIEW.CANCEL')}
+        </Button>
+        <Button
+          variant="contained"
+          color="warning"
+          startIcon={<ReplayRounded />}
+          onClick={send}
+          disabled={requestChanges.isPending}
+        >
+          {t('HOMEWORK.SEND_BACK.CONFIRM')}
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 const clamp = (value: number, max: number) =>
   Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0));
@@ -121,6 +212,26 @@ const TutorReview: FC<TutorReviewProps> = ({ assignment }) => {
           </Button>
         )}
       </div>
+
+      {isSentBack(assignment) && assignment.changes_requested_at && (
+        <Alert severity="warning" className="hwd-sent-back">
+          {t('HOMEWORK.SEND_BACK.TUTOR_BANNER', {
+            date: formatDateTime(
+              assignment.changes_requested_at,
+              i18n.language,
+            ),
+          })}
+          {assignment.changes_note && (
+            <p className="hw-prose" dir="auto">
+              {t('HOMEWORK.SEND_BACK.YOUR_NOTE')} {assignment.changes_note}
+            </p>
+          )}
+        </Alert>
+      )}
+
+      {assignment.status === 'submitted' && !confirmRelease && (
+        <SendBack slug={assignment.slug} />
+      )}
 
       {!editing && review ? (
         <ReviewView review={review} />

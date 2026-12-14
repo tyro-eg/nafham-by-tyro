@@ -297,6 +297,53 @@ const ChildCard: FC<{
         </div>
       </dl>
 
+      {child.homework && (
+        <div className="fam-hw">
+          <div className="fam-card__header">
+            <h3 className="fam-card__title">{t('FAMILY.HW.TITLE')}</h3>
+            <button
+              type="button"
+              className="fam-card__link"
+              onClick={() => onOpen(`/homework?student=${child.id}`)}
+            >
+              {t('FAMILY.HW.OPEN_LINK')}
+              <ArrowForwardRounded className="sd-flip" />
+            </button>
+          </div>
+          <ul className="fam-hw__facts">
+            <li>
+              <strong>{child.homework.open}</strong>
+              {t('FAMILY.HW.OPEN')}
+            </li>
+            <li className={child.homework.late > 0 ? 'fam-hw__late' : ''}>
+              <strong>{child.homework.late}</strong>
+              {t('FAMILY.HW.LATE')}
+            </li>
+            <li>
+              <strong>{child.homework.handed_in_this_week}</strong>
+              {t('FAMILY.HW.HANDED_IN_WEEK')}
+              {child.homework.handed_in_late_this_week > 0 && (
+                <span className="fam-hw__note">
+                  {t('FAMILY.HW.OF_THEM_LATE', {
+                    count: child.homework.handed_in_late_this_week,
+                  })}
+                </span>
+              )}
+            </li>
+            <li>
+              <strong>
+                {child.homework.average_mark === null
+                  ? '–'
+                  : `${Math.round(child.homework.average_mark)}%`}
+              </strong>
+              {child.homework.average_mark === null
+                ? t('FAMILY.HW.NO_MARKS')
+                : t('FAMILY.HW.AVERAGE')}
+            </li>
+          </ul>
+        </div>
+      )}
+
       <div className="fam-card__header">
         <h3 className="fam-card__title">{t('FAMILY.CARD.WITH_HOURS')}</h3>
         <button

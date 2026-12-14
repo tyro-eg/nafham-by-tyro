@@ -75,6 +75,56 @@
   }
 }
 
+// ---------- Summary strip ----------
+.hw-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin: 0 0 $space-4;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.6rem 1.4rem;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background-color: $surface;
+    font: inherit;
+    font-size: $font-sm;
+    color: $text-body;
+    cursor: pointer;
+    transition:
+      border-color $transition,
+      background-color $transition;
+
+    strong {
+      font-size: $font-base;
+      color: $text-strong;
+    }
+
+    &:hover,
+    &[aria-pressed='true'] {
+      border-color: $brand-500;
+      background-color: $brand-50;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--late strong {
+      color: map-get(map-get($hw-tones, coral), fg);
+    }
+
+    &--sent_back strong {
+      color: map-get(map-get($hw-tones, sun), fg);
+    }
+  }
+}
+
 // ---------- Toolbar ----------
 .hw-toolbar {
   display: flex;
