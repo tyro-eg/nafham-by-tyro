@@ -25,6 +25,7 @@ import {
   saveAnswerDraft,
   sharedCourses,
   statusChip,
+  studentFilter,
   summaryItems,
   trendKey,
 } from './homework.utils';
@@ -447,5 +448,22 @@ describe('marks over time', () => {
     expect(bars.map((b) => b.y)).toEqual([0, 10, 18]);
     expect(markBars([140], { width: 10, height: 20 })[0].height).toBe(20);
     expect(markBars([], { width: 10, height: 20 })).toEqual([]);
+  });
+});
+
+describe('studentFilter', () => {
+  it('keeps the pick for a tutor and for a parent on all children', () => {
+    expect(studentFilter('7', { isParent: false, allChildren: false })).toBe(
+      '7',
+    );
+    expect(studentFilter('7', { isParent: true, allChildren: true })).toBe('7');
+  });
+
+  it('ignores a child pick while the header names one child', () => {
+    // From the family page (?student=7), or child 7 picked before the
+    // parent switched the header to child 9: the list is the header's child
+    expect(studentFilter('7', { isParent: true, allChildren: false })).toBe(
+      'all',
+    );
   });
 });

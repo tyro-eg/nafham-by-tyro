@@ -45,6 +45,18 @@ export const courseOptions = (
   );
 };
 
+/**
+ * The student (or child) the list is narrowed to. A parent's requests are
+ * about the child picked in the header (X-Child-Id), so the child filter
+ * only applies on "All children": with one child picked, a stale pick of
+ * another child (from the family page's link or before switching) would
+ * leave the list empty.
+ */
+export const studentFilter = (
+  picked: string,
+  { isParent, allChildren }: { isParent: boolean; allChildren: boolean },
+): string => (isParent && !allChildren ? 'all' : picked);
+
 /** Absolute date + time, e.g. "Mon, 3 Nov, 6:00 PM", Latin digits in Arabic */
 export const formatDateTime = (iso: string, language: string) =>
   formatInstant(iso, `${language}-u-nu-latn`);

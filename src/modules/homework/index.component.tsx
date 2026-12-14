@@ -28,7 +28,7 @@ import {
   type AssignmentStatus,
 } from '../../hooks/useAssignments';
 import { useTutorStudents } from '../../hooks/useTutorStudents';
-import { useFamily } from '../../hooks/useFamily';
+import { useActiveChild, useFamily } from '../../hooks/useFamily';
 import { useAllPackages } from '../../hooks/usePackages';
 import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
@@ -43,6 +43,7 @@ import {
   feedbackHint,
   statusChip,
   marksStrips,
+  studentFilter,
   summaryItems,
 } from './homework.utils';
 import MarksTrendStrip from './marks-trend.component';
@@ -92,9 +93,18 @@ const Homework: FC = () => {
     );
   // "Assign" on bank homework opens the form filled in from it
   const [assignFromBank, setAssignFromBank] = useState<BankItem | null>(null);
-  const [studentId, setStudentId] = useState(
+  const [pickedStudent, setStudentId] = useState(
     () => searchParams.get('student') ?? ALL,
   );
+  // A parent picks among their children, as a tutor among their students
+  const family = useFamily(isParent);
+  const activeChild = useActiveChild(
+    isParent ? family.data?.children : undefined,
+  );
+  const studentId = studentFilter(pickedStudent, {
+    isParent,
+    allChildren: activeChild.all,
+  });
   const [courseId, setCourseId] = useState(ALL);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -119,8 +129,6 @@ const Homework: FC = () => {
     ? []
     : marksStrips(summary.data, studentId !== ALL ? studentId : undefined);
   const { students: tutorStudents } = useTutorStudents(isTutor);
-  // A parent picks among their children, as a tutor among their students
-  const family = useFamily(isParent);
   const students = useMemo(
     () =>
       isTutor
@@ -146,7 +154,9 @@ const Homework: FC = () => {
       setCourseId(ALL);
     }
   }, [courses, courseId]);
-  const showStudents = (isTutor || isParent) && students.length > 1;
+  // A parent with one child picked in the header sees only that child's
+  const showStudents =
+    (isTutor || (isParent && activeChild.all)) && students.length > 1;
 
   useEffect(() => {
     if (assignmentsQuery.isError) {
