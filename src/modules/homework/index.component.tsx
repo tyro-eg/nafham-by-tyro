@@ -338,7 +338,7 @@ const Homework: FC = () => {
           <>
             {marks.length > 0 && (
               <div
-                className="hw-marks-row"
+                className="hw-trend-row"
                 aria-label={t('HOMEWORK.MARKS.TITLE')}
               >
                 {marks.map((strip) => (

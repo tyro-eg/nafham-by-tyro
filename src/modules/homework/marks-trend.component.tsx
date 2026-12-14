@@ -46,11 +46,11 @@ const MarksTrendStrip: FC<Props> = ({ marks, trend, name, className }) => {
   const Icon = trend ? TREND_ICONS[trend] : undefined;
 
   return (
-    <div className={`hw-marks ${className ?? ''}`}>
-      {name && <span className="hw-marks__name">{name}</span>}
-      <span className="hw-marks__label">{t('HOMEWORK.MARKS.LATEST')}</span>
+    <div className={`hw-trend ${className ?? ''}`}>
+      {name && <span className="hw-trend__name">{name}</span>}
+      <span className="hw-trend__label">{t('HOMEWORK.MARKS.LATEST')}</span>
       <svg
-        className="hw-marks__chart"
+        className="hw-trend__chart"
         width={width}
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
@@ -62,7 +62,7 @@ const MarksTrendStrip: FC<Props> = ({ marks, trend, name, className }) => {
         {bars.map((bar, i) => (
           <rect
             key={marks[i].slug}
-            className={`hw-marks__bar${i === bars.length - 1 ? ' hw-marks__bar--last' : ''}`}
+            className={`hw-trend__bar${i === bars.length - 1 ? ' hw-trend__bar--last' : ''}`}
             x={bar.x}
             y={bar.y}
             width={bar.width}
@@ -75,9 +75,9 @@ const MarksTrendStrip: FC<Props> = ({ marks, trend, name, className }) => {
           </rect>
         ))}
       </svg>
-      <span className="hw-marks__last">{marks[marks.length - 1].percent}%</span>
+      <span className="hw-trend__last">{marks[marks.length - 1].percent}%</span>
       <span
-        className={`hw-marks__trend hw-marks__trend--${trend ?? 'not_enough'}`}
+        className={`hw-trend__trend hw-trend__trend--${trend ?? 'not_enough'}`}
       >
         {Icon && <Icon fontSize="small" aria-hidden="true" />}
         {t(`HOMEWORK.MARKS.${key}`)}

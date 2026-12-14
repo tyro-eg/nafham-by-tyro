@@ -1,7 +1,7 @@
 @import '../../assets/styles/variables.scss';
 
 // Marks over time: name, bars, the latest mark and the direction
-.hw-marks {
+.hw-trend {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -73,7 +73,7 @@
   }
 }
 
-.hw-marks-row {
+.hw-trend-row {
   display: flex;
   flex-wrap: wrap;
   gap: $space-2;
