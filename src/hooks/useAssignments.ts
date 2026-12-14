@@ -6,8 +6,12 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
-import { get, patch, post, remove } from '../assets/utils/api';
+import { get, patch, post, putRequest, remove } from '../assets/utils/api';
 import { queryKeys, type AssignmentFilters } from '../lib/queryKeys';
+import type {
+  FileNoteRecord,
+  PageMarks,
+} from '../modules/homework/file-notes/file-notes.utils';
 
 /**
  * Homework: a tutor assigns work to one of their students, the student
@@ -23,6 +27,12 @@ export interface AttachmentFile {
   url: string;
   content_type: string;
   byte_size: number;
+  /** Answer files only: the tutor has written notes on it */
+  has_notes?: boolean;
+  /** Answer files only: an image or a PDF, so it takes notes */
+  can_note?: boolean;
+  /** Answer files that take notes: the file served through the API (for PDFs) */
+  source_url?: string | null;
 }
 
 export interface RubricCriterion {
@@ -507,6 +517,66 @@ export function useReplyToFeedback() {
     mutationFn: async ({ slug, body }: { slug: string; body: string }) => {
       const response = await post(`/assignments/${slug}/replies`, { body });
       return response.data.data as Assignment;
+    },
+    onSuccess: refreshAssignments(queryClient),
+  });
+}
+
+/**
+ * The tutor's notes on one answer file, a record per page. The student,
+ * their parents and the tutor read them as soon as the tutor saves.
+ */
+export function useFileNotes(
+  slug: string,
+  attachmentId: number,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: [
+      ...queryKeys.assignments.detail(slug),
+      'file-notes',
+      attachmentId,
+    ],
+    queryFn: async () => {
+      const response = await get(`/assignments/${slug}/file_notes`, {
+        params: { attachment_id: attachmentId },
+      });
+      return response.data.data as FileNoteRecord[];
+    },
+    enabled: enabled && !!slug,
+    staleTime: 30 * 1000,
+  });
+}
+
+/**
+ * Tutor: save the notes on one page of an answer file, replacing that
+ * page's earlier notes (a blank page removes them). The original file is
+ * never changed.
+ */
+export function useSaveFileNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      slug,
+      attachmentId,
+      page,
+      data,
+    }: {
+      slug: string;
+      attachmentId: number;
+      page: number;
+      data: PageMarks;
+    }) => {
+      const response = await putRequest(`/assignments/${slug}/file_notes`, {
+        attachment_id: attachmentId,
+        page,
+        data,
+      });
+      return response.data as {
+        data: FileNoteRecord | null;
+        has_notes: boolean;
+      };
     },
     onSuccess: refreshAssignments(queryClient),
   });
