@@ -15,6 +15,7 @@ import {
   replyProblem,
   formatRelative,
   isSentBack,
+  canMarkNow,
   markBars,
   marksStrips,
   pastHomeworkOptions,
@@ -137,6 +138,24 @@ describe('sent back and closed', () => {
     const redone = { ...sent, status: 'submitted' } as Assignment;
     expect(isSentBack(redone)).toBe(false);
     expect(statusChip(redone, 'tutor', now).key).toBe('TO_REVIEW');
+  });
+
+  it('lets the tutor mark only handed-in or reviewed work, not sent back', () => {
+    const sent = {
+      status: 'assigned',
+      due_at: past,
+      changes_requested_at: '2026-12-07T10:00:00',
+    } as Assignment;
+    expect(canMarkNow(sent)).toBe(false);
+    expect(canMarkNow({ ...sent, status: 'submitted' } as Assignment)).toBe(
+      true,
+    );
+    expect(canMarkNow({ ...sent, status: 'reviewed' } as Assignment)).toBe(
+      true,
+    );
+    expect(canMarkNow({ status: 'assigned', due_at: past } as Assignment)).toBe(
+      false,
+    );
   });
 
   it('says closed when no late answers are taken, else overdue', () => {

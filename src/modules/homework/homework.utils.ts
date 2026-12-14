@@ -127,6 +127,14 @@ export const formatFileSize = (bytes: number) => {
 export const isSentBack = (assignment: Assignment) =>
   assignment.status === 'assigned' && Boolean(assignment.changes_requested_at);
 
+/**
+ * The tutor marks handed-in work (and edits a released review). Sent back,
+ * it is with the student until they hand it in again: saving a review then
+ * would mark it handed in behind the student's back.
+ */
+export const canMarkNow = (assignment: Assignment) =>
+  assignment.status === 'submitted' || assignment.status === 'reviewed';
+
 export type StatusTone = 'sky' | 'mint' | 'sun' | 'lilac' | 'coral';
 
 export interface StatusChip {

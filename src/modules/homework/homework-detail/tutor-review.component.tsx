@@ -17,7 +17,7 @@ import {
 } from '../../../hooks/useAssignments';
 import { snackActions } from '../../../assets/utils/toaster';
 import ReviewView from './review-view.component';
-import { formatDateTime, isSentBack } from '../homework.utils';
+import { canMarkNow, formatDateTime, isSentBack } from '../homework.utils';
 
 interface TutorReviewProps {
   assignment: Assignment;
@@ -122,6 +122,8 @@ const TutorReview: FC<TutorReviewProps> = ({ assignment }) => {
   const reviewMutation = useReviewAssignment();
   const { review, rubric } = assignment;
   const released = review?.status === 'released';
+  // Sent back: any draft stays as it is until the student hands in again
+  const markable = canMarkNow(assignment);
 
   const initialMarks = useMemo<CriterionMark[]>(
     () =>
@@ -201,7 +203,7 @@ const TutorReview: FC<TutorReviewProps> = ({ assignment }) => {
             })}
           </span>
         )}
-        {released && !editing && (
+        {released && !editing && markable && (
           <Button
             size="small"
             variant="outlined"
@@ -233,9 +235,9 @@ const TutorReview: FC<TutorReviewProps> = ({ assignment }) => {
         <SendBack slug={assignment.slug} />
       )}
 
-      {!editing && review ? (
+      {(!editing || !markable) && review ? (
         <ReviewView review={review} />
-      ) : (
+      ) : !markable ? null : (
         <div className="hw-form">
           {rubric ? (
             <table className="hw-marks hw-marks--editable">
