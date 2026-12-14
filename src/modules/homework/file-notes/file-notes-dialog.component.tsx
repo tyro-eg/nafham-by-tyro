@@ -47,6 +47,7 @@ import {
   HIGHLIGHTER_COLOR,
   HIGHLIGHTER_WIDTH,
   MAX_PAGE_BYTES,
+  MAX_TEXT_LENGTH,
   PEN_COLORS,
   PEN_WIDTH,
   TEXT_SIZE,
@@ -641,7 +642,7 @@ const FileNotesDialog: FC<FileNotesDialogProps> = ({
                     maxRows={4}
                     placeholder={t('HOMEWORK.NOTES.TEXT_PLACEHOLDER')}
                     value={textDraft.value}
-                    inputProps={{ maxLength: 500, dir: 'auto' }}
+                    inputProps={{ maxLength: MAX_TEXT_LENGTH, dir: 'auto' }}
                     onChange={(e) =>
                       setTextDraft({ ...textDraft, value: e.target.value })
                     }
