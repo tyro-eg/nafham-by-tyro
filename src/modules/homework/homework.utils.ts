@@ -335,6 +335,20 @@ export const NO_PICK: ListPick = { status: ALL, tile: null };
 export const pickTile = (pick: ListPick, tile: SummaryKey): ListPick =>
   pick.tile === tile ? NO_PICK : { status: ALL, tile };
 
+/**
+ * The pick the list uses: a tile that is not shown (its count is 0, as for
+ * another child picked in the header) falls back to all, so the list never
+ * stays filtered by a tile nobody can see or unpress
+ */
+export const shownPick = (
+  pick: ListPick,
+  shown: SummaryItem[],
+  loaded: boolean,
+): ListPick =>
+  pick.tile && loaded && !shown.some((item) => item.key === pick.tile)
+    ? NO_PICK
+    : pick;
+
 /** A status (or "All") clears the tile */
 export const pickStatus = (status: StatusFilter): ListPick => ({
   status,

@@ -49,6 +49,7 @@ import {
   NO_PICK,
   pickStatus,
   pickTile,
+  shownPick,
   type StatusFilter,
 } from './homework.utils';
 import MarksTrendStrip from './marks-trend.component';
@@ -82,7 +83,7 @@ const Homework: FC = () => {
   const viewer = isTutor ? 'tutor' : 'student';
 
   // A summary tile or a status: one at a time
-  const [pick, setPick] = useState(NO_PICK);
+  const [chosen, setPick] = useState(NO_PICK);
   // The family page links here with ?student=<child id>
   const [searchParams, setSearchParams] = useSearchParams();
   const showBank = isTutor && searchParams.get('tab') === BANK_TAB;
@@ -120,11 +121,14 @@ const Homework: FC = () => {
     return () => window.clearTimeout(timer);
   }, [search]);
 
+  const summary = useAssignmentSummary(Boolean(currentUser));
+  const counts = summaryItems(summary.data, viewer);
+  // A tile that is no longer shown (another child, or its count fell to 0)
+  // no longer filters the list
+  const pick = shownPick(chosen, counts, summary.data !== undefined);
   const assignmentsQuery = useAssignments(
     listFilters({ pick, studentId, courseId, query }),
   );
-  const summary = useAssignmentSummary(Boolean(currentUser));
-  const counts = summaryItems(summary.data, viewer);
   // Marks over time: the student's own, or the children's (one when picked)
   const marks = isTutor
     ? []

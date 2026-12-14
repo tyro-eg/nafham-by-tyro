@@ -37,6 +37,7 @@ import {
   NO_PICK,
   pickStatus,
   pickTile,
+  shownPick,
 } from './homework.utils';
 import { queryKeys } from '../../lib/queryKeys';
 
@@ -299,6 +300,28 @@ describe('list pick: one tile or one status', () => {
   it('a status clears the tile', () => {
     expect(pickStatus('reviewed')).toEqual({ status: 'reviewed', tile: null });
     expect(pickStatus(ALL)).toEqual(NO_PICK);
+  });
+
+  it('a pressed tile that is no longer shown stops filtering the list', () => {
+    const sentBack = pickTile(NO_PICK, 'sent_back');
+    // A parent pressed "Sent back" on All children, then picked a child
+    // with nothing sent back: the tile is gone, so the list shows all
+    const shown = summaryItems(
+      { to_do: 0, late: 1, handed_in: 1, reviewed: 0, sent_back: 0 },
+      'student',
+    );
+    expect(shownPick(sentBack, shown, true)).toEqual(NO_PICK);
+    // Still shown: kept
+    expect(shownPick(pickTile(NO_PICK, 'late'), shown, true)).toEqual({
+      status: ALL,
+      tile: 'late',
+    });
+    // Counts not loaded yet: kept until they are
+    expect(shownPick(sentBack, [], false)).toEqual(sentBack);
+    // A status pick is never touched
+    expect(shownPick(pickStatus('reviewed'), shown, true)).toEqual(
+      pickStatus('reviewed'),
+    );
   });
 });
 
