@@ -7,6 +7,7 @@ import {
   ContentCopyRounded,
   DeleteOutlineRounded,
   EventRounded,
+  Inventory2Rounded,
   MenuBookRounded,
   PersonRounded,
 } from '@mui/icons-material';
@@ -27,6 +28,7 @@ import StudentSubmission from './student-submission.component';
 import SubmissionView from './submission-view.component';
 import TutorReview from './tutor-review.component';
 import AssignHomeworkModal from '../../../modals/assign-homework-modal/assign-homework-modal.component';
+import SaveToBankModal from '../homework-bank/save-to-bank-modal.component';
 import {
   formatDateTime,
   formatRelative,
@@ -60,6 +62,7 @@ const HomeworkDetail: FC = () => {
   const deleteMutation = useDeleteAssignment();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reusing, setReusing] = useState(false);
+  const [savingToBank, setSavingToBank] = useState(false);
 
   const notFound =
     query.isError &&
@@ -246,6 +249,14 @@ const HomeworkDetail: FC = () => {
               >
                 {t('HOMEWORK.USE_AGAIN')}
               </Button>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<Inventory2Rounded />}
+                onClick={() => setSavingToBank(true)}
+              >
+                {t('HOMEWORK.BANK.SAVE.BUTTON')}
+              </Button>
               <span className="hw-muted">{t('HOMEWORK.USE_AGAIN_HINT')}</span>
             </div>
           )}
@@ -424,6 +435,21 @@ const HomeworkDetail: FC = () => {
           <AssignHomeworkModal
             copyFrom={assignment}
             handleClose={() => setReusing(false)}
+          />
+        </Dialog>
+      )}
+
+      {isTutor && savingToBank && (
+        <Dialog
+          maxWidth="xs"
+          fullWidth
+          open
+          onClose={() => setSavingToBank(false)}
+          aria-labelledby="save-to-bank-title"
+        >
+          <SaveToBankModal
+            assignment={assignment}
+            handleClose={() => setSavingToBank(false)}
           />
         </Dialog>
       )}

@@ -33,6 +33,8 @@ import { useAllPackages } from '../../hooks/usePackages';
 import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
 import AssignHomeworkModal from '../../modals/assign-homework-modal/assign-homework-modal.component';
+import HomeworkBank from './homework-bank/index.component';
+import type { BankItem } from '../../hooks/useHomeworkBank';
 import {
   courseOptions,
   formatDateTime,
@@ -47,6 +49,8 @@ import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import './homework.styles.scss';
 
 const ALL = 'all';
+// The tutor's tabs: their set homework, and the bank (?tab=bank)
+const BANK_TAB = 'bank';
 
 type StatusFilter = AssignmentStatus | typeof ALL;
 const STATUS_FILTERS: StatusFilter[] = [
@@ -60,7 +64,8 @@ const STATUS_FILTERS: StatusFilter[] = [
  * Homework list for both roles. Tutors see every assignment they set,
  * filter by student and status, and open the "Assign homework" modal.
  * Students see their own assignments with due dates and feedback state.
- * Each card opens the detail page at /homework/:slug.
+ * Each card opens the detail page at /homework/:slug. Tutors also have a
+ * Bank tab: homework built to set later, in their own categories.
  */
 const Homework: FC = () => {
   const { t, i18n } = useTranslation();
@@ -72,7 +77,19 @@ const Homework: FC = () => {
 
   const [status, setStatus] = useState<StatusFilter>(ALL);
   // The family page links here with ?student=<child id>
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showBank = isTutor && searchParams.get('tab') === BANK_TAB;
+  const openTab = (bank: boolean) =>
+    setSearchParams(
+      (params) => {
+        if (bank) params.set('tab', BANK_TAB);
+        else params.delete('tab');
+        return params;
+      },
+      { replace: true },
+    );
+  // "Assign" on bank homework opens the form filled in from it
+  const [assignFromBank, setAssignFromBank] = useState<BankItem | null>(null);
   const [studentId, setStudentId] = useState(
     () => searchParams.get('student') ?? ALL,
   );
@@ -232,7 +249,9 @@ const Homework: FC = () => {
           <div>
             <h1 className="hw-header__title">
               {t('HOMEWORK.TITLE')}
-              {!loading && <span className="hw-header__count">{total}</span>}
+              {!loading && !showBank && (
+                <span className="hw-header__count">{total}</span>
+              )}
             </h1>
             <p className="hw-header__subtitle">
               {isTutor
@@ -252,7 +271,32 @@ const Homework: FC = () => {
           )}
         </header>
 
-        {counts.length > 0 && (
+        {isTutor && (
+          <div
+            className="hw-segment hw-tabs"
+            role="tablist"
+            aria-label={t('HOMEWORK.TABS.LABEL')}
+          >
+            {[false, true].map((bank) => (
+              <button
+                key={String(bank)}
+                type="button"
+                role="tab"
+                aria-selected={showBank === bank}
+                className={`hw-segment__btn${
+                  showBank === bank ? ' hw-segment__btn--on' : ''
+                }`}
+                onClick={() => openTab(bank)}
+              >
+                {bank ? t('HOMEWORK.TABS.BANK') : t('HOMEWORK.TABS.SET')}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showBank && <HomeworkBank onAssign={setAssignFromBank} />}
+
+        {!showBank && counts.length > 0 && (
           <ul className="hw-summary" aria-label={t('HOMEWORK.SUMMARY.LABEL')}>
             {counts.map((item) => (
               <li key={item.key}>
@@ -274,137 +318,141 @@ const Homework: FC = () => {
           </ul>
         )}
 
-        <div className="hw-toolbar">
-          <TextField
-            size="small"
-            className="hw-toolbar__search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('HOMEWORK.SEARCH')}
-            inputProps={{ 'aria-label': t('HOMEWORK.SEARCH'), dir: 'auto' }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRounded fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-          />
-          {showStudents && (
-            <TextField
-              select
-              size="small"
-              className="hw-toolbar__select"
-              value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
-              aria-label={
-                isParent
-                  ? t('HOMEWORK.FILTER_CHILD')
-                  : t('HOMEWORK.FILTER_STUDENT')
-              }
-            >
-              <MenuItem value={ALL}>
-                {isParent
-                  ? t('HOMEWORK.ALL_CHILDREN')
-                  : t('HOMEWORK.ALL_STUDENTS')}
-              </MenuItem>
-              {students.map((student) => (
-                <MenuItem key={student.id} value={String(student.id)}>
-                  {student.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-          {courses.length > 1 && (
-            <TextField
-              select
-              size="small"
-              className="hw-toolbar__select"
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
-              aria-label={t('HOMEWORK.FILTER_COURSE')}
-            >
-              <MenuItem value={ALL}>{t('HOMEWORK.ALL_COURSES')}</MenuItem>
-              {courses.map((course) => (
-                <MenuItem key={course.id} value={String(course.id)}>
-                  {course.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          )}
-          <div className="hw-segment" role="group">
-            {STATUS_FILTERS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`hw-segment__btn${
-                  status === key ? ' hw-segment__btn--on' : ''
-                }`}
-                aria-pressed={status === key}
-                onClick={() => setStatus(key)}
-              >
-                {key === ALL
-                  ? t('HOMEWORK.FILTER.ALL')
-                  : t(
-                      `HOMEWORK.FILTER.${viewer.toUpperCase()}_${key.toUpperCase()}`,
-                    )}
-              </button>
-            ))}
-          </div>
-        </div>
+        {!showBank && (
+          <>
+            <div className="hw-toolbar">
+              <TextField
+                size="small"
+                className="hw-toolbar__search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('HOMEWORK.SEARCH')}
+                inputProps={{ 'aria-label': t('HOMEWORK.SEARCH'), dir: 'auto' }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRounded fontSize="small" />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              {showStudents && (
+                <TextField
+                  select
+                  size="small"
+                  className="hw-toolbar__select"
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  aria-label={
+                    isParent
+                      ? t('HOMEWORK.FILTER_CHILD')
+                      : t('HOMEWORK.FILTER_STUDENT')
+                  }
+                >
+                  <MenuItem value={ALL}>
+                    {isParent
+                      ? t('HOMEWORK.ALL_CHILDREN')
+                      : t('HOMEWORK.ALL_STUDENTS')}
+                  </MenuItem>
+                  {students.map((student) => (
+                    <MenuItem key={student.id} value={String(student.id)}>
+                      {student.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+              {courses.length > 1 && (
+                <TextField
+                  select
+                  size="small"
+                  className="hw-toolbar__select"
+                  value={courseId}
+                  onChange={(e) => setCourseId(e.target.value)}
+                  aria-label={t('HOMEWORK.FILTER_COURSE')}
+                >
+                  <MenuItem value={ALL}>{t('HOMEWORK.ALL_COURSES')}</MenuItem>
+                  {courses.map((course) => (
+                    <MenuItem key={course.id} value={String(course.id)}>
+                      {course.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+              <div className="hw-segment" role="group">
+                {STATUS_FILTERS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`hw-segment__btn${
+                      status === key ? ' hw-segment__btn--on' : ''
+                    }`}
+                    aria-pressed={status === key}
+                    onClick={() => setStatus(key)}
+                  >
+                    {key === ALL
+                      ? t('HOMEWORK.FILTER.ALL')
+                      : t(
+                          `HOMEWORK.FILTER.${viewer.toUpperCase()}_${key.toUpperCase()}`,
+                        )}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        {loading && (
-          <div className="hw-grid">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} variant="rounded" height={220} />
-            ))}
-          </div>
-        )}
-
-        {!loading && assignments.length === 0 && (
-          <div className="hw-empty">
-            <img src={emptyArt} alt="" />
-            <h2>
-              {filtered
-                ? t('HOMEWORK.NO_MATCH_TITLE')
-                : t(`HOMEWORK.EMPTY_TITLE_${viewer.toUpperCase()}`)}
-            </h2>
-            <p>
-              {filtered
-                ? t('HOMEWORK.NO_MATCH_TEXT')
-                : t(`HOMEWORK.EMPTY_TEXT_${viewer.toUpperCase()}`)}
-            </p>
-            {isTutor && !filtered && (
-              <Button
-                variant="contained"
-                startIcon={<AddRounded />}
-                onClick={() => setAssignOpen(true)}
-              >
-                {t('HOMEWORK.ASSIGN')}
-              </Button>
+            {loading && (
+              <div className="hw-grid">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} variant="rounded" height={220} />
+                ))}
+              </div>
             )}
-          </div>
-        )}
 
-        {!loading && assignments.length > 0 && (
-          <ul className="hw-grid">{assignments.map(renderCard)}</ul>
-        )}
+            {!loading && assignments.length === 0 && (
+              <div className="hw-empty">
+                <img src={emptyArt} alt="" />
+                <h2>
+                  {filtered
+                    ? t('HOMEWORK.NO_MATCH_TITLE')
+                    : t(`HOMEWORK.EMPTY_TITLE_${viewer.toUpperCase()}`)}
+                </h2>
+                <p>
+                  {filtered
+                    ? t('HOMEWORK.NO_MATCH_TEXT')
+                    : t(`HOMEWORK.EMPTY_TEXT_${viewer.toUpperCase()}`)}
+                </p>
+                {isTutor && !filtered && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddRounded />}
+                    onClick={() => setAssignOpen(true)}
+                  >
+                    {t('HOMEWORK.ASSIGN')}
+                  </Button>
+                )}
+              </div>
+            )}
 
-        {assignmentsQuery.hasNextPage && (
-          <div className="hw-more">
-            <Button
-              variant="outlined"
-              onClick={() => assignmentsQuery.fetchNextPage()}
-              disabled={assignmentsQuery.isFetchingNextPage}
-            >
-              {assignmentsQuery.isFetchingNextPage
-                ? t('HOMEWORK.LOADING_MORE')
-                : t('HOMEWORK.SHOW_MORE', {
-                    shown: assignments.length,
-                    total,
-                  })}
-            </Button>
-          </div>
+            {!loading && assignments.length > 0 && (
+              <ul className="hw-grid">{assignments.map(renderCard)}</ul>
+            )}
+
+            {assignmentsQuery.hasNextPage && (
+              <div className="hw-more">
+                <Button
+                  variant="outlined"
+                  onClick={() => assignmentsQuery.fetchNextPage()}
+                  disabled={assignmentsQuery.isFetchingNextPage}
+                >
+                  {assignmentsQuery.isFetchingNextPage
+                    ? t('HOMEWORK.LOADING_MORE')
+                    : t('HOMEWORK.SHOW_MORE', {
+                        shown: assignments.length,
+                        total,
+                      })}
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -417,6 +465,21 @@ const Homework: FC = () => {
           aria-labelledby="assign-homework-title"
         >
           <AssignHomeworkModal handleClose={() => setAssignOpen(false)} />
+        </Dialog>
+      )}
+
+      {isTutor && assignFromBank && (
+        <Dialog
+          maxWidth="sm"
+          fullWidth
+          open
+          onClose={() => setAssignFromBank(null)}
+          aria-labelledby="assign-homework-title"
+        >
+          <AssignHomeworkModal
+            fromBank={assignFromBank}
+            handleClose={() => setAssignFromBank(null)}
+          />
         </Dialog>
       )}
     </div>

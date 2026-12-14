@@ -47,6 +47,13 @@ export interface AssignmentFilters {
   q?: string;
 }
 
+/** The tutor's homework bank: words, a category (or 'none') and a course */
+export interface BankItemFilters {
+  q?: string;
+  category_id?: number | 'none';
+  grade_subject_id?: number;
+}
+
 export interface MaterialFilters {
   student_id?: number;
   tutor_id?: number;
@@ -206,6 +213,14 @@ export const queryKeys = {
     detail: (slug: string) =>
       [...queryKeys.assignments.details(), slug] as const,
     summary: () => [...queryKeys.assignments.all, 'summary'] as const,
+  },
+
+  // The tutor's homework bank and its categories
+  homeworkBank: {
+    all: ['homework-bank'] as const,
+    items: (filters?: BankItemFilters) =>
+      [...queryKeys.homeworkBank.all, 'items', filters] as const,
+    categories: () => [...queryKeys.homeworkBank.all, 'categories'] as const,
   },
 
   // Materials page: files a tutor and a student share
