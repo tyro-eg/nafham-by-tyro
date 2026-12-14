@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -147,18 +149,20 @@ export interface RubricPayload {
   criteria: { name: string; description?: string; max_points: number }[];
 }
 
-interface AssignmentsResponse {
+interface AssignmentsPage {
   data: Assignment[];
-  /** How many there are in all; the page holds the first PAGE_SIZE of them */
+  /** How many there are in all, across every page */
   total: number;
+  page: number;
+  totalPages: number;
 }
 
 interface RubricsResponse {
   data: Rubric[];
 }
 
-// Enough to list every assignment without paging through the API
-const PAGE_SIZE = 100;
+// One page of the list; "Show more" loads the next
+export const ASSIGNMENTS_PAGE_SIZE = 30;
 
 /** Every list and detail of homework is stale once any of it changes */
 const refreshAssignments = (queryClient: QueryClient) => () => {
@@ -197,25 +201,41 @@ const submissionFormData = (payload: SubmissionPayload): FormData => {
 };
 
 /**
- * The current user's assignments: a tutor gets the ones they set, a student
- * gets their own. Open ones come first by due date, then reviewed ones
- * newest first. The first PAGE_SIZE are returned with the total count.
+ * The current user's assignments, a page at a time: a tutor gets the ones
+ * they set, a student (or parent) their own. What waits on the viewer comes
+ * first (a tutor's answers to review, a student's homework to do, late ones
+ * first), then other open ones by due date, then reviewed ones newest first.
+ * `fetchNextPage` loads the next page; `total` counts them all.
  *
- * @param filters - Optional status / student / course filters
+ * @param filters - Optional status / student / course / title filters
  */
 export function useAssignments(filters: AssignmentFilters = {}) {
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: queryKeys.assignments.list(filters),
-    queryFn: async (): Promise<AssignmentsResponse> => {
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }): Promise<AssignmentsPage> => {
       const response = await get('/assignments', {
-        params: { ...filters, per_page: PAGE_SIZE, page: 1 },
+        params: {
+          ...filters,
+          per_page: ASSIGNMENTS_PAGE_SIZE,
+          page: pageParam,
+        },
       });
       const { data } = response.data as { data: Assignment[] };
       const total = Number(response.headers['total-count']) || data.length;
-      return { data, total };
+      const totalPages = Number(response.headers['total-pages']) || 1;
+      return { data, total, page: pageParam, totalPages };
     },
+    getNextPageParam: (last) =>
+      last.page < last.totalPages ? last.page + 1 : undefined,
     staleTime: 60 * 1000,
   });
+  const pages = query.data?.pages;
+  const assignments = useMemo(
+    () => (pages ?? []).flatMap((page) => page.data),
+    [pages],
+  );
+  return { ...query, assignments, total: pages?.[0]?.total ?? 0 };
 }
 
 /**

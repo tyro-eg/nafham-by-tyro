@@ -13,20 +13,99 @@ export const dateFnsLocale = (language: string) =>
 
 export { fullName } from '../../lib/people';
 
+/**
+ * The courses to filter by, read off the viewer's packages: every course,
+ * or one student's when a student (or child) is picked. By name.
+ */
+export const courseOptions = (
+  packages: {
+    student: { id: number };
+    grade_subject: { id: number; full_course_name: string };
+  }[],
+  studentId?: string,
+) => {
+  const byId = new Map<number, string>();
+  packages
+    .filter((pkg) => !studentId || String(pkg.student.id) === studentId)
+    .forEach((pkg) =>
+      byId.set(pkg.grade_subject.id, pkg.grade_subject.full_course_name),
+    );
+  return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+};
+
 /** Absolute date + time, e.g. "Mon, 3 Nov, 6:00 PM", Latin digits in Arabic */
 export const formatDateTime = (iso: string, language: string) =>
   formatInstant(iso, `${language}-u-nu-latn`);
 
 /**
- * Relative distance to now, e.g. "in 3 days" / "2 hours ago". Rounded down
- * so it agrees with the "Due in X days" chip (7 days 16 hours is "7 days").
+ * Relative distance to now in calendar days, as the "Due in X days" chip
+ * counts them: "tomorrow", "in 6 days", "2 days ago". On the day itself it
+ * says the hours ("in 3 hours", "2 hours ago").
  */
-export const formatRelative = (iso: string, language: string) =>
-  formatDistanceToNowStrict(new Date(iso), {
+export const formatRelative = (
+  iso: string,
+  language: string,
+  now = new Date(),
+) => {
+  const due = new Date(iso);
+  const days = differenceInCalendarDays(due, now);
+  if (days !== 0) {
+    return new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, {
+      numeric: 'auto',
+    }).format(days, 'day');
+  }
+  return formatDistanceToNowStrict(due, {
     addSuffix: true,
     roundingMethod: 'floor',
     locale: dateFnsLocale(language),
   });
+};
+
+/** An answer takes up to 10 files of up to 25 MB each (as the server) */
+export const MAX_ANSWER_FILES = 10;
+export const MAX_ANSWER_FILE_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The files that can join an answer, and why any were left out: too big,
+ * empty, or past the 10-file limit. Checked before upload so the student
+ * is told at once, not after a failed submit.
+ */
+export const checkAnswerFiles = (current: File[], added: File[]) => {
+  const kept: File[] = [];
+  const tooBig: string[] = [];
+  const empty: string[] = [];
+  let overLimit = 0;
+  added.forEach((file) => {
+    if (file.size === 0) empty.push(file.name);
+    else if (file.size > MAX_ANSWER_FILE_BYTES) tooBig.push(file.name);
+    else if (current.length + kept.length >= MAX_ANSWER_FILES) overLimit += 1;
+    else kept.push(file);
+  });
+  return { kept, tooBig, empty, overLimit };
+};
+
+/** Where an unsent answer is kept on this device: one per person and homework */
+export const answerDraftKey = (slug: string, userId: number | string) =>
+  `hw-answer-draft:${userId}:${slug}`;
+
+export const readAnswerDraft = (key: string) => {
+  try {
+    return window.localStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+export const saveAnswerDraft = (key: string, body: string) => {
+  try {
+    if (body.trim()) window.localStorage.setItem(key, body);
+    else window.localStorage.removeItem(key);
+  } catch {
+    // Private mode or full storage: the draft just is not kept
+  }
+};
 
 export const formatFileSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;

@@ -123,6 +123,13 @@ const HomeworkDetail: FC = () => {
   const chip = statusChip(assignment, viewer, now);
   const person = isTutor ? assignment.student : assignment.tutor;
   const canDelete = isTutor && !assignment.submission;
+  // The tutor's own files and the shared materials picked for it, as one list
+  const homeworkFiles = [
+    ...assignment.attachments,
+    ...(assignment.materials ?? []).flatMap((m) =>
+      m.file ? [{ ...m.file, filename: m.title }] : [],
+    ),
+  ];
 
   return (
     <div className={`homework-detail ${rtlClass}`}>
@@ -201,25 +208,17 @@ const HomeworkDetail: FC = () => {
             )}
           </div>
 
-          {assignment.attachments.length > 0 && (
+          {homeworkFiles.length > 0 && (
             <div className="hwd-head__block">
               <h2 className="hw-section__subtitle">
-                {t('HOMEWORK.DETAIL.ATTACHMENTS')}
+                {t('HOMEWORK.DETAIL.FILES')}
               </h2>
-              <AttachmentList files={assignment.attachments} />
-            </div>
-          )}
-
-          {(assignment.materials ?? []).some((m) => m.file) && (
-            <div className="hwd-head__block">
-              <h2 className="hw-section__subtitle">
-                {t('HOMEWORK.DETAIL.MATERIALS')}
-              </h2>
-              <AttachmentList
-                files={(assignment.materials ?? []).flatMap((m) =>
-                  m.file ? [{ ...m.file, filename: m.title }] : [],
-                )}
-              />
+              <p className="hw-muted hw-section__hint">
+                {isTutor
+                  ? t('HOMEWORK.DETAIL.FILES_HINT_TUTOR')
+                  : t('HOMEWORK.DETAIL.FILES_HINT_STUDENT')}
+              </p>
+              <AttachmentList files={homeworkFiles} />
             </div>
           )}
 
