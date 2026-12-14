@@ -33,6 +33,7 @@ import { useTutorStudents } from '../../hooks/useTutorStudents';
 import { useMaterials } from '../../hooks/useMaterials';
 import {
   assignmentErrorMessage,
+  PAST_HOMEWORK_PICKER_SIZE,
   useAssignments,
   useBulkAssign,
   useCreateAssignment,
@@ -142,7 +143,10 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
   const [templateMenu, setTemplateMenu] = useState<HTMLElement | null>(null);
   const [fromTemplate, setFromTemplate] = useState<Rubric | null>(null);
   // The tutor's own homework, to start a new one from
-  const { assignments: pastAssignments } = useAssignments();
+  const { assignments: pastAssignments } = useAssignments(
+    {},
+    { pageSize: PAST_HOMEWORK_PICKER_SIZE },
+  );
   const pastOptions = useMemo(
     () => pastHomeworkOptions(pastAssignments),
     [pastAssignments],

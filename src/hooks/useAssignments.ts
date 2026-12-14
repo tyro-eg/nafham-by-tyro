@@ -272,6 +272,8 @@ interface RubricsResponse {
 
 // One page of the list; "Show more" loads the next
 export const ASSIGNMENTS_PAGE_SIZE = 30;
+// The past homework the assign form offers to start from (as before paging)
+export const PAST_HOMEWORK_PICKER_SIZE = 100;
 
 /** Every list and detail of homework is stale once any of it changes, and
  * so are the family page's homework counts */
@@ -333,16 +335,21 @@ const submissionFormData = (payload: SubmissionPayload): FormData => {
  * `fetchNextPage` loads the next page; `total` counts them all.
  *
  * @param filters - Optional status / student / course / title filters
+ * @param pageSize - How many a page holds (the assign form's "start from a
+ *   past homework" picker takes more, in one request)
  */
-export function useAssignments(filters: AssignmentFilters = {}) {
+export function useAssignments(
+  filters: AssignmentFilters = {},
+  { pageSize = ASSIGNMENTS_PAGE_SIZE } = {},
+) {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.assignments.list(filters),
+    queryKey: [...queryKeys.assignments.list(filters), pageSize],
     initialPageParam: 1,
     queryFn: async ({ pageParam }): Promise<AssignmentsPage> => {
       const response = await get('/assignments', {
         params: {
           ...filters,
-          per_page: ASSIGNMENTS_PAGE_SIZE,
+          per_page: pageSize,
           page: pageParam,
         },
       });
