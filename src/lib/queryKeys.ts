@@ -3,6 +3,8 @@
  * Using factory pattern for type-safe, predictable query keys
  */
 
+import type { AssignmentCounts } from '../hooks/useAssignments';
+
 // Type definitions for query filters
 export interface UserFilters {
   role?: string;
@@ -41,6 +43,8 @@ export interface AvailabilityParams {
 
 export interface AssignmentFilters {
   status?: string;
+  /** A summary tile: lists exactly what the tile counts */
+  filter?: keyof AssignmentCounts;
   student_id?: number;
   grade_subject_id?: number;
   /** Words in the title */

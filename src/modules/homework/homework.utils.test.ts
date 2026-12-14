@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type {
-  Assignment,
-  AssignmentSummary,
-  MarkPoint,
+import {
+  assignmentErrorMessage,
+  type Assignment,
+  type AssignmentSummary,
+  type MarkPoint,
 } from '../../hooks/useAssignments';
 import {
   MAX_ANSWER_FILE_BYTES,
@@ -31,7 +32,13 @@ import {
   studentFilter,
   summaryItems,
   trendKey,
+  ALL,
+  listFilters,
+  NO_PICK,
+  pickStatus,
+  pickTile,
 } from './homework.utils';
+import { queryKeys } from '../../lib/queryKeys';
 
 const at = (iso: string) => new Date(iso);
 
@@ -261,21 +268,100 @@ describe('summary strip', () => {
     ).toEqual(['handed_in', 'late', 'sent_back', 'to_do', 'reviewed']);
   });
 
-  it('points each count at the status filter that lists it', () => {
-    const byKey = Object.fromEntries(
-      summaryItems({ ...summary, handed_in: 4 }, 'tutor').map((i) => [
-        i.key,
-        i.status,
-      ]),
-    );
-    expect(byKey).toEqual({
-      handed_in: 'submitted',
-      late: 'assigned',
-      sent_back: 'assigned',
-      to_do: 'assigned',
-      reviewed: 'reviewed',
-    });
+  it('lists no status on a tile: the tile key is its own filter', () => {
+    const items = summaryItems({ ...summary, handed_in: 4 }, 'tutor');
+    expect(items).toEqual([
+      { key: 'handed_in', count: 4 },
+      { key: 'late', count: 1 },
+      { key: 'sent_back', count: 1 },
+      { key: 'to_do', count: 3 },
+      { key: 'reviewed', count: 2 },
+    ]);
     expect(summaryItems(undefined, 'tutor')).toEqual([]);
+  });
+});
+
+describe('list pick: one tile or one status', () => {
+  it('a tile press picks only that tile and clears the status', () => {
+    const late = pickTile(pickStatus('submitted'), 'late');
+    expect(late).toEqual({ status: ALL, tile: 'late' });
+    // Another tile replaces it; only one is ever pressed
+    expect(pickTile(late, 'sent_back')).toEqual({
+      status: ALL,
+      tile: 'sent_back',
+    });
+  });
+
+  it('pressing the pressed tile again lists everything', () => {
+    expect(pickTile({ status: ALL, tile: 'to_do' }, 'to_do')).toEqual(NO_PICK);
+  });
+
+  it('a status clears the tile', () => {
+    expect(pickStatus('reviewed')).toEqual({ status: 'reviewed', tile: null });
+    expect(pickStatus(ALL)).toEqual(NO_PICK);
+  });
+});
+
+describe('list query params', () => {
+  const base = { studentId: ALL, courseId: ALL, query: '' };
+
+  it.each(['to_do', 'late', 'handed_in', 'reviewed', 'sent_back'] as const)(
+    'the %s tile sends filter=%s and no status',
+    (tile) => {
+      expect(listFilters({ ...base, pick: pickTile(NO_PICK, tile) })).toEqual({
+        filter: tile,
+      });
+    },
+  );
+
+  it('a status sends status and no filter', () => {
+    expect(listFilters({ ...base, pick: pickStatus('assigned') })).toEqual({
+      status: 'assigned',
+    });
+    expect(listFilters({ ...base, pick: NO_PICK })).toEqual({});
+  });
+
+  it('never sends a tile and a status together', () => {
+    const params = listFilters({
+      ...base,
+      pick: { status: 'submitted', tile: 'late' },
+    });
+    expect(params).toEqual({ filter: 'late' });
+  });
+
+  it('keeps the child, course and words with a tile', () => {
+    expect(
+      listFilters({
+        pick: pickTile(NO_PICK, 'late'),
+        studentId: '12',
+        courseId: '7',
+        query: 'algebra',
+      }),
+    ).toEqual({
+      filter: 'late',
+      student_id: 12,
+      grade_subject_id: 7,
+      q: 'algebra',
+    });
+  });
+
+  it('gives each tile its own cache key', () => {
+    const key = (tile: 'late' | 'to_do') =>
+      JSON.stringify(
+        queryKeys.assignments.list(
+          listFilters({ ...base, pick: pickTile(NO_PICK, tile) }),
+        ),
+      );
+    expect(key('late')).not.toEqual(key('to_do'));
+  });
+});
+
+describe('a refused review', () => {
+  it('shows the server message on a 422 for sent-back homework', () => {
+    const message =
+      'This homework was sent back; mark it when the student hands it in again';
+    const error = { response: { status: 422, data: { errors: [message] } } };
+    expect(assignmentErrorMessage(error, 'Could not save')).toBe(message);
   });
 });
 

@@ -25,7 +25,6 @@ import {
   useAssignmentSummary,
   useAssignments,
   type Assignment,
-  type AssignmentStatus,
 } from '../../hooks/useAssignments';
 import { useTutorStudents } from '../../hooks/useTutorStudents';
 import { useActiveChild, useFamily } from '../../hooks/useFamily';
@@ -45,17 +44,21 @@ import {
   marksStrips,
   studentFilter,
   summaryItems,
+  ALL,
+  listFilters,
+  NO_PICK,
+  pickStatus,
+  pickTile,
+  type StatusFilter,
 } from './homework.utils';
 import MarksTrendStrip from './marks-trend.component';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
 import './homework.styles.scss';
 
-const ALL = 'all';
 // The tutor's tabs: their set homework, and the bank (?tab=bank)
 const BANK_TAB = 'bank';
 
-type StatusFilter = AssignmentStatus | typeof ALL;
 const STATUS_FILTERS: StatusFilter[] = [
   ALL,
   'assigned',
@@ -78,7 +81,8 @@ const Homework: FC = () => {
   const isParent = currentUser?.type === 'Parent';
   const viewer = isTutor ? 'tutor' : 'student';
 
-  const [status, setStatus] = useState<StatusFilter>(ALL);
+  // A summary tile or a status: one at a time
+  const [pick, setPick] = useState(NO_PICK);
   // The family page links here with ?student=<child id>
   const [searchParams, setSearchParams] = useSearchParams();
   const showBank = isTutor && searchParams.get('tab') === BANK_TAB;
@@ -116,12 +120,9 @@ const Homework: FC = () => {
     return () => window.clearTimeout(timer);
   }, [search]);
 
-  const assignmentsQuery = useAssignments({
-    ...(status !== ALL ? { status } : {}),
-    ...(studentId !== ALL ? { student_id: Number(studentId) } : {}),
-    ...(courseId !== ALL ? { grade_subject_id: Number(courseId) } : {}),
-    ...(query ? { q: query } : {}),
-  });
+  const assignmentsQuery = useAssignments(
+    listFilters({ pick, studentId, courseId, query }),
+  );
   const summary = useAssignmentSummary(Boolean(currentUser));
   const counts = summaryItems(summary.data, viewer);
   // Marks over time: the student's own, or the children's (one when picked)
@@ -174,7 +175,11 @@ const Homework: FC = () => {
 
   const loading = assignmentsQuery.isLoading;
   const filtered =
-    status !== ALL || studentId !== ALL || courseId !== ALL || Boolean(query);
+    pick.tile !== null ||
+    pick.status !== ALL ||
+    studentId !== ALL ||
+    courseId !== ALL ||
+    Boolean(query);
 
   const renderCard = (assignment: Assignment) => {
     const chip = statusChip(assignment, viewer, now);
@@ -319,10 +324,8 @@ const Homework: FC = () => {
                 <button
                   type="button"
                   className={`hw-summary__item hw-summary__item--${item.key}`}
-                  aria-pressed={status === item.status}
-                  onClick={() =>
-                    setStatus(status === item.status ? ALL : item.status)
-                  }
+                  aria-pressed={pick.tile === item.key}
+                  onClick={() => setPick(pickTile(pick, item.key))}
                 >
                   <strong>{item.count}</strong>
                   {t(
@@ -416,10 +419,12 @@ const Homework: FC = () => {
                     key={key}
                     type="button"
                     className={`hw-segment__btn${
-                      status === key ? ' hw-segment__btn--on' : ''
+                      !pick.tile && pick.status === key
+                        ? ' hw-segment__btn--on'
+                        : ''
                     }`}
-                    aria-pressed={status === key}
-                    onClick={() => setStatus(key)}
+                    aria-pressed={!pick.tile && pick.status === key}
+                    onClick={() => setPick(pickStatus(key))}
                   >
                     {key === ALL
                       ? t('HOMEWORK.FILTER.ALL')

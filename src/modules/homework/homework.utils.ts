@@ -14,6 +14,7 @@ import {
   type MarksTrend,
 } from '../../hooks/useAssignments';
 import type { NewRubricFormData } from '../../schemas/assignmentSchemas';
+import type { AssignmentFilters } from '../../lib/queryKeys';
 import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
@@ -291,24 +292,15 @@ export const reusableRubricId = (
 export type SummaryKey = keyof AssignmentCounts;
 
 export interface SummaryItem {
+  /** Also the list filter (`filter=<key>`) that lists exactly these */
   key: SummaryKey;
   count: number;
-  /** The status filter that lists these */
-  status: AssignmentStatus;
 }
 
 // What each side cares about first
 const SUMMARY_ORDER: Record<'tutor' | 'student', SummaryKey[]> = {
   tutor: ['handed_in', 'late', 'sent_back', 'to_do', 'reviewed'],
   student: ['to_do', 'late', 'sent_back', 'reviewed', 'handed_in'],
-};
-
-const SUMMARY_STATUS: Record<SummaryKey, AssignmentStatus> = {
-  to_do: 'assigned',
-  late: 'assigned',
-  sent_back: 'assigned',
-  handed_in: 'submitted',
-  reviewed: 'reviewed',
 };
 
 /**
@@ -321,13 +313,58 @@ export const summaryItems = (
 ): SummaryItem[] =>
   summary
     ? SUMMARY_ORDER[viewer]
-        .map((key) => ({
-          key,
-          count: summary[key] ?? 0,
-          status: SUMMARY_STATUS[key],
-        }))
+        .map((key) => ({ key, count: summary[key] ?? 0 }))
         .filter((item) => item.count > 0)
     : [];
+
+export const ALL = 'all';
+export type StatusFilter = AssignmentStatus | typeof ALL;
+
+/**
+ * What the list shows: one summary tile's homework (exactly what the tile
+ * counts) or one status, never both at once
+ */
+export interface ListPick {
+  status: StatusFilter;
+  tile: SummaryKey | null;
+}
+
+export const NO_PICK: ListPick = { status: ALL, tile: null };
+
+/** A tile lists its own homework; tapping the pressed tile again lists all */
+export const pickTile = (pick: ListPick, tile: SummaryKey): ListPick =>
+  pick.tile === tile ? NO_PICK : { status: ALL, tile };
+
+/** A status (or "All") clears the tile */
+export const pickStatus = (status: StatusFilter): ListPick => ({
+  status,
+  tile: null,
+});
+
+/**
+ * The list's query params: the tile as `filter` (or the status), the
+ * student or child, the course and the words; "all" and blanks left out
+ */
+export const listFilters = ({
+  pick,
+  studentId,
+  courseId,
+  query,
+}: {
+  pick: ListPick;
+  studentId: string;
+  courseId: string;
+  query: string;
+}): AssignmentFilters => ({
+  ...(pick.tile
+    ? { filter: pick.tile }
+    : pick.status !== ALL
+      ? { status: pick.status }
+      : {}),
+  ...(studentId !== ALL ? { student_id: Number(studentId) } : {}),
+  ...(courseId !== ALL ? { grade_subject_id: Number(courseId) } : {}),
+  ...(query ? { q: query } : {}),
+});
 
 /** Longest reply under the feedback the server takes */
 export const MAX_FEEDBACK_REPLY = 2000;
