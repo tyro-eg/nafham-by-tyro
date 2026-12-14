@@ -129,6 +129,14 @@ export const saveAnswerDraft = (key: string, body: string) => {
   }
 };
 
+/**
+ * What to keep as the unsent draft: nothing when the text is what was
+ * handed in. The answer is sent trimmed, so spaces or a line break at the
+ * ends do not make a draft (or a "draft restored" note next time).
+ */
+export const draftToKeep = (body: string, handedIn: string | null = '') =>
+  body.trim() === (handedIn ?? '').trim() ? '' : body;
+
 export const formatFileSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;

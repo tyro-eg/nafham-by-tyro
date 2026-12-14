@@ -21,6 +21,7 @@ import {
   MAX_ANSWER_FILES,
   answerDraftKey,
   checkAnswerFiles,
+  draftToKeep,
   isSentBack,
   readAnswerDraft,
   saveAnswerDraft,
@@ -45,7 +46,9 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
   // An unsent answer stays on this device, so leaving the page or a
   // refresh does not lose it; sending clears it
   const draftKey = answerDraftKey(assignment.slug, currentUser?.id ?? 'me');
-  const [draftRestored] = useState(() => Boolean(readAnswerDraft(draftKey)));
+  const [draftRestored, setDraftRestored] = useState(() =>
+    Boolean(readAnswerDraft(draftKey)),
+  );
   const [body, setBody] = useState(
     () => readAnswerDraft(draftKey) || existing?.body || '',
   );
@@ -58,7 +61,7 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
 
   useEffect(() => {
     // Only what differs from the answer already handed in is a draft
-    saveAnswerDraft(draftKey, body === (existing?.body ?? '') ? '' : body);
+    saveAnswerDraft(draftKey, draftToKeep(body, existing?.body));
   }, [draftKey, body, existing?.body]);
 
   const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
@@ -98,6 +101,7 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
       });
       setFiles([]);
       setFileNote(null);
+      setDraftRestored(false);
       saveAnswerDraft(draftKey, '');
       snackActions.success(t('HOMEWORK.SUBMISSION.SUCCESS'));
     } catch (err) {

@@ -10,6 +10,7 @@ import {
   answerDraftKey,
   checkAnswerFiles,
   courseOptions,
+  draftToKeep,
   feedbackHint,
   MAX_FEEDBACK_REPLY,
   replyProblem,
@@ -465,5 +466,19 @@ describe('studentFilter', () => {
     expect(studentFilter('7', { isParent: true, allChildren: false })).toBe(
       'all',
     );
+  });
+});
+
+describe('draftToKeep', () => {
+  it('keeps nothing once the text is what was handed in, ends trimmed', () => {
+    // The answer goes out trimmed: "Answer\n" was handed in as "Answer"
+    expect(draftToKeep('Answer\n', 'Answer')).toBe('');
+    expect(draftToKeep('  ', null)).toBe('');
+    expect(draftToKeep('', undefined)).toBe('');
+  });
+
+  it('keeps a changed answer as it was typed', () => {
+    expect(draftToKeep('Answer, longer ', 'Answer')).toBe('Answer, longer ');
+    expect(draftToKeep('New', null)).toBe('New');
   });
 });
