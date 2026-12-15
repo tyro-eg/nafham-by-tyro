@@ -1573,7 +1573,7 @@
   },
   "MY_SALARY": {
     "TITLE": "My Salary",
-    "SUBTITLE": "Your earnings from completed sessions, free trials and sessions your students missed, by curriculum, stage and subject.",
+    "SUBTITLE": "Your earnings from completed sessions, free trials, sessions your students missed and sessions families cancelled at short notice, by curriculum, stage and subject.",
     "MTD": "Month to date",
     "PREV_MONTH": "Previous month",
     "NEXT_MONTH": "Next month",
@@ -1588,7 +1588,7 @@
     "PROJECTION_other": "{{count}} more sessions are booked this month, worth about {{amount}} once completed.",
     "BREAKDOWN": {
       "TITLE": "Breakdown by course",
-      "HINT": "Completed sessions, free trials and sessions your students missed"
+      "HINT": "Completed sessions, free trials, sessions your students missed and late cancellations by the family"
     },
     "COLS": {
       "CURRICULUM": "Curriculum",
@@ -1613,13 +1613,15 @@
     },
     "LINE_CALC": "{{hours}} h × {{rate}}",
     "STUDENT_MISSED": "Student missed",
+    "TRIAL_STUDENT_MISSED": "Free trial · student missed",
+    "FREE_TRIAL": "Free trial",
     "LATE_CANCEL_HALF": "Paid half: the family cancelled {{hours}} h before",
     "LATE_CANCEL_FULL": "Paid: the family cancelled {{hours}} h before",
     "LATE_CANCEL_HALF_PLAIN": "Paid half: the family cancelled late",
     "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
-    "NOTE": "You are paid for completed sessions, free trials and sessions your student missed, for their booked length at your hourly rate for each course. Cancelled sessions and sessions you missed aren't paid. Your final payout may differ."
+    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled at short notice (in full under 4 hours before, half from 4 to 12 hours before; a free trial only under 4 hours before), for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ."
   },
   "CALENDAR_PAGE": {
     "TITLE": "Calendar",

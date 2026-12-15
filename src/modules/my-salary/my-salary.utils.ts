@@ -185,3 +185,22 @@ export const lateCancelChip = (
     hours,
   };
 };
+
+/**
+ * The chip that says what kind of paid session a line is: a free trial
+ * (completed, or cancelled late by the family) and a session the student
+ * missed, with a free trial the student missed named as both. Null for a
+ * completed regular session and for a regular late cancel (its own chip
+ * says enough).
+ */
+export const sessionKindChip = (
+  line: Pick<MySalaryLine, 'status' | 'session_type'>,
+): string | null => {
+  const trial = line.session_type === 'trial';
+  if (line.status === 'missed') {
+    return trial
+      ? 'MY_SALARY.TRIAL_STUDENT_MISSED'
+      : 'MY_SALARY.STUDENT_MISSED';
+  }
+  return trial ? 'MY_SALARY.FREE_TRIAL' : null;
+};
