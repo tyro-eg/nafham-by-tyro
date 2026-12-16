@@ -13,6 +13,7 @@ import {
 } from '../../../hooks/usePayments';
 import { usePurchaseOptions } from '../../../hooks/usePurchases';
 import { formatMoney } from '../../../lib/money';
+import { wasPrice } from '../../payments/was-price';
 import type { TutorChoice } from '../buy.types';
 
 const LOCALES = { ar: arSA, en: enUS };
@@ -139,6 +140,7 @@ const HoursStep: FC<HoursStepProps> = ({
           <ul className="renew-options">
             {options.map((option) => {
               const selected = option.hours === picked;
+              const cheaper = wasPrice(option);
               return (
                 <li key={option.hours}>
                   <button
@@ -152,17 +154,20 @@ const HoursStep: FC<HoursStepProps> = ({
                     </span>
                     <span className="renew-option__price">
                       {money(option.price)}
-                      {option.saving > 0 && (
+                      {cheaper && (
                         <s className="renew-option__list">
-                          {money(option.list_price)}
+                          {money(cheaper.was)}
                         </s>
                       )}
                     </span>
                     <span className="renew-option__tags">
-                      {option.saving > 0 && (
+                      {option.label && (
+                        <span className="renew-tag">{option.label}</span>
+                      )}
+                      {cheaper && (
                         <span className="renew-tag renew-tag--save">
                           {t('PAYMENTS.RENEW.SAVE', {
-                            amount: money(option.saving),
+                            amount: money(cheaper.saving),
                           })}
                         </span>
                       )}

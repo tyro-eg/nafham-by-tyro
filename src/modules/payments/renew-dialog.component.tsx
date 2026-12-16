@@ -25,6 +25,7 @@ import { formatMoney } from '../../lib/money';
 import { blockedInApp } from '../../lib/from-app';
 import { trackEvent } from '../../lib/analytics';
 import { subjectName } from '../dashboard/dashboard.utils';
+import { wasPrice } from './was-price';
 import './payments.styles.scss';
 
 const LOCALES = { ar: arSA, en: enUS };
@@ -124,6 +125,7 @@ const RenewDialog: FC<RenewDialogProps> = ({
 
   const renderOption = (option: RenewalOption) => {
     const selected = option.hours === hours;
+    const cheaper = wasPrice(option);
     return (
       <li key={option.hours}>
         <button
@@ -137,17 +139,18 @@ const RenewDialog: FC<RenewDialogProps> = ({
           </span>
           <span className="renew-option__price">
             {money(option.price)}
-            {option.saving > 0 && (
-              <s className="renew-option__list">{money(option.list_price)}</s>
+            {cheaper && (
+              <s className="renew-option__list">{money(cheaper.was)}</s>
             )}
           </span>
           <span className="renew-option__tags">
             {option.same_as_current && (
               <span className="renew-tag">{t('PAYMENTS.RENEW.CURRENT')}</span>
             )}
-            {option.saving > 0 && (
+            {option.label && <span className="renew-tag">{option.label}</span>}
+            {cheaper && (
               <span className="renew-tag renew-tag--save">
-                {t('PAYMENTS.RENEW.SAVE', { amount: money(option.saving) })}
+                {t('PAYMENTS.RENEW.SAVE', { amount: money(cheaper.saving) })}
               </span>
             )}
             {option.offer_until && (
