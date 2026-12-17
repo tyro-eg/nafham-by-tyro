@@ -37,6 +37,8 @@ interface CourseStepProps {
   /** Shown under the resolved course (the buy wizard's "already learning") */
   notice?: ReactNode;
   onNext: (courseId: number, examBoardId?: number) => void;
+  /** The next button's words, when not the usual Next */
+  nextLabel?: string;
 }
 
 /**
@@ -125,6 +127,7 @@ const CourseStep: FC<CourseStepProps> = ({
   onResolve,
   notice,
   onNext,
+  nextLabel,
 }) => {
   const { t } = useTranslation();
   const general = t('TRIAL.COURSE.GENERAL');
@@ -343,7 +346,7 @@ const CourseStep: FC<CourseStepProps> = ({
           disabled={!complete}
           onClick={() => resolved && onNext(resolved.id, board)}
         >
-          {t('TRIAL.ACTIONS.NEXT')}
+          {nextLabel ?? t('TRIAL.ACTIONS.NEXT')}
         </Button>
       </div>
     </div>

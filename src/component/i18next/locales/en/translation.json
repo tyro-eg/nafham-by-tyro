@@ -2918,7 +2918,7 @@
     },
     "WHAT": {
       "TITLE": "What will {{name}} learn?",
-      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). To add hours, renew that package; or continue to start a new package for this course.",
+      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). To add hours, renew that package; another tutor or a second package for this course isn't possible.",
       "IN_BASKET": "{{course}} for {{name}} is already in your basket. Change or remove that one in the basket; a different level or exam board is fine.",
       "RENEW": "Renew with {{tutor}}"
     },

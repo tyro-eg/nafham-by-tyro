@@ -443,23 +443,31 @@ const BuyPage: FC = () => {
                       <AlreadyLearningNotice
                         studentName={studentName}
                         pkg={alreadyLearning}
-                        onRenew={() => {
-                          update({
-                            courseId: resolvedCourseId,
-                            examBoardId: undefined,
-                            choice: {
-                              kind: 'renewal',
-                              packageId: alreadyLearning.id,
-                              tutorName: alreadyLearning.tutor_name,
-                            },
-                          });
-                          goTo('hours');
-                        }}
                       />
                     )
                   )
                 }
+                nextLabel={
+                  alreadyLearning && !fieldTaken
+                    ? t('BUY.WHAT.RENEW', { tutor: alreadyLearning.tutor_name })
+                    : undefined
+                }
                 onNext={(courseId, examBoardId) => {
+                  // The child already has this field running: the only way
+                  // on is renewing that package (17 Dec 2026)
+                  if (alreadyLearning) {
+                    update({
+                      courseId,
+                      examBoardId: undefined,
+                      choice: {
+                        kind: 'renewal',
+                        packageId: alreadyLearning.id,
+                        tutorName: alreadyLearning.tutor_name,
+                      },
+                    });
+                    goTo('hours');
+                    return;
+                  }
                   const picked = coursesQuery.data?.find(
                     (item) => item.id === courseId,
                   );
