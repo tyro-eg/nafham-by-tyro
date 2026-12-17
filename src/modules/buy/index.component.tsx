@@ -227,8 +227,11 @@ const BuyPage: FC = () => {
     if (!resolvedCourse || !child) return null;
     const wanted = courseKey(resolvedCourse.full_course_name);
     return (
-      child.packages.find((pkg) => courseKey(pkg.course_name) === wanted) ??
-      null
+      // A used-up package whose tutor has no room after a hold: another tutor is open
+      child.packages.find(
+        (pkg) =>
+          courseKey(pkg.course_name) === wanted && !pkg.tutor_full_after_hold,
+      ) ?? null
     );
   }, [resolvedCourse, child]);
   const board = course?.exam_boards.find((b) => b.id === draft.examBoardId);

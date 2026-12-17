@@ -26,6 +26,8 @@ export interface FamilySession {
 }
 
 export interface FamilyPackage {
+  /** Hours used up and the tutor filled the old times after a hold: another tutor may be bought */
+  tutor_full_after_hold?: boolean;
   id: number;
   slug: string;
   course_name: string;
