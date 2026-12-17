@@ -20,15 +20,26 @@ export const NOTE_MAX = 1000;
 export const feedbackPath = (sessionId: number) =>
   `/trial-feedback/${sessionId}`;
 
-/** The buy wizard opened on this child, course and tutor (as the emails do) */
+/** The buy wizard opened on this child, course, board and tutor (the link the emails use) */
 export const bookPlanPath = (
-  feedback: Pick<TrialFeedback, 'student_id' | 'grade_subject_id' | 'tutor_id'>,
-) =>
-  `/buy?${new URLSearchParams({
+  feedback: Pick<
+    TrialFeedback,
+    | 'student_id'
+    | 'grade_subject_id'
+    | 'tutor_id'
+    | 'exam_board_id'
+    | 'buy_path'
+  >,
+) => {
+  if (feedback.buy_path) return feedback.buy_path;
+  const params: Record<string, string> = {
     child: String(feedback.student_id),
     course: String(feedback.grade_subject_id),
     tutor: String(feedback.tutor_id),
-  }).toString()}`;
+  };
+  if (feedback.exam_board_id) params.board = String(feedback.exam_board_id);
+  return `/buy?${new URLSearchParams(params).toString()}`;
+};
 
 export const firstName = (fullName?: string | null) =>
   (fullName ?? '').trim().split(/\s+/)[0] ?? '';

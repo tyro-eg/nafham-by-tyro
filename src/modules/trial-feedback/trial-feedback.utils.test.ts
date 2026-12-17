@@ -13,6 +13,22 @@ describe('trial feedback', () => {
     expect(
       bookPlanPath({ student_id: 7, grade_subject_id: 12, tutor_id: 3 }),
     ).toBe('/buy?child=7&course=12&tutor=3');
+    expect(
+      bookPlanPath({
+        student_id: 7,
+        grade_subject_id: 12,
+        tutor_id: 3,
+        exam_board_id: 4,
+      }),
+    ).toBe('/buy?child=7&course=12&tutor=3&board=4');
+    expect(
+      bookPlanPath({
+        student_id: 7,
+        grade_subject_id: 12,
+        tutor_id: 3,
+        buy_path: '/buy?board=4&child=7',
+      }),
+    ).toBe('/buy?board=4&child=7');
   });
 
   it('asks for everything but the note', () => {

@@ -36,6 +36,9 @@ export interface TrialFeedback {
   course_name: string;
   grade_subject_id: number;
   trial_at: string;
+  exam_board_id?: number | null;
+  /** The buy wizard with child, course, board and tutor picked */
+  buy_path?: string;
 }
 
 /** A free trial the tutor still owes feedback on */
