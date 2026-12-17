@@ -952,7 +952,8 @@
       "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. These tutors are free at your old times:",
       "NONE_OTHER": "No other tutor is free at your old times right now.",
       "TUTOR_FULL_BUY": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. Pick your weekly times first, then a tutor who is free then.",
-      "CHOOSE_OTHER": "Choose another tutor"
+      "CHOOSE_OTHER": "Choose another tutor",
+      "NONE_SUIT_MOVE": "None of these times suit me: choose another tutor"
     },
     "CARD": {
       "TYPE": "Package Type",

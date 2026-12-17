@@ -60,6 +60,15 @@
       margin-top: 0.1rem;
     }
 
+    // In the weekly times window: another tutor when none of the times suit
+    &-others {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      color: #6b4a00;
+      font-size: $font-sm;
+    }
+
     &-body {
       display: grid;
       gap: 0.5rem;

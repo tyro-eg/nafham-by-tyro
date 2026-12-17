@@ -58,6 +58,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const ask = useAskToMove();
   const [asked, setAsked] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  // In the times window: none of the tutor's times suit, so another tutor
+  const [others, setOthers] = useState(false);
   // Asked before (this visit or an earlier one): say so, offer nothing again
   const earlier = !asked && summary.move_asked;
 
@@ -165,9 +167,6 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
           >
             {t('MYPACKAGES.NO_ROOM.PICK_SAME', { tutor })}
           </Button>
-          <span className="pk-card__hold-note">
-            {t('MYPACKAGES.NO_ROOM.OR_MOVE')}
-          </span>
         </>
       );
     return (
@@ -200,8 +199,10 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
         {!summary.hours_left && !openings.isLoading && chooseOther()}
 
-        {summary.hours_left && isLoading && <CircularProgress size={18} />}
-        {summary.hours_left && data && tutors.length === 0 && (
+        {tutorFull && summary.hours_left && isLoading && (
+          <CircularProgress size={18} />
+        )}
+        {tutorFull && summary.hours_left && data && tutors.length === 0 && (
           <span className="pk-card__hold-note">
             {t(
               tutorFree
@@ -210,7 +211,9 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
             )}
           </span>
         )}
-        {tutors.length > 0 && <NoRoomTutors tutors={tutors} action={action} />}
+        {tutorFull && tutors.length > 0 && (
+          <NoRoomTutors tutors={tutors} action={action} />
+        )}
 
         {earlier && (
           <span className="pk-card__no-room-sent">
@@ -234,7 +237,7 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
             {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
           </span>
         )}
-        {tutors.length > 0 && summary.hours_left && !isParent && (
+        {tutorFull && tutors.length > 0 && summary.hours_left && !isParent && (
           <span className="pk-card__hold-note">
             {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
           </span>
@@ -249,7 +252,52 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
       >
         <SetWeeklyTimesModal
           packageData={packageData}
-          handleClose={() => setPicking(false)}
+          handleClose={() => {
+            setPicking(false);
+            setOthers(false);
+          }}
+          extra={
+            <div className="pk-card__no-room-others">
+              <Button
+                variant="text"
+                onClick={() => setOthers((open) => !open)}
+                sx={{ justifySelf: 'start' }}
+              >
+                {t('MYPACKAGES.NO_ROOM.NONE_SUIT_MOVE')}
+              </Button>
+              {others && (
+                <>
+                  <span className="pk-card__hold-note">
+                    {t('MYPACKAGES.NO_ROOM.OR_MOVE')}
+                  </span>
+                  {isLoading && <CircularProgress size={18} />}
+                  {data && tutors.length === 0 && (
+                    <span className="pk-card__hold-note">
+                      {t('MYPACKAGES.NO_ROOM.NONE_OTHER')}
+                    </span>
+                  )}
+                  {tutors.length > 0 && (
+                    <NoRoomTutors tutors={tutors} action={action} />
+                  )}
+                  {tutors.length > 0 && !isParent && (
+                    <span className="pk-card__hold-note">
+                      {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
+                    </span>
+                  )}
+                  {asked && (
+                    <span className="pk-card__no-room-sent">
+                      {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
+                    </span>
+                  )}
+                  {ask.isError && (
+                    <span className="pk-card__no-room-error">
+                      {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          }
         />
       </Dialog>
     </div>
