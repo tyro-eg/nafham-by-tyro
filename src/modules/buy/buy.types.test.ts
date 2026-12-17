@@ -639,6 +639,30 @@ describe('one field per child in the basket', () => {
       fieldNameKey('IGCSE AS - G12 - English'),
     );
   });
+
+  it('skips a package whose tutor is full after a hold: another tutor is open', () => {
+    const full = {
+      course_name: 'IGCSE OL - G11 - English',
+      running: true,
+      tutor_full_after_hold: true,
+    };
+    expect(
+      runningPackageFor([full], 'IGCSE OL - G12 - English'),
+    ).toBeUndefined();
+    expect(
+      runningPackageFor(
+        [
+          full,
+          {
+            course_name: 'IGCSE OL - G10 - English',
+            running: true,
+            tutor_full_after_hold: false,
+          },
+        ],
+        'IGCSE OL - G12 - English',
+      )?.course_name,
+    ).toBe('IGCSE OL - G10 - English');
+  });
 });
 
 describe('times already taken', () => {
