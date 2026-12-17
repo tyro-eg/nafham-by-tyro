@@ -38,6 +38,7 @@ import {
   hoursLeftShare,
 } from '../../../../lib/package-hours';
 
+import { usePackageWeeklyOpenings } from '../../../../hooks/useScheduleChanges';
 import './packages-list-card.styles.scss';
 
 interface PackageListCardProps {
@@ -143,6 +144,19 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const personName =
     `${person?.first_name ?? ''} ${person?.last_name ?? ''}`.trim();
   const exhausted = hoursLeft === 0;
+  // Used up, and after a hold the tutor has no free weekly time at all:
+  // renewing with them is impossible, so only "Choose another tutor" is left
+  const noRoomUsedUp =
+    !isTutor && !!packageData.no_room && !packageData.no_room.hours_left;
+  const tutorOpenings = usePackageWeeklyOpenings(
+    packageData.id,
+    noRoomUsedUp,
+    true,
+  );
+  const tutorFull =
+    noRoomUsedUp &&
+    (tutorOpenings.isError ||
+      (tutorOpenings.isSuccess && tutorOpenings.data.length === 0));
   const privateLessons = packageData.package_type === 'private_session';
   const usualTimes = packageData.usual_times ?? [];
   const firstTimesPending =
@@ -397,7 +411,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
         />
       )}
 
-      {!isTutor && renewal && (
+      {!isTutor && renewal && !tutorFull && (
         <footer className="pk-card__actions">
           {hoursLeft <= LOW_HOURS && (
             <span className="pk-card__low">

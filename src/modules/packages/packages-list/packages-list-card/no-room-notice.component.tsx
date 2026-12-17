@@ -71,7 +71,9 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const tutorFull =
     openings.isError || (openings.isSuccess && openings.data.length === 0);
   const tutorFree = openings.isSuccess && openings.data.length > 0;
-  const tutors = data?.tutors ?? [];
+  // Tutors free at the old times: only to move hours left to one (the
+  // renew dialog may have cached them for a used-up package)
+  const tutors = summary.hours_left ? (data?.tutors ?? []) : [];
 
   const askToMove = (pick: NoRoomTutor) => {
     if (!studentId) return;
@@ -198,8 +200,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
         {!summary.hours_left && !openings.isLoading && chooseOther()}
 
-        {isLoading && <CircularProgress size={18} />}
-        {data && tutors.length === 0 && (
+        {summary.hours_left && isLoading && <CircularProgress size={18} />}
+        {summary.hours_left && data && tutors.length === 0 && (
           <span className="pk-card__hold-note">
             {t(
               tutorFree
