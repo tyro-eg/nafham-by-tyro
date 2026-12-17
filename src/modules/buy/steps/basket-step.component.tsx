@@ -271,7 +271,8 @@ const BasketStep: FC<BasketStepProps> = ({
                         ? ` · ${t('BUY.BASKET.LINE_TIMES', {
                             times: pickedTimesLabel(line.times, locale),
                           })}`
-                        : !scheduleIsEmpty(line.schedule) &&
+                        : line.choice.kind !== 'renewal' &&
+                          !scheduleIsEmpty(line.schedule) &&
                           ` · ${scheduleSummary(line.schedule, locale, {
                             window: windowLabel,
                             lessons: lessonsLabel,
