@@ -94,14 +94,15 @@ export function useAskToMove() {
 export const buyWithPath = (input: {
   studentId: number;
   courseId: number;
-  tutorId: number;
+  /** Left out (no-room, 17 Dec 2026): the family picks weekly times first, then a tutor free then */
+  tutorId?: number;
   examBoardId?: number | null;
 }): string => {
   const params = new URLSearchParams({
     child: String(input.studentId),
     course: String(input.courseId),
-    tutor: String(input.tutorId),
   });
+  if (input.tutorId) params.set('tutor', String(input.tutorId));
   if (input.examBoardId) params.set('board', String(input.examBoardId));
   return `/buy?${params.toString()}`;
 };

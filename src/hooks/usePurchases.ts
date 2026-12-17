@@ -48,6 +48,8 @@ export interface PurchaseTutor {
   reasons: string[];
   /** The child already learns this course with this tutor: renew that package */
   renew_instead_package_id: number | null;
+  /** That package's tutor filled the old weekly times: renewed on its own, new times first */
+  renew_needs_times?: boolean;
   /** The child learns this course with another tutor: that package */
   already_learning_package_id: number | null;
   /** The price of the size being considered, when the tutor can be bought */

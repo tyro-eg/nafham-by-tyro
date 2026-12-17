@@ -936,22 +936,23 @@
       "FREE_NEAR": "Free near your usual times: {{times}}",
       "FREE_NEAR_SHORT": "Free near your usual times",
       "RECOMMENDED": "Recommended",
-      "BUY": "Continue with {{name}}",
       "MOVE": "Move my hours to {{name}}",
       "MOVE_SENT": "We've asked Nafham to move your hours to {{name}}. We'll be in touch soon.",
       "MOVE_ERROR": "We couldn't send your request. Please try again.",
       "MOVE_ASKED": "You asked on {{date}} to move your hours to {{name}}. Nafham will be in touch.",
       "MOVE_ASKED_ANY": "You asked on {{date}} to move your hours to another tutor. Nafham will be in touch.",
-      "NOT_SOLD": "This course isn't sold online any more. Contact Nafham Support to continue with one of these tutors.",
+      "NOT_SOLD": "This course isn't sold online any more. Contact Nafham Support to continue with another tutor.",
       "ASK_SUPPORT": "To move your hours to one of them, contact Nafham Support.",
       "NONE": "No other tutor is free at those times right now. Contact Nafham Support to pick new times.",
       "WISHED_TIMES": "Our usual times: {{times}}",
       "PICK_SAME": "Pick new times with {{tutor}}",
       "OR_MOVE": "Or move your hours to another tutor who is free at your old times:",
-      "RENEW_SAME": "Press Renew to pick new weekly times with {{tutor}} before you pay. Or continue with a tutor who is free at your old times:",
-      "RENEW_SAME_PARENT": "Your parent can renew and pick new weekly times with {{tutor}}, or continue with a tutor who is free at your old times:",
+      "RENEW_SAME": "Press Renew to pick new weekly times with {{tutor}} before you pay, or choose another tutor: you pick your weekly times first, then a tutor who is free then.",
+      "RENEW_SAME_PARENT": "Your parent can renew and pick new weekly times with {{tutor}}, or choose another tutor.",
       "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. These tutors are free at your old times:",
-      "NONE_OTHER": "No other tutor is free at your old times right now."
+      "NONE_OTHER": "No other tutor is free at your old times right now.",
+      "TUTOR_FULL_BUY": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. Pick your weekly times first, then a tutor who is free then.",
+      "CHOOSE_OTHER": "Choose another tutor"
     },
     "CARD": {
       "TYPE": "Package Type",
@@ -2803,8 +2804,8 @@
       "OTHER_OPTIONS": "See other sizes and prices",
       "BACK_TO_SAME": "Back to the same package",
       "PICK_TIMES": "{{tutor}} has filled your old usual times. Pick new weekly times with {{tutor}}: they're booked as soon as you've paid.",
-      "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you can't renew with them. Pick another tutor to continue:",
-      "NONE_SUIT": "None of these times suit me: see other tutors",
+      "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you can't renew with them. Choose another tutor: you pick your weekly times first, then a tutor who is free then.",
+      "NONE_SUIT": "None of these times suit me: choose another tutor",
       "TIMES_TAKEN": "One of those times was just taken. Please pick again."
     },
     "RETURN": {
@@ -2898,7 +2899,9 @@
       "EMPTY": "Nothing to renew right now.",
       "TOO_MANY": "Up to {{count}} packages in one payment.",
       "OVER_LIMIT": "This total is above the online limit. Please contact us to pay.",
-      "PAY": "Pay {{amount}}"
+      "PAY": "Pay {{amount}}",
+      "NEEDS_TIMES": "Renew on its own: new weekly times are needed",
+      "RENEW_ONE": "Renew on its own"
     },
     "OPEN": {
       "TEXT": "You have a payment of {{amount}} still open.",

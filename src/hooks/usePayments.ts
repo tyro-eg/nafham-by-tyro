@@ -107,6 +107,8 @@ export interface RenewalRow extends RenewalQuote {
   due: boolean;
   scheduled_hours: number;
   last_session_on: string | null;
+  /** The tutor filled the old weekly times: renewed on its own, new times picked first */
+  needs_new_times?: boolean;
 }
 
 export interface FamilyRenewalQuote {

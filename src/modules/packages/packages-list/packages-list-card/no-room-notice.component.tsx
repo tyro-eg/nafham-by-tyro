@@ -38,16 +38,17 @@ interface Props {
  * the tutor has filled them all since. The same tutor comes first: with
  * hours left the family picks new weekly times with them; used up, they
  * renew and pick new times in the renew dialog. Only when the tutor has no
- * free weekly time at all must they switch. The tutors free at the usual
- * times follow, best first: buy with one, or a parent asks Nafham to move
- * the hours to them.
+ * free weekly time at all must they switch. With hours left the tutors free
+ * at the usual times follow, best first, and a parent asks Nafham to move
+ * the hours to one. Used up, "Choose another tutor" opens the buy page on
+ * the weekly times: picked first, so only tutors free then are offered.
  */
 const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
   const locale = LOCALES[i18n.language as 'ar' | 'en'] ?? enUS;
   const numbers = `${i18n.language}-u-nu-latn`;
-  const { data, isLoading } = useNoRoom(packageData.id, true);
+  const { data, isLoading } = useNoRoom(packageData.id, summary.hours_left);
   // The tutor's own free weekly times: is staying with them still possible?
   const openings = usePackageWeeklyOpenings(
     packageData.id,
@@ -91,35 +92,47 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   };
 
   const action = (pick: NoRoomTutor) => {
-    const name = pick.first_name;
-    if (summary.hours_left) {
-      if (!isParent || earlier) return null;
-      return (
-        <Button
-          size="small"
-          variant="outlined"
-          disabled={ask.isPending || !!asked}
-          onClick={() => askToMove(pick)}
-        >
-          {t('MYPACKAGES.NO_ROOM.MOVE', { name })}
-        </Button>
-      );
-    }
-    if (renewal !== 'renew' || !studentId || !summary.buy_course_id)
-      return null;
+    if (!isParent || earlier) return null;
     return (
       <Button
         size="small"
         variant="outlined"
+        disabled={ask.isPending || !!asked}
+        onClick={() => askToMove(pick)}
+      >
+        {t('MYPACKAGES.NO_ROOM.MOVE', { name: pick.first_name })}
+      </Button>
+    );
+  };
+
+  // Used up: another tutor is bought, weekly times picked first
+  const chooseOther = () => {
+    if (renewal === 'ask_parent')
+      return (
+        <span className="pk-card__hold-note">
+          {t('PAYMENTS.RENEW.ASK_PARENT_SHORT')}
+        </span>
+      );
+    if (renewal !== 'renew' || !studentId) return null;
+    if (!summary.buy_course_id)
+      return (
+        <span className="pk-card__hold-note">
+          {t('MYPACKAGES.NO_ROOM.NOT_SOLD')}
+        </span>
+      );
+    return (
+      <Button
+        size="small"
+        variant={tutorFull ? 'contained' : 'outlined'}
         component={Link}
         to={buyWithPath({
           studentId,
           courseId: summary.buy_course_id,
-          tutorId: pick.id,
           examBoardId: packageData.grade_subject.exam_board?.id,
         })}
+        sx={{ justifySelf: 'start' }}
       >
-        {t('MYPACKAGES.NO_ROOM.BUY', { name })}
+        {t('MYPACKAGES.NO_ROOM.CHOOSE_OTHER')}
       </Button>
     );
   };
@@ -130,7 +143,12 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
     if (tutorFull)
       return (
         <span className="pk-card__hold-note">
-          {t('MYPACKAGES.NO_ROOM.TUTOR_FULL', { tutor })}
+          {t(
+            summary.hours_left
+              ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL'
+              : 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY',
+            { tutor },
+          )}
         </span>
       );
     if (summary.hours_left)
@@ -178,6 +196,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
         {sameTutor()}
 
+        {!summary.hours_left && !openings.isLoading && chooseOther()}
+
         {isLoading && <CircularProgress size={18} />}
         {data && tutors.length === 0 && (
           <span className="pk-card__hold-note">
@@ -207,14 +227,6 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
             {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
           </span>
         )}
-        {tutors.length > 0 &&
-          !summary.hours_left &&
-          renewal === 'renew' &&
-          !summary.buy_course_id && (
-            <span className="pk-card__hold-note">
-              {t('MYPACKAGES.NO_ROOM.NOT_SOLD')}
-            </span>
-          )}
         {ask.isError && (
           <span className="pk-card__no-room-error">
             {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
@@ -225,13 +237,6 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
             {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
           </span>
         )}
-        {tutors.length > 0 &&
-          !summary.hours_left &&
-          renewal === 'ask_parent' && (
-            <span className="pk-card__hold-note">
-              {t('PAYMENTS.RENEW.ASK_PARENT_SHORT')}
-            </span>
-          )}
       </div>
 
       <Dialog

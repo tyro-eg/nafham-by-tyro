@@ -597,6 +597,11 @@ const FamilyHome: FC = () => {
               const found = findChildPackage(children, packageId);
               if (found) setTopUpFor(found.child);
             }}
+            onRenewOne={(packageId) => {
+              closeRenewAll();
+              const found = findChildPackage(children, packageId);
+              if (found) setRenewing(found);
+            }}
           />
         )}
 

@@ -34,7 +34,6 @@ import { localTimeZone } from '../../lib/weekly-schedule';
 import { WEEKLY_COUNTS } from '../../lib/usual-times';
 import { toPattern, type TutorOpening } from '../buy/pick-times';
 import WeeklyTimesPicker from '../../component/weekly-times-picker/weekly-times-picker.component';
-import NoRoomTutors from '../packages/packages-list/packages-list-card/no-room-tutors.component';
 import './payments.styles.scss';
 
 const LOCALES = { ar: arSA, en: enUS };
@@ -69,8 +68,9 @@ interface Charge {
  * When the tutor filled the student's usual times after a hold (no-room,
  * 17 Dec 2026) and the hours are used up, the family first picks new
  * weekly times from the tutor's free ones; they go with the payment and
- * are booked once it lands. "None of these suit me" shows the tutors free
- * at the old times; a tutor with no free time at all leaves only those.
+ * are booked once it lands. "None of these times suit me" opens the buy
+ * page on the weekly times, so only tutors free then are offered; a tutor
+ * with no free time at all leaves only that.
  */
 const RenewDialog: FC<RenewDialogProps> = ({
   packageId,
@@ -96,7 +96,6 @@ const RenewDialog: FC<RenewDialogProps> = ({
     (openings.isError || (openings.isSuccess && freeTimes.length === 0));
   const [count, setCount] = useState(1);
   const [picked, setPicked] = useState<TutorOpening[]>([]);
-  const [others, setOthers] = useState(false);
 
   // Opened from the app, a group course is the team's to sell
   const groupInApp = blockedInApp(packageType ?? quote.data?.package_type);
@@ -245,36 +244,21 @@ const RenewDialog: FC<RenewDialogProps> = ({
   const pkg = quote.data?.package;
   const tutorFirst = pkg?.tutor_name.split(' ')[0] ?? '';
 
-  const otherTutors = () => {
-    const tutors = noRoom.data?.tutors ?? [];
+  // Another tutor: the buy page, weekly times picked first (only tutors free then)
+  const chooseOther = (label: string, variant: 'text' | 'contained') => {
     const courseId = noRoom.data?.buy_course_id;
-    if (tutors.length === 0)
-      return <p className="renew-for">{t('MYPACKAGES.NO_ROOM.NONE')}</p>;
+    if (!pkg) return null;
+    if (!courseId)
+      return <p className="renew-for">{t('MYPACKAGES.NO_ROOM.NOT_SOLD')}</p>;
     return (
-      <>
-        <NoRoomTutors
-          tutors={tutors}
-          action={(pick) =>
-            pkg && courseId ? (
-              <Button
-                size="small"
-                variant="outlined"
-                component={Link}
-                to={buyWithPath({
-                  studentId: pkg.student_id,
-                  courseId,
-                  tutorId: pick.id,
-                })}
-              >
-                {t('MYPACKAGES.NO_ROOM.BUY', { name: pick.first_name })}
-              </Button>
-            ) : null
-          }
-        />
-        {!courseId && (
-          <p className="renew-for">{t('MYPACKAGES.NO_ROOM.NOT_SOLD')}</p>
-        )}
-      </>
+      <Button
+        className="renew-switch"
+        variant={variant}
+        component={Link}
+        to={buyWithPath({ studentId: pkg.student_id, courseId })}
+      >
+        {label}
+      </Button>
     );
   };
 
@@ -288,7 +272,7 @@ const RenewDialog: FC<RenewDialogProps> = ({
           <Alert severity="warning" icon={<EventBusyRounded />}>
             {t('PAYMENTS.RENEW.TUTOR_FULL', { tutor: tutorFirst })}
           </Alert>
-          {otherTutors()}
+          {chooseOther(t('MYPACKAGES.NO_ROOM.CHOOSE_OTHER'), 'contained')}
         </div>
       );
     return (
@@ -331,14 +315,7 @@ const RenewDialog: FC<RenewDialogProps> = ({
         <p className="renew-secure">
           {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}
         </p>
-        <Button
-          className="renew-switch"
-          variant="text"
-          onClick={() => setOthers((open) => !open)}
-        >
-          {t('PAYMENTS.RENEW.NONE_SUIT')}
-        </Button>
-        {others && otherTutors()}
+        {chooseOther(t('PAYMENTS.RENEW.NONE_SUIT'), 'text')}
       </div>
     );
   };

@@ -39,6 +39,8 @@ interface RenewAllSheetProps {
   onClose: () => void;
   /** The old more-hours request, for a package that cannot be renewed online */
   onRequestInstead?: (packageId: number) => void;
+  /** Renew one package on its own (the renew dialog): when its tutor filled the old weekly times */
+  onRenewOne?: (packageId: number) => void;
 }
 
 /** What the parent picked for one row: whether it is in, and which deal */
@@ -93,6 +95,7 @@ const defaultHours = (row: RenewalRow) =>
 const RenewAllSheet: FC<RenewAllSheetProps> = ({
   onClose,
   onRequestInstead,
+  onRenewOne,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = LOCALES[i18n.language as 'en' | 'ar'] ?? enUS;
@@ -256,7 +259,9 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
               <span className="renew-tag renew-tag--muted">
                 {row.renewable
                   ? t('PAYMENTS.GROUP_COURSE_SUPPORT')
-                  : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
+                  : row.needs_new_times
+                    ? t('PAYMENTS.RENEW_ALL.NEEDS_TIMES')
+                    : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
               </span>
             )}
           </span>
@@ -292,6 +297,10 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
                 </span>
               )}
             </>
+          ) : row.needs_new_times && onRenewOne ? (
+            <Button size="small" onClick={() => onRenewOne(id)}>
+              {t('PAYMENTS.RENEW_ALL.RENEW_ONE')}
+            </Button>
           ) : (
             !row.renewable &&
             onRequestInstead && (

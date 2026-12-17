@@ -86,6 +86,10 @@ const PackagesList: FC = () => {
         <RenewAllSheet
           onClose={closeRenewAll}
           onRequestInstead={requestInstead}
+          onRenewOne={(packageId) => {
+            setRenewingAll(false);
+            setRenewing(packageId);
+          }}
         />
       )}
     </>
