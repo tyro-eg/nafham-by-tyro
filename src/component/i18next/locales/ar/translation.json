@@ -3307,6 +3307,7 @@
       "OPEN": "السلة: {{count}} · {{amount}}",
       "LINE_TUTOR": "مع {{name}}",
       "LINE_MATCH": "مدرس تختاره نفهم بعد الدفع",
+      "LINE_RUNNING": "بدأ هذه المادة مع {{name}} بعد إضافتها: احذفها وجدّد تلك الباقة بدلًا من ذلك.",
       "LINE_RENEWAL": "تُضاف إلى الباقة مع {{name}}",
       "LINE_TIMES": "كل {{times}}",
       "REMOVE": "إزالة",

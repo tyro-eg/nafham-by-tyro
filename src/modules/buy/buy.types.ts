@@ -367,6 +367,28 @@ export const fieldNameKey = (name: string) => {
   return `${(parts[0] ?? '').trim()}|${subject}`.toLowerCase();
 };
 
+/** The child's running package in this course's field, if any: such a
+ * course can only be renewed (17 Dec 2026) */
+export const runningPackageFor = <
+  P extends {
+    course_name: string;
+    running?: boolean;
+    tutor_full_after_hold?: boolean;
+  },
+>(
+  packages: readonly P[] | undefined,
+  courseName: string,
+): P | undefined => {
+  const wanted = fieldNameKey(courseName);
+  return packages?.find(
+    (pkg) =>
+      pkg.running !== false &&
+      // Used up, and the tutor has no room after a hold: another tutor is open
+      !pkg.tutor_full_after_hold &&
+      fieldNameKey(pkg.course_name) === wanted,
+  );
+};
+
 const WEEK_MINUTES = 7 * 24 * 60;
 const weekMinute = (entry: { wday: number; minute_of_day: number }) =>
   entry.wday * 24 * 60 + entry.minute_of_day;

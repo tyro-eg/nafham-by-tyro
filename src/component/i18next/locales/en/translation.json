@@ -3044,6 +3044,7 @@
       "OPEN": "Basket: {{count}} · {{amount}}",
       "LINE_TUTOR": "with {{name}}",
       "LINE_MATCH": "tutor matched by Nafham after payment",
+      "LINE_RUNNING": "Already started with {{name}} since you added it: remove it and renew that package instead.",
       "LINE_RENEWAL": "added to the package with {{name}}",
       "LINE_TIMES": "every {{times}}",
       "REMOVE": "Remove",

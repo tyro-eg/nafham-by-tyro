@@ -20,6 +20,7 @@ import {
   withHours,
   withLine,
   fieldNameKey,
+  runningPackageFor,
   sameFieldLine,
   takenReason,
   weeklyOverlap,
@@ -619,6 +620,21 @@ describe('one field per child in the basket', () => {
     expect(fieldNameKey('IGCSE OL - G11 - English (Edexcel)')).toBe(
       fieldNameKey('IGCSE OL - G12 - English'),
     );
+    expect(
+      runningPackageFor(
+        [
+          { course_name: 'IGCSE OL - G10 - English', running: false },
+          { course_name: 'IGCSE OL - G11 - English', running: true },
+        ],
+        'IGCSE OL - G12 - English (Edexcel)',
+      )?.course_name,
+    ).toBe('IGCSE OL - G11 - English');
+    expect(
+      runningPackageFor(
+        [{ course_name: 'IGCSE OL - G10 - English', running: false }],
+        'IGCSE OL - G12 - English',
+      ),
+    ).toBeUndefined();
     expect(fieldNameKey('IGCSE OL - G12 - English')).not.toBe(
       fieldNameKey('IGCSE AS - G12 - English'),
     );

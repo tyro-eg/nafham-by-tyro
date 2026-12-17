@@ -168,6 +168,11 @@
     color: $text-body;
   }
 
+  &__problem {
+    font-size: $font-sm;
+    color: $danger-500;
+  }
+
   &__price {
     font-weight: 800;
     color: $text-strong;
