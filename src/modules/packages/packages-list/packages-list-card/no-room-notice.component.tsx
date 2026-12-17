@@ -3,27 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button, CircularProgress, Dialog } from '@mui/material';
 import { EditCalendarRounded, EventBusyRounded } from '@mui/icons-material';
-import { format, parseISO } from 'date-fns';
-import { arSA } from 'date-fns/locale/ar-SA';
-import { enUS } from 'date-fns/locale/en-US';
-import { useAppSelector } from '../../../../redux/store';
-import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import {
   usePackageWeeklyOpenings,
   weeklyPatternLabel,
 } from '../../../../hooks/useScheduleChanges';
-import {
-  buyWithPath,
-  useAskToMove,
-  useNoRoom,
-  type NoRoomSummary,
-  type NoRoomTutor,
-} from '../../../../hooks/useNoRoom';
+import { buyWithPath, type NoRoomSummary } from '../../../../hooks/useNoRoom';
+import { openingsState } from '../../../../lib/no-room';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
-import NoRoomTutors from './no-room-tutors.component';
+import NoRoomMovePanel, { MoveAskedLine } from './no-room-move-panel.component';
 import type { Package } from '../../../../assets/types';
-
-const LOCALES = { ar: arSA, en: enUS };
 
 interface Props {
   packageData: Package;
@@ -42,108 +30,31 @@ interface Props {
  * at the usual times follow, best first, and a parent asks Nafham to move
  * the hours to one. Used up, "Choose another tutor" opens the buy page on
  * the weekly times: picked first, so only tutors free then are offered.
+ * A failed look at the tutor's free times is said with a retry, never taken
+ * for a full tutor.
  */
 const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const { t, i18n } = useTranslation();
-  const currentUser = useAppSelector(selectCurrentUser);
-  const locale = LOCALES[i18n.language as 'ar' | 'en'] ?? enUS;
   const numbers = `${i18n.language}-u-nu-latn`;
-  const { data, isLoading } = useNoRoom(packageData.id, summary.hours_left);
   // The tutor's own free weekly times: is staying with them still possible?
-  const openings = usePackageWeeklyOpenings(
-    packageData.id,
-    true,
-    !summary.hours_left,
-  );
-  const ask = useAskToMove();
-  const [asked, setAsked] = useState<string | null>(null);
+  // The same query as the card's (renewal look), so one request for both
+  const openings = usePackageWeeklyOpenings(packageData.id, true, true);
+  const state = openingsState(openings);
   const [picking, setPicking] = useState(false);
   // In the times window: none of the tutor's times suit, so another tutor
   const [others, setOthers] = useState(false);
-  // Asked before (this visit or an earlier one): say so, offer nothing again
-  const earlier = !asked && summary.move_asked;
-
-  // The family already asked to move the hours (an earlier visit)
-  const askedEarlier = earlier && (
-    <span className="pk-card__no-room-sent">
-      {earlier.tutor_name
-        ? t('MYPACKAGES.NO_ROOM.MOVE_ASKED', {
-            name: earlier.tutor_name,
-            date: format(parseISO(earlier.at), 'PP', { locale }),
-          })
-        : t('MYPACKAGES.NO_ROOM.MOVE_ASKED_ANY', {
-            date: format(parseISO(earlier.at), 'PP', { locale }),
-          })}
-    </span>
-  );
 
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   const usualTimes = weeklyPatternLabel(summary.usual_times, numbers, minutes);
   const tutor = summary.tutor_name || t('MYPACKAGES.NO_ROOM.YOUR_TUTOR');
-  const isParent = currentUser?.type === 'Parent';
   const studentId = packageData.student?.id;
-  // A failed look (the times already being settled, say) offers no new times
-  const tutorFull =
-    openings.isError || (openings.isSuccess && openings.data.length === 0);
-  const tutorFree = openings.isSuccess && openings.data.length > 0;
-  // Tutors free at the old times: only to move hours left to one (the
-  // renew dialog may have cached them for a used-up package)
-  const tutors = summary.hours_left ? (data?.tutors ?? []) : [];
-
-  const askToMove = (pick: NoRoomTutor) => {
-    if (!studentId) return;
-    ask.mutate(
-      {
-        childId: studentId,
-        packageId: packageData.id,
-        tutorId: pick.id,
-        wishedTimes: t('MYPACKAGES.NO_ROOM.WISHED_TIMES', {
-          times: usualTimes,
-        }),
-      },
-      {
-        onSuccess: () =>
-          setAsked(`${pick.first_name} ${pick.last_name}`.trim()),
-      },
-    );
-  };
-
-  const action = (pick: NoRoomTutor) => {
-    if (!isParent || earlier) return null;
-    return (
-      <Button
-        size="small"
-        variant="outlined"
-        disabled={ask.isPending || !!asked}
-        onClick={() => askToMove(pick)}
-      >
-        {t('MYPACKAGES.NO_ROOM.MOVE', { name: pick.first_name })}
-      </Button>
-    );
-  };
-
-  // What came of asking to move the hours, on the card and in the window
-  const moveStatus = (
-    <>
-      {asked && (
-        <span className="pk-card__no-room-sent">
-          {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
-        </span>
-      )}
-      {ask.isError && (
-        <span className="pk-card__no-room-error">
-          {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
-        </span>
-      )}
-    </>
-  );
-  // Only a parent may ask to move the hours; a student is sent to support
-  const askSupport = tutors.length > 0 && !isParent && (
-    <span className="pk-card__hold-note">
-      {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
-    </span>
-  );
+  const tutorFull = state === 'full';
+  const tutorFree = state === 'free';
+  // Hours left and the tutor full: the tutors free at the old times show here
+  const movingHere = tutorFull && summary.hours_left;
+  // Bought online still: "choose another tutor" can be offered
+  const sold = !!summary.buy_course_id;
 
   // Used up: another tutor is bought, weekly times picked first
   const chooseOther = () => {
@@ -180,34 +91,46 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
   // What the family can do with their own tutor, then the others
   const sameTutor = () => {
-    if (openings.isLoading) return <CircularProgress size={18} />;
+    if (state === 'loading') return <CircularProgress size={18} />;
+    if (state === 'error')
+      return (
+        <span className="pk-card__no-room-error" role="alert">
+          {t('MYPACKAGES.NO_ROOM.OPENINGS_ERROR', { tutor })}{' '}
+          <Button size="small" onClick={() => openings.refetch()}>
+            {t('MYPACKAGES.NO_ROOM.RETRY')}
+          </Button>
+        </span>
+      );
     // Said first, under the title, when the tutor is full
     if (tutorFull) return null;
     if (summary.hours_left)
       return (
-        <>
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<EditCalendarRounded />}
-            onClick={() => setPicking(true)}
-            sx={{ justifySelf: 'start' }}
-          >
-            {t('MYPACKAGES.NO_ROOM.PICK_SAME', { tutor })}
-          </Button>
-        </>
+        <Button
+          size="small"
+          variant="contained"
+          startIcon={<EditCalendarRounded />}
+          onClick={() => setPicking(true)}
+          sx={{ justifySelf: 'start' }}
+        >
+          {t('MYPACKAGES.NO_ROOM.PICK_SAME', { tutor })}
+        </Button>
       );
+    const key =
+      renewal === 'renew'
+        ? 'MYPACKAGES.NO_ROOM.RENEW_SAME'
+        : 'MYPACKAGES.NO_ROOM.RENEW_SAME_PARENT';
     return (
       <span className="pk-card__hold-note">
-        {t(
-          renewal === 'renew'
-            ? 'MYPACKAGES.NO_ROOM.RENEW_SAME'
-            : 'MYPACKAGES.NO_ROOM.RENEW_SAME_PARENT',
-          { tutor },
-        )}
+        {t(sold ? key : `${key}_NOT_SOLD`, { tutor })}
       </span>
     );
   };
+
+  const fullWhy = summary.hours_left
+    ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL'
+    : sold
+      ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY'
+      : 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY_NOT_SOLD';
 
   return (
     <div className="pk-card__no-room" role="status" data-testid="no-room">
@@ -223,14 +146,7 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
         </strong>
         {/* The tutor is fully booked: why the family has to switch, first */}
         {tutorFull && (
-          <span className="pk-card__no-room-why">
-            {t(
-              summary.hours_left
-                ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL'
-                : 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY',
-              { tutor },
-            )}
-          </span>
+          <span className="pk-card__no-room-why">{t(fullWhy, { tutor })}</span>
         )}
         <span className="pk-card__hold-note">
           {t(
@@ -243,27 +159,20 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
         {sameTutor()}
 
-        {!summary.hours_left && !openings.isLoading && chooseOther()}
+        {!summary.hours_left && state !== 'loading' && chooseOther()}
 
-        {tutorFull && summary.hours_left && isLoading && (
-          <CircularProgress size={18} />
+        {/* Hours left and the tutor full: move them to a tutor free then */}
+        {movingHere && (
+          <NoRoomMovePanel
+            packageId={packageData.id}
+            studentId={studentId}
+            summary={summary}
+            emptyText={t('MYPACKAGES.NO_ROOM.NONE')}
+          />
         )}
-        {tutorFull && summary.hours_left && data && tutors.length === 0 && (
-          <span className="pk-card__hold-note">
-            {t(
-              tutorFree
-                ? 'MYPACKAGES.NO_ROOM.NONE_OTHER'
-                : 'MYPACKAGES.NO_ROOM.NONE',
-            )}
-          </span>
+        {!movingHere && summary.move_asked && (
+          <MoveAskedLine asked={summary.move_asked} />
         )}
-        {tutorFull && tutors.length > 0 && (
-          <NoRoomTutors tutors={tutors} action={action} />
-        )}
-
-        {askedEarlier}
-        {moveStatus}
-        {tutorFull && summary.hours_left && askSupport}
       </div>
 
       <Dialog
@@ -287,25 +196,23 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
               >
                 {t('MYPACKAGES.NO_ROOM.NONE_SUIT_MOVE')}
               </Button>
-              {/* Asked already: say so, not a list with nothing to press */}
-              {others && earlier && askedEarlier}
-              {others && !earlier && (
-                <>
-                  <span className="pk-card__hold-note">
-                    {t('MYPACKAGES.NO_ROOM.OR_MOVE')}
-                  </span>
-                  {isLoading && <CircularProgress size={18} />}
-                  {data && tutors.length === 0 && (
+              {/* The ranking is fetched only once this opens */}
+              {others && (
+                <NoRoomMovePanel
+                  packageId={packageData.id}
+                  studentId={studentId}
+                  summary={summary}
+                  intro={
                     <span className="pk-card__hold-note">
-                      {t('MYPACKAGES.NO_ROOM.NONE_OTHER')}
+                      {t('MYPACKAGES.NO_ROOM.OR_MOVE')}
                     </span>
+                  }
+                  emptyText={t(
+                    tutorFree
+                      ? 'MYPACKAGES.NO_ROOM.NONE_OTHER'
+                      : 'MYPACKAGES.NO_ROOM.NONE',
                   )}
-                  {tutors.length > 0 && (
-                    <NoRoomTutors tutors={tutors} action={action} />
-                  )}
-                  {askSupport}
-                  {moveStatus}
-                </>
+                />
               )}
             </div>
           }

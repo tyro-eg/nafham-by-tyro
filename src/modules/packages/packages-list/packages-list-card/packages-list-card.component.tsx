@@ -39,6 +39,7 @@ import {
 } from '../../../../lib/package-hours';
 
 import { usePackageWeeklyOpenings } from '../../../../hooks/useScheduleChanges';
+import { openingsState } from '../../../../lib/no-room';
 import './packages-list-card.styles.scss';
 
 interface PackageListCardProps {
@@ -152,10 +153,10 @@ const PackageListCard: FC<PackageListCardProps> = ({
     noRoomHere,
     true,
   );
-  const tutorFull =
-    noRoomHere &&
-    (tutorOpenings.isError ||
-      (tutorOpenings.isSuccess && tutorOpenings.data.length === 0));
+  // Only an answer with no free time is full: a failed look keeps Renew
+  // (the notice says it failed, with a retry). The notice runs this same
+  // query, so it is one request.
+  const tutorFull = noRoomHere && openingsState(tutorOpenings) === 'full';
   const privateLessons = packageData.package_type === 'private_session';
   const usualTimes = packageData.usual_times ?? [];
   const firstTimesPending =
