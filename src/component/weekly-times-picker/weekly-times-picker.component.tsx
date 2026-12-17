@@ -49,6 +49,8 @@ interface WeeklyTimesPickerProps {
   required: number;
   onChange: (picked: TutorOpening[]) => void;
   look: Look;
+  /** Why a time can't be picked (the child is busy then), shown under it */
+  takenText?: (opening: TutorOpening) => string | null;
 }
 
 /**
@@ -63,6 +65,7 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
   required,
   onChange,
   look,
+  takenText,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
@@ -90,16 +93,19 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
           <div className={css.times}>
             {day.openings.map((opening) => {
               const selected = isPicked(picked, opening);
-              const blocked = !canPick(picked, opening, required);
+              const taken = selected ? null : (takenText?.(opening) ?? null);
+              const blocked = !!taken || !canPick(picked, opening, required);
               const time = timeOf(opening.next_start);
               return (
                 <button
                   key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
                   type="button"
-                  className={`${css.time}${selected ? ' is-selected' : ''}`}
+                  className={`${css.time}${selected ? ' is-selected' : ''}${taken ? ' is-taken' : ''}`}
                   aria-pressed={selected}
                   disabled={blocked}
-                  title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
+                  title={
+                    taken ?? (blocked ? t('BUY.TIMES.BLOCKED') : undefined)
+                  }
                   onClick={() =>
                     onChange(togglePick(picked, opening, required))
                   }
@@ -108,6 +114,9 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
                     <span className={css.timeLabel}>{time}</span>
                   ) : (
                     time
+                  )}
+                  {taken && (
+                    <span className="weekly-times__taken">{taken}</span>
                   )}
                 </button>
               );

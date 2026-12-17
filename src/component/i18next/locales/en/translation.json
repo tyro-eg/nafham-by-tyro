@@ -2918,7 +2918,8 @@
     },
     "WHAT": {
       "TITLE": "What will {{name}} learn?",
-      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). Renew that package instead, or continue to buy with another tutor.",
+      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). To add hours, renew that package; or continue to start a new package for this course.",
+      "IN_BASKET": "{{course}} for {{name}} is already in your basket. Change or remove that one in the basket; a different level or exam board is fine.",
       "RENEW": "Renew with {{tutor}}"
     },
     "CONTINUE": {
@@ -2979,6 +2980,9 @@
       "TEXT_other": "Choose {{count}} times a week from when {{name}} is free in your range. They repeat every week and cannot overlap.",
       "PICKED": "Picked {{count}} of {{max}}",
       "BLOCKED": "Overlaps a time you picked, or you already picked enough",
+      "TAKEN_LESSON": "{{name}} has {{what}} then",
+      "TAKEN_BASKET": "Picked for {{course}} ({{name}}) in your basket",
+      "TAKEN_HINT": "Greyed-out times clash with a lesson already booked or a time picked in your basket. Each one says why.",
       "AFTER_PAY": "After you pay, every week is booked at these times with {{name}}. A first lesson less than 2 days away waits for {{name}} to confirm it; if not confirmed, it moves to the same time the next week.",
       "NONE": "{{name}} has no weekly times to pick here. Continue, and our team arranges the times with {{name}} after payment.",
       "TOO_FEW_one": "{{name}} has only {{count}} open time in your range. Widen your weekly times, choose fewer sessions a week, or go back and choose another tutor.",

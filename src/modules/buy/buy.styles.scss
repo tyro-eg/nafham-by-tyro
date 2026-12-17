@@ -289,3 +289,13 @@
     cursor: not-allowed;
   }
 }
+
+// A weekly time the child is already taken at, with the reason under it
+.weekly-times__taken {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: normal;
+  opacity: 0.85;
+}
