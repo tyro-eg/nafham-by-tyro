@@ -96,8 +96,8 @@ const RenewDialog: FC<RenewDialogProps> = ({
   const [hours, setHours] = useState<number | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // No room left with the tutor: new weekly times go with the payment
-  // Room or not, no tutors ranked: the times show sooner
+  // No room left with the tutor: new weekly times go with the payment.
+  // The room check only, no tutors ranked, so the times show sooner
   const noRoom = useNoRoom(packageId, true, false);
   // Hours left or not: the new hours need times the tutor still has
   const needsTimes = !!noRoom.data;

@@ -25,7 +25,7 @@ interface Props {
 }
 
 /** A day in the reader's language, with Latin digits like the rest of the page */
-export const noRoomDay = (iso: string, language: string) =>
+const noRoomDay = (iso: string, language: string) =>
   new Date(iso).toLocaleDateString(`${language}-u-nu-latn`, {
     day: 'numeric',
     month: 'short',
@@ -43,6 +43,24 @@ export const MoveAskedLine: FC<{
       {asked.tutor_name
         ? t('MYPACKAGES.NO_ROOM.MOVE_ASKED', { name: asked.tutor_name, date })
         : t('MYPACKAGES.NO_ROOM.MOVE_ASKED_ANY', { date })}
+    </span>
+  );
+};
+
+/** A look that failed, with "Try again": never taken for an empty answer */
+export const NoRoomRetry: FC<{
+  text: string;
+  onRetry: () => void;
+  /** Announced at once (the notice's own look at the tutor's times) */
+  alert?: boolean;
+}> = ({ text, onRetry, alert }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="pk-card__no-room-error" role={alert ? 'alert' : undefined}>
+      {text}{' '}
+      <Button size="small" onClick={onRetry}>
+        {t('MYPACKAGES.NO_ROOM.RETRY')}
+      </Button>
     </span>
   );
 };
@@ -115,22 +133,24 @@ const NoRoomMovePanel: FC<Props> = ({
       {intro}
       {ranking.isPending && <CircularProgress size={18} />}
       {ranking.isError && (
-        <span className="pk-card__no-room-error">
-          {t('MYPACKAGES.NO_ROOM.TUTORS_ERROR')}{' '}
-          <Button size="small" onClick={() => ranking.refetch()}>
-            {t('MYPACKAGES.NO_ROOM.RETRY')}
-          </Button>
-        </span>
+        <NoRoomRetry
+          text={t('MYPACKAGES.NO_ROOM.TUTORS_ERROR')}
+          onRetry={() => ranking.refetch()}
+        />
       )}
       {ranking.isSuccess && tutors.length === 0 && (
         <span className="pk-card__hold-note">{emptyText}</span>
       )}
-      {tutors.length > 0 && <NoRoomTutors tutors={tutors} action={action} />}
-      {/* Only a parent may ask to move the hours; a student is sent to support */}
-      {tutors.length > 0 && !isParent && (
-        <span className="pk-card__hold-note">
-          {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
-        </span>
+      {tutors.length > 0 && (
+        <>
+          <NoRoomTutors tutors={tutors} action={action} />
+          {/* Only a parent may ask to move the hours; a student is sent to support */}
+          {!isParent && (
+            <span className="pk-card__hold-note">
+              {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
+            </span>
+          )}
+        </>
       )}
       {asked && (
         <span className="pk-card__no-room-sent">

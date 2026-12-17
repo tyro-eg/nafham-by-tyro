@@ -10,7 +10,10 @@ import {
 import { buyWithPath, type NoRoomSummary } from '../../../../hooks/useNoRoom';
 import { openingsState } from '../../../../lib/no-room';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
-import NoRoomMovePanel, { MoveAskedLine } from './no-room-move-panel.component';
+import NoRoomMovePanel, {
+  MoveAskedLine,
+  NoRoomRetry,
+} from './no-room-move-panel.component';
 import type { Package } from '../../../../assets/types';
 
 interface Props {
@@ -94,12 +97,11 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
     if (state === 'loading') return <CircularProgress size={18} />;
     if (state === 'error')
       return (
-        <span className="pk-card__no-room-error" role="alert">
-          {t('MYPACKAGES.NO_ROOM.OPENINGS_ERROR', { tutor })}{' '}
-          <Button size="small" onClick={() => openings.refetch()}>
-            {t('MYPACKAGES.NO_ROOM.RETRY')}
-          </Button>
-        </span>
+        <NoRoomRetry
+          text={t('MYPACKAGES.NO_ROOM.OPENINGS_ERROR', { tutor })}
+          onRetry={() => openings.refetch()}
+          alert
+        />
       );
     // Said first, under the title, when the tutor is full
     if (tutorFull) return null;

@@ -7,14 +7,14 @@ import type { NoRoomTutor } from '../../../../hooks/useNoRoom';
 
 interface Props {
   tutors: NoRoomTutor[];
-  /** The button beside each tutor (buy with them, move the hours), if any */
+  /** The button beside each tutor ("Move my hours to X"), if any */
   action?: (tutor: NoRoomTutor) => ReactNode;
 }
 
 /**
  * The tutors free at the student's usual times, best first (17 Dec 2026):
- * on the package card's no-room notice and in the renew dialog when the
- * family would rather leave a tutor who has no room for them.
+ * the list in the move panel, on the package card's no-room notice and in
+ * the renew dialog, for hours left with a tutor who has no room for them.
  */
 const NoRoomTutors: FC<Props> = ({ tutors, action }) => {
   const { t, i18n } = useTranslation();
