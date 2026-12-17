@@ -41,6 +41,8 @@ export interface RenewalCheckoutLine {
   package_id: number;
   hours?: number;
   basis?: 'original' | 'list';
+  /** New weekly times with the same tutor, booked once paid (no-room renewals) */
+  pattern?: WeeklyEntry[];
 }
 
 /** A new course for a child (or the adult payer) with a chosen tutor */

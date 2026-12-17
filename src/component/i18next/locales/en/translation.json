@@ -930,8 +930,8 @@
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
       "TITLE": "{{tutor}} has no free time at your usual times any more",
-      "TEXT_HOLD": "Your usual times ({{times}}) were let go when the 14-day renewal hold ended, and {{tutor}} has since filled them. These tutors are free then:",
-      "TEXT_PAUSE": "Your usual times ({{times}}) were let go during the long pause, and {{tutor}} has since filled them. These tutors are free then:",
+      "TEXT_HOLD": "Your usual times ({{times}}) were let go when the 14-day renewal hold ended, and {{tutor}} has since filled them.",
+      "TEXT_PAUSE": "Your usual times ({{times}}) were let go during the long pause, and {{tutor}} has since filled them.",
       "FREE_AT": "Free at your usual times: {{times}}",
       "FREE_NEAR": "Free near your usual times: {{times}}",
       "FREE_NEAR_SHORT": "Free near your usual times",
@@ -945,7 +945,13 @@
       "NOT_SOLD": "This course isn't sold online any more. Contact Nafham Support to continue with one of these tutors.",
       "ASK_SUPPORT": "To move your hours to one of them, contact Nafham Support.",
       "NONE": "No other tutor is free at those times right now. Contact Nafham Support to pick new times.",
-      "WISHED_TIMES": "Our usual times: {{times}}"
+      "WISHED_TIMES": "Our usual times: {{times}}",
+      "PICK_SAME": "Pick new times with {{tutor}}",
+      "OR_MOVE": "Or move your hours to another tutor who is free at your old times:",
+      "RENEW_SAME": "Press Renew to pick new weekly times with {{tutor}} before you pay. Or continue with a tutor who is free at your old times:",
+      "RENEW_SAME_PARENT": "Your parent can renew and pick new weekly times with {{tutor}}, or continue with a tutor who is free at your old times:",
+      "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. These tutors are free at your old times:",
+      "NONE_OTHER": "No other tutor is free at your old times right now."
     },
     "CARD": {
       "TYPE": "Package Type",
@@ -2795,7 +2801,11 @@
       "SAME_AGAIN": "Same as last time",
       "SAME_AGAIN_HINT": "The same package again, at the price you paid before.",
       "OTHER_OPTIONS": "See other sizes and prices",
-      "BACK_TO_SAME": "Back to the same package"
+      "BACK_TO_SAME": "Back to the same package",
+      "PICK_TIMES": "{{tutor}} has filled your old usual times. Pick new weekly times with {{tutor}}: they're booked as soon as you've paid.",
+      "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you can't renew with them. Pick another tutor to continue:",
+      "NONE_SUIT": "None of these times suit me: see other tutors",
+      "TIMES_TAKEN": "One of those times was just taken. Please pick again."
     },
     "RETURN": {
       "BACK_TO_APP": "Back to the app",
