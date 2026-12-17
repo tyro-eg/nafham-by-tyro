@@ -954,7 +954,13 @@
       "TUTOR_FULL_BUY": "{{tutor}} has no free weekly times left at all, so you can't renew with them. Choose another tutor: you'll pick your weekly times first, then a tutor who is free then.",
       "CHOOSE_OTHER": "Choose another tutor",
       "NONE_SUIT_MOVE": "None of these times suit me: choose another tutor",
-      "TITLE_FULL": "{{tutor}} is fully booked"
+      "TITLE_FULL": "{{tutor}} is fully booked",
+      "OPENINGS_ERROR": "We couldn't check {{tutor}}'s free times.",
+      "TUTORS_ERROR": "We couldn't load the tutors who are free at your old times.",
+      "RETRY": "Try again",
+      "RENEW_SAME_NOT_SOLD": "Press Renew to pick new weekly times with {{tutor}} before you pay.",
+      "RENEW_SAME_PARENT_NOT_SOLD": "Your parent can renew and pick new weekly times with {{tutor}}.",
+      "TUTOR_FULL_BUY_NOT_SOLD": "{{tutor}} has no free weekly times left at all, so you can't renew with them."
     },
     "CARD": {
       "TYPE": "Package Type",
@@ -2808,7 +2814,9 @@
       "PICK_TIMES": "{{tutor}} has filled your old usual times. Pick new weekly times with {{tutor}}: they're booked as soon as you've paid.",
       "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you can't renew with them. Choose another tutor: you pick your weekly times first, then a tutor who is free then.",
       "NONE_SUIT": "None of these times suit me: choose another tutor",
-      "TIMES_TAKEN": "One of those times was just taken. Please pick again."
+      "TIMES_TAKEN": "One of those times was just taken. Please pick again.",
+      "TUTOR_FULL_NOT_SOLD": "{{tutor}} has no free weekly time left, so you can't renew with them.",
+      "CHECK_ERROR": "We couldn't check your weekly times with {{tutor}}."
     },
     "RETURN": {
       "BACK_TO_APP": "Back to the app",
@@ -2902,7 +2910,7 @@
       "TOO_MANY": "Up to {{count}} packages in one payment.",
       "OVER_LIMIT": "This total is above the online limit. Please contact us to pay.",
       "PAY": "Pay {{amount}}",
-      "NEEDS_TIMES": "Renew on its own: new weekly times are needed",
+      "NEEDS_TIMES": "New weekly times are needed first, or choose another tutor",
       "RENEW_ONE": "Renew on its own"
     },
     "OPEN": {
