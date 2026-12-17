@@ -16,6 +16,7 @@ import {
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
+  withLine,
 } from './buy.types';
 import { blockedStorage, memoryStorage } from '../../test/memory-storage';
 import { pickedTimesRefused } from '../../hooks/usePayments';
@@ -454,5 +455,51 @@ describe("picking a basket line's times again", () => {
       ),
     ).toBe(false);
     expect(pickedTimesRefused(new Error('network'))).toBe(false);
+  });
+});
+
+describe('withLine', () => {
+  it('replaces the line being changed, in its place, even for another course', () => {
+    const basket = [
+      line({ key: 'a' }),
+      line({ key: 'b', courseId: 11 }),
+      line({ key: 'c', courseId: 12 }),
+    ];
+    const changed = line({ key: 'new', courseId: 20 });
+
+    expect(withLine(basket, changed, 'b').map((l) => l.key)).toEqual([
+      'a',
+      'new',
+      'c',
+    ]);
+  });
+
+  it('adds a new line when nothing is being changed', () => {
+    const basket = [line({ key: 'a' })];
+
+    expect(
+      withLine(basket, line({ key: 'b', courseId: 11 })).map((l) => l.key),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('never keeps two lines for the same child and course', () => {
+    const basket = [
+      line({ key: 'a', hours: 8 }),
+      line({ key: 'b', courseId: 11 }),
+    ];
+    const again = line({ key: 'c', hours: 16 });
+
+    expect(withLine(basket, again).map((l) => [l.key, l.hours])).toEqual([
+      ['c', 16],
+      ['b', 8],
+    ]);
+  });
+
+  it('a different child with the same course is its own line', () => {
+    const basket = [line({ key: 'a' })];
+
+    expect(
+      withLine(basket, line({ key: 'b', studentId: 2 })).map((l) => l.key),
+    ).toEqual(['a', 'b']);
   });
 });

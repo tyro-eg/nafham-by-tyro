@@ -37,6 +37,7 @@ import {
   loadDraft,
   reconcileTimes,
   reopenLineTimes,
+  withLine,
   saveDraft,
   stepsFor,
   timesRequired,
@@ -340,7 +341,8 @@ const BuyPage: FC = () => {
       },
     );
     update({
-      basket: [...draft.basket, line],
+      basket: withLine(draft.basket, line, draft.editingKey),
+      editingKey: line.key,
       hours: option.hours,
       pricing: quote,
       choice: undefined,
@@ -527,6 +529,9 @@ const BuyPage: FC = () => {
                 onRemove={(key) =>
                   update({
                     basket: draft.basket.filter((line) => line.key !== key),
+                    ...(draft.editingKey === key
+                      ? { editingKey: undefined }
+                      : {}),
                   })
                 }
                 onPickTimesAgain={(key) => {
@@ -538,6 +543,7 @@ const BuyPage: FC = () => {
                     courseId: undefined,
                     examBoardId: undefined,
                     choice: undefined,
+                    editingKey: undefined,
                   });
                   goTo(isParent ? 'who' : 'what');
                 }}

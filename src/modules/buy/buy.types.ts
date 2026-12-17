@@ -63,6 +63,9 @@ export interface BuyDraft {
   pricing?: { currency: string; vatApplies: boolean; vatRatePercent: number };
   /** The payment this basket was sent to pay; the basket stays until it is paid */
   checkoutSlug?: string;
+  /** The line just added: going back and changing the picks replaces it
+   * instead of adding a second line; "Add another" starts a new one */
+  editingKey?: string;
 }
 
 export const MAX_LINES = 12;
@@ -260,6 +263,7 @@ export const reopenLineTimes = (
   const { times: _dropped, ...rest } = draft;
   return {
     ...rest,
+    editingKey: undefined,
     step: 'times',
     basket: draft.basket.filter((item) => item.key !== key),
     childId: parent ? line.studentId : draft.childId,
@@ -269,6 +273,24 @@ export const reopenLineTimes = (
     choice: line.choice,
     hours: line.hours,
   };
+};
+
+/** Adds a line to the basket. It takes the place of the line being changed
+ * (replaceKey) and of any line for the same child and course, which can only
+ * be bought once in a payment. */
+export const withLine = (
+  basket: BasketLine[],
+  line: BasketLine,
+  replaceKey?: string,
+): BasketLine[] => {
+  const replaced = (item: BasketLine) =>
+    item.key === replaceKey ||
+    (item.studentId === line.studentId && item.courseId === line.courseId);
+  const at = basket.findIndex(replaced);
+  const rest = basket.filter((item) => !replaced(item));
+  if (at < 0) return [...rest, line];
+  rest.splice(at, 0, line);
+  return rest;
 };
 
 /** How many weekly times the payer picks: one per lesson a week */
