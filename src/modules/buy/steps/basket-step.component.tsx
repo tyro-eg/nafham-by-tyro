@@ -58,6 +58,8 @@ interface BasketStepProps {
   countryMissing: boolean;
   bundle: { minSubjects: number; discountPercent: number };
   onRemove: (key: string) => void;
+  /** Another of the line's sizes, picked in the basket */
+  onChangeHours: (key: string, hours: number) => void;
   /** Pick a line's tutor times again (back to the times step) */
   onPickTimesAgain: (key: string) => void;
   onAddAnother: () => void;
@@ -83,6 +85,7 @@ const BasketStep: FC<BasketStepProps> = ({
   countryMissing,
   bundle,
   onRemove,
+  onChangeHours,
   onPickTimesAgain,
   onAddAnother,
   onBack,
@@ -229,8 +232,30 @@ const BasketStep: FC<BasketStepProps> = ({
                 <li key={line.key} className="buy-line">
                   <div className="buy-line__main">
                     <span className="buy-line__course" dir="auto">
-                      {t('PAYMENTS.RENEW.HOURS', { count: line.hours })} ·{' '}
-                      {subjectName(line.courseName)}
+                      {line.sizes && line.sizes.length > 1 ? (
+                        <TextField
+                          select
+                          size="small"
+                          variant="standard"
+                          className="buy-line__hours"
+                          value={line.hours}
+                          onChange={(event) =>
+                            onChangeHours(line.key, Number(event.target.value))
+                          }
+                          inputProps={{
+                            'aria-label': t('BUY.BASKET.HOURS_LABEL'),
+                          }}
+                        >
+                          {line.sizes.map((size) => (
+                            <MenuItem key={size.hours} value={size.hours}>
+                              {t('PAYMENTS.RENEW.HOURS', { count: size.hours })}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      ) : (
+                        t('PAYMENTS.RENEW.HOURS', { count: line.hours })
+                      )}{' '}
+                      · {subjectName(line.courseName)}
                       {line.examBoardName &&
                       !line.courseName.includes(line.examBoardName)
                         ? ` · ${line.examBoardName}`
