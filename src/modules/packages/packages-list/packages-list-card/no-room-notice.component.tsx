@@ -144,17 +144,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   // What the family can do with their own tutor, then the others
   const sameTutor = () => {
     if (openings.isLoading) return <CircularProgress size={18} />;
-    if (tutorFull)
-      return (
-        <span className="pk-card__hold-note">
-          {t(
-            summary.hours_left
-              ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL'
-              : 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY',
-            { tutor },
-          )}
-        </span>
-      );
+    // Said first, under the title, when the tutor is full
+    if (tutorFull) return null;
     if (summary.hours_left)
       return (
         <>
@@ -185,7 +176,25 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
     <div className="pk-card__no-room" role="status" data-testid="no-room">
       <EventBusyRounded fontSize="inherit" />
       <div className="pk-card__no-room-body">
-        <strong>{t('MYPACKAGES.NO_ROOM.TITLE', { tutor })}</strong>
+        <strong>
+          {t(
+            tutorFull
+              ? 'MYPACKAGES.NO_ROOM.TITLE_FULL'
+              : 'MYPACKAGES.NO_ROOM.TITLE',
+            { tutor },
+          )}
+        </strong>
+        {/* The tutor is fully booked: why the family has to switch, first */}
+        {tutorFull && (
+          <span className="pk-card__no-room-why">
+            {t(
+              summary.hours_left
+                ? 'MYPACKAGES.NO_ROOM.TUTOR_FULL'
+                : 'MYPACKAGES.NO_ROOM.TUTOR_FULL_BUY',
+              { tutor },
+            )}
+          </span>
+        )}
         <span className="pk-card__hold-note">
           {t(
             summary.reason === 'pause'

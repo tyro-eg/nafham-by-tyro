@@ -61,6 +61,12 @@
     }
 
     // In the weekly times window: another tutor when none of the times suit
+    // The tutor is fully booked: the reason to switch, said plainly
+    &-why {
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
     &-others {
       display: grid;
       gap: 0.5rem;

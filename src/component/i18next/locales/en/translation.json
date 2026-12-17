@@ -949,11 +949,12 @@
       "OR_MOVE": "Or move your hours to another tutor who is free at your old times:",
       "RENEW_SAME": "Press Renew to pick new weekly times with {{tutor}} before you pay, or choose another tutor: you pick your weekly times first, then a tutor who is free then.",
       "RENEW_SAME_PARENT": "Your parent can renew and pick new weekly times with {{tutor}}, or choose another tutor.",
-      "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. These tutors are free at your old times:",
+      "TUTOR_FULL": "{{tutor}} has no free weekly times left at all, so you can't book new lessons with them. To use your hours, move them to another tutor who is free at your old times:",
       "NONE_OTHER": "No other tutor is free at your old times right now.",
-      "TUTOR_FULL_BUY": "{{tutor}} has no free weekly time left, so you'll need to switch to another tutor. Pick your weekly times first, then a tutor who is free then.",
+      "TUTOR_FULL_BUY": "{{tutor}} has no free weekly times left at all, so you can't renew with them. Choose another tutor: you'll pick your weekly times first, then a tutor who is free then.",
       "CHOOSE_OTHER": "Choose another tutor",
-      "NONE_SUIT_MOVE": "None of these times suit me: choose another tutor"
+      "NONE_SUIT_MOVE": "None of these times suit me: choose another tutor",
+      "TITLE_FULL": "{{tutor}} is fully booked"
     },
     "CARD": {
       "TYPE": "Package Type",
