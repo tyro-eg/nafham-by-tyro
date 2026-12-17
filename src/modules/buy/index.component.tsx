@@ -207,11 +207,29 @@ const BuyPage: FC = () => {
     if (!resolvedCourse || !child) return null;
     const wanted = fieldNameKey(resolvedCourse.full_course_name);
     return (
-      child.packages.find((pkg) => fieldNameKey(pkg.course_name) === wanted) ??
-      null
+      child.packages.find(
+        (pkg) =>
+          pkg.running !== false && fieldNameKey(pkg.course_name) === wanted,
+      ) ?? null
     );
   }, [resolvedCourse, child]);
   const board = course?.exam_boards.find((b) => b.id === draft.examBoardId);
+  // New-package lines for a course the child has started since they were
+  // added: paying them would be refused, so the basket says so
+  const runningFor = useMemo(() => {
+    const found: Record<string, string> = {};
+    for (const line of draft.basket) {
+      if (line.choice.kind === 'renewal') continue;
+      const kid = family.data?.children.find((c) => c.id === line.studentId);
+      const pkg = kid?.packages.find(
+        (p) =>
+          p.running !== false &&
+          fieldNameKey(p.course_name) === fieldNameKey(line.courseName),
+      );
+      if (pkg) found[line.key] = pkg.tutor_name;
+    }
+    return found;
+  }, [draft.basket, family.data]);
 
   const search = useMemo<TutorSearch | null>(() => {
     if (!studentId || !course) return null;
@@ -599,6 +617,7 @@ const BuyPage: FC = () => {
                     : !payerCountry
                 }
                 bundle={BUNDLE}
+                runningFor={runningFor}
                 onRemove={(key) =>
                   update({
                     basket: draft.basket.filter((line) => line.key !== key),

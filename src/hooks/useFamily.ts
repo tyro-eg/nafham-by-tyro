@@ -39,6 +39,9 @@ export interface FamilyPackage {
   package_type?: PackageType;
   /** Whether the package can be renewed online right now */
   renewable?: boolean;
+  /** Still in use: its course can only be renewed, not bought again
+   * (older servers leave it out) */
+  running?: boolean;
 }
 
 export interface FamilySessionSummary extends FamilySession {

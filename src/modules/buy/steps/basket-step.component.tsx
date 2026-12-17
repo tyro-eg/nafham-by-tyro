@@ -58,6 +58,9 @@ interface BasketStepProps {
   /** Nothing on file for the payer: ask once, the server remembers it */
   countryMissing: boolean;
   bundle: { minSubjects: number; discountPercent: number };
+  /** Lines for a course the child has meanwhile started with a tutor
+   * (line key → that tutor): they can't be paid, only renewed (17 Dec 2026) */
+  runningFor?: Record<string, string>;
   onRemove: (key: string) => void;
   /** Another of the line's sizes, picked in the basket */
   onChangeHours: (key: string, hours: number) => void;
@@ -85,6 +88,7 @@ const BasketStep: FC<BasketStepProps> = ({
   termsPending,
   countryMissing,
   bundle,
+  runningFor,
   onRemove,
   onChangeHours,
   onPickTimesAgain,
@@ -199,7 +203,9 @@ const BasketStep: FC<BasketStepProps> = ({
     }
   };
 
+  const running = runningFor ?? {};
   const canPay =
+    Object.keys(running).length === 0 &&
     lines.length > 0 &&
     lines.length <= MAX_LINES &&
     terms &&
@@ -277,6 +283,13 @@ const BasketStep: FC<BasketStepProps> = ({
                             lessons: lessonsLabel,
                           })}`}
                     </span>
+                    {running[line.key] && (
+                      <span className="buy-line__problem" dir="auto">
+                        {t('BUY.BASKET.LINE_RUNNING', {
+                          name: running[line.key],
+                        })}
+                      </span>
+                    )}
                   </div>
                   <span className="buy-line__price">
                     {perLine &&
