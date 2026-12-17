@@ -2994,8 +2994,8 @@
       "TITLE_MATCH": "How many hours with the matched tutor?",
       "WITH": "With {{name}}. Every size is priced today; the price is locked when you pay.",
       "CHOOSE": "Choose a package size",
-      "WEEKS_one": "About {{count}} week at {{sessions}} sessions a week.",
-      "WEEKS_other": "About {{count}} weeks at {{sessions}} sessions a week."
+      "WEEKS_one": "About {{count}} week of lessons, {{lessons}} a week.",
+      "WEEKS_other": "About {{count}} weeks of lessons, {{lessons}} a week."
     },
     "BASKET": {
       "TITLE": "Your basket",
