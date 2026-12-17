@@ -45,6 +45,17 @@ export interface BasketLine {
   schedule: WeeklySchedule;
   /** The tutor's weekly times picked for this line (with a chosen tutor) */
   times?: TutorOpening[];
+  /** Every size this line could be, priced when it was added, so the
+   * basket can change the hours without going back */
+  sizes?: LineSize[];
+}
+
+/** One size of a basket line, as the hours step priced it */
+export interface LineSize {
+  hours: number;
+  price: number;
+  vat: number;
+  floorPrice: number;
 }
 
 /** Everything the payer has picked so far */
@@ -291,6 +302,19 @@ export const withLine = (
   if (at < 0) return [...rest, line];
   rest.splice(at, 0, line);
   return rest;
+};
+
+/** The line at another of its sizes (unchanged when it has no such size) */
+export const withHours = (line: BasketLine, hours: number): BasketLine => {
+  const size = line.sizes?.find((item) => item.hours === hours);
+  if (!size) return line;
+  return {
+    ...line,
+    hours: size.hours,
+    price: size.price,
+    vat: size.vat,
+    floorPrice: size.floorPrice,
+  };
 };
 
 /** How many weekly times the payer picks: one per lesson a week */

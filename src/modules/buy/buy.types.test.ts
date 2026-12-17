@@ -16,6 +16,7 @@ import {
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
+  withHours,
   withLine,
 } from './buy.types';
 import { blockedStorage, memoryStorage } from '../../test/memory-storage';
@@ -501,5 +502,27 @@ describe('withLine', () => {
     expect(
       withLine(basket, line({ key: 'b', studentId: 2 })).map((l) => l.key),
     ).toEqual(['a', 'b']);
+  });
+});
+
+describe('withHours', () => {
+  const sizes = [
+    { hours: 8, price: 880, vat: 0, floorPrice: 500 },
+    { hours: 16, price: 1675, vat: 0, floorPrice: 1000 },
+  ];
+
+  it('moves the line to another of its sizes, with that size price', () => {
+    const changed = withHours(line({ sizes }), 16);
+
+    expect([changed.hours, changed.price, changed.floorPrice]).toEqual([
+      16, 1675, 1000,
+    ]);
+  });
+
+  it('leaves the line as it is for a size it does not have', () => {
+    const before = line({ sizes });
+
+    expect(withHours(before, 24)).toBe(before);
+    expect(withHours(line({}), 16).hours).toBe(8);
   });
 });

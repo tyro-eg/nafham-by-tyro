@@ -37,6 +37,7 @@ import {
   loadDraft,
   reconcileTimes,
   reopenLineTimes,
+  withHours,
   withLine,
   saveDraft,
   stepsFor,
@@ -304,6 +305,7 @@ const BuyPage: FC = () => {
   const addLine = (
     option: { hours: number; price: number; vat: number; floor_price: number },
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
+    sizes: { hours: number; price: number; vat: number; floor_price: number }[],
   ) => {
     if (!course || !studentId || !draft.choice) return;
     const line: BasketLine = {
@@ -323,6 +325,12 @@ const BuyPage: FC = () => {
       ...(draft.choice.kind === 'tutor' && draft.times?.length
         ? { times: draft.times }
         : {}),
+      sizes: sizes.map((size) => ({
+        hours: size.hours,
+        price: size.price,
+        vat: size.vat,
+        floorPrice: size.floor_price,
+      })),
     };
     trackFunnel('buy_line_added', {
       kind: draft.choice.kind,
@@ -345,7 +353,6 @@ const BuyPage: FC = () => {
       editingKey: line.key,
       hours: option.hours,
       pricing: quote,
-      choice: undefined,
     });
     goTo('basket');
   };
@@ -532,6 +539,14 @@ const BuyPage: FC = () => {
                     ...(draft.editingKey === key
                       ? { editingKey: undefined }
                       : {}),
+                  })
+                }
+                onChangeHours={(key, hours) =>
+                  update({
+                    basket: draft.basket.map((line) =>
+                      line.key === key ? withHours(line, hours) : line,
+                    ),
+                    ...(draft.editingKey === key ? { hours } : {}),
                   })
                 }
                 onPickTimesAgain={(key) => {
