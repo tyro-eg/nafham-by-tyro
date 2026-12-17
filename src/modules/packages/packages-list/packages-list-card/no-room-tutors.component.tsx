@@ -2,13 +2,8 @@ import { FC, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '@mui/material';
 import { Star } from '@mui/icons-material';
-import { format, parseISO } from 'date-fns';
-import { arSA } from 'date-fns/locale/ar-SA';
-import { enUS } from 'date-fns/locale/en-US';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import type { NoRoomTutor } from '../../../../hooks/useNoRoom';
-
-const LOCALES = { ar: arSA, en: enUS };
 
 interface Props {
   tutors: NoRoomTutor[];
@@ -23,7 +18,6 @@ interface Props {
  */
 const NoRoomTutors: FC<Props> = ({ tutors, action }) => {
   const { t, i18n } = useTranslation();
-  const locale = LOCALES[i18n.language as 'ar' | 'en'] ?? enUS;
   const numbers = `${i18n.language}-u-nu-latn`;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
@@ -37,7 +31,12 @@ const NoRoomTutors: FC<Props> = ({ tutors, action }) => {
       .filter((opening) => opening.next_start)
       .slice(0, 3)
       .map((opening) =>
-        format(parseISO(opening.next_start as string), 'EEE p', { locale }),
+        // Latin digits, like the rest of the page
+        new Date(opening.next_start as string).toLocaleString(numbers, {
+          weekday: 'short',
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
       );
     return near.length
       ? t('MYPACKAGES.NO_ROOM.FREE_NEAR', { times: near.join(' · ') })
