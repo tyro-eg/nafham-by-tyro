@@ -22,6 +22,8 @@ interface TimesStepProps {
   required: number;
   picked: TutorOpening[];
   onChange: (picked: TutorOpening[]) => void;
+  /** Why a time can't be picked (the child is busy then), or null */
+  takenText?: (opening: TutorOpening) => string | null;
   onChangeRange: () => void;
   onBack: () => void;
   onNext: () => void;
@@ -40,6 +42,7 @@ const TimesStep: FC<TimesStepProps> = ({
   required,
   picked,
   onChange,
+  takenText,
   onChangeRange,
   onBack,
   onNext,
@@ -151,12 +154,16 @@ const TimesStep: FC<TimesStepProps> = ({
           <p className="trial-choice__label buy-times__count">
             {t('BUY.TIMES.PICKED', { count: picked.length, max: required })}
           </p>
+          {takenText && openings.some((opening) => takenText(opening)) && (
+            <Alert severity="info">{t('BUY.TIMES.TAKEN_HINT')}</Alert>
+          )}
           <WeeklyTimesPicker
             look="wizard"
             openings={openings}
             picked={picked}
             required={required}
             onChange={onChange}
+            takenText={takenText}
           />
           <p className="trial__hint">
             {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}{' '}

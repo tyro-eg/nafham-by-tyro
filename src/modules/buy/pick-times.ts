@@ -12,6 +12,9 @@ import { localParts } from '../../lib/usual-times';
 /** One weekly time the tutor is open for, inside the payer's range */
 export interface TutorOpening extends WeeklyEntry {
   next_start: string;
+  /** The lesson the child already has at this time ("Biology with Reem
+   * Ossama"): it can't be picked */
+  student_busy?: string | null;
 }
 
 const WEEK_MINUTES = 7 * 24 * 60;
