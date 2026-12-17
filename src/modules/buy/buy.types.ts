@@ -48,12 +48,15 @@ export interface BasketLine {
   /** Every size this line could be, priced when it was added, so the
    * basket can change the hours without going back */
   sizes?: LineSize[];
+  /** The usual price before the offer, when the hours step showed one */
+  listPrice?: number;
 }
 
 /** One size of a basket line, as the hours step priced it */
 export interface LineSize {
   hours: number;
   price: number;
+  listPrice?: number;
   vat: number;
   floorPrice: number;
 }
@@ -314,8 +317,19 @@ export const withHours = (line: BasketLine, hours: number): BasketLine => {
     price: size.price,
     vat: size.vat,
     floorPrice: size.floorPrice,
+    listPrice: size.listPrice,
   };
 };
+
+/** What the offers take off the basket's usual prices, in cents */
+export const offerSavingCents = (lines: BasketLine[]) =>
+  lines.reduce(
+    (sum, line) =>
+      line.listPrice && line.listPrice > line.price
+        ? sum + Math.round((line.listPrice - line.price) * 100)
+        : sum,
+    0,
+  );
 
 /** How many weekly times the payer picks: one per lesson a week */
 export const timesRequired = (schedule: WeeklySchedule) =>

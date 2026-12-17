@@ -3013,6 +3013,7 @@
       "TIMES_TAKEN": "One of the weekly times you picked is no longer open on the tutor's calendar. Press Change times on that course to pick another, then pay.",
       "SUBTOTAL": "Subtotal",
       "DISCOUNT": "Family discount, {{count}} subjects",
+      "YOU_SAVE": "You save",
       "DISCOUNT_HINT": "Add one more subject for {{percent}}% off everything.",
       "TOO_MANY": "Up to {{count}} courses in one payment.",
       "COUNTRY": "Your country",
