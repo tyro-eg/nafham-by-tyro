@@ -15,6 +15,7 @@ import {
 import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-package-modal.component';
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
+import NoRoomNotice from './no-room-notice.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
@@ -385,6 +386,15 @@ const PackageListCard: FC<PackageListCardProps> = ({
             )}
           </span>
         </div>
+      )}
+
+      {/* After a hold, the tutor has filled the usual times: tutors free then */}
+      {!isTutor && packageData.no_room && (
+        <NoRoomNotice
+          packageData={packageData}
+          summary={packageData.no_room}
+          renewal={renewal}
+        />
       )}
 
       {!isTutor && renewal && (

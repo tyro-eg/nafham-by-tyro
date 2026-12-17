@@ -927,6 +927,23 @@
     "LOADING_MORE": "Loading more packages...",
     "ERROR_TITLE": "Error Loading Packages",
     "ERROR_SUBTITLE": "Failed to load packages. Please try again.",
+    "NO_ROOM": {
+      "YOUR_TUTOR": "Your tutor",
+      "TITLE": "{{tutor}} has no free time at your usual times any more",
+      "TEXT_HOLD": "Your usual times ({{times}}) were let go when the 14-day renewal hold ended, and {{tutor}} has since filled them. These tutors are free then:",
+      "TEXT_PAUSE": "Your usual times ({{times}}) were let go during the long pause, and {{tutor}} has since filled them. These tutors are free then:",
+      "FREE_AT": "Free at your usual times: {{times}}",
+      "FREE_NEAR": "Free near your usual times: {{times}}",
+      "FREE_NEAR_SHORT": "Free near your usual times",
+      "RECOMMENDED": "Recommended",
+      "BUY": "Continue with {{name}}",
+      "MOVE": "Move my hours to {{name}}",
+      "MOVE_SENT": "We've asked Nafham to move your hours to {{name}}. We'll be in touch soon.",
+      "MOVE_ERROR": "We couldn't send your request. Please try again.",
+      "ASK_SUPPORT": "To move your hours to one of them, contact Nafham Support.",
+      "NONE": "No other tutor is free at those times right now. Contact Nafham Support to pick new times.",
+      "WISHED_TIMES": "Our usual times: {{times}}"
+    },
     "CARD": {
       "TYPE": "Package Type",
       "TRIAL_SESSION": "Trial Session",
