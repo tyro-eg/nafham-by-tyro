@@ -47,6 +47,7 @@ import RenewAllSheet from '../payments/renew-all-sheet.component';
 import RenewAllBanner from '../payments/renew-all-banner.component';
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
+import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
 import {
   greetingKey,
@@ -588,6 +589,8 @@ const FamilyHome: FC = () => {
         )}
         <OpenPaymentBanner />
         <TrialFollowUps />
+        {/* The tutors' feedback after free trials, with each child's name */}
+        <TrialFeedbackCards showStudent />
         <RenewAllBanner onOpen={() => setRenewingAll(true)} />
         {renewingAll && (
           <RenewAllSheet

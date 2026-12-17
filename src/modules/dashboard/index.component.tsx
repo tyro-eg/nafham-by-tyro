@@ -32,6 +32,7 @@ import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionType } from '../../assets/types';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
+import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
 import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
@@ -371,6 +372,9 @@ const Dashboard: FC = () => {
 
         {/* ---------- "Continue with your tutor" after a free trial ---------- */}
         <TrialFollowUps enabled={!currentUser?.family_id} />
+
+        {/* ---------- The tutors' feedback after free trials ---------- */}
+        <TrialFeedbackCards />
 
         <div className="sd-grid">
           <div className="sd-col">

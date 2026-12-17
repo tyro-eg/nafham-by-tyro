@@ -1,0 +1,371 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// The tutor's feedback after a free trial: the form the tutor fills in,
+// and the page the family reads with "Book this plan".
+
+.trial-fb {
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  &__card {
+    display: grid;
+    gap: $space-5;
+    max-width: 82rem;
+    padding: $space-6;
+    border-radius: $radius-lg;
+    background-color: $surface;
+    box-shadow: $shadow-xs;
+
+    @include respond(phone) {
+      padding: $space-4;
+      gap: $space-4;
+    }
+  }
+
+  &__field {
+    display: grid;
+    gap: $space-2;
+  }
+
+  &__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  &__label {
+    padding: 0;
+    font-size: $font-lg;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__optional {
+    font-size: $font-sm;
+    font-weight: 500;
+    color: $text-muted;
+  }
+
+  &__error {
+    margin: 0;
+    font-size: $font-sm;
+    color: $danger-500;
+  }
+
+  // Choices drawn as chips: the radio itself is visually hidden
+  &__levels,
+  &__lessons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+  }
+
+  &__level,
+  &__lesson {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.6rem;
+    border: 1.5px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-body;
+    font-size: $font-base;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      color 0.15s;
+
+    &:hover {
+      border-color: $brand-400;
+    }
+
+    &:focus-within {
+      @include focus-ring;
+    }
+
+    &.is-on {
+      border-color: $brand-500;
+      background: $brand-50;
+      color: $brand-700;
+    }
+  }
+
+  &__lesson {
+    min-width: 5.2rem;
+  }
+
+  &__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+      text-transform: none;
+      font-weight: 700;
+    }
+  }
+
+  &__submit-note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 48rem;
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
+  &__saved {
+    justify-items: center;
+    text-align: center;
+
+    h2 {
+      margin: 0;
+      font-size: $font-h4;
+      color: $text-strong;
+    }
+
+    p {
+      max-width: 52rem;
+      margin: 0;
+      color: $text-body;
+    }
+  }
+
+  &__saved-icon.MuiSvgIcon-root {
+    font-size: 5.6rem;
+    color: $success-500;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $space-3;
+  }
+
+  &__empty {
+    justify-items: center;
+    text-align: center;
+
+    p {
+      max-width: 52rem;
+      margin: 0;
+      color: $text-body;
+    }
+  }
+
+  &__empty-icon.MuiSvgIcon-root {
+    font-size: 4.4rem;
+    color: $brand-500;
+  }
+
+  &__muted {
+    font-size: $font-sm;
+    color: $text-muted !important;
+  }
+
+  &__view-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-4;
+  }
+
+  &__by {
+    margin: 0 0 $space-2;
+    color: $text-muted;
+    font-size: $font-sm;
+  }
+
+  &__badge {
+    @include badge;
+
+    &--needs_support {
+      background: $warning-50;
+      color: #8a6400;
+    }
+
+    &--on_track {
+      background: $brand-50;
+      color: $brand-700;
+    }
+
+    &--ahead {
+      background: $success-50;
+      color: #2f8f2e;
+    }
+  }
+
+  &__plan {
+    display: grid;
+    justify-items: center;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background: $surface-alt;
+    color: $text-body;
+    font-size: $font-sm;
+    text-align: center;
+
+    strong {
+      font-size: $font-h3;
+      line-height: 1;
+      color: $brand-700;
+    }
+  }
+
+  &__block {
+    h2 {
+      margin: 0 0 $space-2;
+      font-size: $font-lg;
+      color: $text-strong;
+    }
+
+    p {
+      margin: 0;
+      white-space: pre-line;
+      line-height: 1.7;
+      color: $text-body;
+    }
+  }
+
+  &__note p {
+    position: relative;
+    padding: $space-3 $space-4;
+    border-inline-start: 3px solid $brand-400;
+    border-radius: $radius-sm;
+    background: $surface-alt;
+
+    .MuiSvgIcon-root {
+      margin-inline-end: 0.4rem;
+      vertical-align: middle;
+      color: $brand-400;
+    }
+  }
+
+  &__book {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-4;
+    border: 2px solid rgba($brand-500, 0.35);
+    border-radius: 1.8rem;
+    background: linear-gradient(135deg, rgba($brand-400, 0.12), $surface);
+
+    p {
+      margin: 0;
+      font-weight: 600;
+      color: $text-strong;
+    }
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+      text-transform: none;
+      font-weight: 700;
+    }
+  }
+
+  &__locked {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+}
+
+// Dashboard cards: trials waiting for feedback, and feedback to read
+.trial-fb-list {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3;
+    border: 1.5px solid $border;
+    border-radius: $radius-md;
+
+    &--overdue {
+      border-color: rgba($danger-500, 0.45);
+      background: $danger-50;
+    }
+  }
+
+  &__text {
+    display: grid;
+    flex: 1;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  &__title {
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__meta {
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
+  &__overdue {
+    @include badge($danger-50, $danger-500);
+    justify-self: start;
+  }
+
+  &__item .MuiButton-root {
+    flex-shrink: 0;
+    border-radius: $radius-pill;
+    text-transform: none;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
+// Feedback for the family, above the dashboard's columns
+.trial-fb-cards {
+  margin: 0 0 $space-4;
+  padding: $space-5;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-xs;
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0 0 $space-3;
+    font-size: $font-h5;
+    color: $text-strong;
+  }
+}

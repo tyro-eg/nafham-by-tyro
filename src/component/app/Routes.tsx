@@ -64,6 +64,9 @@ const TrialPage = lazy(() => import('../../modules/trial/index.component'));
 const TrialRequests = lazy(
   () => import('../../modules/trial-requests/index.component'),
 );
+const TrialFeedbackPage = lazy(
+  () => import('../../modules/trial-feedback/index.component'),
+);
 const RequestsPage = lazy(
   () => import('../../modules/requests/index.component'),
 );
@@ -242,6 +245,17 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             <GuardedRoute
               element={<TrialRequests />}
               auth={!!currentUser && currentUser.type === 'Tutor'}
+            />
+          }
+        />
+        {/* The tutor's feedback after a free trial: the tutor writes it, the
+            family reads it and books the plan; emails link here */}
+        <Route
+          path="/trial-feedback/:sessionId"
+          element={
+            <GuardedRoute
+              element={<TrialFeedbackPage />}
+              auth={!!currentUser}
             />
           }
         />

@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bookPlanPath,
+  editableUntil,
+  emptyFeedbackDraft,
+  firstName,
+  inputFromDraft,
+  validateDraft,
+} from './trial-feedback.utils';
+
+describe('trial feedback', () => {
+  it('links the buy wizard to the child, course and tutor', () => {
+    expect(
+      bookPlanPath({ student_id: 7, grade_subject_id: 12, tutor_id: 3 }),
+    ).toBe('/buy?child=7&course=12&tutor=3');
+  });
+
+  it('asks for everything but the note', () => {
+    expect(validateDraft(emptyFeedbackDraft())).toEqual({
+      summary: 'REQUIRED',
+      level: 'PICK_LEVEL',
+      focus: 'REQUIRED',
+      lessons_per_week: 'PICK_LESSONS',
+    });
+  });
+
+  it('holds the backend limits', () => {
+    const errors = validateDraft({
+      summary: 'a'.repeat(2001),
+      level: 'on_track',
+      focus: 'Fractions',
+      lessons_per_week: 2,
+      note_to_family: 'b'.repeat(1001),
+    });
+    expect(errors).toEqual({ summary: 'TOO_LONG', note_to_family: 'TOO_LONG' });
+  });
+
+  it('sends a blank note as null and trims the rest', () => {
+    expect(
+      inputFromDraft({
+        summary: ' Went well ',
+        level: 'ahead',
+        focus: ' Algebra ',
+        lessons_per_week: 3,
+        note_to_family: '   ',
+      }),
+    ).toEqual({
+      summary: 'Went well',
+      level: 'ahead',
+      focus: 'Algebra',
+      lessons_per_week: 3,
+      note_to_family: null,
+    });
+  });
+
+  it('can be changed for 2 days after writing', () => {
+    expect(
+      editableUntil({ created_at: '2026-12-10T10:00:00Z' }).toISOString(),
+    ).toBe('2026-12-12T10:00:00.000Z');
+  });
+
+  it('takes the first name', () => {
+    expect(firstName('Sara Ahmed')).toBe('Sara');
+    expect(firstName('')).toBe('');
+  });
+});
