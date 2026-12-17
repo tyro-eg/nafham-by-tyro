@@ -123,6 +123,28 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
     );
   };
 
+  // What came of asking to move the hours, on the card and in the window
+  const moveStatus = (
+    <>
+      {asked && (
+        <span className="pk-card__no-room-sent">
+          {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
+        </span>
+      )}
+      {ask.isError && (
+        <span className="pk-card__no-room-error">
+          {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
+        </span>
+      )}
+    </>
+  );
+  // Only a parent may ask to move the hours; a student is sent to support
+  const askSupport = tutors.length > 0 && !isParent && (
+    <span className="pk-card__hold-note">
+      {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
+    </span>
+  );
+
   // Used up: another tutor is bought, weekly times picked first
   const chooseOther = () => {
     if (renewal === 'ask_parent')
@@ -240,21 +262,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
         )}
 
         {askedEarlier}
-        {asked && (
-          <span className="pk-card__no-room-sent">
-            {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
-          </span>
-        )}
-        {ask.isError && (
-          <span className="pk-card__no-room-error">
-            {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
-          </span>
-        )}
-        {tutorFull && tutors.length > 0 && summary.hours_left && !isParent && (
-          <span className="pk-card__hold-note">
-            {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
-          </span>
-        )}
+        {moveStatus}
+        {tutorFull && summary.hours_left && askSupport}
       </div>
 
       <Dialog
@@ -294,21 +303,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
                   {tutors.length > 0 && (
                     <NoRoomTutors tutors={tutors} action={action} />
                   )}
-                  {tutors.length > 0 && !isParent && (
-                    <span className="pk-card__hold-note">
-                      {t('MYPACKAGES.NO_ROOM.ASK_SUPPORT')}
-                    </span>
-                  )}
-                  {asked && (
-                    <span className="pk-card__no-room-sent">
-                      {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
-                    </span>
-                  )}
-                  {ask.isError && (
-                    <span className="pk-card__no-room-error">
-                      {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}
-                    </span>
-                  )}
+                  {askSupport}
+                  {moveStatus}
                 </>
               )}
             </div>
