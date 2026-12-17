@@ -940,6 +940,8 @@
       "MOVE": "Move my hours to {{name}}",
       "MOVE_SENT": "We've asked Nafham to move your hours to {{name}}. We'll be in touch soon.",
       "MOVE_ERROR": "We couldn't send your request. Please try again.",
+      "MOVE_ASKED": "You asked on {{date}} to move your hours to {{name}}. Nafham will be in touch.",
+      "MOVE_ASKED_ANY": "You asked on {{date}} to move your hours to another tutor. Nafham will be in touch.",
       "ASK_SUPPORT": "To move your hours to one of them, contact Nafham Support.",
       "NONE": "No other tutor is free at those times right now. Contact Nafham Support to pick new times.",
       "WISHED_TIMES": "Our usual times: {{times}}"

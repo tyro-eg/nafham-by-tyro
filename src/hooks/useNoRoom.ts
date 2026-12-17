@@ -41,6 +41,8 @@ export interface NoRoomSummary {
   usual_times: WeeklyEntry[];
   /** Hours left: the family moves them rather than buying again */
   hours_left: boolean;
+  /** The family already asked to move the hours since (an open request) */
+  move_asked?: { tutor_name: string | null; at: string } | null;
 }
 
 export interface NoRoom extends NoRoomSummary {

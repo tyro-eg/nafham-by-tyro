@@ -42,6 +42,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const { data, isLoading } = useNoRoom(packageData.id, true);
   const ask = useAskToMove();
   const [asked, setAsked] = useState<string | null>(null);
+  // Asked before (this visit or an earlier one): say so, offer nothing again
+  const earlier = !asked && summary.move_asked;
 
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
@@ -87,7 +89,7 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   const action = (pick: NoRoomTutor) => {
     const name = pick.first_name;
     if (summary.hours_left) {
-      if (!isParent) return null;
+      if (!isParent || earlier) return null;
       return (
         <Button
           size="small"
@@ -165,6 +167,18 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
           </ul>
         )}
 
+        {earlier && (
+          <span className="pk-card__no-room-sent">
+            {earlier.tutor_name
+              ? t('MYPACKAGES.NO_ROOM.MOVE_ASKED', {
+                  name: earlier.tutor_name,
+                  date: format(parseISO(earlier.at), 'PP', { locale }),
+                })
+              : t('MYPACKAGES.NO_ROOM.MOVE_ASKED_ANY', {
+                  date: format(parseISO(earlier.at), 'PP', { locale }),
+                })}
+          </span>
+        )}
         {asked && (
           <span className="pk-card__no-room-sent">
             {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
