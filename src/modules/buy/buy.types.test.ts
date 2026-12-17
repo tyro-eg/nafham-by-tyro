@@ -245,6 +245,25 @@ describe('draftFrom', () => {
     };
     expect(draftFrom(saved, true, params('')).draft.step).toBe('basket');
   });
+
+  it('drops weekly times from an earlier visit when the link names the tutor', () => {
+    const saved = {
+      ...emptyDraft(),
+      childId: 7,
+      schedule: {
+        days: ['tue' as const],
+        windows: ['morning' as const],
+        time_zone: 'Africa/Cairo',
+      },
+    };
+    expect(
+      draftFrom(saved, true, params('child=7&course=10&tutor=5')).draft.schedule
+        .days,
+    ).toEqual([]);
+    expect(
+      draftFrom(saved, true, params('child=7&course=10')).draft.schedule.days,
+    ).toEqual(['tue']);
+  });
 });
 
 describe('the saved draft', () => {

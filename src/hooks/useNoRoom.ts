@@ -41,6 +41,8 @@ export interface NoRoomSummary {
   usual_times: WeeklyEntry[];
   /** Hours left: the family moves them rather than buying again */
   hours_left: boolean;
+  /** The course to buy again: the package's own while it is still sold, else null */
+  buy_course_id?: number | null;
   /** The family already asked to move the hours since (an open request) */
   move_asked?: { tutor_name: string | null; at: string } | null;
 }

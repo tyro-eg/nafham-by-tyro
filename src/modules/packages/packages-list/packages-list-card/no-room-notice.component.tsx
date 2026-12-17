@@ -101,7 +101,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
         </Button>
       );
     }
-    if (renewal !== 'renew' || !studentId) return null;
+    if (renewal !== 'renew' || !studentId || !summary.buy_course_id)
+      return null;
     return (
       <Button
         size="small"
@@ -109,7 +110,7 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
         component={Link}
         to={buyWithPath({
           studentId,
-          courseId: packageData.grade_subject.id,
+          courseId: summary.buy_course_id,
           tutorId: pick.id,
           examBoardId: packageData.grade_subject.exam_board?.id,
         })}
@@ -184,6 +185,15 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
             {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
           </span>
         )}
+        {data &&
+          data.tutors.length > 0 &&
+          !summary.hours_left &&
+          renewal === 'renew' &&
+          !summary.buy_course_id && (
+            <span className="pk-card__hold-note">
+              {t('MYPACKAGES.NO_ROOM.NOT_SOLD')}
+            </span>
+          )}
         {ask.isError && (
           <span className="pk-card__no-room-error">
             {t('MYPACKAGES.NO_ROOM.MOVE_ERROR')}

@@ -349,6 +349,10 @@ export const draftFrom = (
     draft.choice = undefined;
     draft.times = undefined;
     draft.step = tutor > 0 ? 'tutors' : 'when';
+    // A link naming the tutor goes straight to them: weekly times kept from
+    // an earlier visit would leave them out of the list if they are not
+    // free then, so the range starts empty (fine with a named tutor)
+    if (tutor > 0) draft.schedule = emptySchedule();
   }
   if (hours > 0) draft.hours = hours;
   if (parent && draft.childId === undefined) draft.step = 'who';

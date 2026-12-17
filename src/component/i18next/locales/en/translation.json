@@ -942,6 +942,7 @@
       "MOVE_ERROR": "We couldn't send your request. Please try again.",
       "MOVE_ASKED": "You asked on {{date}} to move your hours to {{name}}. Nafham will be in touch.",
       "MOVE_ASKED_ANY": "You asked on {{date}} to move your hours to another tutor. Nafham will be in touch.",
+      "NOT_SOLD": "This course isn't sold online any more. Contact Nafham Support to continue with one of these tutors.",
       "ASK_SUPPORT": "To move your hours to one of them, contact Nafham Support.",
       "NONE": "No other tutor is free at those times right now. Contact Nafham Support to pick new times.",
       "WISHED_TIMES": "Our usual times: {{times}}"
