@@ -32,7 +32,7 @@ import {
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
 import {
   DEFAULT_HOURS,
-  fieldNameKey,
+  runningPackageFor,
   openDraftAfterCheckout,
   sameFieldLine,
   takenReason,
@@ -203,15 +203,29 @@ const BuyPage: FC = () => {
   const resolvedCourse = coursesQuery.data?.find(
     (item) => item.id === resolvedCourseId,
   );
-  const alreadyLearning = useMemo(() => {
-    if (!resolvedCourse || !child) return null;
-    const wanted = fieldNameKey(resolvedCourse.full_course_name);
-    return (
-      child.packages.find((pkg) => fieldNameKey(pkg.course_name) === wanted) ??
-      null
-    );
-  }, [resolvedCourse, child]);
+  const alreadyLearning = useMemo(
+    () =>
+      resolvedCourse && child
+        ? (runningPackageFor(child.packages, resolvedCourse.full_course_name) ??
+          null)
+        : null,
+    [resolvedCourse, child],
+  );
   const board = course?.exam_boards.find((b) => b.id === draft.examBoardId);
+  // New-package lines for a course the child has started since they were
+  // added: paying them would be refused, so the basket says so
+  const runningFor = useMemo(() => {
+    const found: Record<string, string> = {};
+    for (const line of draft.basket) {
+      if (line.choice.kind === 'renewal') continue;
+      const pkg = runningPackageFor(
+        family.data?.children.find((c) => c.id === line.studentId)?.packages,
+        line.courseName,
+      );
+      if (pkg) found[line.key] = pkg.tutor_name;
+    }
+    return found;
+  }, [draft.basket, family.data]);
 
   const search = useMemo<TutorSearch | null>(() => {
     if (!studentId || !course) return null;
@@ -599,6 +613,7 @@ const BuyPage: FC = () => {
                     : !payerCountry
                 }
                 bundle={BUNDLE}
+                runningFor={runningFor}
                 onRemove={(key) =>
                   update({
                     basket: draft.basket.filter((line) => line.key !== key),
