@@ -73,6 +73,29 @@ export interface MySalaryResponse {
   lines: MySalaryLine[];
   /** Sessions still booked later this month, at their rate */
   upcoming: { sessions: number; amount: number };
+  /**
+   * What managers set on the Admin's tutor Pay page: deductions (with the
+   * reason they typed) and the day the month was paid. Missing from a backend
+   * older than that page.
+   */
+  pay?: {
+    deducted: number;
+    to_pay: number;
+    deductions: {
+      id: number;
+      amount: number;
+      note: string;
+      created_at: string;
+    }[];
+    paid: { amount: number; paid_on: string } | null;
+  };
+}
+
+export interface SalaryDeduction {
+  id: number;
+  amount: number;
+  note: string;
+  createdAt: string;
 }
 
 export interface SalaryGroup {
@@ -102,6 +125,13 @@ export interface SalaryReport {
   upcomingSessions: number;
   /** Paid hours that have a rate, for the average */
   pricedHours: number;
+  /** Taken off the month by a manager, with the reason */
+  deductions: SalaryDeduction[];
+  deducted: number;
+  /** Earned less deducted; null when the backend doesn't say */
+  toPay: number | null;
+  /** When the month was paid, and how much */
+  paid: { amount: number; paidOn: string } | null;
 }
 
 /** "2026-11" for the month `offset` months from `now` (0 = this month) */
@@ -121,6 +151,10 @@ export const EMPTY_REPORT: SalaryReport = {
   upcomingAmount: 0,
   upcomingSessions: 0,
   pricedHours: 0,
+  deductions: [],
+  deducted: 0,
+  toPay: null,
+  paid: null,
 };
 
 /** The page's view of GET /my_salary: only what the tutor is paid for */
@@ -152,6 +186,17 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     pricedHours: lines
       .filter((line) => line.rate !== null)
       .reduce((acc, line) => acc + line.hours, 0),
+    deductions: (data.pay?.deductions ?? []).map((deduction) => ({
+      id: deduction.id,
+      amount: deduction.amount,
+      note: deduction.note,
+      createdAt: deduction.created_at,
+    })),
+    deducted: data.pay?.deducted ?? 0,
+    toPay: data.pay ? data.pay.to_pay : null,
+    paid: data.pay?.paid
+      ? { amount: data.pay.paid.amount, paidOn: data.pay.paid.paid_on }
+      : null,
   };
 };
 

@@ -268,3 +268,46 @@ describe('the session-kind chip', () => {
     }
   });
 });
+
+describe('deductions and payment', () => {
+  it('takes the deductions, what is left and the payment from the backend', () => {
+    const data: MySalaryResponse = {
+      ...response([line({})]),
+      pay: {
+        deducted: 40,
+        to_pay: 110,
+        deductions: [
+          {
+            id: 7,
+            amount: 40,
+            note: 'Late to two lessons',
+            created_at: '2026-03-28T10:00:00Z',
+          },
+        ],
+        paid: { amount: 110, paid_on: '2026-04-10' },
+      },
+    };
+    expect(toSalaryReport(data)).toMatchObject({
+      deducted: 40,
+      toPay: 110,
+      deductions: [
+        {
+          id: 7,
+          amount: 40,
+          note: 'Late to two lessons',
+          createdAt: '2026-03-28T10:00:00Z',
+        },
+      ],
+      paid: { amount: 110, paidOn: '2026-04-10' },
+    });
+  });
+
+  it('shows nothing extra for a backend without the Pay page', () => {
+    expect(toSalaryReport(response([line({})]))).toMatchObject({
+      deducted: 0,
+      toPay: null,
+      deductions: [],
+      paid: null,
+    });
+  });
+});

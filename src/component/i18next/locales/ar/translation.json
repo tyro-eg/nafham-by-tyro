@@ -1693,6 +1693,13 @@
       "RATE": "السعر",
       "AMOUNT": "المبلغ"
     },
+    "PAY": {
+      "TITLE": "الخصومات والدفع",
+      "HINT": "يحددها فريق نفهم",
+      "PAID": "تم الدفع في {{date}}: {{amount}}",
+      "ADDED_ON": "أُضيف في {{date}}",
+      "SUMMARY": "المستحق {{earned}}، مخصوم منه {{deducted}}: يُدفع لك {{toPay}}"
+    },
     "PER_HOUR": "{{amount}}/س",
     "TOTAL": "الإجمالي",
     "NO_RATE": "لا يوجد سعر",

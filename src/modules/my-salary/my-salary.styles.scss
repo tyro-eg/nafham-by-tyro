@@ -525,3 +525,73 @@ $sal-radius: 2rem;
     font-variant-numeric: tabular-nums;
   }
 }
+
+// ---------- Deductions and payment (set by managers) ----------
+.sal-pay__paid {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin: 0 0 $space-3;
+  padding: $space-3;
+  border-radius: 1.2rem;
+  background-color: rgba($success-500, 0.08);
+  color: $text-strong;
+  font-weight: 600;
+
+  svg {
+    color: $success-500;
+  }
+}
+
+.sal-pay__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sal-pay__item {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3 0;
+
+  & + & {
+    border-top: 1px solid rgba(15, 27, 45, 0.06);
+  }
+
+  > svg {
+    flex: none;
+    margin-top: 0.2rem;
+    color: $danger-500;
+  }
+}
+
+.sal-pay__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sal-pay__note {
+  color: $text-strong;
+  overflow-wrap: anywhere;
+}
+
+.sal-pay__date {
+  color: $text-muted;
+  font-size: $font-sm;
+}
+
+.sal-pay__amount {
+  flex: none;
+  color: $danger-500;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sal-pay__summary {
+  margin: $space-3 0 0;
+  color: $text-body;
+  font-size: $font-sm;
+}

@@ -9,6 +9,8 @@ import {
   EventAvailableRounded,
   InfoOutlined,
   PaymentsRounded,
+  RemoveCircleOutlineRounded,
+  TaskAltRounded,
   TrendingUpRounded,
 } from '@mui/icons-material';
 
@@ -188,6 +190,59 @@ const MySalary: FC = () => {
               })}
             </p>
           </div>
+        )}
+
+        {/* ---------- Deductions and payment (set by managers) ---------- */}
+        {!loading && (report.deductions.length > 0 || report.paid) && (
+          <section className="sal-card sal-pay">
+            <header className="sal-card__header">
+              <h2>{t('MY_SALARY.PAY.TITLE')}</h2>
+              <span className="sal-card__hint">{t('MY_SALARY.PAY.HINT')}</span>
+            </header>
+            {report.paid && (
+              <p className="sal-pay__paid">
+                <TaskAltRounded aria-hidden="true" />
+                {t('MY_SALARY.PAY.PAID', {
+                  date: new Date(report.paid.paidOn).toLocaleDateString(
+                    locale,
+                    { day: 'numeric', month: 'long', year: 'numeric' },
+                  ),
+                  amount: egp(report.paid.amount),
+                })}
+              </p>
+            )}
+            {report.deductions.length > 0 && (
+              <ul className="sal-pay__list">
+                {report.deductions.map((deduction) => (
+                  <li key={deduction.id} className="sal-pay__item">
+                    <RemoveCircleOutlineRounded aria-hidden="true" />
+                    <div className="sal-pay__body">
+                      <span className="sal-pay__note" dir="auto">
+                        {deduction.note}
+                      </span>
+                      <span className="sal-pay__date">
+                        {t('MY_SALARY.PAY.ADDED_ON', {
+                          date: formatDate(deduction.createdAt),
+                        })}
+                      </span>
+                    </div>
+                    <span className="sal-pay__amount">
+                      −{egp(deduction.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {report.deducted > 0 && report.toPay !== null && (
+              <p className="sal-pay__summary">
+                {t('MY_SALARY.PAY.SUMMARY', {
+                  earned: egp(report.amount),
+                  deducted: egp(report.deducted),
+                  toPay: egp(report.toPay),
+                })}
+              </p>
+            )}
+          </section>
         )}
 
         {/* ---------- Breakdown by course ---------- */}

@@ -1600,6 +1600,13 @@
       "AMOUNT": "Amount"
     },
     "PER_HOUR": "{{amount}}/h",
+    "PAY": {
+      "TITLE": "Deductions and payment",
+      "HINT": "Set by Nafham",
+      "PAID": "Paid on {{date}}: {{amount}}",
+      "ADDED_ON": "Added {{date}}",
+      "SUMMARY": "Earned {{earned}}, less {{deducted}} deducted: {{toPay}} to be paid"
+    },
     "TOTAL": "Total",
     "NO_RATE": "No rate set",
     "UNPRICED_one": "{{count}} session has no hourly rate for its course yet, so it isn't included in the total.",
