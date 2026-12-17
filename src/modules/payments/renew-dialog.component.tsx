@@ -100,7 +100,9 @@ const RenewDialog: FC<RenewDialogProps> = ({
 
   // Opened from the app, a group course is the team's to sell
   const groupInApp = blockedInApp(packageType ?? quote.data?.package_type);
-  const renewable = !!quote.data?.renewable && !groupInApp && !tutorFull;
+  const sellable = !!quote.data?.renewable && !groupInApp;
+  // A tutor with no free weekly time left can only be left: no Pay, no request
+  const renewable = sellable && !tutorFull;
   const timesReady = !needsTimes || picked.length === count;
 
   const sameAgain = quote.data?.same_again ?? null;
@@ -428,7 +430,7 @@ const RenewDialog: FC<RenewDialogProps> = ({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('FAMILY.CANCEL')}</Button>
-        {quote.data && !renewable && onRequestInstead && (
+        {quote.data && !sellable && onRequestInstead && (
           <Button variant="outlined" onClick={onRequestInstead}>
             {t('PAYMENTS.RENEW.ASK_INSTEAD')}
           </Button>
