@@ -32,8 +32,8 @@ interface CourseStepProps {
   examBoardId?: number;
   /** The question asked; the trial's by default, the buy wizard asks its own */
   title?: string;
-  /** Told which course the picks currently resolve to, as they change */
-  onResolve?: (courseId: number | undefined) => void;
+  /** Told which course (and board) the picks currently resolve to, as they change */
+  onResolve?: (courseId: number | undefined, examBoardId?: number) => void;
   /** Shown under the resolved course (the buy wizard's "already learning") */
   notice?: ReactNode;
   onNext: (courseId: number, examBoardId?: number) => void;
@@ -212,8 +212,8 @@ const CourseStep: FC<CourseStepProps> = ({
 
   const resolvedId = resolved?.id;
   useEffect(() => {
-    onResolve?.(resolvedId);
-  }, [resolvedId, onResolve]);
+    onResolve?.(resolvedId, board);
+  }, [resolvedId, board, onResolve]);
 
   const pick = (key: keyof Picks) => (id: Choice['id']) => {
     // Every pick below the changed one starts over
