@@ -63,6 +63,20 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
   // Asked before (this visit or an earlier one): say so, offer nothing again
   const earlier = !asked && summary.move_asked;
 
+  // The family already asked to move the hours (an earlier visit)
+  const askedEarlier = earlier && (
+    <span className="pk-card__no-room-sent">
+      {earlier.tutor_name
+        ? t('MYPACKAGES.NO_ROOM.MOVE_ASKED', {
+            name: earlier.tutor_name,
+            date: format(parseISO(earlier.at), 'PP', { locale }),
+          })
+        : t('MYPACKAGES.NO_ROOM.MOVE_ASKED_ANY', {
+            date: format(parseISO(earlier.at), 'PP', { locale }),
+          })}
+    </span>
+  );
+
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   const usualTimes = weeklyPatternLabel(summary.usual_times, numbers, minutes);
@@ -225,18 +239,7 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
           <NoRoomTutors tutors={tutors} action={action} />
         )}
 
-        {earlier && (
-          <span className="pk-card__no-room-sent">
-            {earlier.tutor_name
-              ? t('MYPACKAGES.NO_ROOM.MOVE_ASKED', {
-                  name: earlier.tutor_name,
-                  date: format(parseISO(earlier.at), 'PP', { locale }),
-                })
-              : t('MYPACKAGES.NO_ROOM.MOVE_ASKED_ANY', {
-                  date: format(parseISO(earlier.at), 'PP', { locale }),
-                })}
-          </span>
-        )}
+        {askedEarlier}
         {asked && (
           <span className="pk-card__no-room-sent">
             {t('MYPACKAGES.NO_ROOM.MOVE_SENT', { name: asked })}
@@ -275,7 +278,9 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
               >
                 {t('MYPACKAGES.NO_ROOM.NONE_SUIT_MOVE')}
               </Button>
-              {others && (
+              {/* Asked already: say so, not a list with nothing to press */}
+              {others && earlier && askedEarlier}
+              {others && !earlier && (
                 <>
                   <span className="pk-card__hold-note">
                     {t('MYPACKAGES.NO_ROOM.OR_MOVE')}
