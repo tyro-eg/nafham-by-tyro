@@ -70,7 +70,13 @@ const HoursStep: FC<HoursStepProps> = ({
   );
   const query = choice.kind === 'renewal' ? renewal : purchase;
   const data = query.data;
-  const options = data?.options ?? [];
+  // A renewal in the basket keeps or grows the package (the checkout
+  // refuses a smaller one with the family discount, 17 Dec 2026)
+  const renewalMin =
+    choice.kind === 'renewal' ? renewal.data?.package.current_size : undefined;
+  const options = (data?.options ?? []).filter(
+    (option) => !renewalMin || option.hours >= renewalMin,
+  );
   const ok =
     choice.kind === 'renewal'
       ? (renewal.data?.renewable ?? false)
@@ -140,6 +146,11 @@ const HoursStep: FC<HoursStepProps> = ({
       {data && ok && (
         <>
           <p className="renew-choose">{t('BUY.HOURS.CHOOSE')}</p>
+          {renewalMin ? (
+            <p className="renew-choose">
+              {t('BUY.HOURS.RENEW_MIN', { count: renewalMin })}
+            </p>
+          ) : null}
           <ul className="renew-options">
             {options.map((option) => {
               const selected = option.hours === picked;
