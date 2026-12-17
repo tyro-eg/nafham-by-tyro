@@ -87,9 +87,15 @@ const RenewDialog: FC<RenewDialogProps> = ({
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // No room left with the tutor: new weekly times go with the payment
-  const noRoom = useNoRoom(packageId, true);
+  // Room or not, no tutors ranked: the times show sooner
+  const noRoom = useNoRoom(packageId, true, false);
   const needsTimes = !!noRoom.data && !noRoom.data.hours_left;
-  const openings = usePackageWeeklyOpenings(packageId, needsTimes, true);
+  // Fetched alongside (a used-up package), not after the no-room answer
+  const openings = usePackageWeeklyOpenings(
+    packageId,
+    needsTimes || hoursLeft === 0,
+    true,
+  );
   const freeTimes = useMemo(() => openings.data ?? [], [openings.data]);
   const tutorFull =
     needsTimes &&

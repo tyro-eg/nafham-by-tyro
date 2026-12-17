@@ -52,12 +52,25 @@ export interface NoRoom extends NoRoomSummary {
 }
 
 /** GET /packages/:id/no_room: the tutors free at the usual times, or null */
-export function useNoRoom(packageId: number, enabled: boolean) {
+/** withTutors false: whether there is room only (fast; tutors come back empty) */
+export function useNoRoom(
+  packageId: number,
+  enabled: boolean,
+  withTutors = true,
+) {
   return useQuery({
-    queryKey: [...queryKeys.packages.all, 'no-room', packageId] as const,
+    queryKey: [
+      ...queryKeys.packages.all,
+      'no-room',
+      packageId,
+      withTutors,
+    ] as const,
     queryFn: async () =>
-      ((await get(`/packages/${packageId}/no_room`)).data.data ??
-        null) as NoRoom | null,
+      ((
+        await get(
+          `/packages/${packageId}/no_room${withTutors ? '' : '?tutors=0'}`,
+        )
+      ).data.data ?? null) as NoRoom | null,
     enabled,
     staleTime: 60 * 1000,
   });
