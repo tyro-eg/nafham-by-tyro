@@ -3014,6 +3014,7 @@
       "SUBTOTAL": "Subtotal",
       "DISCOUNT": "Family discount, {{count}} subjects",
       "YOU_SAVE": "You save",
+      "OFFER_DISCOUNT": "Offer discount",
       "DISCOUNT_HINT": "Add one more subject for {{percent}}% off everything.",
       "TOO_MANY": "Up to {{count}} courses in one payment.",
       "COUNTRY": "Your country",

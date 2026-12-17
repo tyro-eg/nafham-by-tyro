@@ -129,8 +129,9 @@ const BasketStep: FC<BasketStepProps> = ({
   const money = (cents: number) =>
     formatMoney(cents / 100, currency, i18n.language);
   const totals = basketTotals(lines, bundle, vatApplies, vatRatePercent);
-  // The offers' saving on the usual prices, plus the family discount
-  const saving = offerSavingCents(lines) + totals.discountCents;
+  // Subtotal at the usual prices; the offers and the family discount follow as their own rows
+  const offerCents = offerSavingCents(lines);
+  const saving = offerCents + totals.discountCents;
   const byChild = lines.reduce<Record<string, BasketLine[]>>((acc, line) => {
     (acc[line.studentName] ??= []).push(line);
     return acc;
@@ -341,8 +342,14 @@ const BasketStep: FC<BasketStepProps> = ({
         <dl className="renew-summary">
           <div>
             <dt>{t('BUY.BASKET.SUBTOTAL')}</dt>
-            <dd>{money(totals.subtotalCents + totals.discountCents)}</dd>
+            <dd>{money(totals.subtotalCents + saving)}</dd>
           </div>
+          {offerCents > 0 && (
+            <div className="renew-summary__discount">
+              <dt>{t('BUY.BASKET.OFFER_DISCOUNT')}</dt>
+              <dd>−{money(offerCents)}</dd>
+            </div>
+          )}
           {totals.discounting && (
             <div className="renew-summary__discount">
               <dt>{t('BUY.BASKET.DISCOUNT', { count: lines.length })}</dt>
@@ -369,7 +376,7 @@ const BasketStep: FC<BasketStepProps> = ({
             <dt>{t('PAYMENTS.RENEW.TOTAL')}</dt>
             <dd>{money(totals.totalCents)}</dd>
           </div>
-          {saving > 0 && (
+          {offerCents > 0 && totals.discountCents > 0 && (
             <div className="renew-summary__discount buy-basket__saving">
               <dt>{t('BUY.BASKET.YOU_SAVE')}</dt>
               <dd>{money(saving)}</dd>
