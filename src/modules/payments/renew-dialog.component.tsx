@@ -89,8 +89,9 @@ const RenewDialog: FC<RenewDialogProps> = ({
   // No room left with the tutor: new weekly times go with the payment
   // Room or not, no tutors ranked: the times show sooner
   const noRoom = useNoRoom(packageId, true, false);
-  const needsTimes = !!noRoom.data && !noRoom.data.hours_left;
-  // Fetched alongside (a used-up package), not after the no-room answer
+  // Hours left or not: the new hours need times the tutor still has
+  const needsTimes = !!noRoom.data;
+  // Fetched alongside for a used-up package, not after the no-room answer
   const openings = usePackageWeeklyOpenings(
     packageId,
     needsTimes || hoursLeft === 0,

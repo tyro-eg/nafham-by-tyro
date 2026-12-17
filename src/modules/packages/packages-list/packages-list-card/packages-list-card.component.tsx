@@ -144,17 +144,16 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const personName =
     `${person?.first_name ?? ''} ${person?.last_name ?? ''}`.trim();
   const exhausted = hoursLeft === 0;
-  // Used up, and after a hold the tutor has no free weekly time at all:
-  // renewing with them is impossible, so only "Choose another tutor" is left
-  const noRoomUsedUp =
-    !isTutor && !!packageData.no_room && !packageData.no_room.hours_left;
+  // After a hold or pause the tutor filled the usual times, hours left or
+  // not; with no free weekly time at all, renewing with them is impossible
+  const noRoomHere = !isTutor && !!packageData.no_room;
   const tutorOpenings = usePackageWeeklyOpenings(
     packageData.id,
-    noRoomUsedUp,
+    noRoomHere,
     true,
   );
   const tutorFull =
-    noRoomUsedUp &&
+    noRoomHere &&
     (tutorOpenings.isError ||
       (tutorOpenings.isSuccess && tutorOpenings.data.length === 0));
   const privateLessons = packageData.package_type === 'private_session';
