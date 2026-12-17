@@ -291,11 +291,18 @@
 }
 
 // A weekly time the child is already taken at, with the reason under it
+// A taken time keeps its size, greyed and struck through; why is listed
+// once under the day
+.is-taken {
+  text-decoration: line-through;
+}
+
 .weekly-times__taken {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 1.3;
-  white-space: normal;
-  opacity: 0.85;
+  width: 100%;
+  margin: $space-1 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $text-muted;
 }
