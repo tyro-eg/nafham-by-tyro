@@ -43,6 +43,8 @@ export interface NoRoomSummary {
   hours_left: boolean;
   /** The course to buy again: the package's own while it is still sold, else null */
   buy_course_id?: number | null;
+  /** The exam board the student learnt it for: buying again starts on it */
+  exam_board_id?: number | null;
   /** The family already asked to move the hours since (an open request) */
   move_asked?: { tutor_name: string | null; at: string } | null;
 }

@@ -261,7 +261,11 @@ const RenewDialog: FC<RenewDialogProps> = ({
         className="renew-switch"
         variant={variant}
         component={Link}
-        to={buyWithPath({ studentId: pkg.student_id, courseId })}
+        to={buyWithPath({
+          studentId: pkg.student_id,
+          courseId,
+          examBoardId: noRoom.data?.exam_board_id,
+        })}
       >
         {label}
       </Button>

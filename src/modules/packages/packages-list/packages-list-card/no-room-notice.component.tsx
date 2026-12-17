@@ -132,7 +132,8 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
         to={buyWithPath({
           studentId,
           courseId: summary.buy_course_id,
-          examBoardId: packageData.grade_subject.exam_board?.id,
+          examBoardId:
+            summary.exam_board_id ?? packageData.grade_subject.exam_board?.id,
         })}
         sx={{ justifySelf: 'start' }}
       >
