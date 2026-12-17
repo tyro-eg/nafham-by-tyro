@@ -49,6 +49,8 @@ interface WeeklyTimesPickerProps {
   required: number;
   onChange: (picked: TutorOpening[]) => void;
   look: Look;
+  /** Why a time can't be picked (the child is busy then), listed under its day */
+  takenText?: (opening: TutorOpening) => string | null;
 }
 
 /**
@@ -63,6 +65,7 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
   required,
   onChange,
   look,
+  takenText,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
@@ -82,39 +85,65 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
 
   return (
     <div className={css.days}>
-      {days.map((day) => (
-        <div key={day.weekday} className={css.day}>
-          <DayName className={css.dayName}>
-            {dayName(day.openings[0].next_start)}
-          </DayName>
-          <div className={css.times}>
-            {day.openings.map((opening) => {
-              const selected = isPicked(picked, opening);
-              const blocked = !canPick(picked, opening, required);
-              const time = timeOf(opening.next_start);
-              return (
-                <button
-                  key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
-                  type="button"
-                  className={`${css.time}${selected ? ' is-selected' : ''}`}
-                  aria-pressed={selected}
-                  disabled={blocked}
-                  title={blocked ? t('BUY.TIMES.BLOCKED') : undefined}
-                  onClick={() =>
-                    onChange(togglePick(picked, opening, required))
-                  }
-                >
-                  {css.timeLabel ? (
-                    <span className={css.timeLabel}>{time}</span>
-                  ) : (
-                    time
-                  )}
-                </button>
-              );
-            })}
+      {days.map((day) => {
+        // Times taken for the same reason share one line under the day
+        const reasons = new Map<string, string[]>();
+        day.openings.forEach((opening) => {
+          const why = isPicked(picked, opening)
+            ? null
+            : (takenText?.(opening) ?? null);
+          if (why)
+            reasons.set(why, [
+              ...(reasons.get(why) ?? []),
+              timeOf(opening.next_start),
+            ]);
+        });
+        return (
+          <div key={day.weekday} className={css.day}>
+            <DayName className={css.dayName}>
+              {dayName(day.openings[0].next_start)}
+            </DayName>
+            <div className={css.times}>
+              {day.openings.map((opening) => {
+                const selected = isPicked(picked, opening);
+                const taken = selected ? null : (takenText?.(opening) ?? null);
+                const blocked = !!taken || !canPick(picked, opening, required);
+                const time = timeOf(opening.next_start);
+                return (
+                  <button
+                    key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
+                    type="button"
+                    className={`${css.time}${selected ? ' is-selected' : ''}${taken ? ' is-taken' : ''}`}
+                    aria-pressed={selected}
+                    disabled={blocked}
+                    title={
+                      taken ?? (blocked ? t('BUY.TIMES.BLOCKED') : undefined)
+                    }
+                    onClick={() =>
+                      onChange(togglePick(picked, opening, required))
+                    }
+                  >
+                    {css.timeLabel ? (
+                      <span className={css.timeLabel}>{time}</span>
+                    ) : (
+                      time
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {reasons.size > 0 && (
+              <ul className="weekly-times__taken">
+                {[...reasons].map(([why, times]) => (
+                  <li key={why}>
+                    <strong>{times.join(', ')}</strong>: {why}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

@@ -18,6 +18,7 @@ import { get } from '../../assets/utils/api';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useFamily } from '../../hooks/useFamily';
+import type { RenewalOption } from '../../hooks/usePayments';
 import { useTrialCourses } from '../../hooks/useTrial';
 import { usePurchaseTutors, type TutorSearch } from '../../hooks/usePurchases';
 import { trackEvent } from '../../lib/analytics';
@@ -32,12 +33,16 @@ import {
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
 import {
   DEFAULT_HOURS,
-  courseKey,
+  fieldNameKey,
   openDraftAfterCheckout,
+  sameFieldLine,
+  takenReason,
   draftFrom,
   loadDraft,
   reconcileTimes,
   reopenLineTimes,
+  withHours,
+  withLine,
   saveDraft,
   stepsFor,
   timesRequired,
@@ -216,21 +221,25 @@ const BuyPage: FC = () => {
   // The course the picks on the course step resolve to, before Continue, so
   // a subject the child already learns is flagged right there
   const [resolvedCourseId, setResolvedCourseId] = useState<number>();
-  const onResolve = useCallback(
-    (id: number | undefined) => setResolvedCourseId(id),
-    [],
-  );
+  // The child already has this field in the basket: the course step says so
+  // and does not go on
+  const [fieldTaken, setFieldTaken] = useState<string>();
+  const onResolve = useCallback((id: number | undefined) => {
+    setResolvedCourseId(id);
+    setFieldTaken(undefined);
+  }, []);
   const resolvedCourse = coursesQuery.data?.find(
     (item) => item.id === resolvedCourseId,
   );
   const alreadyLearning = useMemo(() => {
     if (!resolvedCourse || !child) return null;
-    const wanted = courseKey(resolvedCourse.full_course_name);
+    const wanted = fieldNameKey(resolvedCourse.full_course_name);
     return (
       // A used-up package whose tutor has no room after a hold: another tutor is open
       child.packages.find(
         (pkg) =>
-          courseKey(pkg.course_name) === wanted && !pkg.tutor_full_after_hold,
+          fieldNameKey(pkg.course_name) === wanted &&
+          !pkg.tutor_full_after_hold,
       ) ?? null
     );
   }, [resolvedCourse, child]);
@@ -332,8 +341,9 @@ const BuyPage: FC = () => {
   };
 
   const addLine = (
-    option: { hours: number; price: number; vat: number; floor_price: number },
+    option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
+    sizes: RenewalOption[],
   ) => {
     if (!course || !studentId || !draft.choice) return;
     const line: BasketLine = {
@@ -353,6 +363,16 @@ const BuyPage: FC = () => {
       ...(draft.choice.kind === 'tutor' && draft.times?.length
         ? { times: draft.times }
         : {}),
+      ...(option.list_price > option.price
+        ? { listPrice: option.list_price }
+        : {}),
+      sizes: sizes.map((size) => ({
+        hours: size.hours,
+        price: size.price,
+        listPrice: size.list_price,
+        vat: size.vat,
+        floorPrice: size.floor_price,
+      })),
     };
     trackFunnel('buy_line_added', {
       kind: draft.choice.kind,
@@ -371,10 +391,10 @@ const BuyPage: FC = () => {
       },
     );
     update({
-      basket: [...draft.basket, line],
+      basket: withLine(draft.basket, line, draft.editingKey),
+      editingKey: line.key,
       hours: option.hours,
       pricing: quote,
-      choice: undefined,
     });
     goTo('basket');
   };
@@ -446,26 +466,61 @@ const BuyPage: FC = () => {
                 title={t('BUY.WHAT.TITLE', { name: studentName })}
                 onResolve={onResolve}
                 notice={
-                  alreadyLearning && (
-                    <AlreadyLearningNotice
-                      studentName={studentName}
-                      pkg={alreadyLearning}
-                      onRenew={() => {
-                        update({
-                          courseId: resolvedCourseId,
-                          examBoardId: undefined,
-                          choice: {
-                            kind: 'renewal',
-                            packageId: alreadyLearning.id,
-                            tutorName: alreadyLearning.tutor_name,
-                          },
-                        });
-                        goTo('hours');
-                      }}
-                    />
+                  fieldTaken ? (
+                    <Alert severity="error" className="buy-already">
+                      {fieldTaken}
+                    </Alert>
+                  ) : (
+                    alreadyLearning && (
+                      <AlreadyLearningNotice
+                        studentName={studentName}
+                        pkg={alreadyLearning}
+                      />
+                    )
                   )
                 }
+                nextLabel={
+                  alreadyLearning && !fieldTaken
+                    ? t('BUY.WHAT.RENEW', { tutor: alreadyLearning.tutor_name })
+                    : undefined
+                }
                 onNext={(courseId, examBoardId) => {
+                  // The child already has this field running: the only way
+                  // on is renewing that package (17 Dec 2026)
+                  if (alreadyLearning) {
+                    update({
+                      courseId,
+                      examBoardId: undefined,
+                      choice: {
+                        kind: 'renewal',
+                        packageId: alreadyLearning.id,
+                        tutorName: alreadyLearning.tutor_name,
+                      },
+                    });
+                    goTo('hours');
+                    return;
+                  }
+                  const picked = coursesQuery.data?.find(
+                    (item) => item.id === courseId,
+                  );
+                  const twice =
+                    picked && studentId
+                      ? sameFieldLine(draft.basket, coursesQuery.data ?? [], {
+                          studentId,
+                          course: picked,
+                          boardId: examBoardId,
+                          editingKey: draft.editingKey,
+                        })
+                      : undefined;
+                  if (twice) {
+                    setFieldTaken(
+                      t('BUY.WHAT.IN_BASKET', {
+                        name: studentName,
+                        course: twice.courseName,
+                      }),
+                    );
+                    return;
+                  }
                   const same =
                     courseId === draft.courseId &&
                     examBoardId === draft.examBoardId;
@@ -518,6 +573,27 @@ const BuyPage: FC = () => {
                 required={timesRequired(draft.schedule)}
                 picked={draft.times ?? []}
                 onChange={(times) => update({ times })}
+                takenText={(opening) => {
+                  const reason = takenReason(opening, {
+                    studentId,
+                    tutorId:
+                      draft.choice?.kind === 'tutor'
+                        ? draft.choice.tutorId
+                        : undefined,
+                    basket: draft.basket,
+                    editingKey: draft.editingKey,
+                  });
+                  if (!reason) return null;
+                  return reason.kind === 'lesson'
+                    ? t('BUY.TIMES.TAKEN_LESSON', {
+                        name: studentName,
+                        what: reason.what,
+                      })
+                    : t('BUY.TIMES.TAKEN_BASKET', {
+                        course: reason.course,
+                        name: reason.child,
+                      });
+                }}
                 onChangeRange={() => goTo('when')}
                 onBack={() => goTo('tutors')}
                 onNext={() => goTo('hours')}
@@ -558,6 +634,17 @@ const BuyPage: FC = () => {
                 onRemove={(key) =>
                   update({
                     basket: draft.basket.filter((line) => line.key !== key),
+                    ...(draft.editingKey === key
+                      ? { editingKey: undefined }
+                      : {}),
+                  })
+                }
+                onChangeHours={(key, hours) =>
+                  update({
+                    basket: draft.basket.map((line) =>
+                      line.key === key ? withHours(line, hours) : line,
+                    ),
+                    ...(draft.editingKey === key ? { hours } : {}),
                   })
                 }
                 onPickTimesAgain={(key) => {
@@ -569,6 +656,7 @@ const BuyPage: FC = () => {
                     courseId: undefined,
                     examBoardId: undefined,
                     choice: undefined,
+                    editingKey: undefined,
                   });
                   goTo(isParent ? 'who' : 'what');
                 }}
