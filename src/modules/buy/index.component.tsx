@@ -17,6 +17,7 @@ import { get } from '../../assets/utils/api';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useFamily } from '../../hooks/useFamily';
+import type { RenewalOption } from '../../hooks/usePayments';
 import { useTrialCourses } from '../../hooks/useTrial';
 import { usePurchaseTutors, type TutorSearch } from '../../hooks/usePurchases';
 import { trackEvent } from '../../lib/analytics';
@@ -303,9 +304,9 @@ const BuyPage: FC = () => {
   };
 
   const addLine = (
-    option: { hours: number; price: number; vat: number; floor_price: number },
+    option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
-    sizes: { hours: number; price: number; vat: number; floor_price: number }[],
+    sizes: RenewalOption[],
   ) => {
     if (!course || !studentId || !draft.choice) return;
     const line: BasketLine = {
@@ -325,9 +326,13 @@ const BuyPage: FC = () => {
       ...(draft.choice.kind === 'tutor' && draft.times?.length
         ? { times: draft.times }
         : {}),
+      ...(option.list_price > option.price
+        ? { listPrice: option.list_price }
+        : {}),
       sizes: sizes.map((size) => ({
         hours: size.hours,
         price: size.price,
+        listPrice: size.list_price,
         vat: size.vat,
         floorPrice: size.floor_price,
       })),

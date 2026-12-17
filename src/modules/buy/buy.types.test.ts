@@ -16,6 +16,7 @@ import {
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
+  offerSavingCents,
   withHours,
   withLine,
 } from './buy.types';
@@ -524,5 +525,26 @@ describe('withHours', () => {
 
     expect(withHours(before, 24)).toBe(before);
     expect(withHours(line({}), 16).hours).toBe(8);
+  });
+});
+
+describe('offerSavingCents', () => {
+  it('adds what the offers take off the usual prices', () => {
+    const lines = [
+      line({ key: 'a', price: 880, listPrice: 950 }),
+      line({ key: 'b', price: 1675, listPrice: 1900 }),
+      line({ key: 'c', price: 690 }),
+    ];
+
+    expect(offerSavingCents(lines)).toBe(29500);
+  });
+
+  it('moves with the hours picked in the basket', () => {
+    const sizes = [
+      { hours: 8, price: 880, listPrice: 950, vat: 0, floorPrice: 500 },
+      { hours: 24, price: 2350, listPrice: 2500, vat: 0, floorPrice: 1500 },
+    ];
+
+    expect(offerSavingCents([withHours(line({ sizes }), 24)])).toBe(15000);
   });
 });

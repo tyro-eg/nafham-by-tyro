@@ -42,6 +42,7 @@ import {
 import {
   MAX_LINES,
   basketTotals,
+  offerSavingCents,
   toCheckoutLine,
   type BasketLine,
 } from '../buy.types';
@@ -128,6 +129,8 @@ const BasketStep: FC<BasketStepProps> = ({
   const money = (cents: number) =>
     formatMoney(cents / 100, currency, i18n.language);
   const totals = basketTotals(lines, bundle, vatApplies, vatRatePercent);
+  // The offers' saving on the usual prices, plus the family discount
+  const saving = offerSavingCents(lines) + totals.discountCents;
   const byChild = lines.reduce<Record<string, BasketLine[]>>((acc, line) => {
     (acc[line.studentName] ??= []).push(line);
     return acc;
@@ -275,9 +278,17 @@ const BasketStep: FC<BasketStepProps> = ({
                     </span>
                   </div>
                   <span className="buy-line__price">
-                    {perLine && perLine.discount > 0 ? (
+                    {perLine &&
+                    (perLine.discount > 0 ||
+                      (line.listPrice ?? 0) > line.price) ? (
                       <>
-                        <s>{money(Math.round(line.price * 100))}</s>{' '}
+                        <s>
+                          {money(
+                            Math.round(
+                              Math.max(line.listPrice ?? 0, line.price) * 100,
+                            ),
+                          )}
+                        </s>{' '}
                         {money(perLine.price)}
                       </>
                     ) : (
@@ -358,6 +369,12 @@ const BasketStep: FC<BasketStepProps> = ({
             <dt>{t('PAYMENTS.RENEW.TOTAL')}</dt>
             <dd>{money(totals.totalCents)}</dd>
           </div>
+          {saving > 0 && (
+            <div className="renew-summary__discount buy-basket__saving">
+              <dt>{t('BUY.BASKET.YOU_SAVE')}</dt>
+              <dd>{money(saving)}</dd>
+            </div>
+          )}
         </dl>
       )}
 
