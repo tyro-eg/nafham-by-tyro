@@ -4,6 +4,7 @@ import {
   asksLevel,
   compareGrades,
   curriculumName,
+  offersGrade,
   offersStage,
   shownCurriculum,
   stageOf,
@@ -86,6 +87,24 @@ describe('asksExamBoard', () => {
     expect(asksExamBoard('British System')).toBe(false);
     expect(asksExamBoard('Pre-IGCSE')).toBe(false);
     expect(asksExamBoard('American Diploma')).toBe(false);
+  });
+});
+
+describe('offersGrade', () => {
+  it('leaves out grades named after a stage', () => {
+    expect(offersGrade('IGCSE', 'Secondary')).toBe(false);
+    expect(offersGrade('British System', 'Primary')).toBe(false);
+    expect(offersGrade('American System', 'Preparatory')).toBe(false);
+    expect(offersGrade('IGCSE', 'G10')).toBe(true);
+  });
+  it('IGCSE has Grade 9 too, with levels; not G8', () => {
+    expect(offersGrade('IGCSE', 'G9')).toBe(true);
+    expect(offersGrade('IGCSE', 'Year 9')).toBe(true);
+    expect(offersGrade('IGCSE', 'G8')).toBe(false);
+    expect(asksLevel('IGCSE', 'PREPARATORY', 'G9')).toBe(true);
+    expect(asksLevel('British System', 'PREPARATORY', 'G9')).toBe(false);
+    expect(offersGrade('British System', 'G9')).toBe(true);
+    expect(offersGrade('Pre-IGCSE', 'G9')).toBe(true);
   });
 });
 
