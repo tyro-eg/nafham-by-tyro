@@ -14,6 +14,7 @@ import {
 import { usePurchaseOptions } from '../../../hooks/usePurchases';
 import { formatMoney } from '../../../lib/money';
 import type { TutorChoice } from '../buy.types';
+import type { TutorOpening } from '../pick-times';
 
 const LOCALES = { ar: arSA, en: enUS };
 
@@ -29,6 +30,8 @@ interface HoursStepProps {
     option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
     sizes: RenewalOption[],
+    /** A renewal's weekly times, shown on its basket line */
+    usualTimes?: TutorOpening[],
   ) => void;
   onBack: () => void;
 }
@@ -233,6 +236,7 @@ const HoursStep: FC<HoursStepProps> = ({
                 vatRatePercent: data.vat_rate_percent,
               },
               options,
+              renewal.data?.package.usual_times,
             )
           }
         >
