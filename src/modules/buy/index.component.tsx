@@ -59,7 +59,7 @@ import CourseStep from '../trial/steps/course-step.component';
 import WhenStep from './steps/when-step.component';
 import TutorsStep from './steps/tutors-step.component';
 import TimesStep from './steps/times-step.component';
-import { pickedTimesLabel } from './pick-times';
+import { pickedTimesLabel, type TutorOpening } from './pick-times';
 import HoursStep from './steps/hours-step.component';
 import BasketStep from './steps/basket-step.component';
 
@@ -354,6 +354,7 @@ const BuyPage: FC = () => {
     option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
     sizes: RenewalOption[],
+    usualTimes?: TutorOpening[],
   ) => {
     if (!course || !studentId || !draft.choice) return;
     const line: BasketLine = {
@@ -370,9 +371,12 @@ const BuyPage: FC = () => {
       vat: option.vat,
       floorPrice: option.floor_price,
       schedule: draft.schedule,
+      // A renewal carries on at its package's weekly times (17 Dec 2026)
       ...(draft.choice.kind === 'tutor' && draft.times?.length
         ? { times: draft.times }
-        : {}),
+        : draft.choice.kind === 'renewal' && usualTimes?.length
+          ? { times: usualTimes }
+          : {}),
       ...(option.list_price > option.price
         ? { listPrice: option.list_price }
         : {}),

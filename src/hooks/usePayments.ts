@@ -87,6 +87,9 @@ export interface RenewalQuote {
     remaining_hours: number;
     low_on_hours: boolean;
     current_size: number;
+    /** The weekly times the renewed hours carry on at, each with its next
+     * start (older servers leave them out) */
+    usual_times?: (WeeklyEntry & { next_start: string })[];
   };
   /** A group course is never sold from the app's handoff */
   package_type?: PackageType;
