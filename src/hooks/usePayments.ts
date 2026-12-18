@@ -21,6 +21,10 @@ export interface RenewalOption {
   basis: 'offer' | 'list' | 'pro_rata';
   offer_until: string | null;
   saving: number;
+  /** The usual (main) price while a promotion prices this; shown struck through */
+  compare_price?: number | null;
+  /** What the promotion is called for families, e.g. "Welcome offer" */
+  label?: string | null;
   same_as_current: boolean;
   /** The lowest this size may go with a bundle discount (the margin floor) */
   floor_price: number;
