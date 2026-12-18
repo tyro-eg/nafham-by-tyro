@@ -7,6 +7,9 @@ import {
   lateCancelChip,
   lateCancelNotice,
   monthKey,
+  parseSalaryDate,
+  paySummary,
+  salaryMoney,
   sessionKindChip,
   splitCourse,
   toSalaryReport,
@@ -309,5 +312,147 @@ describe('deductions and payment', () => {
       deductions: [],
       paid: null,
     });
+  });
+});
+
+describe('the pay summary', () => {
+  const pay = (
+    amount: number,
+    deducted: number,
+    paid: number | null = null,
+  ) => ({
+    amount,
+    deducted,
+    toPay: Math.max(amount - deducted, 0),
+    paid: paid === null ? null : { amount: paid, paidOn: '2026-11-05' },
+  });
+  const keys = (lines: ReturnType<typeof paySummary>) =>
+    lines.map((l) => l.key.replace('MY_SALARY.PAY.', ''));
+
+  it('says nothing for a backend without the Pay page', () => {
+    expect(
+      paySummary({ amount: 100, deducted: 0, toPay: null, paid: null }, false),
+    ).toEqual([]);
+  });
+
+  it('says nothing with no deductions and no payment off the total', () => {
+    expect(paySummary(pay(100, 0), false)).toEqual([]);
+    expect(paySummary(pay(100, 0), true)).toEqual([]);
+    expect(paySummary(pay(100, 0, 100), false)).toEqual([]);
+  });
+
+  it('says what is to be paid for a past month not paid yet', () => {
+    expect(paySummary(pay(1000, 40), false)).toEqual([
+      {
+        key: 'MY_SALARY.PAY.SUMMARY',
+        values: { earned: 1000, deducted: 40, toPay: 960 },
+      },
+    ]);
+  });
+
+  it('says "so far" for the month still running', () => {
+    expect(keys(paySummary(pay(1000, 40), true))).toEqual(['SUMMARY_SO_FAR']);
+  });
+
+  it('says what a paid month came to, not what is to be paid', () => {
+    expect(keys(paySummary(pay(1000, 40, 960), false))).toEqual([
+      'SUMMARY_PAID',
+    ]);
+    expect(keys(paySummary(pay(1000, 40, 960), true))).toEqual([
+      'SUMMARY_PAID',
+    ]);
+  });
+
+  it('says how far the payment was from what the month came to', () => {
+    const less = paySummary(pay(17914.94, 400, 17000), false);
+    expect(keys(less)).toEqual(['SUMMARY_PAID', 'PAID_LESS']);
+    expect(less[1].values.amount).toBeCloseTo(514.94, 2);
+    expect(keys(paySummary(pay(1000, 40, 1000), false))).toEqual([
+      'SUMMARY_PAID',
+      'PAID_MORE',
+    ]);
+    expect(paySummary(pay(1000, 40, 1000), false)[1].values).toEqual({
+      amount: 40,
+    });
+  });
+
+  it('names the earnings when a payment differs with no deductions', () => {
+    expect(paySummary(pay(1000, 0, 900), false)).toEqual([
+      { key: 'MY_SALARY.PAY.SUMMARY_EARNED', values: { earned: 1000 } },
+      { key: 'MY_SALARY.PAY.PAID_LESS', values: { amount: 100 } },
+    ]);
+  });
+
+  it('says how much more was deducted than earned, without carrying it over', () => {
+    expect(paySummary(pay(0, 500), false)).toEqual([
+      {
+        key: 'MY_SALARY.PAY.SUMMARY',
+        values: { earned: 0, deducted: 500, toPay: 0 },
+      },
+      { key: 'MY_SALARY.PAY.OVER_DEDUCTED', values: { amount: 500 } },
+    ]);
+    expect(keys(paySummary(pay(120.5, 200), true))).toEqual([
+      'SUMMARY_SO_FAR',
+      'OVER_DEDUCTED_SO_FAR',
+    ]);
+    expect(paySummary(pay(120.5, 200), true)[1].values).toEqual({
+      amount: 79.5,
+    });
+    expect(keys(paySummary(pay(100, 100), false))).toEqual(['SUMMARY']);
+  });
+
+  it('has every sentence in both languages, no punctuation after an amount', () => {
+    for (const key of [
+      'SUMMARY',
+      'SUMMARY_SO_FAR',
+      'SUMMARY_PAID',
+      'SUMMARY_EARNED',
+      'PAID_LESS',
+      'PAID_MORE',
+      'OVER_DEDUCTED',
+      'OVER_DEDUCTED_SO_FAR',
+    ] as const) {
+      expect(en.MY_SALARY.PAY[key]).toBeTruthy();
+      const arabic = ar.MY_SALARY.PAY[key];
+      expect(arabic).toBeTruthy();
+      // "ج.م." ends in a full stop: nothing may follow it directly
+      expect(arabic).not.toMatch(/\}\}[.,:،؛]/);
+    }
+  });
+});
+
+describe('salary amounts', () => {
+  const plain = (s: string) => s.replace(/\s/g, ' ');
+
+  it('shows two decimals when an amount is not whole, none when it is', () => {
+    expect(plain(salaryMoney(100.5, 'en-u-nu-latn'))).toBe('EGP 100.50');
+    expect(plain(salaryMoney(100, 'en-u-nu-latn'))).toBe('EGP 100');
+    expect(plain(salaryMoney(17514.94, 'en-u-nu-latn'))).toBe('EGP 17,514.94');
+    expect(plain(salaryMoney(99.999, 'en-u-nu-latn'))).toBe('EGP 100');
+    expect(plain(salaryMoney(240.75, 'en-u-nu-latn', 'EGP', 0))).toBe(
+      'EGP 241',
+    );
+    expect(salaryMoney(100.5, 'ar-u-nu-latn')).toContain('100.50');
+  });
+
+  it('falls back to a plain number for no or an unknown currency', () => {
+    expect(salaryMoney(12.5, 'en-u-nu-latn', '')).toBe('12.50');
+    expect(salaryMoney(12, 'en-u-nu-latn', 'NOPE!')).toBe('12 NOPE!');
+  });
+});
+
+describe('dates with no time', () => {
+  it('reads a date-only string as that local day', () => {
+    const day = parseSalaryDate('2026-11-05');
+    expect([day.getFullYear(), day.getMonth(), day.getDate()]).toEqual([
+      2026, 10, 5,
+    ]);
+    expect(day.getHours()).toBe(0);
+  });
+
+  it('reads a full timestamp as given', () => {
+    expect(parseSalaryDate('2026-11-05T10:00:00Z').getTime()).toBe(
+      Date.UTC(2026, 10, 5, 10),
+    );
   });
 });

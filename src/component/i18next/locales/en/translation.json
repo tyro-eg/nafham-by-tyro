@@ -1605,8 +1605,17 @@
       "HINT": "Set by Nafham",
       "PAID": "Paid on {{date}}: {{amount}}",
       "ADDED_ON": "Added {{date}}",
-      "SUMMARY": "Earned {{earned}}, less {{deducted}} deducted: {{toPay}} to be paid"
+      "SUMMARY": "Earned {{earned}}, less {{deducted}} deducted: {{toPay}} to be paid",
+      "SUMMARY_SO_FAR": "So far: earned {{earned}}, less {{deducted}} deducted: {{toPay}}",
+      "SUMMARY_PAID": "Earned {{earned}}, less {{deducted}} deducted: came to {{toPay}}",
+      "SUMMARY_EARNED": "Earned {{earned}}",
+      "PAID_LESS": "Paid {{amount}} less than that.",
+      "PAID_MORE": "Paid {{amount}} more than that.",
+      "OVER_DEDUCTED": "{{amount}} more was deducted than earned this month.",
+      "OVER_DEDUCTED_SO_FAR": "So far, {{amount}} more has been deducted than earned this month."
     },
+    "LOAD_ERROR": "Something went wrong loading this.",
+    "RETRY": "Try again",
     "TOTAL": "Total",
     "NO_RATE": "No rate set",
     "UNPRICED_one": "{{count}} session has no hourly rate for its course yet, so it isn't included in the total.",

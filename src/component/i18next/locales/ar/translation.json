@@ -1698,8 +1698,17 @@
       "HINT": "يحددها فريق نفهم",
       "PAID": "تم الدفع في {{date}}: {{amount}}",
       "ADDED_ON": "أُضيف في {{date}}",
-      "SUMMARY": "المستحق {{earned}}، مخصوم منه {{deducted}}: يُدفع لك {{toPay}}"
+      "SUMMARY": "المستحق {{earned}} — مخصوم منه {{deducted}} — يُدفع لك {{toPay}}",
+      "SUMMARY_SO_FAR": "حتى الآن: المستحق {{earned}} — مخصوم منه {{deducted}} — الصافي {{toPay}}",
+      "SUMMARY_PAID": "المستحق {{earned}} — مخصوم منه {{deducted}} — أصبح الصافي {{toPay}}",
+      "SUMMARY_EARNED": "المستحق {{earned}}",
+      "PAID_LESS": "دُفع لك أقل من ذلك بمبلغ {{amount}}",
+      "PAID_MORE": "دُفع لك أكثر من ذلك بمبلغ {{amount}}",
+      "OVER_DEDUCTED": "الخصومات هذا الشهر أكثر من المستحق بمبلغ {{amount}}",
+      "OVER_DEDUCTED_SO_FAR": "الخصومات حتى الآن هذا الشهر أكثر من المستحق بمبلغ {{amount}}"
     },
+    "LOAD_ERROR": "حدث خطأ أثناء التحميل.",
+    "RETRY": "حاول مجدداً",
     "PER_HOUR": "{{amount}}/س",
     "TOTAL": "الإجمالي",
     "NO_RATE": "لا يوجد سعر",
