@@ -19,7 +19,7 @@ import { bookingErrorMessage } from '../../hooks/useSessions';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { setActiveChildId } from '../../lib/family-child';
-import { emptyDraft, formatSlot, saveDraft } from './trial.types';
+import { formatSlot, pickAgainDraft, saveDraft } from './trial.types';
 
 import './trial-requests-card.styles.scss';
 
@@ -116,17 +116,12 @@ export const TrialRequestRow: FC<{
     }
   };
 
-  // Back to the wizard with the same course (and child) already chosen
+  // Back to the wizard with the same course (and child) already chosen; an
+  // extra trial our team approved keeps its approval
   const pickAgain = () => {
     const childId = isParent ? request.student?.id : undefined;
     if (childId) setActiveChildId(childId);
-    saveDraft({
-      ...emptyDraft(),
-      step: 'when',
-      childId,
-      courseId: request.grade_subject?.id,
-      examBoardId: request.exam_board?.id,
-    });
+    saveDraft(pickAgainDraft(request, childId));
   };
 
   return (

@@ -134,6 +134,8 @@ export interface TrialRequest {
   exception_reason?: string | null;
   /** What our team said when refusing it */
   exception_reply?: string | null;
+  /** Our team approved it: picking another time keeps the approval */
+  exception_approved?: boolean;
 }
 
 export interface TrialRequestData {
@@ -151,6 +153,8 @@ export interface TrialRequestData {
   /** No free trials left: ask our team for one more */
   exception?: boolean;
   exception_reason?: string;
+  /** Their own approved extra trial nobody took, picked again (keeps the approval) */
+  replacing_id?: number;
 }
 
 export type TrialOfferStatus =

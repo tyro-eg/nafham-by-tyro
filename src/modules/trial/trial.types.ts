@@ -1,4 +1,8 @@
-import type { TrialDispatch, TrialSlot } from '../../hooks/useTrial';
+import type {
+  TrialDispatch,
+  TrialRequest,
+  TrialSlot,
+} from '../../hooks/useTrial';
 import { formatInstant } from '../../lib/format-instant';
 
 /** Time-of-day windows the student can narrow the search to (local hours) */
@@ -59,6 +63,11 @@ export interface TrialDraft {
   exception?: boolean;
   /** Why they want another trial, optional, for our team */
   exceptionReason?: string;
+  /**
+   * "Pick another time" on an extra trial our team approved that nobody
+   * took: the new request takes its place and keeps the approval
+   */
+  replacingId?: number;
 }
 
 /** The tutor a profile asked for goes to the top; the rest keep their order */
@@ -163,6 +172,26 @@ export const emptyDraft = (): TrialDraft => ({
   window: 'any',
   note: '',
   guardianPhone: '',
+});
+
+/**
+ * "Pick another time" on a request nobody took: the wizard again with the
+ * same course (and child) chosen. An extra trial our team approved keeps
+ * its approval (the new request names it), instead of asking them again.
+ */
+export const pickAgainDraft = (
+  request: Pick<
+    TrialRequest,
+    'id' | 'grade_subject' | 'exam_board' | 'exception_approved'
+  >,
+  childId?: number,
+): TrialDraft => ({
+  ...emptyDraft(),
+  step: 'when',
+  childId,
+  courseId: request.grade_subject?.id,
+  examBoardId: request.exam_board?.id,
+  replacingId: request.exception_approved ? request.id : undefined,
 });
 
 /** A draft older than this starts again: the free times have moved on */

@@ -61,6 +61,8 @@ interface ConfirmStepProps {
   exception?: boolean;
   exceptionReason?: string;
   onExceptionReason?: (value: string) => void;
+  /** An approved extra trial nobody took, picked again: keeps the approval */
+  replacingId?: number;
   signedIn: boolean;
   /** A parent's pick: the child the trial is for */
   childId?: number;
@@ -95,6 +97,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
   exception = false,
   exceptionReason = '',
   onExceptionReason,
+  replacingId,
   signedIn,
   childId,
   needsChild = false,
@@ -137,6 +140,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
         note: note.trim() || undefined,
         guardian_phone: guardianPhone.trim() || undefined,
         files,
+        replacing_id: replacingId,
         ...(exception
           ? {
               exception: true,

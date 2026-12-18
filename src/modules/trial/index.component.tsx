@@ -115,9 +115,13 @@ const TrialPage: FC = () => {
     !!allowance.data?.length && allowance.data.every((a) => a.left === 0);
   const childUsedUp =
     isParent && draft.childId !== undefined && trialsLeft[draft.childId] === 0;
-  // Past the limit (the student, or the parent's chosen child, has none
-  // left): the request goes to our team before any instructor
-  const pastLimit = isParent ? childUsedUp : usedUp;
+  // An approved extra trial nobody took, picked again: it keeps the approval
+  const keepsApproval = draft.replacingId !== undefined;
+  // Out of free trials: the student, or the parent's chosen child, has none left
+  const outOfTrials = isParent ? childUsedUp : usedUp;
+  // Past the limit, the request goes to our team before any instructor
+  // (unless it keeps an approval they already have)
+  const pastLimit = outOfTrials && !keepsApproval;
 
   useEffect(() => {
     saveDraft(draft);
@@ -216,7 +220,7 @@ const TrialPage: FC = () => {
     );
   }
 
-  if (usedUp && !sent && !draft.exception) {
+  if (usedUp && !sent && !draft.exception && !keepsApproval) {
     return (
       <div className={`trial ${rtlClass}`}>
         <div className="trial__container container">
@@ -387,7 +391,9 @@ const TrialPage: FC = () => {
                   update({
                     childId,
                     // Another child: the tutors and time are looked up afresh
-                    ...(childId === draft.childId ? {} : NO_CHOICE),
+                    ...(childId === draft.childId
+                      ? {}
+                      : { ...NO_CHOICE, replacingId: undefined }),
                   });
                   goTo('course');
                 }}
@@ -409,6 +415,10 @@ const TrialPage: FC = () => {
                     courseId,
                     examBoardId,
                     ...(same ? {} : NO_CHOICE),
+                    // Another course is a new request, not the approved one again
+                    ...(courseId === draft.courseId
+                      ? {}
+                      : { replacingId: undefined }),
                   });
                   goTo('when');
                 }}
@@ -461,7 +471,7 @@ const TrialPage: FC = () => {
                   });
                   goTo('confirm');
                 }}
-                pastLimit={pastLimit}
+                pastLimit={outOfTrials}
                 onBack={() => goTo('when')}
               />
             )}
@@ -505,6 +515,7 @@ const TrialPage: FC = () => {
                 onExceptionReason={(exceptionReason) =>
                   update({ exceptionReason })
                 }
+                replacingId={draft.replacingId}
                 signedIn={!!currentUser}
                 childId={isParent ? draft.childId : undefined}
                 needsChild={isParent}
