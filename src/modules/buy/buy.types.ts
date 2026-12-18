@@ -370,14 +370,22 @@ export const fieldNameKey = (name: string) => {
 /** The child's running package in this course's field, if any: such a
  * course can only be renewed (17 Dec 2026) */
 export const runningPackageFor = <
-  P extends { course_name: string; running?: boolean },
+  P extends {
+    course_name: string;
+    running?: boolean;
+    tutor_full_after_hold?: boolean;
+  },
 >(
   packages: readonly P[] | undefined,
   courseName: string,
 ): P | undefined => {
   const wanted = fieldNameKey(courseName);
   return packages?.find(
-    (pkg) => pkg.running !== false && fieldNameKey(pkg.course_name) === wanted,
+    (pkg) =>
+      pkg.running !== false &&
+      // Used up, and the tutor has no room after a hold: another tutor is open
+      !pkg.tutor_full_after_hold &&
+      fieldNameKey(pkg.course_name) === wanted,
   );
 };
 
@@ -516,6 +524,10 @@ export const draftFrom = (
     draft.choice = undefined;
     draft.times = undefined;
     draft.step = tutor > 0 ? 'tutors' : 'when';
+    // A link naming the tutor goes straight to them: weekly times kept from
+    // an earlier visit would leave them out of the list if they are not
+    // free then, so the range starts empty (fine with a named tutor)
+    if (tutor > 0) draft.schedule = emptySchedule();
   }
   if (hours > 0) draft.hours = hours;
   if (parent && draft.childId === undefined) draft.step = 'who';

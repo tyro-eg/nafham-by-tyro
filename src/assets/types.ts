@@ -184,6 +184,18 @@ export type Package = {
     }[];
     renewed_at?: string | null;
   } | null;
+  /**
+   * After a hold let the usual times go, the tutor has filled them all
+   * (17 Dec 2026): the card offers tutors free then (GET /packages/:id/no_room).
+   * Only on the family's own list.
+   */
+  no_room?: import('../hooks/useNoRoom').NoRoomSummary | null;
+  /**
+   * The family moved the course to another tutor after the hold or pause
+   * let this package's times go (18 Dec 2026): it is not renewed, so the
+   * card offers no Renew. Only on the family's own list.
+   */
+  replaced_by?: { package_id: number; tutor_name: string | null } | null;
 };
 
 export type PackageHours = {

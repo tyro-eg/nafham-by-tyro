@@ -41,6 +41,8 @@ export interface RenewalCheckoutLine {
   package_id: number;
   hours?: number;
   basis?: 'original' | 'list';
+  /** New weekly times with the same tutor, booked once paid (no-room renewals) */
+  pattern?: WeeklyEntry[];
 }
 
 /** A new course for a child (or the adult payer) with a chosen tutor */
@@ -105,6 +107,8 @@ export interface RenewalRow extends RenewalQuote {
   due: boolean;
   scheduled_hours: number;
   last_session_on: string | null;
+  /** The tutor filled the old weekly times: renewed on its own, new times picked first */
+  needs_new_times?: boolean;
 }
 
 export interface FamilyRenewalQuote {

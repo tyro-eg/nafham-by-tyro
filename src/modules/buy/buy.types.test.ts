@@ -253,6 +253,25 @@ describe('draftFrom', () => {
     };
     expect(draftFrom(saved, true, params('')).draft.step).toBe('basket');
   });
+
+  it('drops weekly times from an earlier visit when the link names the tutor', () => {
+    const saved = {
+      ...emptyDraft(),
+      childId: 7,
+      schedule: {
+        days: ['tue' as const],
+        windows: ['morning' as const],
+        time_zone: 'Africa/Cairo',
+      },
+    };
+    expect(
+      draftFrom(saved, true, params('child=7&course=10&tutor=5')).draft.schedule
+        .days,
+    ).toEqual([]);
+    expect(
+      draftFrom(saved, true, params('child=7&course=10')).draft.schedule.days,
+    ).toEqual(['tue']);
+  });
 });
 
 describe('the saved draft', () => {
@@ -619,6 +638,30 @@ describe('one field per child in the basket', () => {
     expect(fieldNameKey('IGCSE OL - G12 - English')).not.toBe(
       fieldNameKey('IGCSE AS - G12 - English'),
     );
+  });
+
+  it('skips a package whose tutor is full after a hold: another tutor is open', () => {
+    const full = {
+      course_name: 'IGCSE OL - G11 - English',
+      running: true,
+      tutor_full_after_hold: true,
+    };
+    expect(
+      runningPackageFor([full], 'IGCSE OL - G12 - English'),
+    ).toBeUndefined();
+    expect(
+      runningPackageFor(
+        [
+          full,
+          {
+            course_name: 'IGCSE OL - G10 - English',
+            running: true,
+            tutor_full_after_hold: false,
+          },
+        ],
+        'IGCSE OL - G12 - English',
+      )?.course_name,
+    ).toBe('IGCSE OL - G10 - English');
   });
 });
 
