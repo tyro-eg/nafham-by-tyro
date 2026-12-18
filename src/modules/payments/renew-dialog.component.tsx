@@ -504,11 +504,16 @@ const RenewDialog: FC<RenewDialogProps> = ({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('FAMILY.CANCEL')}</Button>
-        {quote.data && !sellable && onRequestInstead && (
-          <Button variant="outlined" onClick={onRequestInstead}>
-            {t('PAYMENTS.RENEW.ASK_INSTEAD')}
-          </Button>
-        )}
+        {/* Replaced by (or moved to) another package: that one is renewed,
+            so no more hours are asked for on this one */}
+        {quote.data &&
+          !sellable &&
+          !quote.data.renew_instead_package_id &&
+          onRequestInstead && (
+            <Button variant="outlined" onClick={onRequestInstead}>
+              {t('PAYMENTS.RENEW.ASK_INSTEAD')}
+            </Button>
+          )}
         {renewable && (
           <Button
             variant="contained"

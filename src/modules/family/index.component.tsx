@@ -207,6 +207,12 @@ const PackageRow: FC<{
             total: hoursText(pkg.original_hours),
           })}
         </span>
+        {/* Moved to another tutor: say which package to renew instead */}
+        {replaced && (
+          <span className="fam-pk__meta">
+            {t('PAYMENTS.RENEW.REPLACED', { tutor: pkg.replaced_by_tutor })}
+          </span>
+        )}
       </div>
       {low && (
         <button

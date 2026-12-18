@@ -61,12 +61,14 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
 
   // Used up: another tutor is bought, weekly times picked first
   const chooseOther = () => {
+    // A child's own login: the card's footer already asks for the parent,
+    // unless the tutor is full and the footer is gone
     if (renewal === 'ask_parent')
-      return (
+      return tutorFull ? (
         <span className="pk-card__hold-note">
           {t('PAYMENTS.RENEW.ASK_PARENT_SHORT')}
         </span>
-      );
+      ) : null;
     if (renewal !== 'renew' || !studentId) return null;
     if (!summary.buy_course_id)
       return (

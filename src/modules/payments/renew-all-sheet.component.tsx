@@ -205,6 +205,11 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
 
   const renderRow = (row: RenewalRow) => {
     const id = row.package.id;
+    // Replaced by (or moved to) another package: that one is renewed, its
+    // own row says so, and no more hours are asked for on this one
+    const instead = row.renew_instead_package_id
+      ? rows.find((other) => other.package.id === row.renew_instead_package_id)
+      : undefined;
     const pick = picks[id] ?? { ticked: false, hours: defaultHours(row) };
     const deal = canRenew(row) ? dealOf(row, pick.hours) : null;
     const line = basket.lines.find((l) => l.row.package.id === id);
@@ -261,7 +266,11 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
                   ? t('PAYMENTS.GROUP_COURSE_SUPPORT')
                   : row.needs_new_times
                     ? t('PAYMENTS.RENEW_ALL.NEEDS_TIMES')
-                    : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
+                    : instead
+                      ? t('PAYMENTS.RENEW.REPLACED', {
+                          tutor: instead.package.tutor_name,
+                        })
+                      : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
               </span>
             )}
           </span>
@@ -303,6 +312,7 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
             </Button>
           ) : (
             !row.renewable &&
+            !row.renew_instead_package_id &&
             onRequestInstead && (
               <Button size="small" onClick={() => onRequestInstead(id)}>
                 {t('PAYMENTS.RENEW_ALL.REQUEST')}
