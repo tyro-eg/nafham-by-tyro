@@ -19,7 +19,7 @@ import {
   asksLevel,
   compareGrades,
   curriculumName,
-  offersStage,
+  offersGrade,
   shownCurriculum,
   stageOf,
   type Stage,
@@ -142,7 +142,7 @@ const CourseStep: FC<CourseStepProps> = ({
   const shown = courses.filter(
     (c) =>
       shownCurriculum(c.curriculum.name) &&
-      offersStage(c.curriculum.name, stageOf(c.grade.name, c.curriculum.name)),
+      offersGrade(c.curriculum.name, c.grade.name),
   );
   const curriculumOptions = Array.from(new Set(shown.map(curriculumOf)))
     .sort((a, b) => a.localeCompare(b))
@@ -175,7 +175,8 @@ const CourseStep: FC<CourseStepProps> = ({
   const stage = gradeOptions.find((option) => option.id === grade)?.group;
 
   // A level only where Nafham System asks one; elsewhere every variant counts
-  const levelAsked = !!stage && asksLevel(curriculumLabel, stage);
+  const gradeName = afterGrade[0]?.grade.name ?? '';
+  const levelAsked = !!stage && asksLevel(curriculumLabel, stage, gradeName);
   const subOptions = levelAsked
     ? distinct(afterGrade, (c) => c.sub_curriculum, general)
     : [];
