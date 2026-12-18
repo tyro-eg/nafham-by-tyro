@@ -245,6 +245,8 @@
     p {
       margin: 0;
       white-space: pre-line;
+      // A long link or word typed without spaces must not widen the card
+      overflow-wrap: anywhere;
       line-height: 1.7;
       color: $text-body;
     }

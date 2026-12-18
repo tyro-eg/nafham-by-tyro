@@ -322,7 +322,8 @@ export const courseKey = (name: string) => {
   return `${(parts[1] ?? '').trim()}|${subject}`.toLowerCase();
 };
 
-/** The saved draft, with what a deep link (`?child=&course=&board=&tutor=&hours=`) asks for */
+/** The saved draft, with what a deep link (`?child=&course=&board=&tutor=&hours=&lessons=`) asks for.
+ * `lessons` (1 to 3 a week) is the trial feedback's recommendation */
 export const draftFrom = (
   saved: BuyDraft,
   parent: boolean,
@@ -334,6 +335,7 @@ export const draftFrom = (
   const board = Number(params.get('board'));
   const tutor = Number(params.get('tutor'));
   const hours = Number(params.get('hours'));
+  const lessons = Number(params.get('lessons'));
   if (child > 0 && child !== draft.childId) {
     // Another child than the saved draft's: their course is picked afresh
     draft.childId = child;
@@ -351,6 +353,16 @@ export const draftFrom = (
     draft.step = tutor > 0 ? 'tutors' : 'when';
   }
   if (hours > 0) draft.hours = hours;
+  if (
+    Number.isInteger(lessons) &&
+    lessons >= 1 &&
+    lessons <= 3 &&
+    lessons !== draft.schedule.lessons_per_week
+  ) {
+    // One weekly time per lesson: times picked for another count are dropped
+    draft.schedule = { ...draft.schedule, lessons_per_week: lessons };
+    draft.times = undefined;
+  }
   if (parent && draft.childId === undefined) draft.step = 'who';
   if (!parent && draft.step === 'who') draft.step = 'what';
   if (draft.basket.length > 0 && !course && !child) draft.step = 'basket';

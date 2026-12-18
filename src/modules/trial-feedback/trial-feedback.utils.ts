@@ -9,7 +9,8 @@ export const LEVELS: TrialFeedbackLevel[] = [
   'on_track',
   'ahead',
 ];
-export const LESSONS_PER_WEEK = [1, 2, 3, 4, 5];
+/** What the buy page offers (one weekly time per lesson, up to 3) */
+export const LESSONS_PER_WEEK = [1, 2, 3];
 
 /** The backend's limits */
 export const SUMMARY_MAX = 2000;
@@ -20,7 +21,8 @@ export const NOTE_MAX = 1000;
 export const feedbackPath = (sessionId: number) =>
   `/trial-feedback/${sessionId}`;
 
-/** The buy wizard opened on this child, course, board and tutor (the link the emails use) */
+/** The buy wizard opened on this child, course, board, tutor and lessons a
+ * week (the link the emails use: the backend's buy_path, as it is) */
 export const bookPlanPath = (
   feedback: Pick<
     TrialFeedback,
@@ -29,7 +31,8 @@ export const bookPlanPath = (
     | 'tutor_id'
     | 'exam_board_id'
     | 'buy_path'
-  >,
+  > &
+    Partial<Pick<TrialFeedback, 'lessons_per_week'>>,
 ) => {
   if (feedback.buy_path) return feedback.buy_path;
   const params: Record<string, string> = {
@@ -38,6 +41,11 @@ export const bookPlanPath = (
     tutor: String(feedback.tutor_id),
   };
   if (feedback.exam_board_id) params.board = String(feedback.exam_board_id);
+  if (
+    feedback.lessons_per_week &&
+    LESSONS_PER_WEEK.includes(feedback.lessons_per_week)
+  )
+    params.lessons = String(feedback.lessons_per_week);
   return `/buy?${new URLSearchParams(params).toString()}`;
 };
 
@@ -107,3 +115,7 @@ export const inputFromDraft = (draft: FeedbackDraft): TrialFeedbackInput => ({
 /** The last moment the tutor can change it: 2 days after writing */
 export const editableUntil = (feedback: Pick<TrialFeedback, 'created_at'>) =>
   new Date(new Date(feedback.created_at).getTime() + 2 * 24 * 60 * 60 * 1000);
+
+/** A cancelled or missed trial: there is no feedback to write for it */
+export const trialDidNotTakePlace = (status?: string | null) =>
+  status === 'cancelled' || status === 'canceled' || status === 'missed';

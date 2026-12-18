@@ -236,6 +236,35 @@ describe('draftFrom', () => {
     });
   });
 
+  it('carries the trial feedback recommendation of 1 to 3 lessons a week', () => {
+    const { draft } = draftFrom(
+      emptyDraft(),
+      true,
+      params('child=7&course=10&tutor=5&lessons=2'),
+    );
+    expect(draft.schedule.lessons_per_week).toBe(2);
+    expect(draft.step).toBe('tutors');
+    for (const bad of ['0', '4', '1.5', 'x']) {
+      expect(
+        draftFrom(emptyDraft(), true, params(`course=10&lessons=${bad}`)).draft
+          .schedule.lessons_per_week,
+      ).toBeUndefined();
+    }
+  });
+
+  it('drops times picked for another number of lessons a week', () => {
+    const saved: BuyDraft = {
+      ...emptyDraft(),
+      childId: 7,
+      schedule: { ...emptyDraft().schedule, lessons_per_week: 1 },
+      times: [] as unknown as BuyDraft['times'],
+    };
+    const { draft } = draftFrom(saved, true, params('lessons=3'));
+    expect(draft.schedule.lessons_per_week).toBe(3);
+    expect(draft.times).toBeUndefined();
+    expect(draftFrom(saved, true, params('lessons=1')).draft.times).toEqual([]);
+  });
+
   it('returns to the basket when it holds lines and nothing new is asked', () => {
     const saved = {
       ...emptyDraft(),

@@ -5,6 +5,7 @@ import {
   emptyFeedbackDraft,
   firstName,
   inputFromDraft,
+  trialDidNotTakePlace,
   validateDraft,
 } from './trial-feedback.utils';
 
@@ -29,6 +30,49 @@ describe('trial feedback', () => {
         buy_path: '/buy?board=4&child=7',
       }),
     ).toBe('/buy?board=4&child=7');
+  });
+
+  it('carries the recommended lessons a week to the buy wizard', () => {
+    expect(
+      bookPlanPath({
+        student_id: 7,
+        grade_subject_id: 12,
+        tutor_id: 3,
+        lessons_per_week: 2,
+      }),
+    ).toBe('/buy?child=7&course=12&tutor=3&lessons=2');
+    // The backend's link already has it: used as it is
+    expect(
+      bookPlanPath({
+        student_id: 7,
+        grade_subject_id: 12,
+        tutor_id: 3,
+        lessons_per_week: 2,
+        buy_path: '/buy?child=7&course=12&tutor=3&lessons=2',
+      }),
+    ).toBe('/buy?child=7&course=12&tutor=3&lessons=2');
+  });
+
+  it('recommends 1 to 3 lessons a week, what the buy page offers', () => {
+    const draft = {
+      summary: 'Went well',
+      level: 'on_track' as const,
+      focus: 'Fractions',
+      note_to_family: '',
+    };
+    expect(validateDraft({ ...draft, lessons_per_week: 3 })).toEqual({});
+    expect(validateDraft({ ...draft, lessons_per_week: 4 })).toEqual({
+      lessons_per_week: 'PICK_LESSONS',
+    });
+  });
+
+  it('knows a cancelled or missed trial did not take place', () => {
+    expect(trialDidNotTakePlace('cancelled')).toBe(true);
+    expect(trialDidNotTakePlace('canceled')).toBe(true);
+    expect(trialDidNotTakePlace('missed')).toBe(true);
+    expect(trialDidNotTakePlace('completed')).toBe(false);
+    expect(trialDidNotTakePlace('scheduled')).toBe(false);
+    expect(trialDidNotTakePlace(undefined)).toBe(false);
   });
 
   it('asks for everything but the note', () => {

@@ -3468,6 +3468,8 @@
     "SAVED": {
       "TITLE": "Feedback sent",
       "TEXT": "Thank you. {{name}}'s family has it by email and on their Nafham page.",
+      "CHANGED_TITLE": "Changes saved",
+      "CHANGED_TEXT": "{{name}}'s family sees the updated feedback on their Nafham page.",
       "HOME": "Back to my dashboard",
       "EDIT": "Change it"
     },
@@ -3487,7 +3489,8 @@
       "FAMILY": "{{tutor}} hasn't written the feedback yet.",
       "FAMILY_PLAIN": "The tutor hasn't written the feedback yet.",
       "EMAIL": "We'll email you as soon as it's ready.",
-      "TUTOR": "You can write the feedback once the trial is over."
+      "TUTOR": "You can write the feedback once the trial is over.",
+      "NOT_HELD": "This trial didn't take place, so there's no feedback to write."
     },
     "DUE": {
       "TITLE": "Trial feedback to write",

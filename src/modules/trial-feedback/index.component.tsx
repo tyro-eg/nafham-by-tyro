@@ -47,6 +47,7 @@ import {
   emptyFeedbackDraft,
   firstName,
   inputFromDraft,
+  trialDidNotTakePlace,
   validateDraft,
   type FeedbackDraft,
   type FeedbackField,
@@ -66,7 +67,8 @@ const TrialFeedbackPage: FC = () => {
   const locale = `${i18n.language}-u-nu-latn`;
   const sessionId = Number(useParams().sessionId) || 0;
   const query = useSessionTrialFeedback(sessionId);
-  const [saved, setSaved] = useState(false);
+  /** Just sent: the first time, or a change to it (no new email then) */
+  const [saved, setSaved] = useState<'sent' | 'changed' | null>(null);
 
   const status = (query.error as { response?: { status?: number } } | null)
     ?.response?.status;
@@ -118,7 +120,7 @@ const TrialFeedbackPage: FC = () => {
             trial={trial}
             feedback={feedback}
             locale={locale}
-            onSaved={() => setSaved(true)}
+            onSaved={() => setSaved(feedback ? 'changed' : 'sent')}
           />
         )}
 
@@ -128,11 +130,18 @@ const TrialFeedbackPage: FC = () => {
               className="trial-fb__saved-icon"
               aria-hidden="true"
             />
-            <h2>{t('TRIAL_FEEDBACK.SAVED.TITLE')}</h2>
+            <h2>
+              {saved === 'changed'
+                ? t('TRIAL_FEEDBACK.SAVED.CHANGED_TITLE')
+                : t('TRIAL_FEEDBACK.SAVED.TITLE')}
+            </h2>
             <p>
-              {t('TRIAL_FEEDBACK.SAVED.TEXT', {
-                name: trial?.student_name ?? '',
-              })}
+              {t(
+                saved === 'changed'
+                  ? 'TRIAL_FEEDBACK.SAVED.CHANGED_TEXT'
+                  : 'TRIAL_FEEDBACK.SAVED.TEXT',
+                { name: trial?.student_name ?? '' },
+              )}
             </p>
             <div className="trial-fb__actions">
               <Button component={Link} to="/dashboard" variant="contained">
@@ -142,7 +151,7 @@ const TrialFeedbackPage: FC = () => {
                 <Button
                   variant="outlined"
                   startIcon={<EditRounded />}
-                  onClick={() => setSaved(false)}
+                  onClick={() => setSaved(null)}
                 >
                   {t('TRIAL_FEEDBACK.SAVED.EDIT')}
                 </Button>
@@ -156,7 +165,7 @@ const TrialFeedbackPage: FC = () => {
         )}
 
         {query.data && !query.data.canWrite && !saved && !feedback && (
-          <NotWrittenYet sessionId={sessionId} />
+          <NotWrittenYet sessionId={sessionId} trial={trial} />
         )}
       </div>
     </section>
@@ -480,13 +489,16 @@ const FeedbackView: FC<{ feedback: TrialFeedback; locale: string }> = ({
   );
 };
 
-/** No feedback yet: who it is waiting for */
-const NotWrittenYet: FC<{ sessionId: number }> = ({ sessionId }) => {
+/** No feedback yet: who it is waiting for, or none to come (trial not held) */
+const NotWrittenYet: FC<{ sessionId: number; trial?: TrialFeedbackDue }> = ({
+  sessionId,
+  trial,
+}) => {
   const { t } = useTranslation();
   const user = useAppSelector(selectCurrentUser);
   const isTutor = user?.type === 'Tutor';
   const isParent = user?.type === 'Parent';
-  // The tutor's name is on the session, not on the feedback's answer
+  // The tutor's name and the trial's status are on the session, not on the feedback's answer
   const session = useQuery({
     queryKey: queryKeys.sessions.detail(sessionId),
     queryFn: async () =>
@@ -495,10 +507,18 @@ const NotWrittenYet: FC<{ sessionId: number }> = ({ sessionId }) => {
           config: isParent ? { headers: { 'X-Child-Id': ALL_CHILDREN } } : {},
         })
       ).data.data as SessionType,
-    enabled: !isTutor && sessionId > 0,
+    enabled: sessionId > 0,
     retry: false,
   });
   const tutor = session.data?.tutor?.first_name;
+  // Cancelled or missed. Without the session, a tutor who can't write for a
+  // trial already started is not told to wait for it to end
+  const notHeld = session.data
+    ? trialDidNotTakePlace(session.data.status)
+    : isTutor &&
+      session.isError &&
+      !!trial?.trial_at &&
+      new Date(trial.trial_at).getTime() < Date.now();
 
   return (
     <div className="trial-fb__card trial-fb__empty">
@@ -507,13 +527,15 @@ const NotWrittenYet: FC<{ sessionId: number }> = ({ sessionId }) => {
         aria-hidden="true"
       />
       <p>
-        {isTutor
-          ? t('TRIAL_FEEDBACK.WAITING.TUTOR')
-          : tutor
-            ? t('TRIAL_FEEDBACK.WAITING.FAMILY', { tutor })
-            : t('TRIAL_FEEDBACK.WAITING.FAMILY_PLAIN')}
+        {notHeld
+          ? t('TRIAL_FEEDBACK.WAITING.NOT_HELD')
+          : isTutor
+            ? t('TRIAL_FEEDBACK.WAITING.TUTOR')
+            : tutor
+              ? t('TRIAL_FEEDBACK.WAITING.FAMILY', { tutor })
+              : t('TRIAL_FEEDBACK.WAITING.FAMILY_PLAIN')}
       </p>
-      {!isTutor && (
+      {!isTutor && !notHeld && (
         <p className="trial-fb__muted">{t('TRIAL_FEEDBACK.WAITING.EMAIL')}</p>
       )}
       <Button component={Link} to="/my_sessions" variant="outlined">

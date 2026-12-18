@@ -21,7 +21,7 @@ export interface TrialFeedback {
   summary: string;
   level: TrialFeedbackLevel;
   focus: string;
-  /** 1 to 5 */
+  /** 1 to 3, what the buy page offers */
   lessons_per_week: number;
   note_to_family: string | null;
   created_at: string;
@@ -37,7 +37,7 @@ export interface TrialFeedback {
   grade_subject_id: number;
   trial_at: string;
   exam_board_id?: number | null;
-  /** The buy wizard with child, course, board and tutor picked */
+  /** The buy wizard with child, course, board, tutor and lessons a week picked */
   buy_path?: string;
 }
 
