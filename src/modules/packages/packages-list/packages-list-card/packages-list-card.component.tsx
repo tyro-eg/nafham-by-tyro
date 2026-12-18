@@ -486,8 +486,16 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
     currentUser?.type === 'Parent' || currentUser?.type === 'Student';
   // No weekly times yet: the family picks the first ones (sent to the
   // tutor), instead of proposing a change
+  // The tutor filled the times after a hold (no-room): the notice above
+  // offers picking new times with them, or says they are full, so neither
+  // weekly-times button shows here
+  const noRoom = !isTutor && !!packageData.no_room;
   const canSet =
-    !isTutor && family && !!packageData.can_set_weekly_times && !change;
+    !isTutor &&
+    family &&
+    !!packageData.can_set_weekly_times &&
+    !change &&
+    !noRoom;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
@@ -672,7 +680,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
           </Button>
         )}
-        {!canSet && !change && !freeze && (
+        {!canSet && !change && !freeze && !noRoom && (
           <Button
             size="small"
             variant="outlined"
