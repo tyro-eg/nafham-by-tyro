@@ -2807,6 +2807,7 @@
       "HOLD_NOTE": "We are keeping your usual time ({{times}}) with {{tutor}} for you until then.",
       "UNAVAILABLE": "Online payments are unavailable right now. Please try again in a few minutes.",
       "BUTTON_LONG": "Renew this package",
+      "REPLACED": "You now learn this course with {{tutor}}: renew that package instead.",
       "SAME_AGAIN": "Same as last time",
       "SAME_AGAIN_HINT": "The same package again, at the price you paid before.",
       "OTHER_OPTIONS": "See other sizes and prices",

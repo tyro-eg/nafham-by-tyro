@@ -157,6 +157,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
   // (the notice says it failed, with a retry). The notice runs this same
   // query, so it is one request.
   const tutorFull = noRoomHere && openingsState(tutorOpenings) === 'full';
+  // Moved to another tutor: that package is the one renewed, never this one
+  const replacedBy = isTutor ? null : packageData.replaced_by;
   const privateLessons = packageData.package_type === 'private_session';
   const usualTimes = packageData.usual_times ?? [];
   const firstTimesPending =
@@ -411,7 +413,17 @@ const PackageListCard: FC<PackageListCardProps> = ({
         />
       )}
 
-      {!isTutor && renewal && !tutorFull && (
+      {!isTutor && renewal && replacedBy && (
+        <footer className="pk-card__actions">
+          <p className="pk-card__ask">
+            {t('PAYMENTS.RENEW.REPLACED', {
+              tutor: replacedBy.tutor_name ?? '',
+            })}
+          </p>
+        </footer>
+      )}
+
+      {!isTutor && renewal && !tutorFull && !replacedBy && (
         <footer className="pk-card__actions">
           {hoursLeft <= LOW_HOURS && (
             <span className="pk-card__low">
