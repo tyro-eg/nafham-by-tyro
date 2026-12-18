@@ -183,6 +183,13 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
           setError(null);
           setPicked(next);
         }}
+        takenText={(opening) =>
+          opening.student_busy
+            ? t('SESSION_CHANGES.SET_TIMES.TAKEN', {
+                what: opening.student_busy,
+              })
+            : null
+        }
       />
 
       {list.length > 0 && (

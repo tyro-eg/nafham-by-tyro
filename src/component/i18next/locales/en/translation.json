@@ -3382,6 +3382,7 @@
     },
     "SET_TIMES": {
       "BUTTON": "Set weekly times",
+      "TAKEN": "Already has {{what}} then",
       "TITLE": "Set weekly times",
       "TEXT": "{{course}}: pick when the lessons with {{name}} repeat every week. They are booked straight away.",
       "HOW_MANY": "How many times a week?",
