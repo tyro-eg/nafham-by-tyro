@@ -39,6 +39,8 @@ interface RenewAllSheetProps {
   onClose: () => void;
   /** The old more-hours request, for a package that cannot be renewed online */
   onRequestInstead?: (packageId: number) => void;
+  /** Renew one package on its own (the renew dialog): when its tutor filled the old weekly times */
+  onRenewOne?: (packageId: number) => void;
 }
 
 /** What the parent picked for one row: whether it is in, and which deal */
@@ -93,6 +95,7 @@ const defaultHours = (row: RenewalRow) =>
 const RenewAllSheet: FC<RenewAllSheetProps> = ({
   onClose,
   onRequestInstead,
+  onRenewOne,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = LOCALES[i18n.language as 'en' | 'ar'] ?? enUS;
@@ -202,6 +205,11 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
 
   const renderRow = (row: RenewalRow) => {
     const id = row.package.id;
+    // Replaced by (or moved to) another package: that one is renewed, its
+    // own row says so, and no more hours are asked for on this one
+    const instead = row.renew_instead_package_id
+      ? rows.find((other) => other.package.id === row.renew_instead_package_id)
+      : undefined;
     const pick = picks[id] ?? { ticked: false, hours: defaultHours(row) };
     const deal = canRenew(row) ? dealOf(row, pick.hours) : null;
     const line = basket.lines.find((l) => l.row.package.id === id);
@@ -256,7 +264,13 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
               <span className="renew-tag renew-tag--muted">
                 {row.renewable
                   ? t('PAYMENTS.GROUP_COURSE_SUPPORT')
-                  : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
+                  : row.needs_new_times
+                    ? t('PAYMENTS.RENEW_ALL.NEEDS_TIMES')
+                    : instead
+                      ? t('PAYMENTS.RENEW.REPLACED', {
+                          tutor: instead.package.tutor_name,
+                        })
+                      : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
               </span>
             )}
           </span>
@@ -292,8 +306,13 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
                 </span>
               )}
             </>
+          ) : row.needs_new_times && onRenewOne ? (
+            <Button size="small" onClick={() => onRenewOne(id)}>
+              {t('PAYMENTS.RENEW_ALL.RENEW_ONE')}
+            </Button>
           ) : (
             !row.renewable &&
+            !row.renew_instead_package_id &&
             onRequestInstead && (
               <Button size="small" onClick={() => onRequestInstead(id)}>
                 {t('PAYMENTS.RENEW_ALL.REQUEST')}

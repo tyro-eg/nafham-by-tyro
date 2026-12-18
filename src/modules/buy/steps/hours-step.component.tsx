@@ -28,6 +28,7 @@ interface HoursStepProps {
   onAdd: (
     option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
+    sizes: RenewalOption[],
   ) => void;
   onBack: () => void;
 }
@@ -224,11 +225,15 @@ const HoursStep: FC<HoursStepProps> = ({
           onClick={() =>
             chosen &&
             data &&
-            onAdd(chosen, {
-              currency: data.currency,
-              vatApplies: data.vat_applies,
-              vatRatePercent: data.vat_rate_percent,
-            })
+            onAdd(
+              chosen,
+              {
+                currency: data.currency,
+                vatApplies: data.vat_applies,
+                vatRatePercent: data.vat_rate_percent,
+              },
+              options,
+            )
           }
         >
           {t('BUY.ACTIONS.ADD')}

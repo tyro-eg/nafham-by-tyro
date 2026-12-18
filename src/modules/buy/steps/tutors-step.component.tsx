@@ -215,7 +215,18 @@ const TutorsStep: FC<TutorsStepProps> = ({
         </div>
 
         <div className="trial-tutor__action buy-tutor__action">
-          {renew ? (
+          {renew && tutor.renew_needs_times ? (
+            // New weekly times are picked in the renew dialog, never in the basket
+            <Button
+              className="trial__back"
+              variant="outlined"
+              startIcon={<AutorenewRounded />}
+              component={Link}
+              to={`/my_packages?renew=${renew}`}
+            >
+              {t('BUY.TUTORS.RENEW', { name: tutor.first_name })}
+            </Button>
+          ) : renew ? (
             <Button
               className="trial__back"
               variant="outlined"

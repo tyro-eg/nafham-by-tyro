@@ -86,6 +86,10 @@ const PackagesList: FC = () => {
         <RenewAllSheet
           onClose={closeRenewAll}
           onRequestInstead={requestInstead}
+          onRenewOne={(packageId) => {
+            setRenewingAll(false);
+            setRenewing(packageId);
+          }}
         />
       )}
     </>
@@ -122,6 +126,8 @@ const PackagesList: FC = () => {
     ? hoursLeft(renewingPackage)
     : undefined;
   const renewingType = renewingPackage?.package_type;
+  // Buying with another tutor starts on the board the course was learnt for
+  const renewingExamBoard = renewingPackage?.grade_subject?.exam_board?.id;
 
   // A parent's groups follow the family's order, so the colours match the calendar
   const groups = useMemo(() => {
@@ -237,6 +243,7 @@ const PackagesList: FC = () => {
             packageId={renewing}
             hoursLeft={renewingHours}
             packageType={renewingType}
+            examBoardId={renewingExamBoard}
             onClose={closeRenew}
             onRequestInstead={requestInstead}
           />
@@ -265,6 +272,7 @@ const PackagesList: FC = () => {
           packageId={renewing}
           hoursLeft={renewingHours}
           packageType={renewingType}
+          examBoardId={renewingExamBoard}
           onClose={closeRenew}
           onRequestInstead={requestInstead}
         />

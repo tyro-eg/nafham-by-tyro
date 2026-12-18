@@ -16,6 +16,14 @@ import {
   toCheckoutLine,
   type BasketLine,
   type BuyDraft,
+  offerSavingCents,
+  withHours,
+  withLine,
+  fieldNameKey,
+  runningPackageFor,
+  sameFieldLine,
+  takenReason,
+  weeklyOverlap,
 } from './buy.types';
 import { blockedStorage, memoryStorage } from '../../test/memory-storage';
 import { pickedTimesRefused } from '../../hooks/usePayments';
@@ -245,6 +253,25 @@ describe('draftFrom', () => {
     };
     expect(draftFrom(saved, true, params('')).draft.step).toBe('basket');
   });
+
+  it('drops weekly times from an earlier visit when the link names the tutor', () => {
+    const saved = {
+      ...emptyDraft(),
+      childId: 7,
+      schedule: {
+        days: ['tue' as const],
+        windows: ['morning' as const],
+        time_zone: 'Africa/Cairo',
+      },
+    };
+    expect(
+      draftFrom(saved, true, params('child=7&course=10&tutor=5')).draft.schedule
+        .days,
+    ).toEqual([]);
+    expect(
+      draftFrom(saved, true, params('child=7&course=10')).draft.schedule.days,
+    ).toEqual(['tue']);
+  });
 });
 
 describe('the saved draft', () => {
@@ -454,5 +481,225 @@ describe("picking a basket line's times again", () => {
       ),
     ).toBe(false);
     expect(pickedTimesRefused(new Error('network'))).toBe(false);
+  });
+});
+
+describe('withLine', () => {
+  it('replaces the line being changed, in its place, even for another course', () => {
+    const basket = [
+      line({ key: 'a' }),
+      line({ key: 'b', courseId: 11 }),
+      line({ key: 'c', courseId: 12 }),
+    ];
+    const changed = line({ key: 'new', courseId: 20 });
+
+    expect(withLine(basket, changed, 'b').map((l) => l.key)).toEqual([
+      'a',
+      'new',
+      'c',
+    ]);
+  });
+
+  it('adds a new line when nothing is being changed', () => {
+    const basket = [line({ key: 'a' })];
+
+    expect(
+      withLine(basket, line({ key: 'b', courseId: 11 })).map((l) => l.key),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('never keeps two lines for the same child and course', () => {
+    const basket = [
+      line({ key: 'a', hours: 8 }),
+      line({ key: 'b', courseId: 11 }),
+    ];
+    const again = line({ key: 'c', hours: 16 });
+
+    expect(withLine(basket, again).map((l) => [l.key, l.hours])).toEqual([
+      ['c', 16],
+      ['b', 8],
+    ]);
+  });
+
+  it('a different child with the same course is its own line', () => {
+    const basket = [line({ key: 'a' })];
+
+    expect(
+      withLine(basket, line({ key: 'b', studentId: 2 })).map((l) => l.key),
+    ).toEqual(['a', 'b']);
+  });
+});
+
+describe('withHours', () => {
+  const sizes = [
+    { hours: 8, price: 880, vat: 0, floorPrice: 500 },
+    { hours: 16, price: 1675, vat: 0, floorPrice: 1000 },
+  ];
+
+  it('moves the line to another of its sizes, with that size price', () => {
+    const changed = withHours(line({ sizes }), 16);
+
+    expect([changed.hours, changed.price, changed.floorPrice]).toEqual([
+      16, 1675, 1000,
+    ]);
+  });
+
+  it('leaves the line as it is for a size it does not have', () => {
+    const before = line({ sizes });
+
+    expect(withHours(before, 24)).toBe(before);
+    expect(withHours(line({}), 16).hours).toBe(8);
+  });
+});
+
+describe('offerSavingCents', () => {
+  it('adds what the offers take off the usual prices', () => {
+    const lines = [
+      line({ key: 'a', price: 880, listPrice: 950 }),
+      line({ key: 'b', price: 1675, listPrice: 1900 }),
+      line({ key: 'c', price: 690 }),
+    ];
+
+    expect(offerSavingCents(lines)).toBe(29500);
+  });
+
+  it('moves with the hours picked in the basket', () => {
+    const sizes = [
+      { hours: 8, price: 880, listPrice: 950, vat: 0, floorPrice: 500 },
+      { hours: 24, price: 2350, listPrice: 2500, vat: 0, floorPrice: 1500 },
+    ];
+
+    expect(offerSavingCents([withHours(line({ sizes }), 24)])).toBe(15000);
+  });
+});
+
+describe('one field per child in the basket', () => {
+  const course = (
+    id: number,
+    extra: Partial<{ sub: number; board: number; curriculum: number }> = {},
+  ) => ({
+    id,
+    curriculum: { id: extra.curriculum ?? 1 },
+    subject: { id: 7 },
+    sub_curriculum: extra.sub ? { id: extra.sub } : null,
+    exam_board: extra.board ? { id: extra.board } : null,
+  });
+  const courses = [
+    course(10),
+    course(11),
+    course(12, { sub: 3 }),
+    course(13, { curriculum: 2 }),
+  ];
+  const basket = [line({ key: 'a', courseId: 10, examBoardId: 50 })];
+  const find = (
+    studentId: number,
+    index: number,
+    boardId: number,
+    editingKey?: string,
+  ) =>
+    sameFieldLine(basket, courses, {
+      studentId,
+      course: courses[index],
+      boardId,
+      editingKey,
+    });
+
+  it('refuses another grade or tutor on the same field for the same child', () => {
+    expect(find(1, 1, 50)?.key).toBe('a');
+  });
+
+  it('allows another level, board, curriculum or child, and the line being changed', () => {
+    expect(find(1, 2, 50)).toBeUndefined();
+    expect(find(1, 1, 51)).toBeUndefined();
+    expect(find(1, 3, 50)).toBeUndefined();
+    expect(find(2, 1, 50)).toBeUndefined();
+    expect(find(1, 1, 50, 'a')).toBeUndefined();
+  });
+
+  it('names packages by curriculum, level and subject, not grade', () => {
+    expect(fieldNameKey('IGCSE OL - G11 - English (Edexcel)')).toBe(
+      fieldNameKey('IGCSE OL - G12 - English'),
+    );
+    expect(
+      runningPackageFor(
+        [
+          { course_name: 'IGCSE OL - G10 - English', running: false },
+          { course_name: 'IGCSE OL - G11 - English', running: true },
+        ],
+        'IGCSE OL - G12 - English (Edexcel)',
+      )?.course_name,
+    ).toBe('IGCSE OL - G11 - English');
+    expect(
+      runningPackageFor(
+        [{ course_name: 'IGCSE OL - G10 - English', running: false }],
+        'IGCSE OL - G12 - English',
+      ),
+    ).toBeUndefined();
+    expect(fieldNameKey('IGCSE OL - G12 - English')).not.toBe(
+      fieldNameKey('IGCSE AS - G12 - English'),
+    );
+  });
+
+  it('skips a package whose tutor is full after a hold: another tutor is open', () => {
+    const full = {
+      course_name: 'IGCSE OL - G11 - English',
+      running: true,
+      tutor_full_after_hold: true,
+    };
+    expect(
+      runningPackageFor([full], 'IGCSE OL - G12 - English'),
+    ).toBeUndefined();
+    expect(
+      runningPackageFor(
+        [
+          full,
+          {
+            course_name: 'IGCSE OL - G10 - English',
+            running: true,
+            tutor_full_after_hold: false,
+          },
+        ],
+        'IGCSE OL - G12 - English',
+      )?.course_name,
+    ).toBe('IGCSE OL - G10 - English');
+  });
+});
+
+describe('times already taken', () => {
+  const at = (wday: number, minute: number, length = 60) => ({
+    wday,
+    minute_of_day: minute,
+    duration_minutes: length,
+    next_start: '2027-01-05T15:00:00Z',
+  });
+
+  it('overlap is any shared minute of the week, across midnight too', () => {
+    expect(weeklyOverlap(at(2, 1020), at(2, 1050))).toBe(true);
+    expect(weeklyOverlap(at(2, 1020), at(2, 1080))).toBe(false);
+    expect(weeklyOverlap(at(6, 1410), at(0, 0))).toBe(true);
+  });
+
+  it('a lesson the child has, or a basket time for the child or the tutor, takes the time', () => {
+    expect(
+      takenReason(
+        { ...at(2, 1020), student_busy: 'Biology with Reem' },
+        { studentId: 1, basket: [] },
+      ),
+    ).toEqual({ kind: 'lesson', what: 'Biology with Reem' });
+    const basket = [line({ key: 'a', times: [at(2, 1020)] })];
+    expect(takenReason(at(2, 1050), { studentId: 1, basket })).toEqual({
+      kind: 'basket',
+      course: 'IGCSE - Year 10 - Mathematics',
+      child: 'Omar',
+    });
+    expect(
+      takenReason(at(2, 1050), { studentId: 2, tutorId: 5, basket })?.kind,
+    ).toBe('basket');
+    expect(
+      takenReason(at(2, 1050), { studentId: 2, tutorId: 6, basket }),
+    ).toBeNull();
+    expect(
+      takenReason(at(2, 1050), { studentId: 1, basket, editingKey: 'a' }),
+    ).toBeNull();
   });
 });

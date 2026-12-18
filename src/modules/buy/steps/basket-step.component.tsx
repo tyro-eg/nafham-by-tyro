@@ -42,6 +42,7 @@ import {
 import {
   MAX_LINES,
   basketTotals,
+  offerSavingCents,
   toCheckoutLine,
   type BasketLine,
 } from '../buy.types';
@@ -57,7 +58,12 @@ interface BasketStepProps {
   /** Nothing on file for the payer: ask once, the server remembers it */
   countryMissing: boolean;
   bundle: { minSubjects: number; discountPercent: number };
+  /** Lines for a course the child has meanwhile started with a tutor
+   * (line key → that tutor): they can't be paid, only renewed (17 Dec 2026) */
+  runningFor?: Record<string, string>;
   onRemove: (key: string) => void;
+  /** Another of the line's sizes, picked in the basket */
+  onChangeHours: (key: string, hours: number) => void;
   /** Pick a line's tutor times again (back to the times step) */
   onPickTimesAgain: (key: string) => void;
   onAddAnother: () => void;
@@ -82,7 +88,9 @@ const BasketStep: FC<BasketStepProps> = ({
   termsPending,
   countryMissing,
   bundle,
+  runningFor,
   onRemove,
+  onChangeHours,
   onPickTimesAgain,
   onAddAnother,
   onBack,
@@ -125,6 +133,9 @@ const BasketStep: FC<BasketStepProps> = ({
   const money = (cents: number) =>
     formatMoney(cents / 100, currency, i18n.language);
   const totals = basketTotals(lines, bundle, vatApplies, vatRatePercent);
+  // Subtotal at the usual prices; the offers and the family discount follow as their own rows
+  const offerCents = offerSavingCents(lines);
+  const saving = offerCents + totals.discountCents;
   const byChild = lines.reduce<Record<string, BasketLine[]>>((acc, line) => {
     (acc[line.studentName] ??= []).push(line);
     return acc;
@@ -192,7 +203,9 @@ const BasketStep: FC<BasketStepProps> = ({
     }
   };
 
+  const running = runningFor ?? {};
   const canPay =
+    Object.keys(running).length === 0 &&
     lines.length > 0 &&
     lines.length <= MAX_LINES &&
     terms &&
@@ -229,8 +242,30 @@ const BasketStep: FC<BasketStepProps> = ({
                 <li key={line.key} className="buy-line">
                   <div className="buy-line__main">
                     <span className="buy-line__course" dir="auto">
-                      {t('PAYMENTS.RENEW.HOURS', { count: line.hours })} ·{' '}
-                      {subjectName(line.courseName)}
+                      {line.sizes && line.sizes.length > 1 ? (
+                        <TextField
+                          select
+                          size="small"
+                          variant="standard"
+                          className="buy-line__hours"
+                          value={line.hours}
+                          onChange={(event) =>
+                            onChangeHours(line.key, Number(event.target.value))
+                          }
+                          inputProps={{
+                            'aria-label': t('BUY.BASKET.HOURS_LABEL'),
+                          }}
+                        >
+                          {line.sizes.map((size) => (
+                            <MenuItem key={size.hours} value={size.hours}>
+                              {t('PAYMENTS.RENEW.HOURS', { count: size.hours })}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      ) : (
+                        t('PAYMENTS.RENEW.HOURS', { count: line.hours })
+                      )}{' '}
+                      · {subjectName(line.courseName)}
                       {line.examBoardName &&
                       !line.courseName.includes(line.examBoardName)
                         ? ` · ${line.examBoardName}`
@@ -248,11 +283,26 @@ const BasketStep: FC<BasketStepProps> = ({
                             lessons: lessonsLabel,
                           })}`}
                     </span>
+                    {running[line.key] && (
+                      <span className="buy-line__problem" dir="auto">
+                        {t('BUY.BASKET.LINE_RUNNING', {
+                          name: running[line.key],
+                        })}
+                      </span>
+                    )}
                   </div>
                   <span className="buy-line__price">
-                    {perLine && perLine.discount > 0 ? (
+                    {perLine &&
+                    (perLine.discount > 0 ||
+                      (line.listPrice ?? 0) > line.price) ? (
                       <>
-                        <s>{money(Math.round(line.price * 100))}</s>{' '}
+                        <s>
+                          {money(
+                            Math.round(
+                              Math.max(line.listPrice ?? 0, line.price) * 100,
+                            ),
+                          )}
+                        </s>{' '}
                         {money(perLine.price)}
                       </>
                     ) : (
@@ -305,8 +355,14 @@ const BasketStep: FC<BasketStepProps> = ({
         <dl className="renew-summary">
           <div>
             <dt>{t('BUY.BASKET.SUBTOTAL')}</dt>
-            <dd>{money(totals.subtotalCents + totals.discountCents)}</dd>
+            <dd>{money(totals.subtotalCents + saving)}</dd>
           </div>
+          {offerCents > 0 && (
+            <div className="renew-summary__discount">
+              <dt>{t('BUY.BASKET.OFFER_DISCOUNT')}</dt>
+              <dd>−{money(offerCents)}</dd>
+            </div>
+          )}
           {totals.discounting && (
             <div className="renew-summary__discount">
               <dt>{t('BUY.BASKET.DISCOUNT', { count: lines.length })}</dt>
@@ -333,6 +389,12 @@ const BasketStep: FC<BasketStepProps> = ({
             <dt>{t('PAYMENTS.RENEW.TOTAL')}</dt>
             <dd>{money(totals.totalCents)}</dd>
           </div>
+          {offerCents > 0 && totals.discountCents > 0 && (
+            <div className="renew-summary__discount buy-basket__saving">
+              <dt>{t('BUY.BASKET.YOU_SAVE')}</dt>
+              <dd>{money(saving)}</dd>
+            </div>
+          )}
         </dl>
       )}
 
