@@ -244,14 +244,14 @@ describe('draftFrom', () => {
     });
   });
 
-  it('returns to the basket when it holds lines and nothing new is asked', () => {
+  it('a refresh stays on the step it was on, basket or not (17 Dec 2026)', () => {
     const saved = {
       ...emptyDraft(),
       childId: 1,
       basket: [line()],
-      step: 'what' as const,
+      step: 'hours' as const,
     };
-    expect(draftFrom(saved, true, params('')).draft.step).toBe('basket');
+    expect(draftFrom(saved, true, params('')).draft.step).toBe('hours');
   });
 
   it('drops weekly times from an earlier visit when the link names the tutor', () => {

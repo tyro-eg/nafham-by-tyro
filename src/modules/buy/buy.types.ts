@@ -532,6 +532,5 @@ export const draftFrom = (
   if (hours > 0) draft.hours = hours;
   if (parent && draft.childId === undefined) draft.step = 'who';
   if (!parent && draft.step === 'who') draft.step = 'what';
-  if (draft.basket.length > 0 && !course && !child) draft.step = 'basket';
   return { draft, preferredTutorId: tutor > 0 ? tutor : undefined };
 };
