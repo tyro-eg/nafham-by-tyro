@@ -8,6 +8,7 @@ import {
   markAutoSend,
   openWindows,
   pickAgainDraft,
+  replacingAfterSend,
   saveDraft,
   takeAutoSend,
   today,
@@ -196,5 +197,34 @@ describe('pickAgainDraft', () => {
     const draft = pickAgainDraft({ id: 42, grade_subject: course });
     expect(draft.courseId).toBe(7);
     expect(draft.replacingId).toBeUndefined();
+  });
+});
+
+describe('replacingAfterSend', () => {
+  it('names the new request when an approved extra trial found no instructor again', () => {
+    expect(
+      replacingAfterSend({
+        id: 52,
+        status: 'unmatched',
+        exception_approved: true,
+      }),
+    ).toBe(52);
+  });
+
+  it('names none for a request that went out, or an ordinary one nobody took', () => {
+    expect(
+      replacingAfterSend({
+        id: 52,
+        status: 'pending',
+        exception_approved: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      replacingAfterSend({
+        id: 53,
+        status: 'unmatched',
+        exception_approved: false,
+      }),
+    ).toBeUndefined();
   });
 });

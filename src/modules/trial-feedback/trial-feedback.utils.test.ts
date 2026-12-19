@@ -3,6 +3,7 @@ import {
   bookPlanPath,
   editableUntil,
   emptyFeedbackDraft,
+  feedbackWindowClosed,
   firstName,
   inputFromDraft,
   trialDidNotTakePlace,
@@ -122,5 +123,19 @@ describe('trial feedback', () => {
   it('takes the first name', () => {
     expect(firstName('Sara Ahmed')).toBe('Sara');
     expect(firstName('')).toBe('');
+  });
+});
+
+describe('feedbackWindowClosed', () => {
+  const now = new Date('2026-12-20T12:00:00Z').getTime();
+
+  it('is closed once the trial ended more than 14 days ago', () => {
+    expect(feedbackWindowClosed('2026-12-06T11:00:00Z', now)).toBe(true);
+  });
+
+  it('is open within 14 days, and unknown without a time', () => {
+    expect(feedbackWindowClosed('2026-12-06T13:00:00Z', now)).toBe(false);
+    expect(feedbackWindowClosed('2026-12-19T12:00:00Z', now)).toBe(false);
+    expect(feedbackWindowClosed(undefined, now)).toBe(false);
   });
 });

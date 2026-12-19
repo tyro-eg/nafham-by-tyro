@@ -3573,6 +3573,7 @@
       "FAMILY_PLAIN": "The tutor hasn't written the feedback yet.",
       "EMAIL": "We'll email you as soon as it's ready.",
       "TUTOR": "You can write the feedback once the trial is over.",
+      "TUTOR_CLOSED": "The time to write feedback for this trial has passed: it can be written up to 14 days after the trial.",
       "NOT_HELD": "This trial didn't take place, so there's no feedback to write."
     },
     "DUE": {

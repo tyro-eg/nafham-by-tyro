@@ -38,6 +38,7 @@ import {
   loadDraft,
   localTimeZone,
   rangeFor,
+  replacingAfterSend,
   saveDraft,
   type Step as WizardStep,
   type TrialDraft,
@@ -279,7 +280,13 @@ const TrialPage: FC = () => {
               request={sent}
               onRetry={() => {
                 setSent(null);
-                update({ ...NO_CHOICE, step: 'tutors' });
+                // An approved extra trial that again found no instructor is
+                // picked again from the request just sent, not the old one
+                update({
+                  ...NO_CHOICE,
+                  step: 'tutors',
+                  replacingId: replacingAfterSend(sent),
+                });
               }}
             />
           </div>

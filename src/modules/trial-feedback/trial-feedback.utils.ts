@@ -116,6 +116,19 @@ export const inputFromDraft = (draft: FeedbackDraft): TrialFeedbackInput => ({
 export const editableUntil = (feedback: Pick<TrialFeedback, 'created_at'>) =>
   new Date(new Date(feedback.created_at).getTime() + 2 * 24 * 60 * 60 * 1000);
 
+/** How long after a trial its tutor may write the feedback (the backend's
+ * TrialFeedbacks::Due::WINDOW) */
+export const FEEDBACK_WINDOW_DAYS = 14;
+
+/** The trial ended longer ago than its feedback may be written */
+export const feedbackWindowClosed = (
+  endedAt?: string | null,
+  now: number = Date.now(),
+) =>
+  !!endedAt &&
+  new Date(endedAt).getTime() <
+    now - FEEDBACK_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+
 /** A cancelled or missed trial: there is no feedback to write for it */
 export const trialDidNotTakePlace = (status?: string | null) =>
   status === 'cancelled' || status === 'canceled' || status === 'missed';

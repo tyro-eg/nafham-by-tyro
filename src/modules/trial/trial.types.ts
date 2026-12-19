@@ -194,6 +194,17 @@ export const pickAgainDraft = (
   replacingId: request.exception_approved ? request.id : undefined,
 });
 
+/**
+ * Which request "pick another time" names after one was just sent: the new
+ * one, when it came back with no instructor but carries an approved extra
+ * trial (the old one was cancelled when it took its place, so naming that
+ * again is refused). Otherwise none.
+ */
+export const replacingAfterSend = (
+  sent: Pick<TrialRequest, 'id' | 'status' | 'exception_approved'>,
+): number | undefined =>
+  sent.status === 'unmatched' && sent.exception_approved ? sent.id : undefined;
+
 /** A draft older than this starts again: the free times have moved on */
 export const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

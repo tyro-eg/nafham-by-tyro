@@ -45,6 +45,7 @@ import {
   draftFromFeedback,
   editableUntil,
   emptyFeedbackDraft,
+  feedbackWindowClosed,
   firstName,
   inputFromDraft,
   trialDidNotTakePlace,
@@ -519,6 +520,11 @@ const NotWrittenYet: FC<{ sessionId: number; trial?: TrialFeedbackDue }> = ({
       session.isError &&
       !!trial?.trial_at &&
       new Date(trial.trial_at).getTime() < Date.now();
+  // Held, but longer ago than feedback may be written: none is coming
+  const tooLate =
+    isTutor &&
+    !notHeld &&
+    feedbackWindowClosed(session.data?.end_time ?? trial?.trial_at);
 
   return (
     <div className="trial-fb__card trial-fb__empty">
@@ -529,11 +535,13 @@ const NotWrittenYet: FC<{ sessionId: number; trial?: TrialFeedbackDue }> = ({
       <p>
         {notHeld
           ? t('TRIAL_FEEDBACK.WAITING.NOT_HELD')
-          : isTutor
-            ? t('TRIAL_FEEDBACK.WAITING.TUTOR')
-            : tutor
-              ? t('TRIAL_FEEDBACK.WAITING.FAMILY', { tutor })
-              : t('TRIAL_FEEDBACK.WAITING.FAMILY_PLAIN')}
+          : tooLate
+            ? t('TRIAL_FEEDBACK.WAITING.TUTOR_CLOSED')
+            : isTutor
+              ? t('TRIAL_FEEDBACK.WAITING.TUTOR')
+              : tutor
+                ? t('TRIAL_FEEDBACK.WAITING.FAMILY', { tutor })
+                : t('TRIAL_FEEDBACK.WAITING.FAMILY_PLAIN')}
       </p>
       {!isTutor && !notHeld && (
         <p className="trial-fb__muted">{t('TRIAL_FEEDBACK.WAITING.EMAIL')}</p>
