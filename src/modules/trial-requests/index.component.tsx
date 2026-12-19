@@ -30,6 +30,7 @@ import {
 } from '../../hooks/useTrial';
 import { bookingErrorMessage } from '../../hooks/useSessions';
 import { formatSlot, formatTime, localTimeZone } from '../trial/trial.types';
+import { isLateOffer } from './late-offer';
 
 import '../sessions/dashboard-shell.styles.scss';
 import './trial-requests.styles.scss';
@@ -139,6 +140,9 @@ const OfferCard: FC<{ offer: TrialOffer }> = ({ offer }) => {
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const pending = offer.status === 'pending';
+  // Past its answer-by time but not closed yet: Decline only, since the
+  // backend refuses a late acceptance
+  const late = isLateOffer(offer, new Date());
   const busy = accept.isPending || decline.isPending;
 
   const answer = async (kind: 'accept' | 'decline') => {
@@ -199,7 +203,10 @@ const OfferCard: FC<{ offer: TrialOffer }> = ({ offer }) => {
         </p>
         <p className="trial-offer__dispatch">
           {t(`TRIAL_OFFERS.DISPATCH.${offer.dispatch.toUpperCase()}`)}
-          {!offer.on_calendar && pending && ` ${t('TRIAL_OFFERS.OFF_HINT')}`}
+          {!offer.on_calendar &&
+            pending &&
+            !late &&
+            ` ${t('TRIAL_OFFERS.OFF_HINT')}`}
         </p>
         {offer.note && (
           <blockquote className="trial-offer__note" dir="auto">
@@ -225,11 +232,14 @@ const OfferCard: FC<{ offer: TrialOffer }> = ({ offer }) => {
           </div>
         )}
         {pending && (
-          <p className="trial-offer__deadline">
+          <p
+            className={`trial-offer__deadline${late ? ' trial-offer__deadline--late' : ''}`}
+          >
             <TimerOutlined />
             {t('TRIAL_OFFERS.ANSWER_BY', {
               time: formatSlot(offer.expires_at, locale),
             })}
+            {late && ` ${t('TRIAL_OFFERS.LATE')}`}
           </p>
         )}
         {!pending && offer.reason && (
@@ -265,20 +275,22 @@ const OfferCard: FC<{ offer: TrialOffer }> = ({ offer }) => {
       <div className="trial-offer__actions">
         {pending && !declining && (
           <>
-            <Button
-              variant="contained"
-              startIcon={
-                accept.isPending ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <CheckRounded />
-                )
-              }
-              disabled={busy}
-              onClick={() => answer('accept')}
-            >
-              {t('TRIAL_OFFERS.ACCEPT')}
-            </Button>
+            {!late && (
+              <Button
+                variant="contained"
+                startIcon={
+                  accept.isPending ? (
+                    <CircularProgress size={16} color="inherit" />
+                  ) : (
+                    <CheckRounded />
+                  )
+                }
+                disabled={busy}
+                onClick={() => answer('accept')}
+              >
+                {t('TRIAL_OFFERS.ACCEPT')}
+              </Button>
+            )}
             <Button
               variant="outlined"
               color="inherit"
