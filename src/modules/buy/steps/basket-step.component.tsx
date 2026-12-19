@@ -57,7 +57,6 @@ interface BasketStepProps {
   termsPending: boolean;
   /** Nothing on file for the payer: ask once, the server remembers it */
   countryMissing: boolean;
-  bundle: { minSubjects: number; discountPercent: number };
   /** Lines for a course the child has meanwhile started with a tutor
    * (line key → that tutor): they can't be paid, only renewed (17 Dec 2026) */
   runningFor?: Record<string, string>;
@@ -73,8 +72,8 @@ interface BasketStepProps {
 }
 
 /**
- * The basket: every course picked so far, grouped by child, the family
- * discount when there are enough subjects, VAT, and the one Pay button.
+ * The basket: every course picked so far, grouped by child, VAT, and the
+ * one Pay button.
  * The server prices everything again and refuses when the total moved,
  * when a checkout for one of these courses is already open, when the
  * terms or the country are still missing; each refusal is shown with the
@@ -87,7 +86,6 @@ const BasketStep: FC<BasketStepProps> = ({
   vatRatePercent,
   termsPending,
   countryMissing,
-  bundle,
   runningFor,
   onRemove,
   onChangeHours,
@@ -132,10 +130,9 @@ const BasketStep: FC<BasketStepProps> = ({
 
   const money = (cents: number) =>
     formatMoney(cents / 100, currency, i18n.language);
-  const totals = basketTotals(lines, bundle, vatApplies, vatRatePercent);
-  // Subtotal at the usual prices; the offers and the family discount follow as their own rows
+  const totals = basketTotals(lines, vatApplies, vatRatePercent);
+  // Subtotal at the usual prices; the offers follow as their own row
   const offerCents = offerSavingCents(lines);
-  const saving = offerCents + totals.discountCents;
   const byChild = lines.reduce<Record<string, BasketLine[]>>((acc, line) => {
     (acc[line.studentName] ??= []).push(line);
     return acc;
@@ -227,7 +224,6 @@ const BasketStep: FC<BasketStepProps> = ({
           <h3 className="buy-basket__child">{name}</h3>
           <ul className="buy-basket__lines">
             {group.map((line) => {
-              const perLine = totals.perLine.find((p) => p.key === line.key);
               const who =
                 line.choice.kind === 'match'
                   ? t('BUY.BASKET.LINE_MATCH')
@@ -293,18 +289,10 @@ const BasketStep: FC<BasketStepProps> = ({
                     )}
                   </div>
                   <span className="buy-line__price">
-                    {perLine &&
-                    (perLine.discount > 0 ||
-                      (line.listPrice ?? 0) > line.price) ? (
+                    {(line.listPrice ?? 0) > line.price ? (
                       <>
-                        <s>
-                          {money(
-                            Math.round(
-                              Math.max(line.listPrice ?? 0, line.price) * 100,
-                            ),
-                          )}
-                        </s>{' '}
-                        {money(perLine.price)}
+                        <s>{money(Math.round((line.listPrice ?? 0) * 100))}</s>{' '}
+                        {money(Math.round(line.price * 100))}
                       </>
                     ) : (
                       money(Math.round(line.price * 100))
@@ -356,28 +344,12 @@ const BasketStep: FC<BasketStepProps> = ({
         <dl className="renew-summary">
           <div>
             <dt>{t('BUY.BASKET.SUBTOTAL')}</dt>
-            <dd>{money(totals.subtotalCents + saving)}</dd>
+            <dd>{money(totals.subtotalCents + offerCents)}</dd>
           </div>
           {offerCents > 0 && (
             <div className="renew-summary__discount">
               <dt>{t('BUY.BASKET.OFFER_DISCOUNT')}</dt>
               <dd>−{money(offerCents)}</dd>
-            </div>
-          )}
-          {totals.discounting && (
-            <div className="renew-summary__discount">
-              <dt>{t('BUY.BASKET.DISCOUNT', { count: lines.length })}</dt>
-              <dd>−{money(totals.discountCents)}</dd>
-            </div>
-          )}
-          {!totals.discounting && lines.length === bundle.minSubjects - 1 && (
-            <div>
-              <dt className="buy-basket__hint">
-                {t('BUY.BASKET.DISCOUNT_HINT', {
-                  percent: bundle.discountPercent,
-                })}
-              </dt>
-              <dd />
             </div>
           )}
           {vatApplies && (
@@ -390,12 +362,6 @@ const BasketStep: FC<BasketStepProps> = ({
             <dt>{t('PAYMENTS.RENEW.TOTAL')}</dt>
             <dd>{money(totals.totalCents)}</dd>
           </div>
-          {offerCents > 0 && totals.discountCents > 0 && (
-            <div className="renew-summary__discount buy-basket__saving">
-              <dt>{t('BUY.BASKET.YOU_SAVE')}</dt>
-              <dd>{money(saving)}</dd>
-            </div>
-          )}
         </dl>
       )}
 

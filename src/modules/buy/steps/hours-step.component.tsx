@@ -72,7 +72,7 @@ const HoursStep: FC<HoursStepProps> = ({
   const query = choice.kind === 'renewal' ? renewal : purchase;
   const data = query.data;
   // A renewal in the basket keeps or grows the package (the checkout
-  // refuses a smaller one with the family discount, 17 Dec 2026)
+  // refuses a smaller one in a basket of several, 17 Dec 2026)
   const renewalMin =
     choice.kind === 'renewal' ? renewal.data?.package.current_size : undefined;
   const options = (data?.options ?? []).filter(

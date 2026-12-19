@@ -44,6 +44,8 @@ export interface FamilyPackage {
   /** The tutor filled the old weekly times: renewed on its own, new times
    * picked first (the basket cannot take it) */
   needs_new_times?: boolean;
+  /** The board it was bought or taught for; null when unknown */
+  exam_board_id?: number | null;
   /** Whether the package can be renewed online right now */
   renewable?: boolean;
   /** Still in use: its course can only be renewed, not bought again

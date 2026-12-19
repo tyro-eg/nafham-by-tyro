@@ -58,44 +58,18 @@ describe('courseKey', () => {
 });
 
 describe('basketTotals', () => {
-  const bundle = { minSubjects: 4, discountPercent: 5 };
-
   it('adds VAT on the subtotal, rounded to the cent like the server', () => {
-    const totals = basketTotals([line({ price: 1675 })], bundle, true, 5);
+    const totals = basketTotals([line({ price: 1675 })], true, 5);
     expect(totals.subtotalCents).toBe(167_500);
     expect(totals.vatCents).toBe(8_375);
     expect(totals.totalCents).toBe(175_875);
-    expect(totals.discounting).toBe(false);
   });
 
-  it('discounts every line once there are enough subjects, never under its floor', () => {
-    const lines = [
-      line({ key: 'a' }),
-      line({ key: 'b' }),
-      line({ key: 'c' }),
-      line({ key: 'd', price: 880, floorPrice: 870 }),
-    ];
-    const totals = basketTotals(lines, bundle, false, 5);
-    expect(totals.discounting).toBe(true);
-    // 5% of 880 is 44; the last line has only 10 of room above its floor
-    expect(totals.perLine.map((p) => p.discount)).toEqual([
-      4_400, 4_400, 4_400, 1_000,
-    ]);
-    expect(totals.discountCents).toBe(14_200);
-    expect(totals.subtotalCents).toBe(4 * 88_000 - 14_200);
-  });
-
-  it('floors the share like the server does with cents', () => {
-    const totals = basketTotals(
-      Array.from({ length: 4 }, (_, i) =>
-        line({ key: String(i), price: 10.1, floorPrice: 0 }),
-      ),
-      bundle,
-      false,
-      5,
-    );
-    // 5% of 1010 cents is 50.5, floored to 50
-    expect(totals.perLine[0].discount).toBe(50);
+  it('takes nothing off for four or more subjects (no family discount)', () => {
+    const lines = ['a', 'b', 'c', 'd'].map((key) => line({ key }));
+    const totals = basketTotals(lines, false, 5);
+    expect(totals.subtotalCents).toBe(4 * 88_000);
+    expect(totals.totalCents).toBe(4 * 88_000);
   });
 });
 
@@ -638,6 +612,30 @@ describe('one field per child in the basket', () => {
     expect(fieldNameKey('IGCSE OL - G12 - English')).not.toBe(
       fieldNameKey('IGCSE AS - G12 - English'),
     );
+  });
+
+  it('treats another exam board as another course; an unknown board still matches', () => {
+    const cambridge = {
+      course_name: 'IGCSE - Year 10 - Mathematics',
+      running: true,
+      exam_board_id: 1,
+    };
+    expect(
+      runningPackageFor([cambridge], 'IGCSE - Year 10 - Mathematics', 2),
+    ).toBeUndefined();
+    expect(
+      runningPackageFor([cambridge], 'IGCSE - Year 10 - Mathematics', 1),
+    ).toBe(cambridge);
+    expect(
+      runningPackageFor([cambridge], 'IGCSE - Year 10 - Mathematics'),
+    ).toBe(cambridge);
+    expect(
+      runningPackageFor(
+        [{ ...cambridge, exam_board_id: null }],
+        'IGCSE - Year 10 - Mathematics',
+        2,
+      ),
+    ).toBeDefined();
   });
 
   it('skips a package whose tutor is full after a hold: another tutor is open', () => {

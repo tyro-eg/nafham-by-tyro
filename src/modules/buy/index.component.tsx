@@ -79,8 +79,6 @@ const ICONS: Record<Step, JSX.Element> = {
   basket: <ShoppingBasketRounded />,
 };
 
-const BUNDLE = { minSubjects: 4, discountPercent: 5 };
-
 /**
  * The buy wizard: who the course is for, which course, the weekly times,
  * who teaches (a ranked list, the tutors the child trialed with, or Nafham
@@ -223,11 +221,13 @@ const BuyPage: FC = () => {
   // The course the picks on the course step resolve to, before Continue, so
   // a subject the child already learns is flagged right there
   const [resolvedCourseId, setResolvedCourseId] = useState<number>();
+  const [resolvedBoardId, setResolvedBoardId] = useState<number>();
   // The child already has this field in the basket: the course step says so
   // and does not go on
   const [fieldTaken, setFieldTaken] = useState<string>();
-  const onResolve = useCallback((id: number | undefined) => {
+  const onResolve = useCallback((id: number | undefined, boardId?: number) => {
     setResolvedCourseId(id);
+    setResolvedBoardId(boardId);
     setFieldTaken(undefined);
   }, []);
   const resolvedCourse = coursesQuery.data?.find(
@@ -236,10 +236,13 @@ const BuyPage: FC = () => {
   const alreadyLearning = useMemo(
     () =>
       resolvedCourse && child
-        ? (runningPackageFor(child.packages, resolvedCourse.full_course_name) ??
-          null)
+        ? (runningPackageFor(
+            child.packages,
+            resolvedCourse.full_course_name,
+            resolvedBoardId,
+          ) ?? null)
         : null,
-    [resolvedCourse, child],
+    [resolvedCourse, resolvedBoardId, child],
   );
   const board = course?.exam_boards.find((b) => b.id === draft.examBoardId);
   // New-package lines for a course the child has started since they were
@@ -251,6 +254,7 @@ const BuyPage: FC = () => {
       const pkg = runningPackageFor(
         family.data?.children.find((c) => c.id === line.studentId)?.packages,
         line.courseName,
+        line.examBoardId,
       );
       if (pkg) found[line.key] = pkg.tutor_name;
     }
@@ -665,7 +669,6 @@ const BuyPage: FC = () => {
                       !payerCountry
                     : !payerCountry
                 }
-                bundle={BUNDLE}
                 runningFor={runningFor}
                 onRemove={(key) =>
                   update({

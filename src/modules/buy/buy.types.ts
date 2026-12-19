@@ -381,10 +381,14 @@ export const runningPackageFor = <
     course_name: string;
     running?: boolean;
     tutor_full_after_hold?: boolean;
+    exam_board_id?: number | null;
   },
 >(
   packages: readonly P[] | undefined,
   courseName: string,
+  /** The board picked: another board than the package's is a course of its
+   * own (19 Dec 2026); an unknown board on either side still matches */
+  boardId?: number,
 ): P | undefined => {
   const wanted = fieldNameKey(courseName);
   return packages?.find(
@@ -392,7 +396,10 @@ export const runningPackageFor = <
       pkg.running !== false &&
       // Used up, and the tutor has no room after a hold: another tutor is open
       !pkg.tutor_full_after_hold &&
-      fieldNameKey(pkg.course_name) === wanted,
+      fieldNameKey(pkg.course_name) === wanted &&
+      (boardId == null ||
+        pkg.exam_board_id == null ||
+        pkg.exam_board_id === boardId),
   );
 };
 
@@ -459,38 +466,16 @@ export const timesRequired = (schedule: WeeklySchedule) =>
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
-/** The footer's arithmetic, the way the server does it: the family
- * discount on every line when there are enough, capped at each line's
- * floor, then VAT on the discounted subtotal */
+/** The footer's arithmetic, the way the server does it: VAT on the
+ * subtotal, to the cent (no family discount since 19 Dec 2026) */
 export const basketTotals = (
   lines: BasketLine[],
-  bundle: { minSubjects: number; discountPercent: number },
   vatApplies: boolean,
   vatRatePercent: number,
 ) => {
-  const discounting = lines.length >= bundle.minSubjects;
-  const rate = bundle.discountPercent / 100;
-  let subtotal = 0;
-  let discount = 0;
-  const perLine = lines.map((line) => {
-    const price = toCents(line.price);
-    const floor = toCents(line.floorPrice);
-    const share = Math.floor(price * rate);
-    const room = Math.max(price - floor, 0);
-    const off = discounting ? Math.min(share, room) : 0;
-    subtotal += price - off;
-    discount += off;
-    return { key: line.key, price: price - off, discount: off };
-  });
+  const subtotal = lines.reduce((sum, line) => sum + toCents(line.price), 0);
   const vat = vatApplies ? Math.round((subtotal * vatRatePercent) / 100) : 0;
-  return {
-    discounting,
-    perLine,
-    subtotalCents: subtotal,
-    discountCents: discount,
-    vatCents: vat,
-    totalCents: subtotal + vat,
-  };
+  return { subtotalCents: subtotal, vatCents: vat, totalCents: subtotal + vat };
 };
 
 /** The size tutors are ranked and quoted at before the payer picks one */
