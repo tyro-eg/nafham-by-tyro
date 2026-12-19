@@ -38,9 +38,12 @@ import {
   type ScheduleChangeRequest,
 } from '../../hooks/useScheduleChanges';
 import { formatSlot, localTimeZone } from '../trial/trial.types';
+import { useTrialRequests } from '../../hooks/useTrial';
+import { TrialRequestRow } from '../trial/trial-requests-card.component';
 
 import '../sessions/dashboard-shell.styles.scss';
 import './requests.styles.scss';
+import '../trial/trial-requests-card.styles.scss';
 
 type View = 'inbox' | 'sent' | 'history';
 const VIEWS: View[] = ['inbox', 'sent', 'history'];
@@ -54,12 +57,26 @@ const tabOf = (view: View): RequestTab =>
  * Proposals between a family and a tutor: to move one lesson to one of up
  * to three times, or to change a package's weekly times. "Needs your
  * answer" lists what the other side proposed; "Sent" what this side did;
- * "History" what was answered. Emails and chat notices link here.
+ * "History" what was answered. Emails and chat notices link here. A
+ * family's free-trial requests are listed too: still waiting (for our team
+ * or an instructor) or unmatched under Sent, the rest under History.
  */
 const RequestsPage: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const [view, setView] = useState<View>('inbox');
+  const currentUser = useAppSelector(selectCurrentUser);
+  const isFamily = !!currentUser && currentUser.type !== 'Tutor';
+  const isParent = currentUser?.type === 'Parent';
+  // A parent sees every child's, named
+  const trials = useTrialRequests({ allChildren: isParent, enabled: isFamily });
+  const openTrials = (trials.data ?? []).filter((r) => r.actionable);
+  const trialList =
+    view === 'sent'
+      ? openTrials
+      : view === 'history'
+        ? (trials.data ?? []).filter((r) => !r.actionable)
+        : [];
   const moves = useRescheduleRequests(boxOf(view), tabOf(view));
   const weekly = useScheduleChangeRequests(boxOf(view), tabOf(view));
   const inboxMoves = useRescheduleRequests('inbox', 'pending');
@@ -87,7 +104,11 @@ const RequestsPage: FC = () => {
     ...(weekly.data ?? []),
     ...(view === 'history' ? (sentHistory.data ?? []) : []),
   ];
-  const empty = !loading && moveList.length === 0 && weeklyList.length === 0;
+  const empty =
+    !loading &&
+    moveList.length === 0 &&
+    weeklyList.length === 0 &&
+    trialList.length === 0;
 
   return (
     <section className={`requests dashboard-page ${rtlClass}`}>
@@ -121,6 +142,9 @@ const RequestsPage: FC = () => {
             >
               {t(`SESSION_CHANGES.REQUESTS.TABS.${key.toUpperCase()}`)}
               {key === 'inbox' && waiting > 0 && ` (${waiting})`}
+              {key === 'sent' &&
+                openTrials.length > 0 &&
+                ` (${openTrials.length})`}
             </button>
           ))}
         </div>
@@ -160,6 +184,27 @@ const RequestsPage: FC = () => {
               <WeeklyCard key={request.id} request={request} />
             ))}
           </ul>
+        )}
+        {trialList.length > 0 && (
+          <section
+            className="trial-reqs requests__trials"
+            aria-label={t('TRIAL.REQUESTS.SECTION')}
+          >
+            <header className="trial-reqs__head">
+              <h2 className="trial-reqs__title">
+                {t('TRIAL.REQUESTS.SECTION')}
+              </h2>
+            </header>
+            <ul className="trial-reqs__list">
+              {trialList.map((request) => (
+                <TrialRequestRow
+                  key={request.id}
+                  request={request}
+                  showStudent={isParent}
+                />
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </section>

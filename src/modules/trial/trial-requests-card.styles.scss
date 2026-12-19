@@ -73,9 +73,20 @@
     }
   }
 
-  &--unmatched &__icon {
+  &--unmatched &__icon,
+  &--cancelled &__icon {
     background-color: $gray-100;
     color: $text-muted;
+  }
+
+  &--booked &__icon {
+    background-color: $success-50;
+    color: #1f7a1f;
+  }
+
+  &--refused &__icon {
+    background-color: $danger-50;
+    color: $danger-500;
   }
 
   &__body {
@@ -96,9 +107,20 @@
     padding: 0.2rem 1rem;
     font-size: $font-xs;
 
-    &--unmatched {
+    &--unmatched,
+    &--cancelled {
       background-color: $gray-100;
       color: $text-body;
+    }
+
+    &--booked {
+      background-color: $success-50;
+      color: #1f7a1f;
+    }
+
+    &--refused {
+      background-color: $danger-50;
+      color: #a3212e;
     }
   }
 
