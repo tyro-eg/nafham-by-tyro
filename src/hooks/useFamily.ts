@@ -41,6 +41,9 @@ export interface FamilyPackage {
   recording_enabled: boolean;
   recording_consented_at: string | null;
   package_type?: PackageType;
+  /** The tutor filled the old weekly times: renewed on its own, new times
+   * picked first (the basket cannot take it) */
+  needs_new_times?: boolean;
   /** Whether the package can be renewed online right now */
   renewable?: boolean;
   /** Still in use: its course can only be renewed, not bought again

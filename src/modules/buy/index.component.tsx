@@ -1,5 +1,5 @@
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@mui/material';
 import {
@@ -19,6 +19,7 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useFamily } from '../../hooks/useFamily';
 import type { RenewalOption } from '../../hooks/usePayments';
+import { wasPrice } from '../payments/was-price';
 import { useTrialCourses } from '../../hooks/useTrial';
 import { usePurchaseTutors, type TutorSearch } from '../../hooks/usePurchases';
 import { trackEvent } from '../../lib/analytics';
@@ -95,6 +96,7 @@ const BuyPage: FC = () => {
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
   const isAdult = currentUser?.type === 'Student' && !currentUser.family_id;
+  const navigate = useNavigate();
   // The profile's country, when the API sends one; the family's wins for a parent
   const payerCountry = (currentUser as { country_code?: string | null } | null)
     ?.country_code;
@@ -362,7 +364,9 @@ const BuyPage: FC = () => {
       studentId,
       studentName,
       courseId: course.id,
-      courseName: course.full_course_name,
+      courseName:
+        (draft.choice.kind === 'renewal' && draft.choice.courseName) ||
+        course.full_course_name,
       examBoardId: draft.examBoardId,
       examBoardName: board?.name,
       choice: draft.choice,
@@ -377,13 +381,13 @@ const BuyPage: FC = () => {
         : draft.choice.kind === 'renewal' && usualTimes?.length
           ? { times: usualTimes }
           : {}),
-      ...(option.list_price > option.price
-        ? { listPrice: option.list_price }
-        : {}),
+      // struck through in the basket: the usual price while a promotion
+      // runs, else the list price, as on the hours step (18 Dec 2026)
+      ...(wasPrice(option) ? { listPrice: wasPrice(option)?.was } : {}),
       sizes: sizes.map((size) => ({
         hours: size.hours,
         price: size.price,
-        listPrice: size.list_price,
+        listPrice: wasPrice(size)?.was ?? size.price,
         vat: size.vat,
         floorPrice: size.floor_price,
       })),
@@ -495,20 +499,37 @@ const BuyPage: FC = () => {
                 }
                 nextLabel={
                   alreadyLearning && !fieldTaken
-                    ? t('BUY.WHAT.RENEW', { tutor: alreadyLearning.tutor_name })
+                    ? t(
+                        alreadyLearning.needs_new_times
+                          ? 'BUY.WHAT.RENEW_NEW_TIMES'
+                          : 'BUY.WHAT.RENEW',
+                        { tutor: alreadyLearning.tutor_name },
+                      )
                     : undefined
                 }
                 onNext={(courseId, examBoardId) => {
                   // The child already has this field running: the only way
                   // on is renewing that package (17 Dec 2026)
                   if (alreadyLearning) {
+                    // The tutor filled the old times: new times are picked
+                    // in the package's own renewal, which the basket cannot
+                    // do (checkout refuses it without them)
+                    if (alreadyLearning.needs_new_times) {
+                      navigate(
+                        `${isParent ? '/family' : '/my_packages'}?renew=${alreadyLearning.id}`,
+                      );
+                      return;
+                    }
                     update({
                       courseId,
-                      examBoardId: undefined,
+                      // kept: a course with several boards would otherwise
+                      // send the family back to the course step
+                      examBoardId,
                       choice: {
                         kind: 'renewal',
                         packageId: alreadyLearning.id,
                         tutorName: alreadyLearning.tutor_name,
+                        courseName: alreadyLearning.course_name,
                       },
                     });
                     goTo('hours');

@@ -25,7 +25,14 @@ export const stepsFor = (parent: boolean): readonly Step[] =>
 export type TutorChoice =
   | { kind: 'tutor'; tutorId: number; tutorName: string }
   | { kind: 'match' }
-  | { kind: 'renewal'; packageId: number; tutorName: string };
+  | {
+      kind: 'renewal';
+      packageId: number;
+      tutorName: string;
+      /** The package's own course: the grade picked on the course step may
+       * be another grade of the same field */
+      courseName?: string;
+    };
 
 /** One line of the basket, priced when it was added; the server prices it
  * again at checkout and refuses when the total moved */
