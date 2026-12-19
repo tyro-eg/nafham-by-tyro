@@ -39,6 +39,8 @@ interface RenewAllSheetProps {
   onClose: () => void;
   /** The old more-hours request, for a package that cannot be renewed online */
   onRequestInstead?: (packageId: number) => void;
+  /** Renew one package on its own (the renew dialog): when its tutor filled the old weekly times */
+  onRenewOne?: (packageId: number) => void;
 }
 
 /** What the parent picked for one row: whether it is in, and which deal */
@@ -86,13 +88,13 @@ const defaultHours = (row: RenewalRow) =>
 /**
  * Renew everything that is running low in one payment. One row per running
  * package, grouped by child; each keeps its size and price from last time
- * unless more hours are chosen. Four or more subjects earn the family
- * discount, line by line, never under the margin floor. One Pay button, the
- * usual hosted checkout and return page.
+ * unless more hours are chosen (no family discount since 19 Dec 2026). One
+ * Pay button, the usual hosted checkout and return page.
  */
 const RenewAllSheet: FC<RenewAllSheetProps> = ({
   onClose,
   onRequestInstead,
+  onRenewOne,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = LOCALES[i18n.language as 'en' | 'ar'] ?? enUS;
@@ -123,8 +125,6 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
 
   const currency = quote.data?.currency ?? 'AED';
   const money = (value: number) => formatMoney(value, currency, i18n.language);
-  const bundle = quote.data?.bundle ?? { min_subjects: 4, discount_percent: 5 };
-  const rate = bundle.discount_percent / 100;
 
   // The ticked rows with their deals, and the footer's arithmetic
   const basket = useMemo(() => {
@@ -134,28 +134,12 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
       const deal = dealOf(row, pick.hours);
       return deal ? [{ row, deal }] : [];
     });
-    const discounting = lines.length >= bundle.min_subjects;
-    const priced = lines.map(({ row, deal }) => {
-      const share = Math.floor(deal.price * rate * 100) / 100;
-      const room = Math.max(deal.price - deal.floor, 0);
-      const discount = discounting ? Math.min(share, room) : 0;
-      return { row, deal, discount, net: deal.price - discount };
-    });
-    const subtotal = priced.reduce((sum, l) => sum + l.deal.price, 0);
-    const discount = priced.reduce((sum, l) => sum + l.discount, 0);
-    const net = subtotal - discount;
+    const subtotal = lines.reduce((sum, l) => sum + l.deal.price, 0);
     const vat = quote.data?.vat_applies
-      ? Math.round(net * quote.data.vat_rate_percent) / 100
+      ? Math.round(subtotal * quote.data.vat_rate_percent) / 100
       : 0;
-    return {
-      lines: priced,
-      discounting,
-      subtotal,
-      discount,
-      vat,
-      total: net + vat,
-    };
-  }, [rows, picks, bundle.min_subjects, rate, quote.data]);
+    return { lines, subtotal, vat, total: subtotal + vat };
+  }, [rows, picks, quote.data]);
 
   const tooMany = quote.data
     ? basket.lines.length > quote.data.max_lines
@@ -182,7 +166,6 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
       trackEvent('Payment', 'begin_checkout', payment.slug, payment.amount, {
         currency: payment.currency,
         subjects: lines.length,
-        bundle: basket.discounting,
       });
       if (payment.checkout_url) {
         window.location.assign(payment.checkout_url);
@@ -202,9 +185,13 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
 
   const renderRow = (row: RenewalRow) => {
     const id = row.package.id;
+    // Replaced by (or moved to) another package: that one is renewed, its
+    // own row says so, and no more hours are asked for on this one
+    const instead = row.renew_instead_package_id
+      ? rows.find((other) => other.package.id === row.renew_instead_package_id)
+      : undefined;
     const pick = picks[id] ?? { ticked: false, hours: defaultHours(row) };
     const deal = canRenew(row) ? dealOf(row, pick.hours) : null;
-    const line = basket.lines.find((l) => l.row.package.id === id);
     const sizes = row.options.map((o) => o.hours);
     if (row.same_again && !sizes.includes(row.same_again.hours)) {
       sizes.unshift(row.same_again.hours);
@@ -256,7 +243,13 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
               <span className="renew-tag renew-tag--muted">
                 {row.renewable
                   ? t('PAYMENTS.GROUP_COURSE_SUPPORT')
-                  : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
+                  : row.needs_new_times
+                    ? t('PAYMENTS.RENEW_ALL.NEEDS_TIMES')
+                    : instead
+                      ? t('PAYMENTS.RENEW.REPLACED', {
+                          tutor: instead.package.tutor_name,
+                        })
+                      : t('PAYMENTS.RENEW_ALL.NOT_ONLINE')}
               </span>
             )}
           </span>
@@ -278,22 +271,16 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
                 ))}
               </Select>
               {deal && (
-                <span className="ra-row__price">
-                  {line && line.discount > 0 ? (
-                    <>
-                      <s>{money(deal.price)}</s> {money(line.net)}
-                    </>
-                  ) : (
-                    money(deal.price)
-                  )}
-                  {line && basket.discounting && line.discount === 0 && (
-                    <small>{t('PAYMENTS.RENEW_ALL.AT_FLOOR')}</small>
-                  )}
-                </span>
+                <span className="ra-row__price">{money(deal.price)}</span>
               )}
             </>
+          ) : row.needs_new_times && onRenewOne ? (
+            <Button size="small" onClick={() => onRenewOne(id)}>
+              {t('PAYMENTS.RENEW_ALL.RENEW_ONE')}
+            </Button>
           ) : (
             !row.renewable &&
+            !row.renew_instead_package_id &&
             onRequestInstead && (
               <Button size="small" onClick={() => onRequestInstead(id)}>
                 {t('PAYMENTS.RENEW_ALL.REQUEST')}
@@ -355,12 +342,6 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
               </dt>
               <dd>{money(basket.subtotal)}</dd>
             </div>
-            {basket.discounting && (
-              <div className="renew-summary__discount">
-                <dt>{t('PAYMENTS.RENEW_ALL.DISCOUNT', { count })}</dt>
-                <dd>−{money(basket.discount)}</dd>
-              </div>
-            )}
             {quote.data?.vat_applies && (
               <div>
                 <dt>
@@ -376,13 +357,6 @@ const RenewAllSheet: FC<RenewAllSheetProps> = ({
               <dd>{money(basket.total)}</dd>
             </div>
           </dl>
-        )}
-        {count === bundle.min_subjects - 1 && (
-          <Alert severity="info" icon={false}>
-            {t('PAYMENTS.RENEW_ALL.DISCOUNT_HINT', {
-              percent: bundle.discount_percent,
-            })}
-          </Alert>
         )}
         {tooMany && (
           <Alert severity="warning">

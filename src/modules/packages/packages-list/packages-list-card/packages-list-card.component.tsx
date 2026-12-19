@@ -15,6 +15,7 @@ import {
 import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-package-modal.component';
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
+import NoRoomNotice from './no-room-notice.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
@@ -37,6 +38,8 @@ import {
   hoursLeftShare,
 } from '../../../../lib/package-hours';
 
+import { usePackageWeeklyOpenings } from '../../../../hooks/useScheduleChanges';
+import { openingsState } from '../../../../lib/no-room';
 import './packages-list-card.styles.scss';
 
 interface PackageListCardProps {
@@ -142,6 +145,20 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const personName =
     `${person?.first_name ?? ''} ${person?.last_name ?? ''}`.trim();
   const exhausted = hoursLeft === 0;
+  // After a hold or pause the tutor filled the usual times, hours left or
+  // not; with no free weekly time at all, renewing with them is impossible
+  const noRoomHere = !isTutor && !!packageData.no_room;
+  const tutorOpenings = usePackageWeeklyOpenings(
+    packageData.id,
+    noRoomHere,
+    true,
+  );
+  // Only an answer with no free time is full: a failed look keeps Renew
+  // (the notice says it failed, with a retry). The notice runs this same
+  // query, so it is one request.
+  const tutorFull = noRoomHere && openingsState(tutorOpenings) === 'full';
+  // Moved to another tutor: that package is the one renewed, never this one
+  const replacedBy = isTutor ? null : packageData.replaced_by;
   const privateLessons = packageData.package_type === 'private_session';
   const usualTimes = packageData.usual_times ?? [];
   const firstTimesPending =
@@ -387,7 +404,26 @@ const PackageListCard: FC<PackageListCardProps> = ({
         </div>
       )}
 
-      {!isTutor && renewal && (
+      {/* After a hold, the tutor has filled the usual times: tutors free then */}
+      {!isTutor && packageData.no_room && (
+        <NoRoomNotice
+          packageData={packageData}
+          summary={packageData.no_room}
+          renewal={renewal}
+        />
+      )}
+
+      {!isTutor && renewal && replacedBy && (
+        <footer className="pk-card__actions">
+          <p className="pk-card__ask">
+            {t('PAYMENTS.RENEW.REPLACED', {
+              tutor: replacedBy.tutor_name ?? '',
+            })}
+          </p>
+        </footer>
+      )}
+
+      {!isTutor && renewal && !tutorFull && !replacedBy && (
         <footer className="pk-card__actions">
           {hoursLeft <= LOW_HOURS && (
             <span className="pk-card__low">
@@ -450,8 +486,16 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
     currentUser?.type === 'Parent' || currentUser?.type === 'Student';
   // No weekly times yet: the family picks the first ones (sent to the
   // tutor), instead of proposing a change
+  // The tutor filled the times after a hold (no-room): the notice above
+  // offers picking new times with them, or says they are full, so neither
+  // weekly-times button shows here
+  const noRoom = !isTutor && !!packageData.no_room;
   const canSet =
-    !isTutor && family && !!packageData.can_set_weekly_times && !change;
+    !isTutor &&
+    family &&
+    !!packageData.can_set_weekly_times &&
+    !change &&
+    !noRoom;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
@@ -636,7 +680,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
           </Button>
         )}
-        {!canSet && !change && !freeze && (
+        {!canSet && !change && !freeze && !noRoom && (
           <Button
             size="small"
             variant="outlined"

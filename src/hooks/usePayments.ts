@@ -21,6 +21,10 @@ export interface RenewalOption {
   basis: 'offer' | 'list' | 'pro_rata';
   offer_until: string | null;
   saving: number;
+  /** The usual (main) price while a promotion prices this; shown struck through */
+  compare_price?: number | null;
+  /** What the promotion is called for families, e.g. "Welcome offer" */
+  label?: string | null;
   same_as_current: boolean;
   /** The lowest this size may go with a bundle discount (the margin floor) */
   floor_price: number;
@@ -41,6 +45,8 @@ export interface RenewalCheckoutLine {
   package_id: number;
   hours?: number;
   basis?: 'original' | 'list';
+  /** New weekly times with the same tutor, booked once paid (no-room renewals) */
+  pattern?: WeeklyEntry[];
 }
 
 /** A new course for a child (or the adult payer) with a chosen tutor */
@@ -85,6 +91,9 @@ export interface RenewalQuote {
     remaining_hours: number;
     low_on_hours: boolean;
     current_size: number;
+    /** The weekly times the renewed hours carry on at, each with its next
+     * start (older servers leave them out) */
+    usual_times?: (WeeklyEntry & { next_start: string })[];
   };
   /** A group course is never sold from the app's handoff */
   package_type?: PackageType;
@@ -105,6 +114,8 @@ export interface RenewalRow extends RenewalQuote {
   due: boolean;
   scheduled_hours: number;
   last_session_on: string | null;
+  /** The tutor filled the old weekly times: renewed on its own, new times picked first */
+  needs_new_times?: boolean;
 }
 
 export interface FamilyRenewalQuote {

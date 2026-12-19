@@ -186,7 +186,9 @@ const PackageRow: FC<{
   const { t } = useTranslation();
   const subject = subjectName(pkg.course_name);
   const left = pkg.hours_left;
-  const low = left > 0 && left <= LOW_HOURS;
+  // Moved to another tutor: that package is renewed, never this one
+  const replaced = !!pkg.replaced_by_tutor;
+  const low = !replaced && left > 0 && left <= LOW_HOURS;
   return (
     <li className={`fam-pk${left > 0 ? '' : ' fam-pk--done'}`}>
       <Ring
@@ -205,6 +207,12 @@ const PackageRow: FC<{
             total: hoursText(pkg.original_hours),
           })}
         </span>
+        {/* Moved to another tutor: say which package to renew instead */}
+        {replaced && (
+          <span className="fam-pk__meta">
+            {t('PAYMENTS.RENEW.REPLACED', { tutor: pkg.replaced_by_tutor })}
+          </span>
+        )}
       </div>
       {low && (
         <button
@@ -215,7 +223,7 @@ const PackageRow: FC<{
           {t('FAMILY.CARD.LOW')}
         </button>
       )}
-      {left <= 0 && (
+      {!replaced && left <= 0 && (
         <button
           type="button"
           className="fam-pk__renew"
@@ -596,6 +604,11 @@ const FamilyHome: FC = () => {
               closeRenewAll();
               const found = findChildPackage(children, packageId);
               if (found) setTopUpFor(found.child);
+            }}
+            onRenewOne={(packageId) => {
+              closeRenewAll();
+              const found = findChildPackage(children, packageId);
+              if (found) setRenewing(found);
             }}
           />
         )}

@@ -19,7 +19,7 @@ import {
   asksLevel,
   compareGrades,
   curriculumName,
-  offersStage,
+  offersGrade,
   shownCurriculum,
   stageOf,
   type Stage,
@@ -32,11 +32,13 @@ interface CourseStepProps {
   examBoardId?: number;
   /** The question asked; the trial's by default, the buy wizard asks its own */
   title?: string;
-  /** Told which course the picks currently resolve to, as they change */
-  onResolve?: (courseId: number | undefined) => void;
+  /** Told which course (and board) the picks currently resolve to, as they change */
+  onResolve?: (courseId: number | undefined, examBoardId?: number) => void;
   /** Shown under the resolved course (the buy wizard's "already learning") */
   notice?: ReactNode;
   onNext: (courseId: number, examBoardId?: number) => void;
+  /** The next button's words, when not the usual Next */
+  nextLabel?: string;
 }
 
 /**
@@ -125,6 +127,7 @@ const CourseStep: FC<CourseStepProps> = ({
   onResolve,
   notice,
   onNext,
+  nextLabel,
 }) => {
   const { t } = useTranslation();
   const general = t('TRIAL.COURSE.GENERAL');
@@ -139,7 +142,7 @@ const CourseStep: FC<CourseStepProps> = ({
   const shown = courses.filter(
     (c) =>
       shownCurriculum(c.curriculum.name) &&
-      offersStage(c.curriculum.name, stageOf(c.grade.name, c.curriculum.name)),
+      offersGrade(c.curriculum.name, c.grade.name),
   );
   const curriculumOptions = Array.from(new Set(shown.map(curriculumOf)))
     .sort((a, b) => a.localeCompare(b))
@@ -172,7 +175,8 @@ const CourseStep: FC<CourseStepProps> = ({
   const stage = gradeOptions.find((option) => option.id === grade)?.group;
 
   // A level only where Nafham System asks one; elsewhere every variant counts
-  const levelAsked = !!stage && asksLevel(curriculumLabel, stage);
+  const gradeName = afterGrade[0]?.grade.name ?? '';
+  const levelAsked = !!stage && asksLevel(curriculumLabel, stage, gradeName);
   const subOptions = levelAsked
     ? distinct(afterGrade, (c) => c.sub_curriculum, general)
     : [];
@@ -212,8 +216,8 @@ const CourseStep: FC<CourseStepProps> = ({
 
   const resolvedId = resolved?.id;
   useEffect(() => {
-    onResolve?.(resolvedId);
-  }, [resolvedId, onResolve]);
+    onResolve?.(resolvedId, board);
+  }, [resolvedId, board, onResolve]);
 
   const pick = (key: keyof Picks) => (id: Choice['id']) => {
     // Every pick below the changed one starts over
@@ -343,7 +347,7 @@ const CourseStep: FC<CourseStepProps> = ({
           disabled={!complete}
           onClick={() => resolved && onNext(resolved.id, board)}
         >
-          {t('TRIAL.ACTIONS.NEXT')}
+          {nextLabel ?? t('TRIAL.ACTIONS.NEXT')}
         </Button>
       </div>
     </div>

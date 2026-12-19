@@ -5,7 +5,10 @@
  *   G1–6 Primary, G7–9 Preparatory, G10 and up Secondary; IB counts in PYP,
  *   MYP and DP.
  * - British System has no Secondary: it ends at Preparatory (G9). British
- *   Secondary is IGCSE, its own curriculum, which is Secondary only.
+ *   Secondary is IGCSE, its own curriculum: Secondary plus Grade 9 (17 Dec
+ *   2026), with levels (OL, AS…) at Grade 9 too.
+ * - Grades named after a stage (Primary, Preparatory, Secondary) are stage
+ *   names, not grades a family picks, so the picker leaves them out.
  * - A level (OL, AS, A2…) only for IGCSE, American and IB, and only at
  *   Secondary (DP for IB). Every other curriculum is grade and subject only.
  * - An exam board (Cambridge, Edexcel, Oxford…) only for IGCSE.
@@ -64,11 +67,29 @@ export const offersStage = (curriculum: string, stage: Stage): boolean => {
   return true;
 };
 
-/** IGCSE, American and IB ask a level, at Secondary (DP for IB) only */
-export const asksLevel = (curriculum: string, stage: Stage): boolean =>
-  (isIGCSE(curriculum) ||
+const isGrade9 = (grade: string) =>
+  /^(?:G|GRADE|YEAR)\s*-?\s*9$/i.test(grade.trim());
+
+/** A grade named after its stage ("Secondary"): not shown in the picker */
+const STAGE_NAME = /^(primary|prep|preparatory|secondary)$/i;
+
+/** Grades the picker shows for a curriculum (IGCSE: Secondary and Grade 9) */
+export const offersGrade = (curriculum: string, grade: string): boolean => {
+  if (STAGE_NAME.test(grade.trim())) return false;
+  if (isIGCSE(curriculum) && isGrade9(grade)) return true;
+  return offersStage(curriculum, stageOf(grade, curriculum));
+};
+
+/** IGCSE, American and IB ask a level, at Secondary (DP for IB) only, and IGCSE at Grade 9 */
+export const asksLevel = (
+  curriculum: string,
+  stage: Stage,
+  grade = '',
+): boolean =>
+  (isIGCSE(curriculum) && isGrade9(grade)) ||
+  ((isIGCSE(curriculum) ||
     /^(american|ib|international baccalaureate)\b/i.test(curriculum.trim())) &&
-  (stage === 'SECONDARY' || stage === 'DP');
+    (stage === 'SECONDARY' || stage === 'DP'));
 
 /** Only IGCSE asks which exam board the student sits */
 export const asksExamBoard = (curriculum: string): boolean =>

@@ -127,11 +127,18 @@ export function useProposeScheduleChange() {
  * Cairo-based entries with their next start, for a package that has no
  * weekly times yet (GET /packages/:id/weekly_openings)
  */
-export function usePackageWeeklyOpenings(packageId: number, enabled = true) {
+/** renewal: hours used up, the times are picked to renew with (no-room, 17 Dec 2026) */
+export function usePackageWeeklyOpenings(
+  packageId: number,
+  enabled = true,
+  renewal = false,
+) {
   return useQuery({
-    queryKey: queryKeys.packages.weeklyOpenings(packageId),
+    queryKey: [...queryKeys.packages.weeklyOpenings(packageId), renewal],
     queryFn: async () => {
-      const response = await get(`/packages/${packageId}/weekly_openings`);
+      const response = await get(
+        `/packages/${packageId}/weekly_openings${renewal ? '?renewal=1' : ''}`,
+      );
       return (response.data.data || []) as TutorOpening[];
     },
     enabled: enabled && packageId > 0,

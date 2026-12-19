@@ -13,7 +13,9 @@ import {
 } from '../../../hooks/usePayments';
 import { usePurchaseOptions } from '../../../hooks/usePurchases';
 import { formatMoney } from '../../../lib/money';
+import { wasPrice } from '../../payments/was-price';
 import type { TutorChoice } from '../buy.types';
+import type { TutorOpening } from '../pick-times';
 
 const LOCALES = { ar: arSA, en: enUS };
 
@@ -28,6 +30,9 @@ interface HoursStepProps {
   onAdd: (
     option: RenewalOption,
     quote: { currency: string; vatApplies: boolean; vatRatePercent: number },
+    sizes: RenewalOption[],
+    /** A renewal's weekly times, shown on its basket line */
+    usualTimes?: TutorOpening[],
   ) => void;
   onBack: () => void;
 }
@@ -66,7 +71,13 @@ const HoursStep: FC<HoursStepProps> = ({
   );
   const query = choice.kind === 'renewal' ? renewal : purchase;
   const data = query.data;
-  const options = data?.options ?? [];
+  // A renewal in the basket keeps or grows the package (the checkout
+  // refuses a smaller one in a basket of several, 17 Dec 2026)
+  const renewalMin =
+    choice.kind === 'renewal' ? renewal.data?.package.current_size : undefined;
+  const options = (data?.options ?? []).filter(
+    (option) => !renewalMin || option.hours >= renewalMin,
+  );
   const ok =
     choice.kind === 'renewal'
       ? (renewal.data?.renewable ?? false)
@@ -136,9 +147,15 @@ const HoursStep: FC<HoursStepProps> = ({
       {data && ok && (
         <>
           <p className="renew-choose">{t('BUY.HOURS.CHOOSE')}</p>
+          {renewalMin ? (
+            <p className="renew-choose">
+              {t('BUY.HOURS.RENEW_MIN', { count: renewalMin })}
+            </p>
+          ) : null}
           <ul className="renew-options">
             {options.map((option) => {
               const selected = option.hours === picked;
+              const cheaper = wasPrice(option);
               return (
                 <li key={option.hours}>
                   <button
@@ -152,17 +169,20 @@ const HoursStep: FC<HoursStepProps> = ({
                     </span>
                     <span className="renew-option__price">
                       {money(option.price)}
-                      {option.saving > 0 && (
+                      {cheaper && (
                         <s className="renew-option__list">
-                          {money(option.list_price)}
+                          {money(cheaper.was)}
                         </s>
                       )}
                     </span>
                     <span className="renew-option__tags">
-                      {option.saving > 0 && (
+                      {option.label && (
+                        <span className="renew-tag">{option.label}</span>
+                      )}
+                      {cheaper && (
                         <span className="renew-tag renew-tag--save">
                           {t('PAYMENTS.RENEW.SAVE', {
-                            amount: money(option.saving),
+                            amount: money(cheaper.saving),
                           })}
                         </span>
                       )}
@@ -224,11 +244,16 @@ const HoursStep: FC<HoursStepProps> = ({
           onClick={() =>
             chosen &&
             data &&
-            onAdd(chosen, {
-              currency: data.currency,
-              vatApplies: data.vat_applies,
-              vatRatePercent: data.vat_rate_percent,
-            })
+            onAdd(
+              chosen,
+              {
+                currency: data.currency,
+                vatApplies: data.vat_applies,
+                vatRatePercent: data.vat_rate_percent,
+              },
+              options,
+              renewal.data?.package.usual_times,
+            )
           }
         >
           {t('BUY.ACTIONS.ADD')}

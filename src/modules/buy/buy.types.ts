@@ -25,7 +25,14 @@ export const stepsFor = (parent: boolean): readonly Step[] =>
 export type TutorChoice =
   | { kind: 'tutor'; tutorId: number; tutorName: string }
   | { kind: 'match' }
-  | { kind: 'renewal'; packageId: number; tutorName: string };
+  | {
+      kind: 'renewal';
+      packageId: number;
+      tutorName: string;
+      /** The package's own course: the grade picked on the course step may
+       * be another grade of the same field */
+      courseName?: string;
+    };
 
 /** One line of the basket, priced when it was added; the server prices it
  * again at checkout and refuses when the total moved */
@@ -45,6 +52,20 @@ export interface BasketLine {
   schedule: WeeklySchedule;
   /** The tutor's weekly times picked for this line (with a chosen tutor) */
   times?: TutorOpening[];
+  /** Every size this line could be, priced when it was added, so the
+   * basket can change the hours without going back */
+  sizes?: LineSize[];
+  /** The usual price before the offer, when the hours step showed one */
+  listPrice?: number;
+}
+
+/** One size of a basket line, as the hours step priced it */
+export interface LineSize {
+  hours: number;
+  price: number;
+  listPrice?: number;
+  vat: number;
+  floorPrice: number;
 }
 
 /** Everything the payer has picked so far */
@@ -63,6 +84,9 @@ export interface BuyDraft {
   pricing?: { currency: string; vatApplies: boolean; vatRatePercent: number };
   /** The payment this basket was sent to pay; the basket stays until it is paid */
   checkoutSlug?: string;
+  /** The line just added: going back and changing the picks replaces it
+   * instead of adding a second line; "Add another" starts a new one */
+  editingKey?: string;
 }
 
 export const MAX_LINES = 12;
@@ -260,6 +284,7 @@ export const reopenLineTimes = (
   const { times: _dropped, ...rest } = draft;
   return {
     ...rest,
+    editingKey: undefined,
     step: 'times',
     basket: draft.basket.filter((item) => item.key !== key),
     childId: parent ? line.studentId : draft.childId,
@@ -271,44 +296,186 @@ export const reopenLineTimes = (
   };
 };
 
+/** Adds a line to the basket. It takes the place of the line being changed
+ * (replaceKey) and of any line for the same child and course, which can only
+ * be bought once in a payment. */
+export const withLine = (
+  basket: BasketLine[],
+  line: BasketLine,
+  replaceKey?: string,
+): BasketLine[] => {
+  const replaced = (item: BasketLine) =>
+    item.key === replaceKey ||
+    (item.studentId === line.studentId && item.courseId === line.courseId);
+  const at = basket.findIndex(replaced);
+  const rest = basket.filter((item) => !replaced(item));
+  if (at < 0) return [...rest, line];
+  rest.splice(at, 0, line);
+  return rest;
+};
+
+/** The line at another of its sizes (unchanged when it has no such size) */
+export const withHours = (line: BasketLine, hours: number): BasketLine => {
+  const size = line.sizes?.find((item) => item.hours === hours);
+  if (!size) return line;
+  return {
+    ...line,
+    hours: size.hours,
+    price: size.price,
+    vat: size.vat,
+    floorPrice: size.floorPrice,
+    listPrice: size.listPrice,
+  };
+};
+
+/** A course's field (17 Dec 2026): curriculum, subject, level and board,
+ * whatever the grade. A child may have a field once in a basket. */
+export interface FieldCourse {
+  curriculum: { id: number };
+  subject: { id: number };
+  sub_curriculum?: { id: number } | null;
+  exam_board?: { id: number } | null;
+}
+
+export const fieldKey = (course: FieldCourse, boardId?: number) =>
+  [
+    course.curriculum.id,
+    course.subject.id,
+    course.sub_curriculum?.id ?? '',
+    course.exam_board?.id ?? boardId ?? '',
+  ].join('|');
+
+/** The child's basket line on the same field, other than the one being
+ * changed: the course step refuses a second one */
+export const sameFieldLine = (
+  basket: BasketLine[],
+  courses: (FieldCourse & { id: number })[],
+  wanted: {
+    studentId: number;
+    course: FieldCourse;
+    boardId?: number;
+    editingKey?: string;
+  },
+) => {
+  const key = fieldKey(wanted.course, wanted.boardId);
+  return basket.find((line) => {
+    if (line.key === wanted.editingKey || line.studentId !== wanted.studentId)
+      return false;
+    const course = courses.find((item) => item.id === line.courseId);
+    return !!course && fieldKey(course, line.examBoardId) === key;
+  });
+};
+
+/** A package name ("IGCSE OL - Year 10 - English (Edexcel)") by field:
+ * curriculum with its level, and subject, any grade */
+export const fieldNameKey = (name: string) => {
+  const parts = name.split(' - ');
+  const subject = (parts[2] ?? '').replace(/\s*\(.*\)\s*$/, '').trim();
+  return `${(parts[0] ?? '').trim()}|${subject}`.toLowerCase();
+};
+
+/** The child's running package in this course's field, if any: such a
+ * course can only be renewed (17 Dec 2026) */
+export const runningPackageFor = <
+  P extends {
+    course_name: string;
+    running?: boolean;
+    tutor_full_after_hold?: boolean;
+    exam_board_id?: number | null;
+  },
+>(
+  packages: readonly P[] | undefined,
+  courseName: string,
+  /** The board picked: another board than the package's is a course of its
+   * own (19 Dec 2026); an unknown board on either side still matches */
+  boardId?: number,
+): P | undefined => {
+  const wanted = fieldNameKey(courseName);
+  return packages?.find(
+    (pkg) =>
+      pkg.running !== false &&
+      // Used up, and the tutor has no room after a hold: another tutor is open
+      !pkg.tutor_full_after_hold &&
+      fieldNameKey(pkg.course_name) === wanted &&
+      (boardId == null ||
+        pkg.exam_board_id == null ||
+        pkg.exam_board_id === boardId),
+  );
+};
+
+const WEEK_MINUTES = 7 * 24 * 60;
+const weekMinute = (entry: { wday: number; minute_of_day: number }) =>
+  entry.wday * 24 * 60 + entry.minute_of_day;
+
+/** Do two weekly times (Cairo) share a minute of the week? */
+export const weeklyOverlap = (a: TutorOpening, b: TutorOpening) => {
+  const fromA =
+    (((weekMinute(b) - weekMinute(a)) % WEEK_MINUTES) + WEEK_MINUTES) %
+    WEEK_MINUTES;
+  const fromB =
+    (((weekMinute(a) - weekMinute(b)) % WEEK_MINUTES) + WEEK_MINUTES) %
+    WEEK_MINUTES;
+  return fromA < a.duration_minutes || fromB < b.duration_minutes;
+};
+
+/** Why a weekly time can't be picked: the child already has a lesson then
+ * (the server says which), or another basket line took it for the same
+ * child or with the same tutor */
+export type TakenReason =
+  | { kind: 'lesson'; what: string }
+  | { kind: 'basket'; course: string; child: string };
+
+export const takenReason = (
+  opening: TutorOpening,
+  context: {
+    studentId?: number;
+    tutorId?: number;
+    basket: BasketLine[];
+    editingKey?: string;
+  },
+): TakenReason | null => {
+  if (opening.student_busy)
+    return { kind: 'lesson', what: opening.student_busy };
+  const line = context.basket.find(
+    (item) =>
+      item.key !== context.editingKey &&
+      (item.studentId === context.studentId ||
+        (context.tutorId !== undefined &&
+          item.choice.kind === 'tutor' &&
+          item.choice.tutorId === context.tutorId)) &&
+      (item.times ?? []).some((time) => weeklyOverlap(time, opening)),
+  );
+  return line
+    ? { kind: 'basket', course: line.courseName, child: line.studentName }
+    : null;
+};
+
+/** What the offers take off the basket's usual prices, in cents */
+export const offerSavingCents = (lines: BasketLine[]) =>
+  lines.reduce(
+    (sum, line) =>
+      line.listPrice && line.listPrice > line.price
+        ? sum + Math.round((line.listPrice - line.price) * 100)
+        : sum,
+    0,
+  );
+
 /** How many weekly times the payer picks: one per lesson a week */
 export const timesRequired = (schedule: WeeklySchedule) =>
   Math.min(Math.max(schedule.lessons_per_week ?? 1, 1), 3);
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
-/** The footer's arithmetic, the way the server does it: the family
- * discount on every line when there are enough, capped at each line's
- * floor, then VAT on the discounted subtotal */
+/** The footer's arithmetic, the way the server does it: VAT on the
+ * subtotal, to the cent (no family discount since 19 Dec 2026) */
 export const basketTotals = (
   lines: BasketLine[],
-  bundle: { minSubjects: number; discountPercent: number },
   vatApplies: boolean,
   vatRatePercent: number,
 ) => {
-  const discounting = lines.length >= bundle.minSubjects;
-  const rate = bundle.discountPercent / 100;
-  let subtotal = 0;
-  let discount = 0;
-  const perLine = lines.map((line) => {
-    const price = toCents(line.price);
-    const floor = toCents(line.floorPrice);
-    const share = Math.floor(price * rate);
-    const room = Math.max(price - floor, 0);
-    const off = discounting ? Math.min(share, room) : 0;
-    subtotal += price - off;
-    discount += off;
-    return { key: line.key, price: price - off, discount: off };
-  });
+  const subtotal = lines.reduce((sum, line) => sum + toCents(line.price), 0);
   const vat = vatApplies ? Math.round((subtotal * vatRatePercent) / 100) : 0;
-  return {
-    discounting,
-    perLine,
-    subtotalCents: subtotal,
-    discountCents: discount,
-    vatCents: vat,
-    totalCents: subtotal + vat,
-  };
+  return { subtotalCents: subtotal, vatCents: vat, totalCents: subtotal + vat };
 };
 
 /** The size tutors are ranked and quoted at before the payer picks one */
@@ -349,10 +516,13 @@ export const draftFrom = (
     draft.choice = undefined;
     draft.times = undefined;
     draft.step = tutor > 0 ? 'tutors' : 'when';
+    // A link naming the tutor goes straight to them: weekly times kept from
+    // an earlier visit would leave them out of the list if they are not
+    // free then, so the range starts empty (fine with a named tutor)
+    if (tutor > 0) draft.schedule = emptySchedule();
   }
   if (hours > 0) draft.hours = hours;
   if (parent && draft.childId === undefined) draft.step = 'who';
   if (!parent && draft.step === 'who') draft.step = 'what';
-  if (draft.basket.length > 0 && !course && !child) draft.step = 'basket';
   return { draft, preferredTutorId: tutor > 0 ? tutor : undefined };
 };

@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, CircularProgress, IconButton } from '@mui/material';
 import {
@@ -27,6 +27,8 @@ import '../schedule-change-modal/schedule-change-modal.styles.scss';
 interface SetWeeklyTimesModalProps {
   packageData: Package;
   handleClose: () => void;
+  /** Shown above the buttons (no-room: "None of these times suit me") */
+  extra?: ReactNode;
 }
 
 /**
@@ -38,6 +40,7 @@ interface SetWeeklyTimesModalProps {
 const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
   packageData,
   handleClose,
+  extra,
 }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
@@ -180,6 +183,13 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
           setError(null);
           setPicked(next);
         }}
+        takenText={(opening) =>
+          opening.student_busy
+            ? t('SESSION_CHANGES.SET_TIMES.TAKEN', {
+                what: opening.student_busy,
+              })
+            : null
+        }
       />
 
       {list.length > 0 && (
@@ -194,6 +204,8 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
           {error}
         </Alert>
       )}
+
+      {extra}
 
       <footer className="weekly-modal__footer">
         <Button

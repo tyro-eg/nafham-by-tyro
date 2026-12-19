@@ -7,13 +7,14 @@ import type { FamilyPackage } from '../../hooks/useFamily';
 interface AlreadyLearningNoticeProps {
   studentName: string;
   pkg: FamilyPackage;
-  onRenew: () => void;
+  /** A renew button in the notice; left out when the step's own button renews */
+  onRenew?: () => void;
 }
 
 /**
- * Under the course step's dropdowns: the child already learns this subject,
- * here is the package and a one-tap renewal, or carry on to buy it with
- * another tutor (the server has the final say on that).
+ * Under the course step's dropdowns: the child already learns this field
+ * (17 Dec 2026: any grade, any tutor), so the only way on is renewing that
+ * package; the server refuses a new one.
  */
 const AlreadyLearningNotice: FC<AlreadyLearningNoticeProps> = ({
   studentName,
@@ -26,9 +27,11 @@ const AlreadyLearningNotice: FC<AlreadyLearningNoticeProps> = ({
       severity="info"
       className="buy-already"
       action={
-        <Button size="small" onClick={onRenew}>
-          {t('BUY.WHAT.RENEW', { tutor: pkg.tutor_name })}
-        </Button>
+        onRenew && (
+          <Button size="small" onClick={onRenew}>
+            {t('BUY.WHAT.RENEW', { tutor: pkg.tutor_name })}
+          </Button>
+        )
       }
     >
       {t('BUY.WHAT.ALREADY', {

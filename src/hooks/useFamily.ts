@@ -26,6 +26,10 @@ export interface FamilySession {
 }
 
 export interface FamilyPackage {
+  /** Hours used up and the tutor filled the old times after a hold: another tutor may be bought */
+  tutor_full_after_hold?: boolean;
+  /** Moved to this tutor after the hold or pause: this package is not renewed (18 Dec 2026) */
+  replaced_by_tutor?: string | null;
   id: number;
   slug: string;
   course_name: string;
@@ -37,8 +41,16 @@ export interface FamilyPackage {
   recording_enabled: boolean;
   recording_consented_at: string | null;
   package_type?: PackageType;
+  /** The tutor filled the old weekly times: renewed on its own, new times
+   * picked first (the basket cannot take it) */
+  needs_new_times?: boolean;
+  /** The board it was bought or taught for; null when unknown */
+  exam_board_id?: number | null;
   /** Whether the package can be renewed online right now */
   renewable?: boolean;
+  /** Still in use: its course can only be renewed, not bought again
+   * (older servers leave it out) */
+  running?: boolean;
 }
 
 export interface FamilySessionSummary extends FamilySession {
