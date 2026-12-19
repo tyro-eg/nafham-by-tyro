@@ -76,10 +76,14 @@ export interface TrialCandidatesSearch {
 export type TrialDispatch = 'direct' | 'best_match' | 'fastest';
 
 export type TrialRequestStatus =
+  /** Asked past the free-trial limit: our team approves it first */
+  | 'awaiting_approval'
   | 'pending'
   | 'booked'
   | 'unmatched'
-  | 'cancelled';
+  | 'cancelled'
+  /** Our team said no to a trial past the limit */
+  | 'refused';
 
 /** A file the family added to their request (AttachmentBlueprint) */
 export interface TrialFile {
@@ -125,6 +129,13 @@ export interface TrialRequest {
   session?: { id: number } | null;
   /** Files the family added for the tutor */
   files?: TrialFile[];
+  /** Asked past the free-trial limit, and why (optional) */
+  exception_requested?: boolean;
+  exception_reason?: string | null;
+  /** What our team said when refusing it */
+  exception_reply?: string | null;
+  /** Our team approved it: picking another time keeps the approval */
+  exception_approved?: boolean;
 }
 
 export interface TrialRequestData {
@@ -139,6 +150,11 @@ export interface TrialRequestData {
   guardian_phone?: string;
   /** Worksheets or photos for the tutor; sent as multipart when present */
   files?: File[];
+  /** No free trials left: ask our team for one more */
+  exception?: boolean;
+  exception_reason?: string;
+  /** Their own approved extra trial nobody took, picked again (keeps the approval) */
+  replacing_id?: number;
 }
 
 export type TrialOfferStatus =
@@ -210,6 +226,8 @@ export interface TrialAllowance {
   used: number;
   left: number;
   max: number;
+  /** None left: they can still ask our team for one more */
+  can_ask_exception?: boolean;
 }
 
 /**

@@ -7,6 +7,8 @@ import {
   loadDraft,
   markAutoSend,
   openWindows,
+  pickAgainDraft,
+  replacingAfterSend,
   saveDraft,
   takeAutoSend,
   today,
@@ -165,5 +167,64 @@ describe('wantedFirst', () => {
     expect(wantedFirst(tutors, 9)).toBe(tutors);
     expect(wantedFirst(tutors, undefined)).toBe(tutors);
     expect(wantedFirst(undefined, 3)).toBeUndefined();
+  });
+});
+
+describe('pickAgainDraft', () => {
+  const course = { id: 7, full_course_name: 'Maths' };
+  const board = { id: 2, name: 'Edexcel' };
+
+  it('keeps the approval of an extra trial our team approved', () => {
+    const draft = pickAgainDraft(
+      {
+        id: 41,
+        grade_subject: course,
+        exam_board: board,
+        exception_approved: true,
+      },
+      5,
+    );
+    expect(draft).toMatchObject({
+      step: 'when',
+      childId: 5,
+      courseId: 7,
+      examBoardId: 2,
+      replacingId: 41,
+    });
+  });
+
+  it('starts an ordinary request again without naming the old one', () => {
+    const draft = pickAgainDraft({ id: 42, grade_subject: course });
+    expect(draft.courseId).toBe(7);
+    expect(draft.replacingId).toBeUndefined();
+  });
+});
+
+describe('replacingAfterSend', () => {
+  it('names the new request when an approved extra trial found no instructor again', () => {
+    expect(
+      replacingAfterSend({
+        id: 52,
+        status: 'unmatched',
+        exception_approved: true,
+      }),
+    ).toBe(52);
+  });
+
+  it('names none for a request that went out, or an ordinary one nobody took', () => {
+    expect(
+      replacingAfterSend({
+        id: 52,
+        status: 'pending',
+        exception_approved: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      replacingAfterSend({
+        id: 53,
+        status: 'unmatched',
+        exception_approved: false,
+      }),
+    ).toBeUndefined();
   });
 });

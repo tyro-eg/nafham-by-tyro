@@ -200,6 +200,15 @@ export const queryKeys = {
       [...queryKeys.purchases.all, 'options', params] as const,
   },
 
+  // The tutor's feedback after a free trial
+  trialFeedbacks: {
+    all: ['trial_feedbacks'] as const,
+    list: () => [...queryKeys.trialFeedbacks.all, 'list'] as const,
+    due: () => [...queryKeys.trialFeedbacks.all, 'due'] as const,
+    detail: (sessionId: number) =>
+      [...queryKeys.trialFeedbacks.all, 'session', sessionId] as const,
+  },
+
   // Session request keys (students asking support to schedule sessions)
   sessionRequests: {
     all: ['session_requests'] as const,

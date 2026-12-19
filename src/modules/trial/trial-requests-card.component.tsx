@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Alert, Button } from '@mui/material';
 import {
+  BlockRounded,
+  EventAvailableRounded,
   HourglassTopRounded,
   SearchOffRounded,
   ScheduleSendRounded,
@@ -17,7 +19,7 @@ import { bookingErrorMessage } from '../../hooks/useSessions';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { setActiveChildId } from '../../lib/family-child';
-import { emptyDraft, formatSlot, saveDraft } from './trial.types';
+import { formatSlot, pickAgainDraft, saveDraft } from './trial.types';
 
 import './trial-requests-card.styles.scss';
 
@@ -56,7 +58,7 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
       </header>
       <ul className="trial-reqs__list">
         {open.map((request) => (
-          <RequestRow
+          <TrialRequestRow
             key={request.id}
             request={request}
             showStudent={showStudent}
@@ -67,22 +69,42 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
   );
 };
 
-const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
-  request,
-  showStudent,
-}) => {
+/**
+ * One trial request, whatever its status: waiting (for our team or an
+ * instructor), unmatched, booked, refused by our team, or cancelled. Also
+ * listed on the Requests page (Sent and History).
+ */
+export const TrialRequestRow: FC<{
+  request: TrialRequest;
+  showStudent?: boolean;
+}> = ({ request, showStudent = false }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const cancel = useCancelTrialRequest();
   const isParent = useAppSelector(selectCurrentUser)?.type === 'Parent';
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const pending = request.status === 'pending';
+  const awaiting = request.status === 'awaiting_approval';
+  // Waiting for someone: an instructor, or our team for a trial past the limit
+  const pending = request.status === 'pending' || awaiting;
+  const unmatched = request.status === 'unmatched';
+  const booked = request.status === 'booked';
+  const refused = request.status === 'refused';
 
-  const asked =
-    request.dispatch === 'direct' && request.tutor
-      ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
-      : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
+  const asked = awaiting
+    ? t('TRIAL.EXCEPTION.WAITING')
+    : booked && request.tutor
+      ? t('TRIAL.REQUESTS.WITH_TUTOR', { name: request.tutor.first_name })
+      : request.dispatch === 'direct' && request.tutor
+        ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
+        : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
+  const Icon = pending
+    ? HourglassTopRounded
+    : booked
+      ? EventAvailableRounded
+      : unmatched
+        ? SearchOffRounded
+        : BlockRounded;
 
   const doCancel = async () => {
     setError(null);
@@ -94,23 +116,18 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
     }
   };
 
-  // Back to the wizard with the same course (and child) already chosen
+  // Back to the wizard with the same course (and child) already chosen; an
+  // extra trial our team approved keeps its approval
   const pickAgain = () => {
     const childId = isParent ? request.student?.id : undefined;
     if (childId) setActiveChildId(childId);
-    saveDraft({
-      ...emptyDraft(),
-      step: 'when',
-      childId,
-      courseId: request.grade_subject?.id,
-      examBoardId: request.exam_board?.id,
-    });
+    saveDraft(pickAgainDraft(request, childId));
   };
 
   return (
     <li className={`trial-req trial-req--${request.status}`}>
       <span className="trial-req__icon" aria-hidden="true">
-        {pending ? <HourglassTopRounded /> : <SearchOffRounded />}
+        <Icon />
       </span>
       <div className="trial-req__body">
         <div className="trial-req__top">
@@ -130,20 +147,30 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
           {request.exam_board ? ` · ${request.exam_board.name}` : ''}
         </p>
         <p className="trial-req__meta">
-          {formatSlot(request.start_time, locale)} · {asked}
+          {formatSlot(request.start_time, locale)}
+          {refused || request.status === 'cancelled' ? '' : ` · ${asked}`}
         </p>
-        {pending && request.pending_until && (
+        {!awaiting && pending && request.pending_until && (
           <p className="trial-req__deadline">
             {t('TRIAL.SENT.BY', {
               time: formatSlot(request.pending_until, locale),
             })}
           </p>
         )}
-        {!pending && (
+        {unmatched && (
           <p className="trial-req__deadline">
             {t(
               `TRIAL.REQUESTS.REASON.${(request.unmatched_reason ?? 'no_candidates').toUpperCase()}`,
             )}
+          </p>
+        )}
+        {refused && (
+          <p className="trial-req__deadline" dir="auto">
+            {request.exception_reply
+              ? t('TRIAL.REQUESTS.TEAM_REPLY', {
+                  reply: request.exception_reply,
+                })
+              : t('TRIAL.REQUESTS.REFUSED_HINT')}
           </p>
         )}
         {error && (
@@ -153,7 +180,17 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
         )}
       </div>
       <div className="trial-req__actions">
-        {!pending && (
+        {booked && (
+          <Button
+            component={Link}
+            to="/my_sessions"
+            variant="outlined"
+            size="small"
+          >
+            {t('TRIAL_OFFERS.OPEN_SESSIONS')}
+          </Button>
+        )}
+        {unmatched && (
           <Button
             component={Link}
             to="/trial"
@@ -165,7 +202,7 @@ const RequestRow: FC<{ request: TrialRequest; showStudent: boolean }> = ({
             {t('TRIAL.REQUESTS.PICK_AGAIN')}
           </Button>
         )}
-        {confirming ? (
+        {!request.actionable ? null : confirming ? (
           <>
             <Button
               size="small"

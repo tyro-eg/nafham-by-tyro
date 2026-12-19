@@ -1635,6 +1635,22 @@
       "AMOUNT": "Amount"
     },
     "PER_HOUR": "{{amount}}/h",
+    "PAY": {
+      "TITLE": "Deductions and payment",
+      "HINT": "Set by Nafham",
+      "PAID": "Paid on {{date}}: {{amount}}",
+      "ADDED_ON": "Added {{date}}",
+      "SUMMARY": "Earned {{earned}}, less {{deducted}} deducted: {{toPay}} to be paid",
+      "SUMMARY_SO_FAR": "So far: earned {{earned}}, less {{deducted}} deducted: {{toPay}}",
+      "SUMMARY_PAID": "Earned {{earned}}, less {{deducted}} deducted: came to {{toPay}}",
+      "SUMMARY_EARNED": "Earned {{earned}}",
+      "PAID_LESS": "Paid {{amount}} less than that.",
+      "PAID_MORE": "Paid {{amount}} more than that.",
+      "OVER_DEDUCTED": "{{amount}} more was deducted than earned this month.",
+      "OVER_DEDUCTED_SO_FAR": "So far, {{amount}} more has been deducted than earned this month."
+    },
+    "LOAD_ERROR": "Something went wrong loading this.",
+    "RETRY": "Try again",
     "TOTAL": "Total",
     "NO_RATE": "No rate set",
     "UNPRICED_one": "{{count}} session has no hourly rate for its course yet, so it isn't included in the total.",
@@ -1914,7 +1930,18 @@
       "TITLE": "You have used all your free trials",
       "TEXT": "Each student gets {{count}} free trials, and you have had them all. Buy a course to keep learning with a tutor.",
       "PARENT": "Each child gets {{count}} free trials, and your children have had them all. Buy a course to keep learning with a tutor.",
-      "BUY": "Buy a course"
+      "BUY": "Buy a course",
+      "ASK_HINT": "Need one more trial?",
+      "ASK": "Ask our team for another trial"
+    },
+    "EXCEPTION": {
+      "BANNER": "You have used all {{count}} free trials. This request goes to our team first, and we only ask instructors once they approve it. We'll email you either way.",
+      "REASON": "Why another trial? (optional)",
+      "REASON_HINT": "For our team, e.g. a new subject, or the last tutor wasn't the right fit.",
+      "SEND": "Send to our team",
+      "SENT": "Sent to our team for approval",
+      "SENT_TEXT": "We'll email you once our team decides. If they approve it, we ask instructors straight away.",
+      "WAITING": "waiting for our team's approval"
     },
     "ERROR": "We couldn't send your request. Please pick another time.",
     "ERROR_LOADING": "We couldn't load the tutors. Please try again.",
@@ -1927,7 +1954,8 @@
       "TEXT": "Pick the child; the tutors and times are matched to them.",
       "ADD": "Add a child",
       "NONE": "No children yet. Add your first child, then come back to book the trial.",
-      "NO_TRIALS": "No free trials left"
+      "NO_TRIALS": "No free trials left",
+      "NO_TRIALS_ASK": "No free trials left: you can ask our team for one more"
     },
     "MATCH": {
       "TITLE": "Let us find your instructor",
@@ -1964,12 +1992,18 @@
     "REQUESTS": {
       "TITLE": "Free trial requests",
       "STATUS": {
+        "AWAITING_APPROVAL": "Waiting for our team",
         "PENDING": "Waiting for confirmation",
         "UNMATCHED": "No instructor found",
         "BOOKED": "Confirmed",
-        "CANCELLED": "Cancelled"
+        "CANCELLED": "Cancelled",
+        "REFUSED": "Not approved"
       },
       "ASKED_TUTOR": "asked {{name}}",
+      "WITH_TUTOR": "with {{name}}",
+      "TEAM_REPLY": "Our team: {{reply}}",
+      "REFUSED_HINT": "Our team couldn't approve another free trial this time.",
+      "SECTION": "Free trials",
       "ASKED_one": "{{count}} instructor asked",
       "ASKED_other": "{{count}} instructors asked",
       "REASON": {
@@ -3474,5 +3508,89 @@
     },
     "SUBTITLE_EMAIL": "Choose a password for {{email}}, then sign in to see your lessons.",
     "SET_PASSWORD": "Set my password"
+  },
+  "TRIAL_FEEDBACK": {
+    "PAGE": {
+      "TITLE": "Feedback on {{name}}'s free trial",
+      "TITLE_PLAIN": "Free trial feedback",
+      "TRIAL_ON": "Trial on {{date}}",
+      "NOT_FOUND": "We couldn't find this free trial on your account.",
+      "ERROR": "We couldn't load the feedback. Check your connection and try again.",
+      "RETRY": "Try again",
+      "TO_SESSIONS": "Go to My sessions"
+    },
+    "LEVELS": {
+      "NEEDS_SUPPORT": "Needs extra support",
+      "ON_TRACK": "On track for their grade",
+      "AHEAD": "Ahead of their grade"
+    },
+    "FORM": {
+      "AUDIENCE": "The student and their family will read this feedback. It's emailed to them as soon as you save, so write it for them: clear, kind and specific.",
+      "SEND_NOTE": "This goes to the student and their family by email as soon as you save.",
+      "EDITABLE_UNTIL": "You can change this feedback until {{date}} (2 days after you wrote it).",
+      "SUMMARY": "How did the trial go?",
+      "SUMMARY_HINT": "What you covered, and how {{name}} did",
+      "LEVEL": "Where is {{name}} now?",
+      "FOCUS": "What should they work on?",
+      "FOCUS_HINT": "The topics and skills to build next",
+      "LESSONS": "Lessons a week we recommend",
+      "NOTE": "A note to the family",
+      "NOTE_HINT": "Anything else you would like the family to know",
+      "OPTIONAL": "(optional)",
+      "COUNT": "{{used}} / {{max}}",
+      "SEND": "Send to the family",
+      "SAVE_CHANGES": "Save changes",
+      "FAILED": "We couldn't save the feedback. Please try again.",
+      "ERRORS": {
+        "REQUIRED": "Please fill this in.",
+        "TOO_LONG": "This is too long.",
+        "PICK_LEVEL": "Pick a level.",
+        "PICK_LESSONS": "Pick how many lessons a week."
+      }
+    },
+    "SAVED": {
+      "TITLE": "Feedback sent",
+      "TEXT": "Thank you. {{name}}'s family has it by email and on their Nafham page.",
+      "CHANGED_TITLE": "Changes saved",
+      "CHANGED_TEXT": "{{name}}'s family sees the updated feedback on their Nafham page.",
+      "HOME": "Back to my dashboard",
+      "EDIT": "Change it"
+    },
+    "VIEW": {
+      "BY": "Written by {{tutor}} on {{date}}",
+      "LESSONS_A_WEEK_one": "lesson a week recommended",
+      "LESSONS_A_WEEK_other": "lessons a week recommended",
+      "SUMMARY": "How the trial went",
+      "FOCUS": "What to work on",
+      "NOTE": "A note from {{tutor}}",
+      "BOOK_TEXT_one": "{{tutor}} recommends {{count}} lesson a week.",
+      "BOOK_TEXT_other": "{{tutor}} recommends {{count}} lessons a week.",
+      "BOOK": "Book this plan with {{tutor}}",
+      "LOCKED": "This feedback can no longer be changed (it can be changed for 2 days after writing)."
+    },
+    "WAITING": {
+      "FAMILY": "{{tutor}} hasn't written the feedback yet.",
+      "FAMILY_PLAIN": "The tutor hasn't written the feedback yet.",
+      "EMAIL": "We'll email you as soon as it's ready.",
+      "TUTOR": "You can write the feedback once the trial is over.",
+      "TUTOR_CLOSED": "The time to write feedback for this trial has passed: it can be written up to 14 days after the trial.",
+      "NOT_HELD": "This trial didn't take place, so there's no feedback to write."
+    },
+    "DUE": {
+      "TITLE": "Trial feedback to write",
+      "OVERDUE": "Overdue",
+      "WRITE": "Write feedback"
+    },
+    "CARDS": {
+      "TITLE": "Feedback from free trials",
+      "ITEM": "{{course}} with {{tutor}}",
+      "ITEM_CHILD": "{{student}} · {{course}} with {{tutor}}",
+      "READ": "Read feedback"
+    },
+    "SESSION": {
+      "WRITE": "Write feedback",
+      "READ": "Read the tutor's feedback",
+      "READ_OWN": "Read feedback"
+    }
   }
 }

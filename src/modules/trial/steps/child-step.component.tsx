@@ -9,7 +9,7 @@ import { getActiveChildId, setActiveChildId } from '../../../lib/family-child';
 
 interface ChildStepProps {
   childId?: number;
-  /** Free trials left per child id; a child with none cannot be picked */
+  /** Free trials left per child id; for a child with none, our team decides */
   trialsLeft?: Record<number, number>;
   onNext: (childId: number) => void;
 }
@@ -25,9 +25,7 @@ const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
   const active = getActiveChildId();
   const usedUp = (id?: number) => id !== undefined && trialsLeft?.[id] === 0;
   const first = childId ?? (typeof active === 'number' ? active : undefined);
-  const [picked, setPicked] = useState<number | undefined>(
-    usedUp(first) ? undefined : first,
-  );
+  const [picked, setPicked] = useState<number | undefined>(first);
 
   const next = () => {
     if (picked === undefined) return;
@@ -64,7 +62,6 @@ const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
               type="button"
               role="radio"
               aria-checked={picked === child.id}
-              disabled={usedUp(child.id)}
               className={`trial__child${picked === child.id ? ' trial__child--on' : ''}${usedUp(child.id) ? ' trial__child--out' : ''}`}
               onClick={() => setPicked(child.id)}
             >
@@ -77,7 +74,7 @@ const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
                 </span>
                 {usedUp(child.id) && (
                   <span className="trial__child-note">
-                    {t('TRIAL.CHILD.NO_TRIALS')}
+                    {t('TRIAL.CHILD.NO_TRIALS_ASK')}
                   </span>
                 )}
               </span>

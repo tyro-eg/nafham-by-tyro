@@ -42,6 +42,8 @@ interface TutorsStepProps {
   examBoardId?: number;
   /** The time asked for earlier, when coming back */
   startTime?: string;
+  /** Out of free trials: only a tutor they already had a trial with is out */
+  pastLimit?: boolean;
   onBack: () => void;
 }
 
@@ -69,6 +71,7 @@ const TutorsStep: FC<TutorsStepProps> = ({
   window,
   examBoardId,
   startTime,
+  pastLimit = false,
   onBack,
 }) => {
   const { t, i18n } = useTranslation();
@@ -159,7 +162,11 @@ const TutorsStep: FC<TutorsStepProps> = ({
       <ul className="trial__tutors">
         {visible.map((tutor, index) => {
           const name = `${tutor.first_name} ${tutor.last_name}`.trim();
-          const used = eligibility.data?.[tutor.id]?.enabled === false;
+          // Past the limit every tutor says "not enabled"; our team decides
+          // instead, so only a tutor they already had a trial with is out
+          const used = pastLimit
+            ? eligibility.data?.[tutor.id]?.claimed === true
+            : eligibility.data?.[tutor.id]?.enabled === false;
           const bio = tutor.bio ?? '';
           const top = index === 0;
           // No published time in the window, but takes requests

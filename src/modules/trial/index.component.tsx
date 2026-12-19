@@ -1,7 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 import {
   CheckRounded,
   EventRounded,
@@ -38,6 +38,7 @@ import {
   loadDraft,
   localTimeZone,
   rangeFor,
+  replacingAfterSend,
   saveDraft,
   type Step as WizardStep,
   type TrialDraft,
@@ -115,11 +116,13 @@ const TrialPage: FC = () => {
     !!allowance.data?.length && allowance.data.every((a) => a.left === 0);
   const childUsedUp =
     isParent && draft.childId !== undefined && trialsLeft[draft.childId] === 0;
-  // A parent whose chosen child has none left picks again
-  useEffect(() => {
-    if (childUsedUp && !usedUp && draft.step !== 'child')
-      setDraft((prev) => ({ ...prev, childId: undefined, step: 'child' }));
-  }, [childUsedUp, usedUp, draft.step]);
+  // An approved extra trial nobody took, picked again: it keeps the approval
+  const keepsApproval = draft.replacingId !== undefined;
+  // Out of free trials: the student, or the parent's chosen child, has none left
+  const outOfTrials = isParent ? childUsedUp : usedUp;
+  // Past the limit, the request goes to our team before any instructor
+  // (unless it keeps an approval they already have)
+  const pastLimit = outOfTrials && !keepsApproval;
 
   useEffect(() => {
     saveDraft(draft);
@@ -218,7 +221,7 @@ const TrialPage: FC = () => {
     );
   }
 
-  if (usedUp && !sent) {
+  if (usedUp && !sent && !draft.exception && !keepsApproval) {
     return (
       <div className={`trial ${rtlClass}`}>
         <div className="trial__container container">
@@ -247,6 +250,21 @@ const TrialPage: FC = () => {
                 {t('TRIAL.NO_TRIALS.BUY')}
               </Button>
             </div>
+            <p className="trial__hint trial__out-ask">
+              {t('TRIAL.NO_TRIALS.ASK_HINT')}{' '}
+              <Button
+                variant="text"
+                className="trial__link"
+                onClick={() =>
+                  update({
+                    exception: true,
+                    step: isParent ? 'child' : 'course',
+                  })
+                }
+              >
+                {t('TRIAL.NO_TRIALS.ASK')}
+              </Button>
+            </p>
           </div>
         </div>
       </div>
@@ -262,7 +280,13 @@ const TrialPage: FC = () => {
               request={sent}
               onRetry={() => {
                 setSent(null);
-                update({ ...NO_CHOICE, step: 'tutors' });
+                // An approved extra trial that again found no instructor is
+                // picked again from the request just sent, not the old one
+                update({
+                  ...NO_CHOICE,
+                  step: 'tutors',
+                  replacingId: replacingAfterSend(sent),
+                });
               }}
             />
           </div>
@@ -310,6 +334,12 @@ const TrialPage: FC = () => {
           <h1 className="trial__title">{t('TRIAL.TITLE')}</h1>
           <p className="trial__subtitle">{t('TRIAL.SUBTITLE')}</p>
         </header>
+
+        {pastLimit && (
+          <Alert severity="info" className="trial__exception">
+            {t('TRIAL.EXCEPTION.BANNER', { count: maxTrials })}
+          </Alert>
+        )}
 
         <div className="trial__layout">
           <aside className="trial__rail">
@@ -368,7 +398,9 @@ const TrialPage: FC = () => {
                   update({
                     childId,
                     // Another child: the tutors and time are looked up afresh
-                    ...(childId === draft.childId ? {} : NO_CHOICE),
+                    ...(childId === draft.childId
+                      ? {}
+                      : { ...NO_CHOICE, replacingId: undefined }),
                   });
                   goTo('course');
                 }}
@@ -390,6 +422,10 @@ const TrialPage: FC = () => {
                     courseId,
                     examBoardId,
                     ...(same ? {} : NO_CHOICE),
+                    // Another course is a new request, not the approved one again
+                    ...(courseId === draft.courseId
+                      ? {}
+                      : { replacingId: undefined }),
                   });
                   goTo('when');
                 }}
@@ -442,6 +478,7 @@ const TrialPage: FC = () => {
                   });
                   goTo('confirm');
                 }}
+                pastLimit={outOfTrials}
                 onBack={() => goTo('when')}
               />
             )}
@@ -480,6 +517,12 @@ const TrialPage: FC = () => {
                   (isParent ? (currentUser?.phone_number ?? '') : '')
                 }
                 onGuardianPhone={(guardianPhone) => update({ guardianPhone })}
+                exception={pastLimit}
+                exceptionReason={draft.exceptionReason ?? ''}
+                onExceptionReason={(exceptionReason) =>
+                  update({ exceptionReason })
+                }
+                replacingId={draft.replacingId}
                 signedIn={!!currentUser}
                 childId={isParent ? draft.childId : undefined}
                 needsChild={isParent}

@@ -28,6 +28,38 @@ const RequestSent: FC<RequestSentProps> = ({ request, onRetry }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
 
+  // Past the free-trial limit: our team answers first, by email
+  if (request.status === 'awaiting_approval') {
+    return (
+      <div className="trial-sent">
+        <span className="trial-sent__icon">
+          <HourglassTopRounded />
+        </span>
+        <h2 className="trial-sent__title">{t('TRIAL.EXCEPTION.SENT')}</h2>
+        <p className="trial-sent__text">
+          {request.grade_subject?.full_course_name} ·{' '}
+          {formatSlot(request.start_time, locale)}
+        </p>
+        <ul className="trial-sent__next">
+          <li>
+            <MarkEmailReadRounded />
+            {t('TRIAL.EXCEPTION.SENT_TEXT')}
+          </li>
+        </ul>
+        <div className="trial-sent__actions">
+          <Button
+            component={Link}
+            to="/my_sessions"
+            className="trial__cta"
+            variant="contained"
+          >
+            {t('CHECKOUT.MODALS.TRIAL_SUCCESS.BUTTON')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (request.status !== 'pending') {
     return (
       <div className="trial-sent">
