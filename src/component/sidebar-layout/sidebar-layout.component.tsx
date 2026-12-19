@@ -22,7 +22,6 @@ import {
   ChatBubbleRounded,
   PaymentsRounded,
   PeopleAltRounded,
-  PersonSearchRounded,
   SettingsRounded,
   AutoAwesomeRounded,
   FamilyRestroomRounded,
@@ -382,8 +381,8 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
     : [];
 
   const items = isTutor ? tutorItems : isParent ? parentItems : studentItems;
-  // Links under the menu: a parent's two starts, a student's tutor search
-  const hasStarts = parentStarts.length > 0 || (!isTutor && !isParent);
+  // Links under the menu: a parent's two starts
+  const hasStarts = parentStarts.length > 0;
   const homeLink = isParent ? '/family' : '/dashboard';
   const accountLink = isTutor
     ? `/profile/${currentUser.id}`
@@ -546,20 +545,6 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
                   <span>{item.label}</span>
                 </NavLink>
               ))}
-              {!isTutor && !isParent && (
-                <NavLink
-                  to="/home"
-                  onClick={() => setDrawerOpen(false)}
-                  className={({ isActive }) =>
-                    `side-layout__browse${
-                      isActive ? ' side-layout__browse--active' : ''
-                    }`
-                  }
-                >
-                  <PersonSearchRounded aria-hidden="true" />
-                  {t('NAVIGATION.BROWSE_INSTRUCTORS')}
-                </NavLink>
-              )}
             </div>
           )}
         </div>

@@ -31,7 +31,6 @@
   },
   "NAVIGATION": {
     "HOME": "Home",
-    "INSTRUCTORS": "Tutors",
     "MY_INSTRUCTORS": "My Tutors",
     "COURSES": "Group Sessions",
     "CONTACT": "Contact",
@@ -49,7 +48,6 @@
     "MENU": "Main menu",
     "OPEN_MENU": "Open menu",
     "CLOSE_MENU": "Close menu",
-    "BROWSE_INSTRUCTORS": "Browse tutors",
     "MESSAGES": "Messages",
     "CALENDAR": "Calendar",
     "AVAILABILITY": "Availability",
@@ -427,8 +425,6 @@
         "BODY": "Try our one to one private sessions with the same tutor and get a flexible scheduling time"
       },
       "NO_RESULTS": {
-        "FIRST_P": "Sorry, We Couldn't Find",
-        "SECOND_P": "Any Results For you",
         "THIRD_P": "Any Results For"
       },
       "COURSE_ITEM_1": {
@@ -468,7 +464,6 @@
       "PRICE": "Price: "
     },
     "COURSE_FILTER": {
-      "SEARCH_PLACEHOLDER": "Search...",
       "FILTERS": "Filters",
       "CATEGORY": {
         "PLACEHOLDER": "Category",
@@ -1510,8 +1505,7 @@
     },
     "INSTRUCTORS": {
       "TITLE": "My tutors",
-      "EMPTY": "You haven't studied with a tutor yet.",
-      "FIND": "Find a tutor"
+      "EMPTY": "You haven't studied with a tutor yet."
     },
     "ROLE": "Student",
     "BOOK_TRIAL": "Book a free trial"

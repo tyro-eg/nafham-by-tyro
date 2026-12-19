@@ -31,7 +31,6 @@
   },
   "NAVIGATION": {
     "HOME": "الرئيسية",
-    "INSTRUCTORS": "المدرسين",
     "MY_INSTRUCTORS": "مدرسيّ",
     "COURSES": "الكورسات الجماعية",
     "CONTACT": "تواصل",
@@ -49,7 +48,6 @@
     "MENU": "القائمة الرئيسية",
     "OPEN_MENU": "فتح القائمة",
     "CLOSE_MENU": "إغلاق القائمة",
-    "BROWSE_INSTRUCTORS": "تصفح المدرسين",
     "MESSAGES": "الرسائل",
     "CALENDAR": "التقويم",
     "AVAILABILITY": "أوقات تواجدي",
@@ -427,8 +425,6 @@
         "BODY": "جرّب حصصنا الخاصة مع حصة مدرسية واحدة مع نفس المدرس واحصل على وقت جدولة مرن"
       },
       "NO_RESULTS": {
-        "FIRST_P": "آسف ، لم نتمكن من العثور علي",
-        "SECOND_P": "أي نتائج لك",
         "THIRD_P": "أي نتائج ل"
       },
       "COURSE_ITEM_1": {
@@ -468,7 +464,6 @@
       "PRICE": "السعر: "
     },
     "COURSE_FILTER": {
-      "SEARCH_PLACEHOLDER": "ابحث",
       "FILTERS": "مرشحات",
       "CATEGORY": {
         "PLACEHOLDER": "الفئة",
@@ -1572,8 +1567,7 @@
     },
     "INSTRUCTORS": {
       "TITLE": "مدرسيّ",
-      "EMPTY": "لم تدرس مع أي مدرس بعد.",
-      "FIND": "ابحث عن مدرس"
+      "EMPTY": "لم تدرس مع أي مدرس بعد."
     },
     "ROLE": "طالب",
     "BOOK_TRIAL": "احجز حصة تجريبية مجانية"

@@ -41,9 +41,6 @@ const AccountSettings = lazy(
   () => import('../../modules/user/account-settings/index'),
 );
 const EditProfile = lazy(() => import('../../modules/user/edit-profile'));
-const PrivateSessions = lazy(
-  () => import('../../modules/private-sessions/index.component'),
-);
 const MyInstructors = lazy(
   () => import('../../modules/my-instructors/index.component'),
 );
@@ -180,11 +177,11 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             />
           }
         />
+        {/* The old tutor search page is gone; saved links land on the
+            user's own home page */}
         <Route
           path="/home"
-          element={
-            <GuardedRoute element={<PrivateSessions />} auth={!!currentUser} />
-          }
+          element={<Navigate to={getHomePath(currentUser)} replace />}
         />
         <Route
           path="/my_instructors"

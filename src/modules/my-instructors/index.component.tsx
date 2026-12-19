@@ -323,14 +323,8 @@ const MyInstructors: FC = () => {
             <p className="dashboard-empty__text">
               {t('MYINSTRUCTORS.EMPTY.SECOND_P')}
             </p>
-            <Button
-              component={Link}
-              to={isParent ? '/trial' : '/home'}
-              variant="contained"
-            >
-              {isParent
-                ? t('NAVIGATION.FREE_TRIAL')
-                : t('DASHBOARD.INSTRUCTORS.FIND')}
+            <Button component={Link} to="/trial" variant="contained">
+              {t('NAVIGATION.FREE_TRIAL')}
             </Button>
             {(isParent || !currentUser?.family_id) && (
               <Button component={Link} to="/buy" variant="outlined">
