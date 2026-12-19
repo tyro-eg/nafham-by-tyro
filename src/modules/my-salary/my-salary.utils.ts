@@ -73,6 +73,29 @@ export interface MySalaryResponse {
   lines: MySalaryLine[];
   /** Sessions still booked later this month, at their rate */
   upcoming: { sessions: number; amount: number };
+  /**
+   * What managers set on the Admin's tutor Pay page: deductions (with the
+   * reason they typed) and the day the month was paid. Missing from a backend
+   * older than that page.
+   */
+  pay?: {
+    deducted: number;
+    to_pay: number;
+    deductions: {
+      id: number;
+      amount: number;
+      note: string;
+      created_at: string;
+    }[];
+    paid: { amount: number; paid_on: string } | null;
+  };
+}
+
+export interface SalaryDeduction {
+  id: number;
+  amount: number;
+  note: string;
+  createdAt: string;
 }
 
 export interface SalaryGroup {
@@ -102,6 +125,13 @@ export interface SalaryReport {
   upcomingSessions: number;
   /** Paid hours that have a rate, for the average */
   pricedHours: number;
+  /** Taken off the month by a manager, with the reason */
+  deductions: SalaryDeduction[];
+  deducted: number;
+  /** Earned less deducted; null when the backend doesn't say */
+  toPay: number | null;
+  /** When the month was paid, and how much */
+  paid: { amount: number; paidOn: string } | null;
 }
 
 /** "2026-11" for the month `offset` months from `now` (0 = this month) */
@@ -121,6 +151,10 @@ export const EMPTY_REPORT: SalaryReport = {
   upcomingAmount: 0,
   upcomingSessions: 0,
   pricedHours: 0,
+  deductions: [],
+  deducted: 0,
+  toPay: null,
+  paid: null,
 };
 
 /** The page's view of GET /my_salary: only what the tutor is paid for */
@@ -152,6 +186,17 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     pricedHours: lines
       .filter((line) => line.rate !== null)
       .reduce((acc, line) => acc + line.hours, 0),
+    deductions: (data.pay?.deductions ?? []).map((deduction) => ({
+      id: deduction.id,
+      amount: deduction.amount,
+      note: deduction.note,
+      createdAt: deduction.created_at,
+    })),
+    deducted: data.pay?.deducted ?? 0,
+    toPay: data.pay ? data.pay.to_pay : null,
+    paid: data.pay?.paid
+      ? { amount: data.pay.paid.amount, paidOn: data.pay.paid.paid_on }
+      : null,
   };
 };
 
@@ -203,4 +248,99 @@ export const sessionKindChip = (
       : 'MY_SALARY.STUDENT_MISSED';
   }
   return trial ? 'MY_SALARY.FREE_TRIAL' : null;
+};
+
+/**
+ * A date the backend sends with no time ("2026-11-05", the day a month was
+ * paid) as that day at local midnight: `new Date("2026-11-05")` is UTC
+ * midnight, which is the day before west of UTC. Anything else as given.
+ */
+export const parseSalaryDate = (value: string): Date => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
+};
+
+/**
+ * An amount for the salary screens: no decimals when it is whole, else
+ * exactly `decimals` of them ("EGP 100", "EGP 100.50", never "EGP 100.5").
+ */
+export const salaryMoney = (
+  value: number,
+  locale: string,
+  currency: string = SALARY_CURRENCY,
+  decimals = 2,
+): string => {
+  const scale = 10 ** decimals;
+  const whole = Math.round(value * scale) % scale === 0;
+  const digits = {
+    maximumFractionDigits: decimals,
+    minimumFractionDigits: whole ? 0 : decimals,
+  };
+  try {
+    if (currency) {
+      return new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        ...digits,
+      }).format(value);
+    }
+  } catch {
+    // Unknown currency code: fall through to a plain number
+  }
+  return `${new Intl.NumberFormat(locale, digits).format(value)}${
+    currency ? ` ${currency}` : ''
+  }`;
+};
+
+/** One sentence under the deductions: its key and the amounts it names */
+export interface PaySummaryLine {
+  key: string;
+  values: Record<string, number>;
+}
+
+const cents = (value: number) => Math.round(value * 100);
+
+/**
+ * The sentences under the deductions and payment, in order: what the month
+ * came to (so far, for the month still running), how far the payment was
+ * from that, and how much more was deducted than earned. Empty for a
+ * backend without the Pay page, and when there is nothing to work out.
+ */
+export const paySummary = (
+  report: Pick<SalaryReport, 'amount' | 'deducted' | 'toPay' | 'paid'>,
+  isCurrentMonth: boolean,
+): PaySummaryLine[] => {
+  if (report.toPay === null) return [];
+  const { amount: earned, deducted, toPay, paid } = report;
+  const lines: PaySummaryLine[] = [];
+  const paidOff = paid ? cents(paid.amount) - cents(toPay) : 0;
+
+  if (cents(deducted) > 0) {
+    let key = 'MY_SALARY.PAY.SUMMARY';
+    if (paid) key = 'MY_SALARY.PAY.SUMMARY_PAID';
+    else if (isCurrentMonth) key = 'MY_SALARY.PAY.SUMMARY_SO_FAR';
+    lines.push({ key, values: { earned, deducted, toPay } });
+  } else if (paidOff !== 0) {
+    lines.push({ key: 'MY_SALARY.PAY.SUMMARY_EARNED', values: { earned } });
+  }
+
+  if (paidOff !== 0) {
+    lines.push({
+      key: paidOff < 0 ? 'MY_SALARY.PAY.PAID_LESS' : 'MY_SALARY.PAY.PAID_MORE',
+      values: { amount: Math.abs(paidOff) / 100 },
+    });
+  }
+
+  if (cents(deducted) > cents(earned)) {
+    lines.push({
+      key:
+        isCurrentMonth && !paid
+          ? 'MY_SALARY.PAY.OVER_DEDUCTED_SO_FAR'
+          : 'MY_SALARY.PAY.OVER_DEDUCTED',
+      values: { amount: (cents(deducted) - cents(earned)) / 100 },
+    });
+  }
+  return lines;
 };
