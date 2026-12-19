@@ -14,7 +14,9 @@ import {
   EventRepeatRounded,
   EventBusyRounded,
   AssignmentRounded,
+  RateReviewRounded,
 } from '@mui/icons-material';
+import { feedbackPath } from '../../../../trial-feedback/trial-feedback.utils';
 import CancelSessionModal from '../../../../../modals/cancel-session-modal/cancel-session-modal.component';
 import RescheduleSessionModal from '../../../../../modals/reschedule-session-modal/reschedule-session-modal.component';
 import AssignHomeworkModal from '../../../../../modals/assign-homework-modal/assign-homework-modal.component';
@@ -479,6 +481,36 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
       </div>
 
       <div className={`sessions-card__actions ${rtlClass}`}>
+        {/* A free trial's feedback: the tutor writes it, the family reads it */}
+        {session.session_type === 'trial' &&
+          isInstructor &&
+          session.trial_feedback_status === 'due' && (
+            <Button
+              className="sessions-card__actions-button"
+              component={Link}
+              to={feedbackPath(session.id)}
+              variant="contained"
+              color="primary"
+              startIcon={<RateReviewRounded />}
+            >
+              {t('TRIAL_FEEDBACK.SESSION.WRITE')}
+            </Button>
+          )}
+        {session.session_type === 'trial' &&
+          session.trial_feedback_status === 'written' && (
+            <Button
+              className="sessions-card__actions-button"
+              component={Link}
+              to={feedbackPath(session.id)}
+              variant="outlined"
+              color="secondary"
+              startIcon={<RateReviewRounded />}
+            >
+              {isInstructor
+                ? t('TRIAL_FEEDBACK.SESSION.READ_OWN')
+                : t('TRIAL_FEEDBACK.SESSION.READ')}
+            </Button>
+          )}
         {/* The AI Teaching Assistant: the plan before, the note after */}
         {isInstructor &&
           (session.plan_status ||

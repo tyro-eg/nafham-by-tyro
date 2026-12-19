@@ -3508,5 +3508,88 @@
     },
     "SUBTITLE_EMAIL": "Choose a password for {{email}}, then sign in to see your lessons.",
     "SET_PASSWORD": "Set my password"
+  },
+  "TRIAL_FEEDBACK": {
+    "PAGE": {
+      "TITLE": "Feedback on {{name}}'s free trial",
+      "TITLE_PLAIN": "Free trial feedback",
+      "TRIAL_ON": "Trial on {{date}}",
+      "NOT_FOUND": "We couldn't find this free trial on your account.",
+      "ERROR": "We couldn't load the feedback. Check your connection and try again.",
+      "RETRY": "Try again",
+      "TO_SESSIONS": "Go to My sessions"
+    },
+    "LEVELS": {
+      "NEEDS_SUPPORT": "Needs extra support",
+      "ON_TRACK": "On track for their grade",
+      "AHEAD": "Ahead of their grade"
+    },
+    "FORM": {
+      "AUDIENCE": "The student and their family will read this feedback. It's emailed to them as soon as you save, so write it for them: clear, kind and specific.",
+      "SEND_NOTE": "This goes to the student and their family by email as soon as you save.",
+      "EDITABLE_UNTIL": "You can change this feedback until {{date}} (2 days after you wrote it).",
+      "SUMMARY": "How did the trial go?",
+      "SUMMARY_HINT": "What you covered, and how {{name}} did",
+      "LEVEL": "Where is {{name}} now?",
+      "FOCUS": "What should they work on?",
+      "FOCUS_HINT": "The topics and skills to build next",
+      "LESSONS": "Lessons a week we recommend",
+      "NOTE": "A note to the family",
+      "NOTE_HINT": "Anything else you would like the family to know",
+      "OPTIONAL": "(optional)",
+      "COUNT": "{{used}} / {{max}}",
+      "SEND": "Send to the family",
+      "SAVE_CHANGES": "Save changes",
+      "FAILED": "We couldn't save the feedback. Please try again.",
+      "ERRORS": {
+        "REQUIRED": "Please fill this in.",
+        "TOO_LONG": "This is too long.",
+        "PICK_LEVEL": "Pick a level.",
+        "PICK_LESSONS": "Pick how many lessons a week."
+      }
+    },
+    "SAVED": {
+      "TITLE": "Feedback sent",
+      "TEXT": "Thank you. {{name}}'s family has it by email and on their Nafham page.",
+      "CHANGED_TITLE": "Changes saved",
+      "CHANGED_TEXT": "{{name}}'s family sees the updated feedback on their Nafham page.",
+      "HOME": "Back to my dashboard",
+      "EDIT": "Change it"
+    },
+    "VIEW": {
+      "BY": "Written by {{tutor}} on {{date}}",
+      "LESSONS_A_WEEK_one": "lesson a week recommended",
+      "LESSONS_A_WEEK_other": "lessons a week recommended",
+      "SUMMARY": "How the trial went",
+      "FOCUS": "What to work on",
+      "NOTE": "A note from {{tutor}}",
+      "BOOK_TEXT_one": "{{tutor}} recommends {{count}} lesson a week.",
+      "BOOK_TEXT_other": "{{tutor}} recommends {{count}} lessons a week.",
+      "BOOK": "Book this plan with {{tutor}}",
+      "LOCKED": "This feedback can no longer be changed (it can be changed for 2 days after writing)."
+    },
+    "WAITING": {
+      "FAMILY": "{{tutor}} hasn't written the feedback yet.",
+      "FAMILY_PLAIN": "The tutor hasn't written the feedback yet.",
+      "EMAIL": "We'll email you as soon as it's ready.",
+      "TUTOR": "You can write the feedback once the trial is over.",
+      "NOT_HELD": "This trial didn't take place, so there's no feedback to write."
+    },
+    "DUE": {
+      "TITLE": "Trial feedback to write",
+      "OVERDUE": "Overdue",
+      "WRITE": "Write feedback"
+    },
+    "CARDS": {
+      "TITLE": "Feedback from free trials",
+      "ITEM": "{{course}} with {{tutor}}",
+      "ITEM_CHILD": "{{student}} · {{course}} with {{tutor}}",
+      "READ": "Read feedback"
+    },
+    "SESSION": {
+      "WRITE": "Write feedback",
+      "READ": "Read the tutor's feedback",
+      "READ_OWN": "Read feedback"
+    }
   }
 }

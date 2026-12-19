@@ -9,6 +9,7 @@ import {
   EditCalendarRounded,
   EmojiEventsRounded,
   GroupsRounded,
+  RateReviewRounded,
   SchoolRounded,
   StarRounded,
   TrendingUpRounded,
@@ -40,6 +41,7 @@ import {
   weeklyHours,
 } from './dashboard.utils';
 import { buildStudents } from '../my-students/my-students.utils';
+import { TrialFeedbackDueList } from '../trial-feedback/trial-feedback-cards.component';
 
 import './dashboard.styles.scss';
 import './tutor-dashboard.styles.scss';
@@ -615,6 +617,18 @@ const TutorDashboard: FC = () => {
           </div>
 
           <aside className="sd-col sd-col--side">
+            {/* ---------- Free trials waiting for the tutor's feedback ---------- */}
+            <TrialFeedbackDueList
+              wrap={(list) => (
+                <Section
+                  title={t('TRIAL_FEEDBACK.DUE.TITLE')}
+                  icon={<RateReviewRounded />}
+                >
+                  {list}
+                </Section>
+              )}
+            />
+
             {/* ---------- Students needing attention ---------- */}
             <Section
               title={t('TUTOR_DASHBOARD.ATTENTION.TITLE')}

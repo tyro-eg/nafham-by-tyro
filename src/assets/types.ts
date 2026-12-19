@@ -440,4 +440,6 @@ export type SessionType = {
   note_status?: 'ready' | null;
   /** AI Teaching Assistant: the plan for this session */
   plan_status?: 'draft' | 'accepted' | null;
+  /** Free trials only: the tutor's feedback is written, or still owed */
+  trial_feedback_status?: 'written' | 'due' | null;
 };
