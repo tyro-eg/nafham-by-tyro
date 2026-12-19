@@ -1,9 +1,15 @@
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
 import type { WeeklySchedule } from '../lib/weekly-schedule';
 import type { WeeklyEntry } from './useFreezes';
 import { isFromApp } from '../lib/from-app';
+import {
+  paymentPollDelay,
+  timesStillBooking,
+  TIMES_WAIT_MS,
+} from '../modules/payments/return-lines';
 
 /**
  * Online payments: the sizes a package can be renewed at, a payment that
@@ -213,8 +219,6 @@ export type PaymentRefusalCode =
   | 'price_changed'
   | 'already_pending';
 
-const POLL_MS = 2000;
-
 /** The sizes and prices to renew this package at, as of now */
 export function useRenewalOptions(packageId: number | null, enabled = true) {
   return useQuery({
@@ -278,17 +282,28 @@ export function useStartCheckout() {
 /**
  * One payment, polled every couple of seconds until it is final. The
  * backend gives a quiet pending payment one look at Nomod per poll window,
- * so a late webhook is caught here too.
+ * so a late webhook is caught here too. A settled renewal's new weekly times
+ * are booked just after it settles, so polling goes on while a line says
+ * they are being booked, for up to TIMES_WAIT_MS; then `timesGaveUp` is
+ * true and the page stops saying "being booked".
  */
 export function usePayment(slug: string | undefined, enabled = true) {
-  return useQuery({
+  const [timesGaveUp, setTimesGaveUp] = useState(false);
+  const query = useQuery({
     queryKey: queryKeys.payments.detail(slug ?? ''),
     queryFn: async () => (await get(`/payments/${slug}`)).data.data as Payment,
     enabled: enabled && !!slug,
-    refetchInterval: (query) => (query.state.data?.final ? false : POLL_MS),
+    refetchInterval: (query) => paymentPollDelay(query.state.data, timesGaveUp),
     refetchIntervalInBackground: true,
     retry: false,
   });
+  const booking = timesStillBooking(query.data);
+  useEffect(() => {
+    if (!booking) return undefined;
+    const timer = setTimeout(() => setTimesGaveUp(true), TIMES_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [booking]);
+  return { ...query, timesGaveUp };
 }
 
 /** The payer's receipts, newest first */
