@@ -394,6 +394,25 @@
   }
 
   // The weekly times the lessons repeat at, or that there are none yet
+  // Materials and Homework: the course's shared files and its homework
+  &__tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+
+    .MuiButton-root {
+      gap: 0.8rem;
+      border-radius: $radius-pill;
+      text-transform: none;
+      font-weight: 700;
+    }
+
+    // The gap spaces the icon in either direction (Arabic too)
+    .MuiButton-startIcon {
+      margin: 0;
+    }
+  }
+
   &__weekly {
     display: flex;
     gap: 0.8rem;

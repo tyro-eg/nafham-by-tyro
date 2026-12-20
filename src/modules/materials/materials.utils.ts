@@ -25,3 +25,12 @@ export const formatDay = (iso: string, language: string) =>
     month: 'short',
     year: 'numeric',
   }).format(new Date(iso));
+
+/**
+ * A file belongs to a course when it names that course, or names none
+ * (shared with the person "for any course"): a course card on My Courses
+ */
+export const ofCourse = (
+  material: Pick<Material, 'grade_subject'>,
+  courseId: number | undefined,
+) => !material.grade_subject || material.grade_subject.id === courseId;

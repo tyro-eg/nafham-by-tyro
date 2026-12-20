@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { get, post, remove } from '../assets/utils/api';
 import { queryKeys, type MaterialFilters } from '../lib/queryKeys';
 import type { AttachmentFile } from './useAssignments';
@@ -45,6 +51,9 @@ export interface MaterialContact {
   courses: { id: number; full_course_name: string }[];
 }
 
+/** A parent names the child a call is about (X-Child-Id), from a course card */
+export type ChildHeaders = Record<string, string> | undefined;
+
 export interface MaterialPayload {
   /** The other side: a student for a tutor, a tutor for a student */
   personId: number;
@@ -52,6 +61,7 @@ export interface MaterialPayload {
   gradeSubjectId?: number | null;
   note?: string;
   files: File[];
+  headers?: ChildHeaders;
 }
 
 interface MaterialsResponse {
@@ -95,17 +105,57 @@ export const materialFormData = (payload: MaterialPayload): FormData => {
 };
 
 /** The viewer's shared files, newest first (the first PAGE_SIZE) */
-export function useMaterials(filters: MaterialFilters = {}, enabled = true) {
+export function useMaterials(
+  filters: MaterialFilters = {},
+  enabled = true,
+  headers?: ChildHeaders,
+) {
   return useQuery({
     queryKey: queryKeys.materials.list(filters),
     queryFn: async (): Promise<MaterialsResponse> => {
       const response = await get('/materials', {
         params: { ...filters, per_page: PAGE_SIZE, page: 1 },
+        config: { headers },
       });
       return response.data as MaterialsResponse;
     },
     enabled,
   });
+}
+
+/** How many files a course card loads at a time */
+export const MATERIALS_PAGE_SIZE = 50;
+
+/**
+ * The viewer's shared files, a page at a time (a course card on My
+ * Courses): `fetchNextPage` loads more, `count` is how many there are
+ */
+export function useMaterialPages(
+  filters: MaterialFilters,
+  headers?: ChildHeaders,
+) {
+  const query = useInfiniteQuery({
+    queryKey: [...queryKeys.materials.all, 'pages', filters],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }): Promise<MaterialsResponse> => {
+      const response = await get('/materials', {
+        params: { ...filters, per_page: MATERIALS_PAGE_SIZE, page: pageParam },
+        config: { headers },
+      });
+      return response.data as MaterialsResponse;
+    },
+    getNextPageParam: (last) =>
+      last.meta && last.meta.page < last.meta.pages
+        ? last.meta.page + 1
+        : undefined,
+  });
+  const pages = query.data?.pages;
+  const materials = useMemo(
+    () => (pages ?? []).flatMap((page) => page.data),
+    [pages],
+  );
+  const count = pages?.[0]?.meta?.count ?? materials.length;
+  return { ...query, materials, count };
 }
 
 /** Who the viewer can share with, and on which courses */
@@ -125,7 +175,9 @@ export function useUploadMaterials() {
 
   return useMutation({
     mutationFn: async (payload: MaterialPayload) => {
-      const response = await post('/materials', materialFormData(payload));
+      const response = await post('/materials', materialFormData(payload), {
+        headers: payload.headers,
+      });
       return (response.data as { data: Material[] }).data;
     },
     onSuccess: () =>
@@ -133,12 +185,12 @@ export function useUploadMaterials() {
   });
 }
 
-export function useDeleteMaterial() {
+export function useDeleteMaterial(headers?: ChildHeaders) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: number) => {
-      await remove(`/materials/${id}`);
+      await remove(`/materials/${id}`, { headers });
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.materials.all }),

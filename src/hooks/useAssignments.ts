@@ -340,7 +340,14 @@ const submissionFormData = (payload: SubmissionPayload): FormData => {
  */
 export function useAssignments(
   filters: AssignmentFilters = {},
-  { pageSize = ASSIGNMENTS_PAGE_SIZE } = {},
+  {
+    pageSize = ASSIGNMENTS_PAGE_SIZE,
+    headers,
+  }: {
+    pageSize?: number;
+    /** A parent's course card names its child (X-Child-Id) */
+    headers?: Record<string, string>;
+  } = {},
 ) {
   const query = useInfiniteQuery({
     queryKey: [...queryKeys.assignments.list(filters), pageSize],
@@ -352,6 +359,7 @@ export function useAssignments(
           per_page: pageSize,
           page: pageParam,
         },
+        config: { headers },
       });
       const { data } = response.data as { data: Assignment[] };
       const total = Number(response.headers['total-count']) || data.length;

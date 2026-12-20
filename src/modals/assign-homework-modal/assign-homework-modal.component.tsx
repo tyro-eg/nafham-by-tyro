@@ -75,8 +75,11 @@ interface AssignHomeworkModalProps {
   copyFrom?: Assignment;
   /** "Assign" from the bank: start from this bank homework */
   fromBank?: BankItem;
-  /** "Set homework" from a session: that student, course and session */
-  fromSession?: { studentId: number; courseId: number; sessionId: number };
+  /**
+   * "Set homework" from a session (that student, course and session) or
+   * from a course card on My Courses (no session)
+   */
+  fromSession?: { studentId: number; courseId: number; sessionId?: number };
 }
 
 /** What the new homework starts from: its files come along */
@@ -389,7 +392,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
           // Still linked to the session only if it is still for its student
           session_id:
             fromSession && fromSession.studentId === ids[0]
-              ? fromSession.sessionId
+              ? (fromSession.sessionId ?? null)
               : null,
         });
         snackActions.success(t('HOMEWORK.FORM.SUCCESS'));
@@ -428,7 +431,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
             {t('HOMEWORK.FORM.TITLE')}
           </h4>
           <p className="assign-homework-modal__subtitle">
-            {fromSession
+            {fromSession?.sessionId
               ? t('HOMEWORK.FORM.SUBTITLE_SESSION')
               : t('HOMEWORK.FORM.SUBTITLE')}
           </p>
