@@ -2790,7 +2790,8 @@
       "COMING_UP": "sessions coming up",
       "NEXT": "next: {{subject}} · {{child}}",
       "HOMEWORK": "homework due this week",
-      "HOURS_UNIT": "{{count}} h"
+      "HOURS_UNIT": "{{count}} h",
+      "WEEK": "sessions in the next 7 days"
     },
     "NOTES_CARD": {
       "EMPTY": "Notes appear here after a recorded session. Recording is set per course in Family settings."
@@ -2804,6 +2805,14 @@
       "OF_THEM_LATE": "({{count}} late)",
       "AVERAGE": "average mark",
       "NO_MARKS": "no marks yet"
+    },
+    "ATTENTION": {
+      "EMPTY": "Everything is on track. 🎉",
+      "LOW": "Only {{hours}} left – renew soon",
+      "IDLE": "{{hours}} left but nothing booked",
+      "LATE_one": "{{count}} homework past its due date",
+      "LATE_other": "{{count}} homework past their due date",
+      "SET_TIMES": "Set times"
     }
   },
   "PAYMENTS": {

@@ -85,6 +85,11 @@ $sd-radius: 2rem;
   @include respond(phone) {
     padding: $space-5 $space-4;
     border-radius: $sd-radius;
+    // A tall phone banner showed the pattern's own bottom edge as a seam:
+    // grow the pattern so that edge stays below the banner
+    background-size:
+      auto 160%,
+      100% 100%;
   }
 
   &__content {

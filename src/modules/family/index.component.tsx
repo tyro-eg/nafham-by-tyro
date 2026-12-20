@@ -1,4 +1,4 @@
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,11 +20,14 @@ import {
   ArrowForwardRounded,
   AssignmentRounded,
   AutorenewRounded,
+  CalendarMonthRounded,
   EventAvailableRounded,
   EventNoteRounded,
   MenuBookRounded,
   SettingsRounded,
   SupportAgentRounded,
+  VideocamRounded,
+  WarningAmberRounded,
 } from '@mui/icons-material';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
@@ -50,12 +53,16 @@ import TrialFollowUps from '../buy/trial-follow-ups.component';
 import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
 import {
+  attentionItems,
   greetingKey,
   hoursText,
   LOW_HOURS,
   splitPackages,
 } from './family-home.utils';
+import heroArt from '../../assets/images/newLanding/start-learning.webp';
+import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import '../dashboard/dashboard.styles.scss';
+import '../dashboard/tutor-dashboard.styles.scss';
 import './family.styles.scss';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -70,6 +77,33 @@ const subjectTone = (subject: string) => {
   return SUBJECT_TONES[subject];
 };
 const UPCOMING_SHOWN = 8;
+
+/** A card with an icon title and a "see all" link, as on the tutor's dashboard */
+const Section: FC<{
+  title: string;
+  icon: ReactNode;
+  action?: { to: string; label: string; onClick?: () => void };
+  className?: string;
+  children: ReactNode;
+}> = ({ title, icon, action, className, children }) => (
+  <section className={`sd-card ${className || ''}`}>
+    <header className="sd-card__header">
+      <h2 className="sd-card__title td-title">
+        <span className="td-title__icon" aria-hidden="true">
+          {icon}
+        </span>
+        {title}
+      </h2>
+      {action && (
+        <Link className="sd-card__link" to={action.to} onClick={action.onClick}>
+          {action.label}
+          <ArrowForwardRounded className="sd-flip" />
+        </Link>
+      )}
+    </header>
+    {children}
+  </section>
+);
 
 /** Ask ops for more hours on one of the child's packages */
 const TopUpDialog: FC<{ child: FamilyChild; onClose: () => void }> = ({
@@ -259,7 +293,7 @@ const ChildCard: FC<{
 
   return (
     <section
-      className="fam-card fam-kid"
+      className="sd-card fam-kid"
       style={{ '--kid': color } as React.CSSProperties}
     >
       <header className="fam-kid__head">
@@ -498,10 +532,56 @@ const FamilyHome: FC = () => {
   }, [children]);
 
   const next = upcoming[0];
+  const later = upcoming.slice(1);
+  const many = (children?.length ?? 0) > 1;
+  const attention = useMemo(
+    () => attentionItems<FamilyPackage, FamilyChild>(children ?? []),
+    [children],
+  );
   const greeting = t(`FAMILY.HERO.${greetingKey(new Date().getHours())}`, {
     name: currentUser?.first_name ?? '',
   });
   const latestNotes = (children ?? []).filter((c) => c.latest_note_at);
+  const colorOf = (child: FamilyChild) =>
+    childColor(Math.max(0, (children ?? []).indexOf(child)));
+
+  const startsIn = (iso: string) => {
+    const diffMs = new Date(iso).getTime() - Date.now();
+    if (diffMs <= 0) return t('DASHBOARD.NEXT.LIVE_NOW');
+    const minutes = Math.round(diffMs / 60000);
+    if (minutes < 60) {
+      return t('DASHBOARD.NEXT.IN_MINUTES', { count: Math.max(1, minutes) });
+    }
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return t('DASHBOARD.NEXT.IN_HOURS', { count: hours });
+    return t('DASHBOARD.NEXT.IN_DAYS', { count: Math.round(hours / 24) });
+  };
+  const dayAndTime = (iso: string, withDate = false) =>
+    new Date(iso).toLocaleString(locale, {
+      weekday: 'short',
+      ...(withDate ? { day: 'numeric', month: 'short' } : {}),
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  const timeOf = (iso: string) =>
+    new Date(iso).toLocaleTimeString(locale, {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+  const heroMessage = (() => {
+    if (loading) return '';
+    if (!next) return t('FAMILY.HERO.NO_NEXT');
+    const live = next.session.status === 'open';
+    return t('FAMILY.HERO.NEXT', {
+      child: next.child.first_name,
+      subject: subjectName(next.session.course_name),
+      tutor: next.session.tutor_name,
+      when: live
+        ? t('FAMILY.CARD.LIVE').toLowerCase()
+        : startsIn(next.session.start_time).toLowerCase(),
+    });
+  })();
 
   const tiles = [
     {
@@ -530,6 +610,14 @@ const FamilyHome: FC = () => {
       to: '/calendar',
     },
     {
+      key: 'week',
+      tone: 'lilac',
+      icon: <CalendarMonthRounded />,
+      value: String(totals.lessonsThisWeek),
+      label: t('FAMILY.TILES.WEEK'),
+      to: '/calendar',
+    },
+    {
       key: 'homework',
       tone: 'sun',
       icon: <AssignmentRounded />,
@@ -539,48 +627,71 @@ const FamilyHome: FC = () => {
     },
   ];
 
+  const initials = `${currentUser?.first_name?.[0] || ''}${
+    currentUser?.last_name?.[0] || ''
+  }`.toUpperCase();
+
   return (
-    <div className={`family-home ${rtlClass}`}>
-      <div className="container fam-container">
-        <header className="fam-head">
-          <div>
-            <h1 className="fam-head__title">{greeting}</h1>
-            <p className="fam-head__sub">
-              {family.data?.name
-                ? t('FAMILY.HERO.EYEBROW', { name: family.data.name })
-                : ''}
-              {children && children.length > 0 && (
-                <> · {t('FAMILY.HERO.CHILDREN', { count: children.length })}</>
+    <div className={`student-dashboard family-home ${rtlClass}`}>
+      <div className="container sd-container fam-container">
+        {/* ---------- Welcome, as on the tutor's dashboard ---------- */}
+        <section className="sd-hero fam-hero">
+          <div className="sd-hero__content">
+            <div className="sd-hero__identity">
+              <Avatar
+                src={currentUser?.avatar || undefined}
+                alt={currentUser?.first_name}
+                className="sd-hero__avatar"
+              >
+                {initials}
+              </Avatar>
+              {family.data?.name && (
+                <span className="sd-hero__eyebrow">
+                  {t('FAMILY.HERO.EYEBROW', { name: family.data.name })}
+                  {children && children.length > 0 && (
+                    <>
+                      {' '}
+                      · {t('FAMILY.HERO.CHILDREN', { count: children.length })}
+                    </>
+                  )}
+                </span>
               )}
-            </p>
+            </div>
+            <h1 className="sd-hero__title">{greeting} 👋</h1>
+            {loading ? (
+              <Skeleton className="sd-hero__skeleton" width="70%" height={28} />
+            ) : (
+              <p className="sd-hero__message">{heroMessage}</p>
+            )}
+            <div className="sd-hero__actions">
+              <Button
+                component={Link}
+                to="/my_packages"
+                className="sd-hero__primary"
+                startIcon={<EventAvailableRounded />}
+              >
+                {t('NAVIGATION.PACKAGES')}
+              </Button>
+              <Button
+                component={Link}
+                to="/family/settings"
+                className="sd-hero__secondary"
+                startIcon={<SettingsRounded />}
+              >
+                {t('FAMILY.SETTINGS.TITLE')}
+              </Button>
+              <Button
+                component={Link}
+                to="/messages"
+                className="sd-hero__secondary"
+                startIcon={<SupportAgentRounded />}
+              >
+                {t('FAMILY.SUPPORT')}
+              </Button>
+            </div>
           </div>
-          <div className="fam-head__actions">
-            <Button
-              component={Link}
-              to="/messages"
-              variant="outlined"
-              startIcon={<SupportAgentRounded />}
-            >
-              {t('FAMILY.SUPPORT')}
-            </Button>
-            <Button
-              component={Link}
-              to="/family/settings"
-              variant="outlined"
-              startIcon={<SettingsRounded />}
-            >
-              {t('FAMILY.SETTINGS.TITLE')}
-            </Button>
-            <Button
-              component={Link}
-              to="/my_packages"
-              variant="contained"
-              startIcon={<EventAvailableRounded />}
-            >
-              {t('NAVIGATION.PACKAGES')}
-            </Button>
-          </div>
-        </header>
+          <img src={heroArt} alt="" className="sd-hero__art" />
+        </section>
 
         {family.data && !family.data.terms.accepted && (
           <Alert
@@ -616,46 +727,176 @@ const FamilyHome: FC = () => {
           />
         )}
 
-        <div className="fam-tiles">
+        {/* ---------- Highlights ---------- */}
+        <div className="sd-stats">
           {tiles.map((tile) => (
             <Link
               key={tile.key}
               to={tile.to}
-              className={`fam-tile fam-tile--${tile.tone}`}
+              className={`sd-stat sd-stat--${tile.tone} sd-stat--link`}
               onClick={() => choose('all')}
             >
-              <span className="fam-tile__icon" aria-hidden="true">
+              <span className="sd-stat__icon" aria-hidden="true">
                 {tile.icon}
               </span>
-              <span className="fam-tile__text">
-                {loading ? (
-                  <Skeleton width={72} height={32} />
-                ) : (
-                  <strong className="fam-tile__value">{tile.value}</strong>
-                )}
-                <span className="fam-tile__label" dir="auto">
-                  {loading ? '' : tile.label}
-                </span>
+              {loading ? (
+                <Skeleton width={56} height={44} />
+              ) : (
+                <span className="sd-stat__value">{tile.value}</span>
+              )}
+              <span className="sd-stat__label" dir="auto">
+                {loading ? '' : tile.label}
               </span>
-              <ArrowForwardRounded
-                className="fam-tile__go sd-flip"
-                aria-hidden="true"
-              />
             </Link>
           ))}
         </div>
 
         {/* Free trials waiting for an instructor, for every child */}
         {children && children.length > 0 && (
-          <TrialRequestsCard allChildren showStudent={children.length > 1} />
+          <TrialRequestsCard allChildren showStudent={many} />
         )}
 
-        <div className="fam-cols">
-          <div className="fam-main">
+        <div className="sd-grid fam-grid">
+          <div className="sd-col">
             {loading && <Skeleton variant="rounded" height={360} />}
 
+            {/* ---------- Up next, for every child ---------- */}
+            {children && children.length > 0 && (
+              <Section
+                title={t('FAMILY.CARD.COMING_UP')}
+                icon={<CalendarMonthRounded />}
+                action={{
+                  to: '/calendar',
+                  label: t('NAVIGATION.CALENDAR'),
+                  onClick: () => choose('all'),
+                }}
+              >
+                {!next && (
+                  <div className="sd-empty">
+                    <img src={emptyArt} alt="" className="sd-empty__art" />
+                    <p className="sd-empty__text">
+                      {t('FAMILY.UPCOMING.NONE_TEXT')}
+                    </p>
+                    <Button
+                      component={Link}
+                      to="/my_packages"
+                      variant="outlined"
+                    >
+                      {t('NAVIGATION.PACKAGES')}
+                    </Button>
+                  </div>
+                )}
+                {next && (
+                  <div
+                    className={`sd-next${
+                      next.session.status === 'open' ? ' sd-next--live' : ''
+                    }`}
+                  >
+                    <div className="sd-next__date" aria-hidden="true">
+                      <span className="sd-next__month">
+                        {new Date(next.session.start_time).toLocaleDateString(
+                          locale,
+                          { month: 'short' },
+                        )}
+                      </span>
+                      <span className="sd-next__daynum">
+                        {new Date(next.session.start_time).toLocaleDateString(
+                          locale,
+                          { day: 'numeric' },
+                        )}
+                      </span>
+                    </div>
+                    <div className="sd-next__body">
+                      <span className="sd-next__chip">
+                        {next.session.status === 'open' && (
+                          <span className="sd-next__pulse" />
+                        )}
+                        {next.session.status === 'open'
+                          ? t('FAMILY.CARD.LIVE')
+                          : startsIn(next.session.start_time)}
+                      </span>
+                      <h3 className="sd-next__subject" dir="auto">
+                        {subjectName(next.session.course_name)}
+                      </h3>
+                      <p className="sd-next__when">
+                        {dayAndTime(next.session.start_time)} –{' '}
+                        {timeOf(next.session.end_time)} ·{' '}
+                        {next.session.tutor_name}
+                      </p>
+                      <span className="sd-next__tutor">
+                        <Avatar
+                          className="fam-kid-dot"
+                          style={{ backgroundColor: next.color }}
+                        >
+                          {next.child.first_name[0]}
+                        </Avatar>
+                        {next.child.first_name}
+                      </span>
+                    </div>
+                    <Button
+                      variant="contained"
+                      size="large"
+                      startIcon={
+                        next.session.status === 'open' ? (
+                          <VideocamRounded />
+                        ) : (
+                          <EventNoteRounded />
+                        )
+                      }
+                      onClick={() => open(next.child, '/my_sessions')}
+                      className="sd-next__join"
+                    >
+                      {next.session.status === 'open'
+                        ? t('DASHBOARD.NEXT.JOIN')
+                        : t('FAMILY.CARD.OPEN')}
+                    </Button>
+                  </div>
+                )}
+
+                {later.length > 0 && (
+                  <>
+                    <h3 className="sd-subheading">
+                      {t('DASHBOARD.NEXT.LATER')}
+                    </h3>
+                    <ol className="sd-timeline">
+                      {later.map(({ child, color, session }) => (
+                        <li key={session.id} className="sd-timeline__item">
+                          <span className="sd-timeline__dot" />
+                          <div className="sd-timeline__card">
+                            <div className="sd-timeline__main">
+                              <span className="sd-timeline__subject" dir="auto">
+                                {subjectName(session.course_name)}
+                                {session.status === 'open' && (
+                                  <span className="fam-live">
+                                    {t('FAMILY.CARD.LIVE')}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="sd-timeline__meta">
+                                {dayAndTime(session.start_time, true)} ·{' '}
+                                {session.tutor_name}
+                              </span>
+                            </div>
+                            <span className="sd-timeline__tutor">
+                              <Avatar
+                                className="fam-kid-dot"
+                                style={{ backgroundColor: color }}
+                              >
+                                {child.first_name[0]}
+                              </Avatar>
+                              <span>{child.first_name}</span>
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+              </Section>
+            )}
+
             {children && children.length === 0 && (
-              <div className="fam-card fam-empty">
+              <div className="sd-card fam-empty">
                 <p className="fam-empty__title">{t('FAMILY.EMPTY')}</p>
                 <div className="fam-empty__actions">
                   <Button
@@ -677,112 +918,103 @@ const FamilyHome: FC = () => {
                 </div>
               </div>
             )}
-
-            {children?.map((child, index) => (
-              <ChildCard
-                key={child.id}
-                child={child}
-                color={childColor(index)}
-                onOpen={(path) => open(child, path)}
-                onRenew={(pkg) => setRenewing({ pkg, child })}
-              />
-            ))}
           </div>
 
           {children && children.length > 0 && (
-            <aside className="fam-side">
-              <section className="fam-card fam-upcoming">
-                <div className="fam-card__header">
-                  <h2 className="fam-card__title">
-                    {t('FAMILY.CARD.COMING_UP')}
-                  </h2>
-                  <Link
-                    className="fam-card__link"
-                    to="/calendar"
-                    onClick={() => choose('all')}
-                  >
-                    {t('NAVIGATION.CALENDAR')}
-                    <ArrowForwardRounded className="sd-flip" />
-                  </Link>
-                </div>
-                {upcoming.length === 0 && (
-                  <div className="fam-empty-state">
-                    <span className="fam-empty-state__icon" aria-hidden="true">
-                      <EventAvailableRounded />
-                    </span>
-                    <strong>{t('FAMILY.UPCOMING.NONE')}</strong>
-                    <p>{t('FAMILY.UPCOMING.NONE_TEXT')}</p>
-                    <Button
-                      component={Link}
-                      to="/my_packages"
-                      variant="contained"
-                      size="small"
-                    >
-                      {t('NAVIGATION.PACKAGES')}
-                    </Button>
-                  </div>
-                )}
-                <ol className="fam-upcoming__list">
-                  {upcoming.map(({ child, color, session }) => (
-                    <li
-                      key={session.id}
-                      className="fam-upcoming__item"
-                      style={{ '--kid': color } as React.CSSProperties}
-                    >
-                      <div className="fam-upcoming__date" aria-hidden="true">
-                        <span className="fam-upcoming__day">
-                          {new Date(session.start_time).toLocaleDateString(
-                            locale,
-                            { day: 'numeric' },
-                          )}
-                        </span>
-                        <span className="fam-upcoming__month">
-                          {new Date(session.start_time).toLocaleDateString(
-                            locale,
-                            { month: 'short' },
-                          )}
-                        </span>
-                      </div>
-                      <div className="fam-upcoming__main">
-                        <span className="fam-upcoming__subject" dir="auto">
-                          {subjectName(session.course_name)}
-                          {session.status === 'open' && (
-                            <span className="fam-upcoming__live">
-                              {t('FAMILY.CARD.LIVE')}
+            <aside className="sd-col sd-col--side">
+              {/* ---------- What to look at, like the tutor's card ---------- */}
+              <Section
+                title={t('TUTOR_DASHBOARD.ATTENTION.TITLE')}
+                icon={<WarningAmberRounded />}
+              >
+                {attention.length === 0 ? (
+                  <p className="td-ok">{t('FAMILY.ATTENTION.EMPTY')}</p>
+                ) : (
+                  <ul className="td-attention">
+                    {attention.map((item) => {
+                      const { child } = item;
+                      const key =
+                        item.kind === 'late'
+                          ? `late-${child.id}`
+                          : `${item.kind}-${item.pkg.id}`;
+                      const hours =
+                        item.kind === 'late'
+                          ? 0
+                          : Number(hoursText(item.pkg.hours_left));
+                      const reason =
+                        item.kind === 'low'
+                          ? t('FAMILY.ATTENTION.LOW', {
+                              hours: t('FAMILY.CARD.HOURS', { count: hours }),
+                            })
+                          : item.kind === 'idle'
+                            ? t('FAMILY.ATTENTION.IDLE', {
+                                hours: t('FAMILY.CARD.HOURS', { count: hours }),
+                              })
+                            : t('FAMILY.ATTENTION.LATE', { count: item.count });
+                      const act =
+                        item.kind === 'low'
+                          ? {
+                              label: t('PAYMENTS.RENEW.BUTTON'),
+                              go: () => setRenewing({ pkg: item.pkg, child }),
+                            }
+                          : item.kind === 'idle'
+                            ? {
+                                label: t('FAMILY.ATTENTION.SET_TIMES'),
+                                go: () => open(child, '/my_packages'),
+                              }
+                            : {
+                                label: t('FAMILY.HW.OPEN_LINK'),
+                                go: () =>
+                                  open(child, `/homework?student=${child.id}`),
+                              };
+                      return (
+                        <li key={key} className="td-attention__item fam-attn">
+                          <Avatar
+                            className="td-attention__avatar fam-attn__avatar"
+                            style={{ backgroundColor: colorOf(child) }}
+                          >
+                            {child.first_name[0]}
+                          </Avatar>
+                          <div className="td-attention__text">
+                            <span className="td-attention__name" dir="auto">
+                              {item.kind === 'late'
+                                ? child.first_name
+                                : `${child.first_name} · ${subjectName(
+                                    item.pkg.course_name,
+                                  )}`}
                             </span>
-                          )}
-                        </span>
-                        <span className="fam-upcoming__meta">
-                          {children.length > 1 && (
-                            <>
-                              <span className="fam-upcoming__dot" />
-                              {child.first_name} ·{' '}
-                            </>
-                          )}
-                          {new Date(session.start_time).toLocaleString(locale, {
-                            weekday: 'short',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                          })}
-                          {' · '}
-                          {session.tutor_name}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </section>
+                            <span
+                              className={`td-attention__reason td-attention__reason--${
+                                item.kind === 'idle' ? 'idle' : 'low'
+                              }`}
+                            >
+                              {reason}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="fam-attn__go"
+                            onClick={act.go}
+                          >
+                            {act.label}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Section>
 
-              <section className="fam-card fam-notes">
-                <div className="fam-card__header">
-                  <h2 className="fam-card__title">{t('FAMILY.NOTES.TITLE')}</h2>
-                  <Link className="fam-card__link" to="/family/notes">
-                    {t('FAMILY.CARD.SHOW_ALL')}
-                    <ArrowForwardRounded className="sd-flip" />
-                  </Link>
-                </div>
+              <Section
+                title={t('FAMILY.NOTES.TITLE')}
+                icon={<MenuBookRounded />}
+                action={{
+                  to: '/family/notes',
+                  label: t('FAMILY.CARD.SHOW_ALL'),
+                }}
+              >
                 {latestNotes.length === 0 ? (
-                  <p className="fam-muted">{t('FAMILY.NOTES_CARD.EMPTY')}</p>
+                  <p className="sd-muted">{t('FAMILY.NOTES_CARD.EMPTY')}</p>
                 ) : (
                   <ul className="fam-notes__list">
                     {latestNotes.map((child) => (
@@ -799,10 +1031,25 @@ const FamilyHome: FC = () => {
                     ))}
                   </ul>
                 )}
-              </section>
+              </Section>
             </aside>
           )}
         </div>
+
+        {/* ---------- Each child, two to a row on wide screens ---------- */}
+        {children && children.length > 0 && (
+          <div className="fam-kids">
+            {children?.map((child, index) => (
+              <ChildCard
+                key={child.id}
+                child={child}
+                color={childColor(index)}
+                onOpen={(path) => open(child, path)}
+                onRenew={(pkg) => setRenewing({ pkg, child })}
+              />
+            ))}
+          </div>
+        )}
 
         {renewing && (
           <RenewDialog

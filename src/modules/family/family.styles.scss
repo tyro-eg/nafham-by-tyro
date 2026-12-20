@@ -184,78 +184,134 @@ $hw-border: $border;
   background-color: $surface-alt;
 }
 
+// The page sits on the shared dashboard styles (.student-dashboard, .sd-*),
+// as the tutor's does (20 Dec 2026); these rules only add the family's bits
 .fam-container {
-  padding-block: $space-6 $space-7;
+  padding-block: 0;
+}
 
+// ---------- welcome banner ----------
+.sd-hero.fam-hero {
+  grid-template-columns: minmax(0, 1fr) 26rem;
+  margin-bottom: $space-4;
+
+  @include respond(tab-port) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sd-hero__art {
+    max-width: 26rem;
+  }
+
+  // Phones: the main action on its own row, the other two side by side,
+  // so the banner stays as short as the tutor's
   @include respond(phone) {
-    padding-block: $space-4 $space-6;
+    .sd-hero__actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: $space-2;
+    }
+
+    .sd-hero__primary.MuiButton-root {
+      grid-column: 1 / -1;
+    }
+
+    .sd-hero__secondary.MuiButton-root {
+      min-height: 4.4rem;
+      padding-inline: $space-3;
+      font-size: $font-sm;
+    }
   }
 }
 
-// ---------- header ----------
-.fam-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: $space-4;
-  margin-bottom: $space-5;
+// ---------- layout: main column and a side column, as the tutor's ----------
+.sd-grid.fam-grid {
+  grid-template-columns: minmax(0, 1fr) 36rem;
 
-  &__title {
-    margin: 0;
-    font-size: 3rem;
-    font-weight: 800;
-    line-height: 1.2;
-    color: $text-strong;
+  @media only screen and (max-width: 90em) {
+    grid-template-columns: minmax(0, 1fr);
 
-    @include respond(phone) {
-      font-size: 2.4rem;
+    .sd-col--side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
     }
   }
 
-  &__sub {
-    margin: 0.4rem 0 0;
-    font-size: $font-base;
-    color: $text-body;
+  @include respond(tab-port) {
+    .sd-col--side {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// ---------- the children, under the schedule ----------
+.fam-kids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 60rem), 1fr));
+  gap: $space-5;
+  align-items: start;
+  margin-top: $space-5;
+
+  // Half-width cards keep their four numbers readable: two to a row
+  .fam-kid__facts {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+// A child's initial in their colour, next to a lesson
+.fam-kid-dot.MuiAvatar-root {
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.fam-live {
+  margin-inline-start: $space-2;
+  padding: 0.1rem 0.8rem;
+  border-radius: $radius-pill;
+  background-color: #eafaf0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2f9a3a;
+  vertical-align: middle;
+}
+
+// ---------- needs attention ----------
+.td-attention__item.fam-attn {
+  .td-attention__text {
+    flex: 1 1 auto;
+  }
+}
+
+.fam-attn__avatar.MuiAvatar-root {
+  color: #fff;
+}
+
+.fam-attn__go {
+  flex: none;
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: $radius-pill;
+  background-color: $surface;
+  box-shadow: 0 1px 3px rgba(15, 27, 45, 0.08);
+  font: inherit;
+  font-size: $font-xs;
+  font-weight: 700;
+  color: $brand-700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color $transition;
+
+  &:hover {
+    background-color: $brand-50;
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-2;
-
-    .MuiButton-root {
-      min-height: 4rem;
-      border-radius: 1rem;
-      font-weight: 700;
-      text-transform: none;
-      white-space: nowrap;
-    }
-
-    .MuiButton-outlined {
-      color: $text-strong;
-      border-color: $border-strong;
-      background-color: $surface;
-
-      &:hover {
-        border-color: $brand-500;
-        background-color: $brand-50;
-      }
-    }
-
-    .MuiButton-contained {
-      box-shadow: none;
-      color: $surface;
-    }
-
-    @include respond(phone) {
-      width: 100%;
-
-      .MuiButton-contained {
-        flex: 1 1 100%;
-        order: -1;
-      }
-    }
+  &:focus-visible {
+    outline: 2px solid $brand-500;
+    outline-offset: 2px;
   }
 }
 
@@ -275,111 +331,6 @@ $hw-border: $border;
       border: 1px solid #f6dfa0;
     }
   }
-}
-
-// ---------- tiles ----------
-.fam-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: $space-3;
-  margin-bottom: $space-5;
-
-  @include respond(tab-port) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: $space-2;
-  }
-}
-
-.fam-tile {
-  --tone-bg: #{$brand-50};
-  --tone-fg: #{$brand-800};
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: $space-3;
-  padding: $space-4 $space-5;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background-color: $surface;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-
-  &--mint {
-    --tone-bg: #{$success-50};
-    --tone-fg: #2f9a3a;
-  }
-
-  &--sun {
-    --tone-bg: #{$warning-50};
-    --tone-fg: #9a6a00;
-  }
-
-  &:hover {
-    border-color: var(--tone-fg);
-    box-shadow: 0 6px 18px rgba(22, 28, 45, 0.06);
-  }
-
-  &:focus-visible {
-    outline: 2px solid $brand-500;
-    outline-offset: 2px;
-  }
-
-  &__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 4.4rem;
-    height: 4.4rem;
-    border-radius: 1.2rem;
-    background-color: var(--tone-bg);
-    color: var(--tone-fg);
-  }
-
-  &__text {
-    display: grid;
-    min-width: 0;
-  }
-
-  &__value {
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: $text-strong;
-  }
-
-  &__label {
-    font-size: $font-sm;
-    color: $text-body;
-    @include ellipsis;
-  }
-
-  &__go.MuiSvgIcon-root {
-    margin-inline-start: auto;
-    font-size: 1.8rem;
-    color: $gray-400;
-  }
-}
-
-// ---------- columns ----------
-.fam-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 34rem;
-  gap: $space-4;
-  align-items: start;
-
-  @include respond(tab-land) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.fam-main,
-.fam-side {
-  display: grid;
-  gap: $space-4;
-  min-width: 0;
 }
 
 // ---------- cards ----------
@@ -451,10 +402,11 @@ $hw-border: $border;
   }
 
   &__avatar.MuiAvatar-root {
-    width: 4.4rem;
-    height: 4.4rem;
+    width: 4.8rem;
+    height: 4.8rem;
     background-color: var(--kid);
     font-weight: 800;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kid) 18%, transparent);
   }
 
   &__who {
@@ -497,26 +449,19 @@ $hw-border: $border;
   &__facts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $space-3;
     margin: 0 0 $space-5;
-    border-radius: $radius-md;
-    background-color: $surface-alt;
 
-    @include respond(phone) {
+    @include respond(tab-port) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    // Tinted in the child's colour, like the tiles at the top
     div {
       padding: $space-3 $space-4;
-    }
-
-    div + div {
-      border-inline-start: 1px solid $border;
-
-      @include respond(phone) {
-        &:nth-child(3) {
-          border-inline-start: 0;
-        }
-      }
+      border-radius: 1.4rem;
+      border: 1px solid color-mix(in srgb, var(--kid) 18%, transparent);
+      background-color: color-mix(in srgb, var(--kid) 8%, #fff);
     }
 
     dt {
@@ -684,125 +629,6 @@ $hw-border: $border;
 }
 
 // ---------- side column ----------
-.fam-empty-state {
-  display: grid;
-  justify-items: center;
-  gap: $space-2;
-  padding: $space-3 0 $space-1;
-  text-align: center;
-
-  &__icon {
-    display: grid;
-    place-items: center;
-    width: 5.6rem;
-    height: 5.6rem;
-    border-radius: 1.6rem;
-    background-color: $brand-50;
-    color: $brand-800;
-
-    .MuiSvgIcon-root {
-      font-size: 2.8rem;
-    }
-  }
-
-  strong {
-    font-size: $font-base;
-    color: $text-strong;
-  }
-
-  p {
-    margin: 0 0 $space-1;
-    font-size: $font-sm;
-    color: $text-body;
-  }
-
-  .MuiButton-root {
-    border-radius: 1rem;
-    box-shadow: none;
-    color: $surface;
-    font-weight: 700;
-    text-transform: none;
-  }
-}
-
-.fam-upcoming {
-  &__list {
-    display: grid;
-    gap: $space-2;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__item {
-    --kid: #{$brand-700};
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: $space-3;
-    padding: $space-2 0;
-    border-top: 1px solid $border;
-  }
-
-  &__date {
-    display: grid;
-    place-items: center;
-    width: 4.8rem;
-    padding: 0.4rem 0;
-    border-radius: 1rem;
-    background-color: $surface-alt;
-    line-height: 1.1;
-  }
-
-  &__day {
-    font-size: 1.8rem;
-    font-weight: 800;
-    color: $text-strong;
-  }
-
-  &__month {
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    color: $text-muted;
-  }
-
-  &__main {
-    display: grid;
-    min-width: 0;
-  }
-
-  &__subject {
-    display: inline-flex;
-    align-items: center;
-    gap: $space-2;
-    font-weight: 700;
-    color: $text-strong;
-  }
-
-  &__meta {
-    font-size: 1.3rem;
-    color: $text-muted;
-    @include ellipsis;
-  }
-
-  &__dot {
-    display: inline-block;
-    width: 0.8rem;
-    height: 0.8rem;
-    margin-inline-end: 0.4rem;
-    border-radius: 50%;
-    background-color: var(--kid);
-  }
-
-  &__live {
-    padding: 0.1rem 0.6rem;
-    border-radius: $radius-pill;
-    background-color: $success-50;
-    color: #2f9a3a;
-    font-size: 1.1rem;
-  }
-}
-
 .fam-notes__list {
   display: grid;
   gap: $space-2;

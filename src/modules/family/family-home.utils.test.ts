@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { greetingKey, hoursText, splitPackages } from './family-home.utils';
+import {
+  attentionItems,
+  greetingKey,
+  hoursText,
+  splitPackages,
+} from './family-home.utils';
 
 const pkg = (id: number, hours_left: number) => ({ id, hours_left });
 
@@ -51,5 +56,65 @@ describe('family home rules', () => {
     expect(hoursText(0.1 + 0.2)).toBe('0.3');
     expect(hoursText(16.5)).toBe('16.5');
     expect(hoursText(12)).toBe('12');
+  });
+});
+
+describe("what needs the parent's attention", () => {
+  const p = (
+    id: number,
+    hours_left: number,
+    course = 'Physics',
+    tutor = 'Lina',
+    extra = {},
+  ) => ({
+    id,
+    course_name: course,
+    tutor_name: tutor,
+    hours_left,
+    ...extra,
+  });
+
+  it('lists low packages first (fewest hours first), then unbooked hours, then late homework', () => {
+    const omar = {
+      id: 1,
+      packages: [
+        p(1, 2),
+        p(2, 8, 'Maths', 'Sami'),
+        p(3, 1, 'Chemistry', 'Hana'),
+        p(4, 0, 'Arabic'),
+      ],
+      upcoming: [{ course_name: 'Maths', tutor_name: 'Sami' }],
+      homework: { late: 0 },
+    };
+    const lina = {
+      id: 2,
+      packages: [p(5, 12, 'Biology', 'Nour')],
+      upcoming: [],
+      homework: { late: 2 },
+    };
+    const items = attentionItems([omar, lina]);
+    expect(
+      items.map((i) => [i.kind, i.child.id, 'pkg' in i ? i.pkg.id : i.count]),
+    ).toEqual([
+      ['low', 1, 3],
+      ['low', 1, 1],
+      ['idle', 2, 5],
+      ['late', 2, 2],
+    ]);
+  });
+
+  it('skips used-up packages and ones moved to another tutor, and stops at the limit', () => {
+    const kid = {
+      id: 1,
+      packages: [
+        p(1, 0),
+        p(2, 1, 'Physics', 'Lina', { replaced_by_tutor: 'Sami' }),
+        ...[3, 4, 5, 6, 7, 8, 9].map((id) => p(id, 1, `Course ${id}`)),
+      ],
+      upcoming: [],
+    };
+    const items = attentionItems([kid], 4);
+    expect(items).toHaveLength(4);
+    expect(items.every((i) => i.kind === 'low' && i.pkg.id >= 3)).toBe(true);
   });
 });
