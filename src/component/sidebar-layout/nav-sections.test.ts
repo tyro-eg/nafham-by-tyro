@@ -5,6 +5,7 @@ import {
   NavSection,
   pageMatch,
   sectionBadge,
+  showsTabs,
   withPages,
 } from './nav-sections';
 
@@ -70,6 +71,25 @@ describe('findActive', () => {
   it('is empty for a page outside the menu', () => {
     expect(findActive(sections, '/family/settings')).toBeNull();
     expect(findActive(sections, '/profile/3')).toBeNull();
+  });
+});
+
+describe('showsTabs', () => {
+  it('shows on a page of a section with several pages', () => {
+    expect(showsTabs(findActive(sections, '/calendar'))).toBe(true);
+    expect(showsTabs(findActive(sections, '/homework'))).toBe(true);
+  });
+
+  it('not on a page under one (a homework, a payment result)', () => {
+    const active = findActive(sections, '/homework/12');
+    expect(active?.section.key).toBe('schoolwork');
+    expect(active?.onPage).toBe(false);
+    expect(showsTabs(active)).toBe(false);
+  });
+
+  it('not for a one-page section or outside the menu', () => {
+    expect(showsTabs(findActive(sections, '/family'))).toBe(false);
+    expect(showsTabs(findActive(sections, '/profile/3'))).toBe(false);
   });
 });
 

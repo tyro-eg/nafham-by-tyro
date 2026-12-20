@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 
+import NavBadge from './nav-badge.component';
 import { NavPage, NavSection } from './nav-sections';
 
 interface SectionTabsProps {
@@ -15,13 +15,11 @@ interface SectionTabsProps {
  * back button and bookmarks work as before.
  */
 const SectionTabs: FC<SectionTabsProps> = ({ section, current }) => {
-  const { t } = useTranslation();
   return (
     <nav className="section-tabs" aria-label={section.label}>
       <div className="section-tabs__row">
         {section.pages.map((page) => {
           const isCurrent = page.to === current.to;
-          const count = page.badge ?? 0;
           return (
             <Link
               key={page.to}
@@ -32,16 +30,11 @@ const SectionTabs: FC<SectionTabsProps> = ({ section, current }) => {
               }`}
             >
               {page.label}
-              {count > 0 && (
-                <span
-                  className="section-tabs__badge"
-                  aria-label={
-                    page.badgeLabel ?? t('NAVIGATION.WAITING', { count })
-                  }
-                >
-                  {count > 99 ? '99+' : count}
-                </span>
-              )}
+              <NavBadge
+                className="section-tabs__badge"
+                count={page.badge ?? 0}
+                label={page.badgeLabel}
+              />
             </Link>
           );
         })}

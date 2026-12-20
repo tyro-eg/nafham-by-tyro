@@ -33,6 +33,14 @@ export const pageMatch = (page: NavPage, pathname: string): number => {
   return path.startsWith(`${page.to}/`) ? page.to.length : 0;
 };
 
+/** Where an address sits in the menu */
+export interface ActiveNav<S> {
+  section: S;
+  page: NavPage;
+  /** The page itself, not a page under it (a homework, a payment's result) */
+  onPage: boolean;
+}
+
 /**
  * The section and page the address belongs to: the closest match wins, so
  * `/family/notes` is Sessions, not the family home at `/family`.
@@ -40,20 +48,27 @@ export const pageMatch = (page: NavPage, pathname: string): number => {
 export const findActive = <S extends NavSection>(
   sections: S[],
   pathname: string,
-): { section: S; page: NavPage } | null => {
-  let best: { section: S; page: NavPage } | null = null;
+): ActiveNav<S> | null => {
+  let best: ActiveNav<S> | null = null;
   let bestScore = 0;
   sections.forEach((section) => {
     section.pages.forEach((page) => {
       const score = pageMatch(page, pathname);
       if (score > bestScore) {
         bestScore = score;
-        best = { section, page };
+        best = { section, page, onPage: score > page.to.length };
       }
     });
   });
   return best;
 };
+
+/**
+ * Tabs show on a section's own pages when it has several, and not on the
+ * pages under them, which have their own way back.
+ */
+export const showsTabs = (active: ActiveNav<NavSection> | null): boolean =>
+  !!active && active.onPage && active.section.pages.length > 1;
 
 /** Everything waiting across a section's pages */
 export const sectionBadge = (section: NavSection): number =>

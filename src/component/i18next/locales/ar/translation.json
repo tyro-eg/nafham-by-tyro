@@ -24,7 +24,7 @@
     },
     "USER": {
       "PROFILE": "الصفحة الشخصية",
-      "SETTINGS": "إعدادت الحساب",
+      "SETTINGS": "إعدادات الحساب",
       "REDEEM": "استخدام كود",
       "LOGOUT": "تسجيل خروج"
     }
@@ -62,9 +62,6 @@
     "PAYMENTS": "المدفوعات",
     "TRIAL_REQUESTS": "طلبات الحصص التجريبية",
     "REQUESTS": "الطلبات",
-    "GROUP_LEARNING": "التعلّم",
-    "GROUP_MONEY": "المدفوعات",
-    "GROUP_HELP": "المساعدة",
     "SECTION": {
       "HOME": "الرئيسية",
       "SESSIONS": "الحصص",

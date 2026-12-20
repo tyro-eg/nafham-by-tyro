@@ -552,20 +552,6 @@ $topbar-height: 6.4rem;
     color: $text-muted;
   }
 
-  &__logout.MuiIconButton-root {
-    flex: none;
-    color: $gray-500;
-
-    &:hover {
-      color: $danger-500;
-      background-color: rgba($danger-500, 0.08);
-    }
-
-    .rtl & svg {
-      transform: scaleX(-1);
-    }
-  }
-
   // ---------- Content ----------
   &__main {
     min-width: 0;
@@ -616,6 +602,11 @@ $topbar-height: 6.4rem;
 .side-layout__popup-item--out.MuiMenuItem-root .MuiListItemIcon-root,
 .side-layout__popup-item--out.MuiMenuItem-root .MuiListItemText-primary {
   color: $danger-500;
+}
+
+// The menus open outside the sidebar: the log out arrow turns by the page
+html[dir='rtl'] .side-layout__popup-item--out svg {
+  transform: scaleX(-1);
 }
 
 // ---------- The pages of a section, as tabs above the page ----------
