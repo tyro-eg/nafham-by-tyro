@@ -64,7 +64,32 @@
     "REQUESTS": "الطلبات",
     "GROUP_LEARNING": "التعلّم",
     "GROUP_MONEY": "المدفوعات",
-    "GROUP_HELP": "المساعدة"
+    "GROUP_HELP": "المساعدة",
+    "SECTION": {
+      "HOME": "الرئيسية",
+      "SESSIONS": "الحصص",
+      "SCHEDULE": "الجدول",
+      "SCHOOLWORK": "الواجبات والمواد",
+      "TUTORS": "المدرّسون",
+      "STUDENTS": "الطلاب",
+      "COURSES": "الدورات",
+      "ASSISTANT": "المساعد الذكي",
+      "NOTES": "الملاحظات"
+    },
+    "NEW_COURSE": {
+      "BUTTON": "دورة جديدة",
+      "TRIAL_TITLE": "احجز تجربة مجانية",
+      "TRIAL_TEXT": "جرّب المدرّس أولًا، مجانًا",
+      "BUY_TITLE": "اشترِ دورة",
+      "BUY_TEXT": "اختر المادة والمدرّس والساعات"
+    },
+    "ACCOUNT_MENU": "قائمة الحساب",
+    "WAITING_zero": "لا شيء بانتظارك",
+    "WAITING_one": "عنصر واحد بانتظارك",
+    "WAITING_two": "عنصران بانتظارك",
+    "WAITING_few": "{{count}} عناصر بانتظارك",
+    "WAITING_many": "{{count}} عنصرًا بانتظارك",
+    "WAITING_other": "{{count}} عنصر بانتظارك"
   },
   "CARDS": {
     "FREE_ASSESMENT": {

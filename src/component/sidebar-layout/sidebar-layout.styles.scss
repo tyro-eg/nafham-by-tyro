@@ -17,6 +17,9 @@ $topbar-height: 6.4rem;
 
   @include respond(tab-land) {
     grid-template-columns: minmax(0, 1fr);
+    // A short page left a gap under the top bar: the rows stretched to
+    // fill the screen's height
+    align-content: start;
   }
 
   // ---------- Narrow-screen top bar ----------
@@ -125,7 +128,7 @@ $topbar-height: 6.4rem;
     &--collapsed &__label,
     &--collapsed &__who,
     &--collapsed &__child-switcher,
-    &--collapsed &__language,
+    &--collapsed &__more,
     &--collapsed &__browse span {
       display: none;
     }
@@ -327,22 +330,7 @@ $topbar-height: 6.4rem;
     min-width: 0;
   }
 
-  // Small group headings in the parent's menu (19 Nov 2026)
-  &__group {
-    margin: $space-3 0 0.2rem;
-    padding-inline: $space-3;
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $gray-400;
-
-    html[dir='rtl'] & {
-      letter-spacing: 0;
-    }
-  }
-
-  // Unread messages count on the Messages item
+  // What is waiting in a section (unread messages, requests…)
   &__badge {
     @include badge($accent-500, $navy-950);
     flex: none;
@@ -484,11 +472,6 @@ $topbar-height: 6.4rem;
     }
   }
 
-  &__language .language-selector {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
   &__account {
     display: flex;
     align-items: center;
@@ -504,7 +487,42 @@ $topbar-height: 6.4rem;
     gap: $space-3;
     flex: 1;
     min-width: 0;
-    text-decoration: none;
+    padding: 0;
+    border: 0;
+    border-radius: 1.2rem;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__more {
+    flex: none;
+    margin-inline-start: auto;
+    margin-inline-end: $space-1;
+    color: $gray-400;
+    font-size: 2rem !important;
+  }
+
+  // One "New course" button that asks: free trial, or buy
+  &__new {
+    width: 100%;
+    justify-content: center;
+    border-style: solid;
+    border-color: $brand-200;
+    background-color: $brand-50;
+    font: inherit;
+    font-size: $font-sm;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $brand-100;
+    }
   }
 
   &__avatar.MuiAvatar-root {
@@ -561,4 +579,111 @@ $topbar-height: 6.4rem;
 
 .side-layout.rtl .side-layout__flip {
   transform: scaleX(-1);
+}
+
+// The account and "New course" menus, which open above their button
+.side-layout__popup.MuiPaper-root {
+  min-width: 24rem;
+  margin-block: -$space-2;
+  border-radius: 1.4rem;
+  box-shadow: 0 1.2rem 3.2rem rgba(15, 30, 60, 0.16);
+}
+
+.side-layout__popup-item.MuiMenuItem-root {
+  gap: $space-1;
+  padding-block: 1rem;
+  font-size: $font-sm;
+  font-weight: 600;
+  white-space: normal;
+
+  .MuiListItemIcon-root {
+    min-width: 3.4rem;
+    color: $brand-400;
+  }
+
+  .MuiListItemText-primary {
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-strong;
+  }
+
+  .MuiListItemText-secondary {
+    font-size: $font-xs;
+    color: $text-muted;
+  }
+}
+
+.side-layout__popup-item--out.MuiMenuItem-root .MuiListItemIcon-root,
+.side-layout__popup-item--out.MuiMenuItem-root .MuiListItemText-primary {
+  color: $danger-500;
+}
+
+// ---------- The pages of a section, as tabs above the page ----------
+.section-tabs {
+  // Lined up with the pages' own left edge
+  padding: $space-5 $space-5 0;
+
+  @include respond(tab-port) {
+    padding: $space-4 $space-4 0;
+  }
+
+  &__row {
+    display: flex;
+    gap: $space-1;
+    width: fit-content;
+    max-width: 100%;
+    padding: $space-1;
+    border: 1px solid $border;
+    border-radius: 1.4rem;
+    background-color: #fff;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    flex: none;
+    padding: 0.8rem $space-4;
+    border-radius: 1rem;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-body;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color $transition,
+      color $transition;
+
+    &:hover {
+      background-color: $gray-50;
+      color: $text-strong;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--current,
+    &--current:hover {
+      background-color: $brand-50;
+      color: $brand-700;
+    }
+
+    @include respond(phone) {
+      padding-inline: $space-3;
+    }
+  }
+
+  &__badge {
+    @include badge($accent-500, $navy-950);
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
 }
