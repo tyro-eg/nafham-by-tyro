@@ -12,7 +12,7 @@ import { Close, EventRepeatRounded } from '@mui/icons-material';
 import {
   MAX_WEEKLY_ENTRIES,
   useProposeScheduleChange,
-  useWeeklyOpenings,
+  useChangeOpenings,
   weeklyEntryLabel,
   weeklyHoursOf,
   type WeeklyOpening,
@@ -59,12 +59,13 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   );
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const openings = useWeeklyOpenings(packageData.tutor.id, duration);
+  // The package's own list: it leaves out what the proposal is refused for
+  const openings = useChangeOpenings(packageData.id, duration);
 
   const byDay = useMemo(() => {
     const map = new Map<number, WeeklyOpening[]>();
     (openings.data ?? [])
-      .slice()
+      .filter((item) => !item.student_busy)
       .sort((a, b) => a.wday - b.wday || a.minute_of_day - b.minute_of_day)
       .forEach((item) =>
         map.set(item.wday, [...(map.get(item.wday) ?? []), item]),
@@ -168,7 +169,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
         </Alert>
       )}
-      {openings.data && openings.data.length === 0 && (
+      {openings.data && byDay.length === 0 && (
         <Alert severity="info">{t('SESSION_CHANGES.WEEKLY.NO_TIMES')}</Alert>
       )}
 

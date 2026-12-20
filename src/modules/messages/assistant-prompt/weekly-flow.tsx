@@ -1,25 +1,31 @@
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, CircularProgress } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 import { ArrowForwardRounded } from '@mui/icons-material';
 
-import { changeErrorMessage } from '../../../hooks/useSessionChanges';
 import type { WeeklyEntry } from '../../../hooks/useFreezes';
-import {
-  useProposeScheduleChange,
-  useWeeklyOpenings,
-} from '../../../hooks/useScheduleChanges';
+import { useProposeScheduleChange } from '../../../hooks/useScheduleChanges';
+import { changeErrorMessage } from '../../../hooks/useSessionChanges';
 import {
   sortUsualTimes,
   usualTimeLabel,
   usualTimesList,
-  weeklyEntryDate,
 } from '../../../lib/usual-times';
 import {
+  MAX_SWAP_TIMES,
   buildSwapPattern,
-  groupByLocalDay,
-  swapChoices,
-  type Swaps,
+  canUndo,
+  initialSwapState,
+  readyToSend,
+  swapReducer,
 } from '../../../lib/weekly-swap';
 import {
   addDays,
@@ -37,111 +43,87 @@ import {
   SubmitRow,
   dayChips,
 } from './primitives';
+import SwapPicker from './swap-picker';
 
-interface SwapPickerProps {
-  tutorId?: number;
-  current: WeeklyEntry[];
-  swaps: Swaps;
-  index: number;
+interface TimeRowProps {
+  entry: WeeklyEntry;
+  next?: WeeklyEntry;
+  editing: boolean;
+  disabled: boolean;
   locale: string;
-  headers: PackageFlowProps['headers'];
-  onPick: (entry: WeeklyEntry) => void;
+  onChange: () => void;
+  onCancel: () => void;
+  /** Left out when the old time has been taken by another swap since */
+  onUndo?: () => void;
+  children?: ReactNode;
 }
 
-/** Where one current time moves to: a day the tutor is open, then a time */
-const SwapPicker: FC<SwapPickerProps> = ({
-  tutorId,
-  current,
-  swaps,
-  index,
+/** One current weekly time: as it is, or "old → new", with its buttons */
+const TimeRow: FC<TimeRowProps> = ({
+  entry,
+  next,
+  editing,
+  disabled,
   locale,
-  headers,
-  onPick,
+  onChange,
+  onCancel,
+  onUndo,
+  children,
 }) => {
   const { t } = useTranslation();
-  const row = current[index];
-  const openings = useWeeklyOpenings(
-    tutorId,
-    row.duration_minutes,
-    true,
-    headers,
-  );
-  const days = useMemo(
-    () =>
-      groupByLocalDay(swapChoices(openings.data ?? [], current, swaps, index)),
-    [openings.data, current, swaps, index],
-  );
-  const [weekday, setWeekday] = useState<number | null>(null);
-  const shownDay =
-    days.find((day) => day.weekday === weekday) ??
-    (days.length === 1 ? days[0] : undefined);
-
-  if (!tutorId)
-    return (
-      <Alert severity="info" className="assistant-prompt__alert">
-        {t('SESSION_CHANGES.CHAT.PROMPT.NO_CHOICES')}
-      </Alert>
-    );
-  if (openings.isLoading) return <CircularProgress size={22} />;
-  if (openings.isError)
-    return (
-      <Alert severity="error" className="assistant-prompt__alert">
-        {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
-      </Alert>
-    );
-  if (!days.length)
-    return (
-      <Alert severity="info" className="assistant-prompt__alert">
-        {t('SESSION_CHANGES.CHAT.PROMPT.NO_CHOICES')}
-      </Alert>
-    );
-
-  const dayName = (entry: WeeklyEntry) =>
-    weeklyEntryDate(entry).toLocaleDateString(locale, { weekday: 'long' });
-  const timeOf = (entry: WeeklyEntry) =>
-    weeklyEntryDate(entry).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-
+  const label = usualTimeLabel(entry, locale);
   return (
-    <div className="assistant-prompt__swap">
-      <Question>
-        {t('SESSION_CHANGES.CHAT.PROMPT.WHICH_DAY', {
-          time: usualTimeLabel(row, locale),
-        })}
-      </Question>
-      <Chips>
-        {days.map((day) => (
-          <Chip
-            key={day.weekday}
-            selected={shownDay?.weekday === day.weekday}
-            onClick={() => setWeekday(day.weekday)}
-          >
-            {dayName(day.items[0])}
-          </Chip>
-        ))}
-      </Chips>
-      {shownDay && (
-        <>
-          <Question>{t('SESSION_CHANGES.CHAT.PROMPT.WHICH_TIME')}</Question>
-          <Chips>
-            {shownDay.items.map((item) => (
-              <Chip
-                key={`${item.wday}-${item.minute_of_day}`}
-                selected={
-                  swaps[index]?.wday === item.wday &&
-                  swaps[index]?.minute_of_day === item.minute_of_day
-                }
-                onClick={() => onPick(item)}
-              >
-                {timeOf(item)}
-              </Chip>
-            ))}
-          </Chips>
-        </>
-      )}
-    </div>
+    <li className={`assistant-prompt__time-row${editing ? ' is-editing' : ''}`}>
+      <div className="assistant-prompt__time-line">
+        <span className="assistant-prompt__time">
+          {next ? (
+            <>
+              <s>{label}</s>
+              <ArrowForwardRounded
+                className="assistant-prompt__arrow"
+                aria-label={t('SESSION_CHANGES.CHAT.PROMPT.MOVES_TO')}
+              />
+              <strong>{usualTimeLabel(next, locale)}</strong>
+            </>
+          ) : (
+            label
+          )}
+          <span className="assistant-prompt__time-length">
+            ·{' '}
+            {t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', {
+              count: entry.duration_minutes,
+            })}
+          </span>
+        </span>
+        <span className="assistant-prompt__time-actions">
+          {next && onUndo && (
+            <Button
+              size="small"
+              variant="text"
+              disabled={disabled}
+              onClick={onUndo}
+            >
+              {t('SESSION_CHANGES.CHAT.PROMPT.UNDO')}
+            </Button>
+          )}
+          {editing ? (
+            <Button size="small" variant="text" onClick={onCancel}>
+              {t('SESSION_CHANGES.CHAT.PROMPT.STOP')}
+            </Button>
+          ) : (
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={disabled}
+              onClick={onChange}
+            >
+              {t('SESSION_CHANGES.CHAT.PROMPT.CHANGE')}
+            </Button>
+          )}
+        </span>
+      </div>
+      {children}
+    </li>
   );
 };
 
@@ -149,6 +131,7 @@ const SwapPicker: FC<SwapPickerProps> = ({
  * Change the weekly times by swapping them one at a time (20 Dec 2026):
  * each current time can move to another time the tutor is open, at the
  * same length, so the hours a week never change. Then from when, and send.
+ * The steps are swapReducer's (src/lib/weekly-swap.ts).
  */
 const WeeklyFlow: FC<PackageFlowProps> = ({
   data,
@@ -164,19 +147,17 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
     () => sortUsualTimes(pkg.weekly_times ?? []),
     [pkg.weekly_times],
   );
-  const [swaps, setSwaps] = useState<Swaps>({});
-  const [editing, setEditing] = useState<number | null>(
-    current.length === 1 ? 0 : null,
+  const [state, dispatch] = useReducer(
+    swapReducer,
+    current.length,
+    initialSwapState,
   );
   const earliest = addDays(today(), MIN_LEAD_DAYS);
   const [effectiveFrom, setEffectiveFrom] = useState(earliest);
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const minutes = (count: number) =>
-    t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
-  const swapped = Object.keys(swaps).length > 0;
-  const ready = swapped && editing === null;
+  const ready = readyToSend(state);
   // The card scrolls past a set height: bring the send step into view
   const sendRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -193,46 +174,41 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
       ? t(`SESSION_CHANGES.CHAT.PROMPT.${key}`, { name: otherName })
       : t(`SESSION_CHANGES.CHAT.PROMPT.${plain}`);
 
+  // What the server would refuse anyway, said before any step
   const pending = pkg.pending_schedule_change;
-  if (pending)
+  const stop = pending
+    ? pending.pattern?.length
+      ? t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING', {
+          times: usualTimesList(pending.pattern, locale),
+        })
+      : t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING_PLAIN')
+    : !current.length
+      ? t('SESSION_CHANGES.CHAT.PROMPT.NO_TIMES_YET')
+      : current.length > MAX_SWAP_TIMES
+        ? t('SESSION_CHANGES.CHAT.PROMPT.TOO_MANY', {
+            times: current.length,
+            max: MAX_SWAP_TIMES,
+          })
+        : null;
+  if (stop)
     return (
       <Alert severity="info" className="assistant-prompt__alert">
-        {pending.pattern?.length
-          ? t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING', {
-              times: usualTimesList(pending.pattern, locale),
-            })
-          : t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING_PLAIN')}
-      </Alert>
-    );
-  if (!current.length)
-    return (
-      <Alert severity="info" className="assistant-prompt__alert">
-        {t('SESSION_CHANGES.CHAT.PROMPT.NO_TIMES_YET')}
+        {stop}
       </Alert>
     );
 
-  const pick = (index: number, entry: WeeklyEntry) => {
+  const act = (action: Parameters<typeof dispatch>[0]) => {
     setError(null);
-    // Only the time itself, not the opening's week counts
-    const { wday, minute_of_day, duration_minutes } = entry;
-    setSwaps({ ...swaps, [index]: { wday, minute_of_day, duration_minutes } });
-    setEditing(null);
-  };
-  const undo = (index: number) => {
-    setError(null);
-    const next = { ...swaps };
-    delete next[index];
-    setSwaps(next);
-    if (editing === index) setEditing(null);
+    dispatch(action);
   };
 
   const submit = async () => {
-    if (!swapped || propose.isPending) return;
+    if (!ready || propose.isPending) return;
     setError(null);
     try {
       await propose.mutateAsync({
         packageId: pkg.id,
-        pattern: buildSwapPattern(current, swaps),
+        pattern: buildSwapPattern(current, state.swaps),
         effective_from: effectiveFrom,
         time_zone: localTimeZone(),
         note,
@@ -248,88 +224,43 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
   return (
     <>
       <Question>{named('YOUR_TIMES', 'YOUR_TIMES_PLAIN')}</Question>
-      {current.length > 1 && editing === null && !swapped && (
-        <p className="assistant-prompt__preview">
-          {t('SESSION_CHANGES.CHAT.PROMPT.SWAP_HINT')}
-        </p>
-      )}
+      {current.length > 1 &&
+        state.editing === null &&
+        !Object.keys(state.swaps).length && (
+          <p className="assistant-prompt__preview">
+            {t('SESSION_CHANGES.CHAT.PROMPT.SWAP_HINT')}
+          </p>
+        )}
       <ul className="assistant-prompt__times">
-        {current.map((entry, index) => {
-          const next = swaps[index];
-          return (
-            <li
-              key={`${entry.wday}-${entry.minute_of_day}`}
-              className={`assistant-prompt__time-row${
-                editing === index ? ' is-editing' : ''
-              }`}
-            >
-              <div className="assistant-prompt__time-line">
-                <span className="assistant-prompt__time">
-                  {next ? (
-                    <>
-                      <s>{usualTimeLabel(entry, locale)}</s>
-                      <ArrowForwardRounded
-                        className="assistant-prompt__arrow"
-                        aria-label={t('SESSION_CHANGES.CHAT.PROMPT.MOVES_TO')}
-                      />
-                      <strong>{usualTimeLabel(next, locale)}</strong>
-                    </>
-                  ) : (
-                    usualTimeLabel(entry, locale)
-                  )}
-                  <span className="assistant-prompt__time-length">
-                    · {minutes(entry.duration_minutes)}
-                  </span>
-                </span>
-                <span className="assistant-prompt__time-actions">
-                  {next && (
-                    <Button
-                      size="small"
-                      variant="text"
-                      disabled={propose.isPending}
-                      onClick={() => undo(index)}
-                    >
-                      {t('SESSION_CHANGES.CHAT.PROMPT.UNDO')}
-                    </Button>
-                  )}
-                  {editing === index ? (
-                    <Button
-                      size="small"
-                      variant="text"
-                      onClick={() => setEditing(null)}
-                    >
-                      {t('SESSION_CHANGES.CHAT.PROMPT.STOP')}
-                    </Button>
-                  ) : (
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={propose.isPending}
-                      onClick={() => {
-                        setError(null);
-                        setEditing(index);
-                      }}
-                    >
-                      {t('SESSION_CHANGES.CHAT.PROMPT.CHANGE')}
-                    </Button>
-                  )}
-                </span>
-              </div>
-              {editing === index && (
-                <SwapPicker
-                  key={index}
-                  tutorId={pkg.tutor?.id ?? data.tutor_id}
-                  current={current}
-                  swaps={swaps}
-                  index={index}
-                  locale={locale}
-                  headers={headers}
-                  onPick={(chosen) => pick(index, chosen)}
-                />
-              )}
-            </li>
-          );
-        })}
+        {current.map((entry, index) => (
+          <TimeRow
+            key={`${entry.wday}-${entry.minute_of_day}`}
+            entry={entry}
+            next={state.swaps[index]}
+            editing={state.editing === index}
+            disabled={propose.isPending}
+            locale={locale}
+            onChange={() => act({ type: 'change', index })}
+            onCancel={() => act({ type: 'cancel' })}
+            onUndo={
+              canUndo(current, state.swaps, index)
+                ? () => act({ type: 'undo', index, current })
+                : undefined
+            }
+          >
+            {state.editing === index && (
+              <SwapPicker
+                packageId={pkg.id}
+                current={current}
+                swaps={state.swaps}
+                index={index}
+                locale={locale}
+                headers={headers}
+                onPick={(chosen) => act({ type: 'pick', index, entry: chosen })}
+              />
+            )}
+          </TimeRow>
+        ))}
       </ul>
 
       {ready && (

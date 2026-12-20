@@ -4,6 +4,7 @@
  * open times of the same length, so the new pattern always takes the same
  * hours a week as now (ScheduleChanges::Create refuses anything else).
  * Every entry is UTC { wday, minute_of_day, duration_minutes }, Sunday = 0.
+ * The flow's state lives in swapReducer, so every step is tested here.
  */
 import type { WeeklyEntry } from '../hooks/useFreezes';
 import { localParts, weeklyEntryDate } from './usual-times';
@@ -12,6 +13,19 @@ const WEEK_MINUTES = 7 * 1440;
 
 /** Which current time (by index) becomes which new one */
 export type Swaps = Record<number, WeeklyEntry>;
+
+/** How many weekly times a proposal may name (ScheduleChangeRequest::MAX_ENTRIES) */
+export const MAX_SWAP_TIMES = 3;
+
+/** An opening, marked when the student has another lesson then */
+export type SwapOpening = WeeklyEntry & { student_busy?: string | null };
+
+/** Only the time itself, not an opening's week counts */
+export const entryOnly = ({
+  wday,
+  minute_of_day,
+  duration_minutes,
+}: WeeklyEntry): WeeklyEntry => ({ wday, minute_of_day, duration_minutes });
 
 export const sameEntry = (a: WeeklyEntry, b: WeeklyEntry) =>
   a.wday === b.wday &&
@@ -37,10 +51,11 @@ export const buildSwapPattern = (current: WeeklyEntry[], swaps: Swaps) =>
 
 /**
  * The open times the current time at `index` can be swapped for: the same
- * length, not one of the current times, and clear of every time the new
- * pattern keeps (the other current times and the other swaps).
+ * length, not one of the current times, the student free then, and clear
+ * of every time the new pattern keeps (the other current times and the
+ * other swaps). The server refuses each of the others.
  */
-export const swapChoices = <T extends WeeklyEntry>(
+export const swapChoices = <T extends SwapOpening>(
   openings: T[],
   current: WeeklyEntry[],
   swaps: Swaps,
@@ -52,6 +67,7 @@ export const swapChoices = <T extends WeeklyEntry>(
   return openings.filter(
     (opening) =>
       opening.duration_minutes === row.duration_minutes &&
+      !opening.student_busy &&
       !current.some((entry) => sameEntry(entry, opening)) &&
       !others.some((entry) => overlaps(entry, opening)),
   );
@@ -88,3 +104,68 @@ export const groupByLocalDay = <T extends WeeklyEntry>(
       items: list.sort((a, b) => a.minutes - b.minutes).map((x) => x.item),
     }));
 };
+
+/**
+ * Whether the time at `index` can go back to what it was: not when another
+ * swap has taken its place since (the pattern would overlap, and be refused)
+ */
+export const canUndo = (
+  current: WeeklyEntry[],
+  swaps: Swaps,
+  index: number,
+) => {
+  const original = current[index];
+  if (!original || !swaps[index]) return false;
+  const others = buildSwapPattern(current, swaps).filter((_, i) => i !== index);
+  return !others.some((entry) => overlaps(entry, original));
+};
+
+export interface SwapState {
+  swaps: Swaps;
+  /** The current time being swapped, if any */
+  editing: number | null;
+}
+
+export type SwapAction =
+  | { type: 'change'; index: number }
+  | { type: 'cancel' }
+  | { type: 'pick'; index: number; entry: WeeklyEntry }
+  | { type: 'undo'; index: number; current: WeeklyEntry[] };
+
+/** With a single weekly time, its picker is open from the start */
+export const initialSwapState = (count: number): SwapState => ({
+  swaps: {},
+  editing: count === 1 ? 0 : null,
+});
+
+export const swapReducer = (
+  state: SwapState,
+  action: SwapAction,
+): SwapState => {
+  switch (action.type) {
+    case 'change':
+      return { ...state, editing: action.index };
+    case 'cancel':
+      return { ...state, editing: null };
+    case 'pick':
+      return {
+        swaps: { ...state.swaps, [action.index]: entryOnly(action.entry) },
+        editing: null,
+      };
+    case 'undo': {
+      if (!canUndo(action.current, state.swaps, action.index)) return state;
+      const swaps = { ...state.swaps };
+      delete swaps[action.index];
+      return {
+        swaps,
+        editing: state.editing === action.index ? null : state.editing,
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+/** At least one time swapped and no picker open: ready to send */
+export const readyToSend = (state: SwapState) =>
+  state.editing === null && Object.keys(state.swaps).length > 0;

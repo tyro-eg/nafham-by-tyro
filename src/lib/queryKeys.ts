@@ -118,6 +118,14 @@ export const queryKeys = {
     all: ['schedule_change_requests'] as const,
     list: (box: string, tab: string) =>
       [...queryKeys.scheduleChanges.all, 'list', box, tab] as const,
+    // The times a package's lessons can move to, by lesson length
+    openings: (packageId: number, durationMinutes: number) =>
+      [
+        ...queryKeys.scheduleChanges.all,
+        'openings',
+        packageId,
+        durationMinutes,
+      ] as const,
   },
 
   // Lesson conversations: what the viewer can do from the chat
@@ -125,18 +133,6 @@ export const queryKeys = {
     all: ['chat'] as const,
     actions: (channelId: string) =>
       [...queryKeys.chat.all, 'actions', channelId] as const,
-  },
-
-  // A tutor's recurring open times, for a lesson length
-  tutors: {
-    all: ['tutors'] as const,
-    weeklyOpenings: (tutorId: number, durationMinutes: number) =>
-      [
-        ...queryKeys.tutors.all,
-        'weekly-openings',
-        tutorId,
-        durationMinutes,
-      ] as const,
   },
 
   // Calendar/Availability keys

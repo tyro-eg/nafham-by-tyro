@@ -4,6 +4,7 @@ import { queryKeys } from '../lib/queryKeys';
 import type { Package } from '../assets/types';
 import type { WeeklyEntry } from './useFreezes';
 import { weeklyEntryDate } from '../lib/usual-times';
+import { MAX_SWAP_TIMES } from '../lib/weekly-swap';
 import type { TutorOpening } from '../modules/buy/pick-times';
 import type {
   ChangeHeaders,
@@ -18,7 +19,8 @@ import type {
  * future lessons are rebooked on the new pattern (ScheduleChangeRequest,
  * ScheduleChanges::*). Hooks stay silent; components surface errors.
  */
-export const MAX_WEEKLY_ENTRIES = 3;
+/** ScheduleChangeRequest::MAX_ENTRIES, kept in one place */
+export const MAX_WEEKLY_ENTRIES = MAX_SWAP_TIMES;
 
 /** A weekly time the tutor is open for (GET /tutors/:id/weekly_openings) */
 export interface WeeklyOpening extends WeeklyEntry {
@@ -74,22 +76,35 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: queryKeys.scheduleChanges.all });
 };
 
-export function useWeeklyOpenings(
-  tutorId: number | undefined,
+/** A time a package's lessons can move to, marked when the student is busy then */
+export interface ChangeOpening extends WeeklyOpening {
+  /** "Biology with Reem Ossama": the student's other lesson then, or null */
+  student_busy: string | null;
+}
+
+/**
+ * The tutor's weekly times a package's lessons can move to, for its
+ * student (GET /packages/:id/schedule_change_requests/openings): what the
+ * proposal is checked against, unlike the tutor's own list
+ */
+export function useChangeOpenings(
+  packageId: number,
   durationMinutes: number,
-  enabled = true,
   headers?: ChangeHeaders,
 ) {
   return useQuery({
-    queryKey: queryKeys.tutors.weeklyOpenings(tutorId ?? 0, durationMinutes),
+    queryKey: queryKeys.scheduleChanges.openings(packageId, durationMinutes),
     queryFn: async () => {
-      const response = await get(`/tutors/${tutorId}/weekly_openings`, {
-        params: { duration_minutes: durationMinutes },
-        config: headers ? { headers } : {},
-      });
-      return (response.data.data || []) as WeeklyOpening[];
+      const response = await get(
+        `/packages/${packageId}/schedule_change_requests/openings`,
+        {
+          params: { duration_minutes: durationMinutes },
+          config: headers ? { headers } : {},
+        },
+      );
+      return (response.data.data || []) as ChangeOpening[];
     },
-    enabled: enabled && !!tutorId && durationMinutes > 0,
+    enabled: packageId > 0 && durationMinutes > 0,
     staleTime: 60 * 1000,
   });
 }
