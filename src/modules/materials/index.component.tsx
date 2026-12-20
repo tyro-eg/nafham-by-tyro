@@ -15,12 +15,7 @@ import {
 } from '@mui/material';
 import {
   DeleteOutlineRounded,
-  DescriptionRounded,
-  ImageRounded,
   OpenInNewRounded,
-  PictureAsPdfRounded,
-  SlideshowRounded,
-  TableChartRounded,
   UploadFileRounded,
 } from '@mui/icons-material';
 
@@ -43,6 +38,7 @@ import { useRtlClass } from '../../assets/utils/utils';
 import { snackActions } from '../../assets/utils/toaster';
 import { formatFileSize } from '../homework/homework.utils';
 import UploadMaterialsDialog from './upload-materials-dialog.component';
+import MaterialKindIcon from './material-kind-icon.component';
 import { fileKind, formatDay } from './materials.utils';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
@@ -51,14 +47,6 @@ import './materials.styles.scss';
 const ALL = 'all';
 type Direction = 'all' | 'sent' | 'received';
 const DIRECTIONS: Direction[] = ['all', 'sent', 'received'];
-
-const KIND_ICONS = {
-  pdf: PictureAsPdfRounded,
-  image: ImageRounded,
-  slides: SlideshowRounded,
-  sheet: TableChartRounded,
-  doc: DescriptionRounded,
-};
 
 /**
  * Materials: files a tutor and a student share with each other. A tutor
@@ -167,14 +155,13 @@ const Materials: FC = () => {
   };
 
   const renderCard = (material: Material) => {
-    const Icon = KIND_ICONS[fileKind(material)];
     const person = asTutor ? material.student : material.tutor;
     const mine = sharedByMe(material, asTutor);
 
     return (
       <li key={material.id} className="mt-card">
         <div className={`mt-card__icon mt-card__icon--${fileKind(material)}`}>
-          <Icon aria-hidden="true" />
+          <MaterialKindIcon kind={fileKind(material)} />
         </div>
         <div className="mt-card__body">
           <a

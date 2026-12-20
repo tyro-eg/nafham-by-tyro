@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { Button } from '@mui/material';
 import { Language } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 
 import './i18n';
+import useDocumentDirection from './useDocumentDirection';
 
 /**
  * Language selector component that switches between English and Arabic
@@ -15,14 +15,7 @@ function LanguageSelector() {
   const currentLanguage = i18n.language;
 
   // Update document direction and language when language changes
-  useEffect(() => {
-    const lang = currentLanguage === 'ar' ? 'ar' : 'en';
-    const directionEle = document.getElementById('direction');
-    if (directionEle) {
-      directionEle.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    }
-    document.documentElement.lang = lang;
-  }, [currentLanguage]);
+  useDocumentDirection();
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);

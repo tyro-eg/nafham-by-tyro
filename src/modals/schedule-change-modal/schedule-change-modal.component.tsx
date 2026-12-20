@@ -12,14 +12,15 @@ import { Close, EventRepeatRounded } from '@mui/icons-material';
 import {
   MAX_WEEKLY_ENTRIES,
   useProposeScheduleChange,
-  useWeeklyOpenings,
+  useChangeOpenings,
   weeklyEntryLabel,
   weeklyHoursOf,
   type WeeklyOpening,
 } from '../../hooks/useScheduleChanges';
 import type { WeeklyEntry } from '../../hooks/useFreezes';
+import { firstChangeDay, sameEntry } from '../../lib/weekly-swap';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
-import { addDays, localTimeZone, today } from '../../modules/trial/trial.types';
+import { localTimeZone } from '../../modules/trial/trial.types';
 import type { Package } from '../../assets/types';
 
 import './schedule-change-modal.styles.scss';
@@ -31,13 +32,6 @@ interface ScheduleChangeModalProps {
 
 const DURATIONS = [30, 60, 90, 120];
 const NOTE_LENGTH = 500;
-/** The first day the new times can apply (ScheduleChangeRequest::MIN_LEAD) */
-const MIN_LEAD_DAYS = 2;
-
-const sameEntry = (a: WeeklyEntry, b: WeeklyEntry) =>
-  a.wday === b.wday &&
-  a.minute_of_day === b.minute_of_day &&
-  a.duration_minutes === b.duration_minutes;
 
 /**
  * Propose new weekly times for a package: the lesson length, the weekly
@@ -54,17 +48,16 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   const propose = useProposeScheduleChange();
   const [duration, setDuration] = useState(60);
   const [picked, setPicked] = useState<WeeklyEntry[]>([]);
-  const [effectiveFrom, setEffectiveFrom] = useState(
-    addDays(today(), MIN_LEAD_DAYS),
-  );
+  const [effectiveFrom, setEffectiveFrom] = useState(firstChangeDay());
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const openings = useWeeklyOpenings(packageData.tutor.id, duration);
+  // The package's own list: it leaves out what the proposal is refused for
+  const openings = useChangeOpenings(packageData.id, duration);
 
   const byDay = useMemo(() => {
     const map = new Map<number, WeeklyOpening[]>();
     (openings.data ?? [])
-      .slice()
+      .filter((item) => !item.student_busy)
       .sort((a, b) => a.wday - b.wday || a.minute_of_day - b.minute_of_day)
       .forEach((item) =>
         map.set(item.wday, [...(map.get(item.wday) ?? []), item]),
@@ -168,7 +161,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
         </Alert>
       )}
-      {openings.data && openings.data.length === 0 && (
+      {openings.data && byDay.length === 0 && (
         <Alert severity="info">{t('SESSION_CHANGES.WEEKLY.NO_TIMES')}</Alert>
       )}
 
@@ -229,7 +222,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         label={t('SESSION_CHANGES.WEEKLY.FROM')}
         value={effectiveFrom}
         onChange={(event) => setEffectiveFrom(event.target.value)}
-        inputProps={{ min: addDays(today(), MIN_LEAD_DAYS) }}
+        inputProps={{ min: firstChangeDay() }}
         InputLabelProps={{ shrink: true }}
       />
 

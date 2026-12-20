@@ -38,7 +38,7 @@
     "IELTS": "IELTS",
     "ACT": "ACT",
     "SESSIONS": "My Sessions",
-    "PACKAGES": "My Packages",
+    "PACKAGES": "My Courses",
     "TERMS": "Terms & Conditions",
     "DELETE_ACCOUNT": "Delete account",
     "FUNDS": "Add Funds",
@@ -62,9 +62,27 @@
     "PAYMENTS": "Payments",
     "TRIAL_REQUESTS": "Trial requests",
     "REQUESTS": "Requests",
-    "GROUP_LEARNING": "Learning",
-    "GROUP_MONEY": "Money",
-    "GROUP_HELP": "Help"
+    "SECTION": {
+      "HOME": "Home",
+      "SESSIONS": "Sessions",
+      "SCHEDULE": "Schedule",
+      "SCHOOLWORK": "Schoolwork",
+      "TUTORS": "Tutors",
+      "STUDENTS": "Students",
+      "COURSES": "Courses",
+      "ASSISTANT": "Assistant",
+      "NOTES": "Notes"
+    },
+    "NEW_COURSE": {
+      "BUTTON": "New course",
+      "TRIAL_TITLE": "Book a free trial",
+      "TRIAL_TEXT": "Try a tutor first, for free",
+      "BUY_TITLE": "Buy a course",
+      "BUY_TEXT": "Choose the subject, tutor and hours"
+    },
+    "ACCOUNT_MENU": "Account menu",
+    "WAITING_one": "{{count}} waiting",
+    "WAITING_other": "{{count}} waiting"
   },
   "CARDS": {
     "FREE_ASSESMENT": {
@@ -208,7 +226,7 @@
       "CHIP_LIVE": "Live session",
       "CHIP_COURSE_LABEL": "Today, 5:00 PM",
       "CHIP_COURSE": "IGCSE Maths · Year 10",
-      "CHIP_PROGRESS": "Package: 24 hours",
+      "CHIP_PROGRESS": "Course: 24 hours",
       "MOCK_TITLE": "IGCSE Maths · Live session",
       "MOCK_TUTOR": "Ms. Ghada · Tutor",
       "NEXT_LABEL": "Next session",
@@ -235,7 +253,7 @@
     "WHY": {
       "ITEM4": {
         "TITLE": "Progress you can see",
-        "DESCRIPTION": "Every package shows the hours taught, the hours booked and what is still free, so nothing is a surprise."
+        "DESCRIPTION": "Every course shows the hours taught, the hours booked and what is still free, so nothing is a surprise."
       },
       "TUTOR_CARD": {
         "INITIALS": "GA",
@@ -522,15 +540,15 @@
     "READ_MORE": "Read More",
     "SHOW_MORE": "Show More",
     "PACKAGES": {
-      "TITLE": "Available Packages",
-      "DESCRIPTION": "Select the package duration that suits your needs.",
+      "TITLE": "Available Courses",
+      "DESCRIPTION": "Choose how many hours suit you.",
       "MINUTE_TRIAL": "Min Trial",
       "HOUR": "Hour",
       "PER_HOUR": "/hour",
       "HOURS": "Hours",
       "SAVE": "Save",
       "OR": "Or",
-      "CUSTOMIZE": "Customize your Package",
+      "CUSTOMIZE": "Customize your Course",
       "BOOK_NOW": "Book Now",
       "CHOOSE": "Choose",
       "WEEKLY": "WEEKLY",
@@ -543,7 +561,7 @@
       "UNSCHEDULEDHOURS1": "You have",
       "UNSCHEDULEDHOURS2": "unscheduled hours with this tutor",
       "BODYMESS1": "This calendar is for view only",
-      "BODYMESS2": "You can schedule your hours through my sessions page OR You can book more hours through packages checkout",
+      "BODYMESS2": "You can schedule your hours through my sessions page OR You can book more hours at checkout",
       "ACTIONS": {
         "MYSESSIONS": "Go To My Sessions",
         "CHECKOUT": "Checkout"
@@ -915,13 +933,13 @@
     }
   },
   "MYPACKAGES": {
-    "TITLE": "My Packages",
-    "NO_PACKAGES_TITLE": "No Packages Found",
-    "NO_PACKAGES_SUBTITLE": "You don't have any packages yet.",
-    "LOADING_PACKAGES": "Loading packages...",
-    "LOADING_MORE": "Loading more packages...",
-    "ERROR_TITLE": "Error Loading Packages",
-    "ERROR_SUBTITLE": "Failed to load packages. Please try again.",
+    "TITLE": "My Courses",
+    "NO_PACKAGES_TITLE": "No Courses Found",
+    "NO_PACKAGES_SUBTITLE": "You don't have any courses yet.",
+    "LOADING_PACKAGES": "Loading courses...",
+    "LOADING_MORE": "Loading more courses...",
+    "ERROR_TITLE": "Error Loading Courses",
+    "ERROR_SUBTITLE": "Failed to load courses. Please try again.",
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
       "TITLE": "{{tutor}} has no free time at your usual times any more",
@@ -958,7 +976,7 @@
       "TUTOR_FULL_BUY_NOT_SOLD": "{{tutor}} has no free weekly times left at all, so you can't renew with them."
     },
     "CARD": {
-      "TYPE": "Package Type",
+      "TYPE": "Course Type",
       "TRIAL_SESSION": "Trial Session",
       "PRIVATE_SESSION": "Session",
       "GROUP_COURSE": "Group Course",
@@ -1004,10 +1022,26 @@
         "WAITING_YOU": "New weekly times are waiting for your answer in Requests."
       }
     },
-    "SUBTITLE": "Hours bought, used and still free to book, per tutor.",
+    "SUBTITLE": "Hours, shared materials and homework for each course.",
     "GROUP": {
-      "SUMMARY_one": "{{count}} package · {{hours}} hours left",
-      "SUMMARY_other": "{{count}} packages · {{hours}} hours left"
+      "SUMMARY_one": "{{count}} course · {{hours}} hours left",
+      "SUMMARY_other": "{{count}} courses · {{hours}} hours left"
+    },
+    "FILES": {
+      "MATERIALS": "Materials",
+      "HOMEWORK": "Homework",
+      "WITH_STUDENT": "with {{name}}",
+      "WITH_TUTOR": "with {{name}}",
+      "MATERIALS_HINT_TUTOR": "Files you and {{name}} share for this course. Upload notes, worksheets or past papers.",
+      "MATERIALS_HINT_FAMILY": "Files you and {{name}} share for this course. Upload school worksheets or anything the tutor should see.",
+      "NO_MATERIALS": "No files shared for this course yet.",
+      "HOMEWORK_HINT_TUTOR": "Homework you set {{name}} in this course.",
+      "HOMEWORK_HINT_FAMILY": "Homework set in this course. Open one to see it or hand it in.",
+      "SET_HOMEWORK": "Set homework",
+      "NO_HOMEWORK": "No homework in this course yet.",
+      "HOMEWORK_FAILED": "Homework could not be loaded. Please try again.",
+      "DUE": "Due {{date}}",
+      "SHOW_MORE": "Show more"
     }
   },
   "DIRECTORY": {
@@ -1071,7 +1105,7 @@
     "PANEL": {
       "TITLE_START": "Pick up right",
       "TITLE_END": "where you left off",
-      "SUBTITLE": "Your sessions, packages and tutors, in one calm place.",
+      "SUBTITLE": "Your sessions, courses and tutors, in one calm place.",
       "FACT_TUTORS": "One-to-one sessions with checked tutors",
       "FACT_NOTES": "Notes after every recorded session",
       "FACT_CHANGES": "Book, move or pause in a few clicks"
@@ -1324,7 +1358,7 @@
     "SAR_PER_HOUR": "SAR / Hour",
     "USD_PER_HOUR": "USD / Hour",
     "HOURS": "hours",
-    "PACKAGE": "package",
+    "PACKAGE": "course",
     "REVIEWS_COUNT_one": "{{count}} review",
     "REVIEWS_COUNT_other": "{{count}} reviews"
   },
@@ -1336,7 +1370,7 @@
     },
     "PACKAGES": {
       "TITLE1": "Choose your subject",
-      "TITLE2": "Available Packages"
+      "TITLE2": "Available Courses"
     },
     "PAYMENT_DETAILS": {
       "TITLE": "Payment Details"
@@ -1443,7 +1477,7 @@
       "TEACHES_COUNT_other": "teaches {{count}} courses",
       "INTRO": "Intro video",
       "WITH_US": "With us",
-      "NO_PACKAGE": "No package yet",
+      "NO_PACKAGE": "No course yet",
       "HOURS_LEFT": "Hours left",
       "NEXT_LESSON": "Next session",
       "NO_LESSON": "Nothing booked"
@@ -1498,10 +1532,10 @@
       "GOOD_other": "Nice work! {{hours}} hours of learning this month so far."
     },
     "PACKAGES": {
-      "TITLE": "My packages",
+      "TITLE": "My courses",
       "WITH": "with {{tutor}}",
       "LEFT_OF": "{{left}} of {{total}} hours left",
-      "EMPTY": "You don't have any packages yet."
+      "EMPTY": "You don't have any courses yet."
     },
     "INSTRUCTORS": {
       "TITLE": "My tutors",
@@ -1528,7 +1562,7 @@
       "INACTIVE": "Inactive"
     },
     "EMPTY_TITLE": "No students yet",
-    "EMPTY_TEXT": "Students appear here once they book a session or buy a package with you.",
+    "EMPTY_TEXT": "Students appear here once they book a session or buy a course with you.",
     "NO_MATCH_TITLE": "No matching students",
     "NO_MATCH_TEXT": "Try a different name, course or status.",
     "CARD": {
@@ -1542,7 +1576,7 @@
       "LAST": "Last session",
       "EMAIL": "Email",
       "SESSIONS": "Sessions",
-      "NO_PACKAGE": "No package yet (trial or single sessions)",
+      "NO_PACKAGE": "No course yet (trial or single sessions)",
       "RATE": "Your rate",
       "RATE_VALUE": "{{rate}} {{currency}}/hour"
     }
@@ -1581,16 +1615,16 @@
       "NONE_YET": "No hours taught yet this month."
     },
     "PACKAGES": {
-      "TITLE": "Packages",
+      "TITLE": "Courses",
       "ACTIVE": "Active",
       "SOLD": "Hours sold",
       "LEFT": "Hours left",
-      "VIEW": "View packages"
+      "VIEW": "View courses"
     },
     "ATTENTION": {
       "TITLE": "Needs attention",
-      "LOW_one": "Only {{hours}} hour left – suggest a new package",
-      "LOW_other": "Only {{hours}} hours left – suggest a new package",
+      "LOW_one": "Only {{hours}} hour left – suggest a new course",
+      "LOW_other": "Only {{hours}} hours left – suggest a new course",
       "IDLE_one": "{{hours}} hour left but nothing booked",
       "IDLE_other": "{{hours}} hours left but nothing booked",
       "EMPTY": "All your students are on track. 🎉"
@@ -1746,7 +1780,7 @@
       "LESSON_TITLE": "Say hello to {{name}}",
       "LESSON_TEXT": "Agree on what to cover, share material, and book sessions through the app. Nafham Support is here in the conversation if you need us.",
       "SUPPORT_TITLE": "How can we help?",
-      "SUPPORT_TEXT": "Tell us about bookings, packages, payments or anything else. Nafham Support replies as soon as we can."
+      "SUPPORT_TEXT": "Tell us about bookings, courses, payments or anything else. Nafham Support replies as soon as we can."
     },
     "ASSISTANT": {
       "NAME": "Nafham Assistant",
@@ -2247,7 +2281,7 @@
       "ATTACHMENTS": "Attachments",
       "ADD_FILES": "Add files",
       "REMOVE_FILE": "Remove file",
-      "NO_STUDENTS": "You have no students with a package yet, so there is nobody to assign homework to.",
+      "NO_STUDENTS": "You have no students with a course yet, so there is nobody to assign homework to.",
       "SUBMIT": "Assign",
       "CANCEL": "Cancel",
       "SUCCESS": "Homework assigned.",
@@ -2508,7 +2542,7 @@
     "SEARCH": "Search students or courses",
     "EMPTY": {
       "TITLE": "No students yet",
-      "TEXT": "Once you have a student with a package or a session, they will show up here."
+      "TEXT": "Once you have a student with a course or a session, they will show up here."
     },
     "LIST": {
       "NEXT": "Next session {{date}}",
@@ -2562,7 +2596,7 @@
       "EDITED_BY_YOU": "Edited by you",
       "NOTE_SAVED": "Session note saved",
       "EMPTY_TITLE": "No insights yet",
-      "EMPTY_TEXT": "Insights appear after your first recorded session with this student. Ask support to switch recording on for this package.",
+      "EMPTY_TEXT": "Insights appear after your first recorded session with this student. Ask support to switch recording on for this course.",
       "EMPTY_TEXT_PENDING": "A session was recorded. The insight is being written; generate it now or check back shortly."
     },
     "PLAN": {
@@ -2677,13 +2711,13 @@
       "OPEN": "Open sessions",
       "OPEN_AS": "Open as {{name}}",
       "COMING_UP": "Coming up",
-      "PACKAGES": "Packages",
-      "NO_PACKAGES": "No package yet.",
+      "PACKAGES": "Courses",
+      "NO_PACKAGES": "No course yet.",
       "LIVE": "Live now",
       "LATEST_NOTE": "Latest note",
       "NO_NOTE": "None yet",
       "HOURS_OF": "{{left}} of {{total}} hours left",
-      "WITH_HOURS": "Packages with hours left",
+      "WITH_HOURS": "Courses with hours left",
       "LOW": "Low · Renew",
       "MORE_LEFT_one": "+{{count}} more with hours left",
       "MORE_LEFT_other": "+{{count}} more with hours left",
@@ -2691,14 +2725,14 @@
       "USED_UP_other": "{{count}} used up",
       "SHOW_ALL": "Show all",
       "SHOW_LESS": "Show less",
-      "NONE_LEFT": "No hours left on any package.",
+      "NONE_LEFT": "No hours left on any course.",
       "USED_UP_TAG": "Used up"
     },
     "TOP_UP": {
       "BUTTON": "Request more hours",
       "TITLE": "More hours for {{name}}",
       "TEXT": "Tell us how many hours you would like. Our team confirms the price with you before anything is charged.",
-      "PACKAGE": "Package",
+      "PACKAGE": "Course",
       "HOURS": "Hours",
       "NOTE": "Anything we should know?",
       "SEND": "Send request",
@@ -2781,11 +2815,11 @@
       "TITLE": "Upcoming sessions",
       "EMPTY": "Nothing booked yet.",
       "NONE": "No sessions coming up",
-      "NONE_TEXT": "Set your weekly times in My Packages and your sessions get booked."
+      "NONE_TEXT": "Set your weekly times in My Courses and your sessions get booked."
     },
     "TILES": {
-      "HOURS_one": "left on {{count}} package",
-      "HOURS_other": "left on {{count}} packages",
+      "HOURS_one": "left on {{count}} course",
+      "HOURS_other": "left on {{count}} courses",
       "NONE": "None",
       "COMING_UP": "sessions coming up",
       "NEXT": "next: {{subject}} · {{child}}",
@@ -2824,7 +2858,7 @@
       "BUTTON": "Renew",
       "TITLE": "Renew {{course}}",
       "FOR": "For {{name}}, with {{tutor}}",
-      "CHOOSE": "Choose a package size",
+      "CHOOSE": "Choose how many hours",
       "HOURS_one": "{{count}} hour",
       "HOURS_other": "{{count}} hours",
       "LOW_one": "{{count}} hour left",
@@ -2836,19 +2870,19 @@
       "TOTAL": "Total",
       "PAY": "Pay {{amount}}",
       "REDIRECT": "You pay by card on Nomod's secure page and come straight back here.",
-      "NOT_RENEWABLE": "This package can't be renewed online yet.",
+      "NOT_RENEWABLE": "This course can't be renewed online yet.",
       "ASK_INSTEAD": "Request more hours instead",
       "ASK_PARENT_SHORT": "Ask your parent to renew it.",
       "HOLD_TITLE_one": "{{count}} day to renew, until {{date}}",
       "HOLD_TITLE_other": "{{count}} days to renew, until {{date}}",
       "HOLD_NOTE": "We are keeping your usual time ({{times}}) with {{tutor}} for you until then.",
       "UNAVAILABLE": "Online payments are unavailable right now. Please try again in a few minutes.",
-      "BUTTON_LONG": "Renew this package",
-      "REPLACED": "You now learn this course with {{tutor}}: renew that package instead.",
+      "BUTTON_LONG": "Renew this course",
+      "REPLACED": "You now learn this subject with {{tutor}}: renew that course instead.",
       "SAME_AGAIN": "Same as last time",
-      "SAME_AGAIN_HINT": "The same package again, at the price you paid before.",
+      "SAME_AGAIN_HINT": "The same course again, at the price you paid before.",
       "OTHER_OPTIONS": "See other sizes and prices",
-      "BACK_TO_SAME": "Back to the same package",
+      "BACK_TO_SAME": "Back to the same course",
       "PICK_TIMES": "{{tutor}} has filled your old usual times. Pick new weekly times with {{tutor}}: they're booked as soon as you've paid.",
       "TUTOR_FULL": "{{tutor}} has no free weekly time left, so you can't renew with them. Choose another tutor: you pick your weekly times first, then a tutor who is free then.",
       "NONE_SUIT": "None of these times suit me: choose another tutor",
@@ -2870,21 +2904,21 @@
       "FAILED_TEXT": "The card was declined or the payment was cancelled. Nothing was charged.",
       "CANCELLED": "Payment cancelled",
       "EXPIRED": "This checkout has expired",
-      "EXPIRED_TEXT": "Start again from your packages. It only takes a minute.",
+      "EXPIRED_TEXT": "Start again from your courses. It only takes a minute.",
       "REVIEW": "We're checking your payment",
       "REVIEW_TEXT": "Your money arrived safely. Our team will add the hours shortly and email you.",
-      "SIGN_IN": "Sign in to see this receipt and your packages.",
+      "SIGN_IN": "Sign in to see this receipt and your courses.",
       "TRY_AGAIN": "Try again",
-      "SEE_PACKAGES": "See my packages",
+      "SEE_PACKAGES": "See my courses",
       "RECEIPTS": "All receipts",
       "NOT_FOUND": "We couldn't find this payment.",
       "FULFILLED_MIXED": "You paid {{amount}}. Here is what happens with each course.",
-      "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new package with {{tutor}}, hours added.",
-      "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the package with {{tutor}}.",
+      "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new course with {{tutor}}, hours added.",
+      "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the course with {{tutor}}.",
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
-      "BACK_TO_PACKAGE": "Back to my packages",
+      "BACK_TO_PACKAGE": "Back to my courses",
       "LINE_TIMES_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times ({{times}}) are booked every week.",
       "LINE_SENT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: your times are booked every week.",
       "LINE_TIMES_SUPPORT": "{{hours}}h {{course}} for {{student}} with {{tutor}}: hours added. Not all of your times ({{times}}) could be booked, so our support team will be in touch about them.",
@@ -2912,7 +2946,7 @@
       "CANCEL": "Cancel",
       "CANCELLED": "Payment cancelled.",
       "KIND": {
-        "new_package": "New package",
+        "new_package": "New course",
         "top_up": "Top-up",
         "match_pending": "Tutor being matched",
         "match_done": "Tutor matched",
@@ -2920,14 +2954,14 @@
       }
     },
     "BANNER": {
-      "LOW": "One of your packages is down to its last hours.",
-      "LOW_CHILD": "One of your packages is down to its last hours. Ask your parent to renew it.",
+      "LOW": "One of your courses is down to its last hours.",
+      "LOW_CHILD": "One of your courses is down to its last hours. Ask your parent to renew it.",
       "RENEW": "Renew now"
     },
     "RENEW_ALL": {
       "TITLE": "Renew all",
-      "BANNER_one": "{{count}} package is low on hours.",
-      "BANNER_other": "{{count}} packages are low on hours.",
+      "BANNER_one": "{{count}} course is low on hours.",
+      "BANNER_other": "{{count}} courses are low on hours.",
       "BANNER_ACTION": "Renew all",
       "INTRO": "Tick what to renew. Each row keeps its size and price from last time unless you choose more hours.",
       "SUBJECTS_one": "{{count}} subject",
@@ -2942,7 +2976,7 @@
       "REQUEST": "Request",
       "SUBTOTAL": "Subtotal",
       "EMPTY": "Nothing to renew right now.",
-      "TOO_MANY": "Up to {{count}} packages in one payment.",
+      "TOO_MANY": "Up to {{count}} courses in one payment.",
       "OVER_LIMIT": "This total is above the online limit. Please contact us to pay.",
       "PAY": "Pay {{amount}}",
       "NEEDS_TIMES": "New weekly times are needed first, or choose another tutor",
@@ -2996,7 +3030,7 @@
     },
     "WHAT": {
       "TITLE": "What will {{name}} learn?",
-      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). To add hours, renew that package; another tutor or a second package for this course isn't possible.",
+      "ALREADY": "{{name}} already learns this with {{tutor}} ({{hours}}h left). To add hours, renew that course; another tutor or a second course in this subject isn't possible.",
       "IN_BASKET": "{{course}} for {{name}} is already in your basket. Change or remove that one in the basket; a different level or exam board is fine.",
       "RENEW": "Renew with {{tutor}}",
       "RENEW_NEW_TIMES": "Renew with {{tutor}} (new times)"
@@ -3004,7 +3038,7 @@
     "CONTINUE": {
       "TITLE": "Continue with {{tutor}}",
       "META": "{{student}}'s free trial in {{course}}, {{date}}",
-      "BUTTON": "Buy a package with {{tutor}}"
+      "BUTTON": "Buy a course with {{tutor}}"
     },
     "WHEN": {
       "TITLE": "When do sessions suit you?",
@@ -3041,8 +3075,8 @@
       "EMPTY_IN_RANGE": "No tutor of {{course}} has an open time in the days and times you chose. Widen your weekly times, or let Nafham choose a tutor for you.",
       "WIDEN_RANGE": "Change my weekly times",
       "NO_TRIALS": "No free trial with a tutor of this course yet.",
-      "ALREADY_LEARNING": "{{name}} already learns this course with another tutor. Renew that package, or ask us to change tutor.",
-      "RENEW_THAT": "Renew that package",
+      "ALREADY_LEARNING": "{{name}} already learns this subject with another tutor. Renew that course, or ask us to change tutor.",
+      "RENEW_THAT": "Renew that course",
       "CHANGE_TUTOR": "Ask us to change tutor",
       "MATCH_TITLE": "Let Nafham choose",
       "MATCH_TEXT": "Pay now at our standard price. We match {{name}} with a tutor who fits your weekly times, then book the first sessions.",
@@ -3070,14 +3104,14 @@
       "TUTOR_GONE": "This tutor is no longer available for your weekly times. Go back and choose another.",
       "BY_NAFHAM": "Arranged by Nafham",
       "BY_NAFHAM_TEXT": "Nafham matches a tutor who fits your weekly times and books the sessions, so there are no times to pick here.",
-      "RENEWAL_TEXT": "The new hours continue at the package's usual weekly times."
+      "RENEWAL_TEXT": "The new hours continue at the course's usual weekly times."
     },
     "HOURS": {
       "TITLE": "How many hours?",
       "TITLE_MATCH": "How many hours with the matched tutor?",
       "WITH": "With {{name}}. Every size is priced today; the price is locked when you pay.",
-      "CHOOSE": "Choose a package size",
-      "RENEW_MIN": "A renewal keeps the package at {{count}} hours or more.",
+      "CHOOSE": "Choose how many hours",
+      "RENEW_MIN": "A renewal keeps the course at {{count}} hours or more.",
       "WEEKS_one": "About {{count}} week of lessons, {{lessons}} a week.",
       "WEEKS_other": "About {{count}} weeks of lessons, {{lessons}} a week."
     },
@@ -3089,8 +3123,8 @@
       "OPEN": "Basket: {{count}} · {{amount}}",
       "LINE_TUTOR": "with {{name}}",
       "LINE_MATCH": "tutor matched by Nafham after payment",
-      "LINE_RUNNING": "Already started with {{name}} since you added it: remove it and renew that package instead.",
-      "LINE_RENEWAL": "added to the package with {{name}}",
+      "LINE_RUNNING": "Already started with {{name}} since you added it: remove it and renew that course instead.",
+      "LINE_RENEWAL": "added to the course with {{name}}",
       "LINE_TIMES": "every {{times}}",
       "REMOVE": "Remove",
       "PICK_AGAIN": "Change times",
@@ -3165,7 +3199,7 @@
     "WHAT_PROFILE": "Your profile is removed: your name, email, phone number, photo and bio.",
     "WHAT_MESSAGES": "Your chat messages are deleted and you leave every conversation.",
     "WHAT_SESSIONS": "Sessions you have booked from now on are cancelled.",
-    "WHAT_RECORDS": "Records of purchases, packages and past sessions are kept without your name, because the law requires us to keep accounting records.",
+    "WHAT_RECORDS": "Records of purchases, courses and past sessions are kept without your name, because the law requires us to keep accounting records.",
     "FORM_TITLE": "No longer have the app?",
     "FORM_TEXT": "Send us the email address you signed up with and we will delete your account. We reply from learn@nafhambytyro.com to confirm the request before deleting anything.",
     "EMAIL": "Email you signed up with",
@@ -3197,7 +3231,7 @@
       "SYSTEM": "Cancelled by a change to the schedule"
     },
     "CANCEL": {
-      "TEXT": "The hours go back to the package and the other side is told right away.",
+      "TEXT": "The hours go back to the course and the other side is told right away.",
       "TEXT_TRIAL": "The trial is cancelled and the instructor is told right away.",
       "WHY": "Why?",
       "NOTE": "A word for the other side (optional)",
@@ -3206,8 +3240,8 @@
       "ERROR": "We couldn't cancel this session. Please try again."
     },
     "POLICY": {
-      "FAMILY_CHARGE_CANCEL": "This is {{notice}} hours before the session. Under our cancellation policy, cancelling now takes {{percent}}% of the session ({{hours}} h) from the package.",
-      "FAMILY_CHARGE_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now takes {{percent}}% of the session ({{hours}} h) from the package, once the new time is accepted.",
+      "FAMILY_CHARGE_CANCEL": "This is {{notice}} hours before the session. Under our cancellation policy, cancelling now takes {{percent}}% of the session ({{hours}} h) from the course.",
+      "FAMILY_CHARGE_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now takes {{percent}}% of the session ({{hours}} h) from the course, once the new time is accepted.",
       "FAMILY_FREE_CANCEL": "More than 12 hours before the session: cancelling is free.",
       "FAMILY_FREE_MOVE": "More than 12 hours before the session: moving it is free.",
       "FAMILY_RULES": "Free 12 hours or more before the session · half the session from 4 to 12 hours · the whole session under 4 hours.",
@@ -3265,7 +3299,7 @@
       "ERROR_LOADING": "We couldn't load the requests. Please try again.",
       "EMPTY": {
         "INBOX": "Nothing to answer right now. We message you in the chat and by email when the other side proposes a change.",
-        "SENT": "You have no open proposals. Move a session from My sessions, or change the weekly times from My packages.",
+        "SENT": "You have no open proposals. Move a session from My sessions, or change the weekly times from My courses.",
         "HISTORY": "Answered proposals will show here."
       },
       "KIND": {
@@ -3282,7 +3316,7 @@
     "FREEZE": {
       "BUTTON": "Pause sessions",
       "TITLE": "Pause the sessions",
-      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the package. Up to {{hold}} days, the usual times stay yours and are booked again when you're back.",
+      "TEXT": "{{course}} with {{tutor}}: pause for {{min}} to {{max}} days. The booked sessions in between are cancelled and the hours stay on the course. Up to {{hold}} days, the usual times stay yours and are booked again when you're back.",
       "FROM": "First day",
       "TO": "Last day",
       "LENGTH_one": "{{count}} day · sessions resume on {{resume}}",
@@ -3360,7 +3394,7 @@
     "CHAT": {
       "ANSWER": "Answer in Requests",
       "SESSIONS": "Open My sessions",
-      "PACKAGES": "Open My packages",
+      "PACKAGES": "Open My courses",
       "CONFIRM": "Confirm: {{action}}",
       "ERROR": "That didn't go through. Please try again.",
       "OPTION_TAKEN": "That time was just taken. The times still open are below.",
@@ -3397,15 +3431,30 @@
         "LENGTH": "For how long?",
         "WEEKS_one": "{{count}} week",
         "WEEKS_other": "{{count}} weeks",
-        "LONGER_PAUSE": "For a longer pause, use Pause sessions on My packages.",
+        "LONGER_PAUSE": "For a longer pause, use Pause sessions on My courses.",
         "SEND_PAUSE": "Pause the sessions",
-        "LESSON_LENGTH": "Session length",
-        "PICK_WEEKLY": "Pick up to {{max}} weekly times",
-        "NEXT": "Next",
         "FROM_WHEN": "From when?",
+        "YOUR_TIMES": "Your weekly times with {{name}}",
+        "YOUR_TIMES_PLAIN": "Your weekly times",
+        "SWAP_HINT": "Press Change on the time you want to move. The others stay as they are.",
+        "CHANGE": "Change",
+        "STOP": "Cancel",
+        "UNDO": "Undo",
+        "MOVES_TO": "moves to",
+        "WHICH_DAY": "Move {{time}} to which day?",
+        "WHICH_TIME": "Which time?",
+        "NO_CHOICES": "There's no other open time of this length right now. Press Talk to a person and we'll help.",
+        "BEFORE_STAYS": "Sessions before then stay as they are.",
+        "ADD_NOTE": "Add a note",
+        "WAITS_FOR": "{{name}} has 3 days to answer. Nothing moves until they agree.",
+        "WAITS_FOR_PLAIN": "The other side has 3 days to answer. Nothing moves until they agree.",
+        "SEND_TO": "Send to {{name}}",
+        "ALREADY_WAITING": "New weekly times are already waiting for an answer: {{times}}.",
+        "ALREADY_WAITING_PLAIN": "New weekly times are already waiting for an answer.",
+        "NO_TIMES_YET": "This course has no weekly times yet. Press Talk to a person and we'll set them up with you.",
         "SEND_WEEKLY": "Propose the new times",
         "DONE_MOVE": "Sent. The answer will show up here.",
-        "DONE_CANCEL": "Done. The hours are back on the package.",
+        "DONE_CANCEL": "Done. The hours are back on the course.",
         "DONE_PAUSE": "Done. The pause is set.",
         "DONE_WEEKLY": "Sent. The answer will show up here.",
         "NOTHING": "There is nothing to change from here right now.",

@@ -1,0 +1,206 @@
+@import '../../../assets/styles/variables.scss';
+@import '../../../assets/styles/mixins.scss';
+@import '../../homework/hw-tokens';
+
+// One course's materials and homework, opened from its card on My Courses
+.cf-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3;
+
+  &__text {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+    color: $text-strong;
+    font-size: $font-h5;
+    font-weight: 700;
+  }
+
+  &__with {
+    color: $text-muted;
+    font-size: $font-sm;
+    font-weight: 500;
+  }
+}
+
+.cf-tabs {
+  border-bottom: 1px solid $border;
+}
+
+.cf-content.MuiDialogContent-root {
+  padding-top: $space-4;
+}
+
+.cf-panel {
+  display: grid;
+  gap: $space-3;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__hint {
+    flex: 1 1 22rem;
+    margin: 0;
+    color: $text-body;
+    font-size: $font-sm;
+    line-height: 1.5;
+  }
+}
+
+.cf-list {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cf-empty {
+  margin: 0;
+  padding: $space-5 $space-3;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $font-sm;
+  text-align: center;
+}
+
+.cf-more {
+  justify-self: center;
+}
+
+.cf-item {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+
+  &--homework {
+    padding: 0;
+  }
+
+  &__link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: $space-3;
+    min-width: 0;
+    padding: $space-3;
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: $surface-alt;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.2rem;
+
+    svg {
+      font-size: 2.2rem;
+    }
+
+    $kinds: (
+      pdf: coral,
+      image: lilac,
+      slides: sun,
+      sheet: mint,
+      doc: sky,
+    );
+    @each $kind, $tone in $kinds {
+      &--#{$kind} {
+        background-color: map-get(map-get($hw-tones, $tone), bg);
+        color: map-get(map-get($hw-tones, $tone), fg);
+      }
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    color: $text-strong;
+    font-size: $font-base;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    svg {
+      flex: none;
+      font-size: 1.6rem;
+      color: $text-muted;
+    }
+  }
+
+  a#{&}__title:hover {
+    color: $link;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem $space-3;
+    margin: 0.4rem 0 0;
+    color: $text-muted;
+    font-size: $font-xs;
+  }
+
+  &__note {
+    margin: $space-2 0 0;
+    color: $text-body;
+    font-size: $font-sm;
+    white-space: pre-line;
+  }
+
+  &__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-top: $space-2;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    background: $danger-50;
+    color: $text-strong;
+    font-size: $font-sm;
+
+    &-actions {
+      display: inline-flex;
+      gap: $space-2;
+    }
+  }
+
+  &__delete {
+    flex: none;
+  }
+}
+
+.cf-chip {
+  @include hw-chip;
+}
