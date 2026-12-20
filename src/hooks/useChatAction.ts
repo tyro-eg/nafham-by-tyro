@@ -224,6 +224,9 @@ export interface ChatPackage {
   } | null;
   grade_subject?: { full_course_name: string };
   tutor?: { id: number; first_name: string };
+  student?: { id: number; first_name: string };
+  /** The weekly times a change starts from (UTC entries), to swap one by one */
+  weekly_times?: WeeklyEntry[];
   can_freeze: boolean;
   can_propose_schedule_change: boolean;
 }

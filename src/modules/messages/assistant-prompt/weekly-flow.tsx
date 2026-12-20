@@ -1,18 +1,26 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, CircularProgress } from '@mui/material';
+import { Alert, Button, CircularProgress } from '@mui/material';
+import { ArrowForwardRounded } from '@mui/icons-material';
 
 import { changeErrorMessage } from '../../../hooks/useSessionChanges';
 import type { WeeklyEntry } from '../../../hooks/useFreezes';
 import {
-  MAX_WEEKLY_ENTRIES,
   useProposeScheduleChange,
   useWeeklyOpenings,
-  weeklyEntryLabel,
-  weeklyHoursOf,
-  weeklyPatternLabel,
-  type WeeklyOpening,
 } from '../../../hooks/useScheduleChanges';
+import {
+  sortUsualTimes,
+  usualTimeLabel,
+  usualTimesList,
+  weeklyEntryDate,
+} from '../../../lib/usual-times';
+import {
+  buildSwapPattern,
+  groupByLocalDay,
+  swapChoices,
+  type Swaps,
+} from '../../../lib/weekly-swap';
 import {
   addDays,
   formatDate,
@@ -21,10 +29,8 @@ import {
 } from '../../trial/trial.types';
 import type { PackageFlowProps } from './pause-flow';
 import {
-  Answer,
   Chip,
   Chips,
-  DURATIONS,
   MIN_LEAD_DAYS,
   NoteField,
   Question,
@@ -32,13 +38,120 @@ import {
   dayChips,
 } from './primitives';
 
-const sameEntry = (a: WeeklyEntry, b: WeeklyEntry) =>
-  a.wday === b.wday &&
-  a.minute_of_day === b.minute_of_day &&
-  a.duration_minutes === b.duration_minutes;
+interface SwapPickerProps {
+  tutorId?: number;
+  current: WeeklyEntry[];
+  swaps: Swaps;
+  index: number;
+  locale: string;
+  headers: PackageFlowProps['headers'];
+  onPick: (entry: WeeklyEntry) => void;
+}
 
-/** Change the weekly times: lesson length, the times, from when */
+/** Where one current time moves to: a day the tutor is open, then a time */
+const SwapPicker: FC<SwapPickerProps> = ({
+  tutorId,
+  current,
+  swaps,
+  index,
+  locale,
+  headers,
+  onPick,
+}) => {
+  const { t } = useTranslation();
+  const row = current[index];
+  const openings = useWeeklyOpenings(
+    tutorId,
+    row.duration_minutes,
+    true,
+    headers,
+  );
+  const days = useMemo(
+    () =>
+      groupByLocalDay(swapChoices(openings.data ?? [], current, swaps, index)),
+    [openings.data, current, swaps, index],
+  );
+  const [weekday, setWeekday] = useState<number | null>(null);
+  const shownDay =
+    days.find((day) => day.weekday === weekday) ??
+    (days.length === 1 ? days[0] : undefined);
+
+  if (!tutorId)
+    return (
+      <Alert severity="info" className="assistant-prompt__alert">
+        {t('SESSION_CHANGES.CHAT.PROMPT.NO_CHOICES')}
+      </Alert>
+    );
+  if (openings.isLoading) return <CircularProgress size={22} />;
+  if (openings.isError)
+    return (
+      <Alert severity="error" className="assistant-prompt__alert">
+        {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
+      </Alert>
+    );
+  if (!days.length)
+    return (
+      <Alert severity="info" className="assistant-prompt__alert">
+        {t('SESSION_CHANGES.CHAT.PROMPT.NO_CHOICES')}
+      </Alert>
+    );
+
+  const dayName = (entry: WeeklyEntry) =>
+    weeklyEntryDate(entry).toLocaleDateString(locale, { weekday: 'long' });
+  const timeOf = (entry: WeeklyEntry) =>
+    weeklyEntryDate(entry).toLocaleTimeString(locale, {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+  return (
+    <div className="assistant-prompt__swap">
+      <Question>
+        {t('SESSION_CHANGES.CHAT.PROMPT.WHICH_DAY', {
+          time: usualTimeLabel(row, locale),
+        })}
+      </Question>
+      <Chips>
+        {days.map((day) => (
+          <Chip
+            key={day.weekday}
+            selected={shownDay?.weekday === day.weekday}
+            onClick={() => setWeekday(day.weekday)}
+          >
+            {dayName(day.items[0])}
+          </Chip>
+        ))}
+      </Chips>
+      {shownDay && (
+        <>
+          <Question>{t('SESSION_CHANGES.CHAT.PROMPT.WHICH_TIME')}</Question>
+          <Chips>
+            {shownDay.items.map((item) => (
+              <Chip
+                key={`${item.wday}-${item.minute_of_day}`}
+                selected={
+                  swaps[index]?.wday === item.wday &&
+                  swaps[index]?.minute_of_day === item.minute_of_day
+                }
+                onClick={() => onPick(item)}
+              >
+                {timeOf(item)}
+              </Chip>
+            ))}
+          </Chips>
+        </>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Change the weekly times by swapping them one at a time (20 Dec 2026):
+ * each current time can move to another time the tutor is open, at the
+ * same length, so the hours a week never change. Then from when, and send.
+ */
 const WeeklyFlow: FC<PackageFlowProps> = ({
+  data,
   pkg,
   locale,
   headers,
@@ -47,49 +160,79 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
 }) => {
   const { t } = useTranslation();
   const propose = useProposeScheduleChange();
-  const [duration, setDuration] = useState(60);
-  const [picked, setPicked] = useState<WeeklyEntry[]>([]);
-  const [timesDone, setTimesDone] = useState(false);
-  const [effectiveFrom, setEffectiveFrom] = useState<string | undefined>();
+  const current = useMemo(
+    () => sortUsualTimes(pkg.weekly_times ?? []),
+    [pkg.weekly_times],
+  );
+  const [swaps, setSwaps] = useState<Swaps>({});
+  const [editing, setEditing] = useState<number | null>(
+    current.length === 1 ? 0 : null,
+  );
+  const earliest = addDays(today(), MIN_LEAD_DAYS);
+  const [effectiveFrom, setEffectiveFrom] = useState(earliest);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const openings = useWeeklyOpenings(pkg.tutor?.id, duration, true, headers);
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
+  const swapped = Object.keys(swaps).length > 0;
+  const ready = swapped && editing === null;
+  // The card scrolls past a set height: bring the send step into view
+  const sendRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ready) sendRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [ready]);
 
-  const byDay = useMemo(() => {
-    const map = new Map<number, WeeklyOpening[]>();
-    (openings.data ?? [])
-      .slice()
-      .sort((a, b) => a.wday - b.wday || a.minute_of_day - b.minute_of_day)
-      .forEach((item) =>
-        map.set(item.wday, [...(map.get(item.wday) ?? []), item]),
-      );
-    return Array.from(map.entries());
-  }, [openings.data]);
-  const isPicked = (entry: WeeklyEntry) =>
-    picked.some((p) => sameEntry(p, entry));
-  const toggle = (entry: WeeklyEntry) => {
+  // The other side, who answers the proposal
+  const otherName =
+    data.viewer_role === 'tutor'
+      ? pkg.student?.first_name
+      : pkg.tutor?.first_name;
+  const named = (key: string, plain: string) =>
+    otherName
+      ? t(`SESSION_CHANGES.CHAT.PROMPT.${key}`, { name: otherName })
+      : t(`SESSION_CHANGES.CHAT.PROMPT.${plain}`);
+
+  const pending = pkg.pending_schedule_change;
+  if (pending)
+    return (
+      <Alert severity="info" className="assistant-prompt__alert">
+        {pending.pattern?.length
+          ? t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING', {
+              times: usualTimesList(pending.pattern, locale),
+            })
+          : t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING_PLAIN')}
+      </Alert>
+    );
+  if (!current.length)
+    return (
+      <Alert severity="info" className="assistant-prompt__alert">
+        {t('SESSION_CHANGES.CHAT.PROMPT.NO_TIMES_YET')}
+      </Alert>
+    );
+
+  const pick = (index: number, entry: WeeklyEntry) => {
     setError(null);
-    if (isPicked(entry)) setPicked(picked.filter((p) => !sameEntry(p, entry)));
-    else if (picked.length < MAX_WEEKLY_ENTRIES) setPicked([...picked, entry]);
+    // Only the time itself, not the opening's week counts
+    const { wday, minute_of_day, duration_minutes } = entry;
+    setSwaps({ ...swaps, [index]: { wday, minute_of_day, duration_minutes } });
+    setEditing(null);
   };
-  const dayName = (wday: number) =>
-    weeklyEntryLabel(
-      { wday, minute_of_day: 0, duration_minutes: 30 },
-      locale,
-      true,
-    ).split(' ')[0];
-  const timeOnly = (entry: WeeklyEntry) =>
-    weeklyEntryLabel(entry, locale).split(' ').slice(1).join(' ');
+  const undo = (index: number) => {
+    setError(null);
+    const next = { ...swaps };
+    delete next[index];
+    setSwaps(next);
+    if (editing === index) setEditing(null);
+  };
 
   const submit = async () => {
-    if (!effectiveFrom || !picked.length || propose.isPending) return;
+    if (!swapped || propose.isPending) return;
     setError(null);
     try {
       await propose.mutateAsync({
         packageId: pkg.id,
-        pattern: picked,
+        pattern: buildSwapPattern(current, swaps),
         effective_from: effectiveFrom,
         time_zone: localTimeZone(),
         note,
@@ -102,100 +245,95 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
     }
   };
 
-  const earliest = addDays(today(), MIN_LEAD_DAYS);
-
   return (
     <>
-      {timesDone && (
-        <Answer onClick={() => setTimesDone(false)}>
-          {weeklyPatternLabel(picked, locale, minutes)}
-        </Answer>
+      <Question>{named('YOUR_TIMES', 'YOUR_TIMES_PLAIN')}</Question>
+      {current.length > 1 && editing === null && !swapped && (
+        <p className="assistant-prompt__preview">
+          {t('SESSION_CHANGES.CHAT.PROMPT.SWAP_HINT')}
+        </p>
       )}
-
-      {!timesDone && (
-        <>
-          <Question>{t('SESSION_CHANGES.CHAT.PROMPT.LESSON_LENGTH')}</Question>
-          <Chips>
-            {DURATIONS.map((value) => (
-              <Chip
-                key={value}
-                selected={duration === value}
-                onClick={() => {
-                  setDuration(value);
-                  setPicked([]);
-                }}
-              >
-                {minutes(value)}
-              </Chip>
-            ))}
-          </Chips>
-          <Question>
-            {t('SESSION_CHANGES.CHAT.PROMPT.PICK_WEEKLY', {
-              max: MAX_WEEKLY_ENTRIES,
-            })}
-          </Question>
-          {!pkg.tutor && (
-            <Alert severity="info">
-              {t('SESSION_CHANGES.WEEKLY.NO_TIMES')}
-            </Alert>
-          )}
-          {openings.isLoading && <CircularProgress size={22} />}
-          {openings.isError && (
-            <Alert severity="error">
-              {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
-            </Alert>
-          )}
-          {openings.data && openings.data.length === 0 && (
-            <Alert severity="info">
-              {t('SESSION_CHANGES.WEEKLY.NO_TIMES')}
-            </Alert>
-          )}
-          {byDay.map(([wday, list]) => (
-            <div key={wday} className="assistant-prompt__day">
-              <span className="assistant-prompt__day-name">
-                {dayName(wday)}
-              </span>
-              <Chips>
-                {list.map((item) => {
-                  const selected = isPicked(item);
-                  return (
-                    <Chip
-                      key={item.minute_of_day}
-                      selected={selected}
-                      disabled={
-                        !selected && picked.length >= MAX_WEEKLY_ENTRIES
-                      }
-                      onClick={() => toggle(item)}
-                      title={t('SESSION_CHANGES.WEEKLY.OPEN_WEEKS', {
-                        open: item.open_weeks,
-                        total: item.published_weeks,
-                      })}
+      <ul className="assistant-prompt__times">
+        {current.map((entry, index) => {
+          const next = swaps[index];
+          return (
+            <li
+              key={`${entry.wday}-${entry.minute_of_day}`}
+              className={`assistant-prompt__time-row${
+                editing === index ? ' is-editing' : ''
+              }`}
+            >
+              <div className="assistant-prompt__time-line">
+                <span className="assistant-prompt__time">
+                  {next ? (
+                    <>
+                      <s>{usualTimeLabel(entry, locale)}</s>
+                      <ArrowForwardRounded
+                        className="assistant-prompt__arrow"
+                        aria-label={t('SESSION_CHANGES.CHAT.PROMPT.MOVES_TO')}
+                      />
+                      <strong>{usualTimeLabel(next, locale)}</strong>
+                    </>
+                  ) : (
+                    usualTimeLabel(entry, locale)
+                  )}
+                  <span className="assistant-prompt__time-length">
+                    · {minutes(entry.duration_minutes)}
+                  </span>
+                </span>
+                <span className="assistant-prompt__time-actions">
+                  {next && (
+                    <Button
+                      size="small"
+                      variant="text"
+                      disabled={propose.isPending}
+                      onClick={() => undo(index)}
                     >
-                      {timeOnly(item)}
-                    </Chip>
-                  );
-                })}
-              </Chips>
-            </div>
-          ))}
-          {picked.length > 0 && (
-            <p className="assistant-prompt__preview">
-              {t('SESSION_CHANGES.WEEKLY.HOURS', {
-                count: weeklyHoursOf(picked),
-              })}
-            </p>
-          )}
-          <SubmitRow
-            label={t('SESSION_CHANGES.CHAT.PROMPT.NEXT')}
-            onSubmit={() => setTimesDone(true)}
-            pending={false}
-            disabled={picked.length === 0}
-          />
-        </>
-      )}
+                      {t('SESSION_CHANGES.CHAT.PROMPT.UNDO')}
+                    </Button>
+                  )}
+                  {editing === index ? (
+                    <Button
+                      size="small"
+                      variant="text"
+                      onClick={() => setEditing(null)}
+                    >
+                      {t('SESSION_CHANGES.CHAT.PROMPT.STOP')}
+                    </Button>
+                  ) : (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      disabled={propose.isPending}
+                      onClick={() => {
+                        setError(null);
+                        setEditing(index);
+                      }}
+                    >
+                      {t('SESSION_CHANGES.CHAT.PROMPT.CHANGE')}
+                    </Button>
+                  )}
+                </span>
+              </div>
+              {editing === index && (
+                <SwapPicker
+                  key={index}
+                  tutorId={pkg.tutor?.id ?? data.tutor_id}
+                  current={current}
+                  swaps={swaps}
+                  index={index}
+                  locale={locale}
+                  headers={headers}
+                  onPick={(chosen) => pick(index, chosen)}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
-      {timesDone && (
-        <>
+      {ready && (
+        <div className="assistant-prompt__swap" ref={sendRef}>
           <Question>{t('SESSION_CHANGES.CHAT.PROMPT.FROM_WHEN')}</Question>
           <Chips>
             {dayChips(earliest).map((day) => (
@@ -208,15 +346,31 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
               </Chip>
             ))}
           </Chips>
-          <NoteField value={note} onChange={setNote} />
+          <p className="assistant-prompt__preview">
+            {t('SESSION_CHANGES.CHAT.PROMPT.BEFORE_STAYS')}
+          </p>
+          {noteOpen ? (
+            <NoteField value={note} onChange={setNote} />
+          ) : (
+            <Button
+              size="small"
+              variant="text"
+              className="assistant-prompt__add-note"
+              onClick={() => setNoteOpen(true)}
+            >
+              {t('SESSION_CHANGES.CHAT.PROMPT.ADD_NOTE')}
+            </Button>
+          )}
           {error && <Alert severity="error">{error}</Alert>}
+          <p className="assistant-prompt__preview">
+            {named('WAITS_FOR', 'WAITS_FOR_PLAIN')}
+          </p>
           <SubmitRow
-            label={t('SESSION_CHANGES.CHAT.PROMPT.SEND_WEEKLY')}
+            label={named('SEND_TO', 'SEND_WEEKLY')}
             onSubmit={submit}
             pending={propose.isPending}
-            disabled={!effectiveFrom}
           />
-        </>
+        </div>
       )}
     </>
   );

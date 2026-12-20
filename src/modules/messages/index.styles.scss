@@ -1837,8 +1837,94 @@ $avatar-size: 3.2rem;
     }
   }
 
-  [dir='rtl'] &__back-icon {
+  [dir='rtl'] &__back-icon,
+  [dir='rtl'] &__arrow {
     transform: scaleX(-1);
+  }
+
+  // Change weekly times: the current times, each swapped on its own
+  &__times {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__time-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 0.8rem 1.2rem;
+    border: 1px solid $brand-100;
+    border-radius: $radius-md;
+    background-color: $surface;
+
+    &.is-editing {
+      border-color: $brand-700;
+    }
+  }
+
+  &__time-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  &__time {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-strong;
+
+    s {
+      color: $text-muted;
+      font-weight: 500;
+    }
+
+    strong {
+      color: $brand-800;
+    }
+  }
+
+  &__arrow {
+    font-size: 1.4rem;
+    color: $brand-700;
+  }
+
+  &__time-length {
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  &__time-actions {
+    display: inline-flex;
+    gap: 0.4rem;
+
+    .MuiButton-root {
+      min-width: 0;
+      border-radius: $radius-pill;
+      text-transform: none;
+      font-weight: 700;
+    }
+  }
+
+  &__swap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__add-note.MuiButton-root {
+    align-self: flex-start;
+    text-transform: none;
+    font-weight: 700;
   }
 
   &__done {

@@ -15,7 +15,6 @@ import { addDays } from '../../trial/trial.types';
  */
 
 export const NOTE_LENGTH = 500;
-export const DURATIONS = [30, 60, 90, 120];
 export const WEEKS = [1, 2, 3, 4];
 /** The first day new weekly times can apply (ScheduleChangeRequest::MIN_LEAD) */
 export const MIN_LEAD_DAYS = 2;
