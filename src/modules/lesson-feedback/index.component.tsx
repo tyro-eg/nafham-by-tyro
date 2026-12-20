@@ -16,7 +16,7 @@ import {
   type FeedbackRound,
 } from '../../hooks/useLessonFeedback';
 import { subjectName } from '../dashboard/dashboard.utils';
-import { paysForLessons, savedKind } from './lesson-feedback.utils';
+import { savedKind } from './lesson-feedback.utils';
 import ReportFormCard from './report-form.component';
 import { FactsCard, NoReport, ReportView } from './report-view.component';
 import { RatingSection } from './rating.component';
@@ -152,10 +152,9 @@ const LessonFeedbackPage: FC = () => {
           <NoReport round={round} isTutor={isTutor} />
         )}
 
-        {/* A student with their own login in a family only reads */}
-        {round && !isTutor && paysForLessons(user) && (
-          <RatingSection round={round} locale={locale} />
-        )}
+        {/* The server decides who rates (can_rate) and sends a rating only to
+            whoever gave it, so a child reading the report sees neither */}
+        {round && !isTutor && <RatingSection round={round} locale={locale} />}
       </div>
     </section>
   );

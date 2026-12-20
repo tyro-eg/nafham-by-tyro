@@ -5,7 +5,6 @@ import type {
   ReportProgress,
   ReviewInput,
 } from '../../hooks/useLessonFeedback';
-import type { CurrentUser } from '../../assets/types';
 
 export const PROGRESS: ReportProgress[] = [
   'improving',
@@ -39,14 +38,6 @@ export const roundPath = (id: number, rate = false) =>
 /** ?rate=1: the family came to rate, so the rating card is brought into view */
 export const wantsRating = (search: string) =>
   new URLSearchParams(search).get('rate') === '1';
-
-/**
- * Whoever pays rates the lessons: a parent, or a student on their own. A
- * student with their own login inside a family only reads the report.
- */
-export const paysForLessons = (
-  user?: Pick<CurrentUser, 'type' | 'family_id'> | null,
-) => user?.type === 'Parent' || (user?.type === 'Student' && !user.family_id);
 
 /**
  * A name inside a translated sentence, kept apart from the text around it

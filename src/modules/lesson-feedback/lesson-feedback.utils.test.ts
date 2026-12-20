@@ -12,7 +12,6 @@ import {
   homeRounds,
   inputFromForm,
   isolate,
-  paysForLessons,
   ratingCard,
   ratingError,
   reportMissed,
@@ -238,15 +237,6 @@ describe('lesson feedback', () => {
     expect(suggestsCall(2)).toBe(true);
     expect(suggestsCall(3)).toBe(false);
     expect(suggestsCall(0)).toBe(false);
-  });
-
-  it('lets only whoever pays rate', () => {
-    expect(paysForLessons({ type: 'Parent', family_id: 4 })).toBe(true);
-    expect(paysForLessons({ type: 'Student' })).toBe(true);
-    // A student with their own login inside a family reads only
-    expect(paysForLessons({ type: 'Student', family_id: 4 })).toBe(false);
-    expect(paysForLessons({ type: 'Tutor' })).toBe(false);
-    expect(paysForLessons(null)).toBe(false);
   });
 
   it('shows the rating form, the rating given, or that it closed', () => {
