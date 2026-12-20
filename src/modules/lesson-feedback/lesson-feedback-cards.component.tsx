@@ -14,28 +14,29 @@ import {
   useMyFamilyRating,
 } from '../../hooks/useLessonFeedback';
 import { subjectName } from '../dashboard/dashboard.utils';
-import { firstName, roundPath } from './lesson-feedback.utils';
+import { firstName } from '../trial-feedback/trial-feedback.utils';
+import {
+  homeRounds,
+  isolate,
+  reportMissed,
+  roundPath,
+} from './lesson-feedback.utils';
 
 import '../trial-feedback/trial-feedback.styles.scss';
 import './lesson-feedback.styles.scss';
 
-/** How many of the latest reports the home pages show */
-const LATEST = 3;
-
 /**
  * The family's home pages: the latest progress reports, each with its
  * progress and a link to read it, and "Rate the lessons" while the family
- * can. Rounds waiting for a rating come first. A parent sees each child's
- * name. Nothing when there is none.
+ * can. Rounds waiting for a rating come first; ones with no report coming
+ * and nothing to rate are left out. A parent sees each child's name.
+ * Nothing when there is none (or while loading, or when it fails).
  */
 export const ProgressReportCards: FC<{ showStudent?: boolean }> = ({
   showStudent = false,
 }) => {
   const { t } = useTranslation();
-  const all = useFeedbackRounds().data ?? [];
-  const rounds = [...all]
-    .sort((a, b) => Number(b.can_rate) - Number(a.can_rate))
-    .slice(0, LATEST);
+  const rounds = homeRounds(useFeedbackRounds().data ?? []);
   if (rounds.length === 0) return null;
 
   return (
@@ -46,15 +47,18 @@ export const ProgressReportCards: FC<{ showStudent?: boolean }> = ({
       </h2>
       <ul className="trial-fb-list">
         {rounds.map((round) => {
-          const course = subjectName(round.course_name) || round.course_name;
-          const tutor = firstName(round.tutor_name);
+          // Names apart from the sentence, which follows the page's direction
+          const course = isolate(
+            subjectName(round.course_name) || round.course_name,
+          );
+          const tutor = isolate(firstName(round.tutor_name));
           return (
             <li key={round.id} className="trial-fb-list__item">
               <div className="trial-fb-list__text">
-                <span className="trial-fb-list__title" dir="auto">
+                <span className="trial-fb-list__title">
                   {showStudent
                     ? t('LESSON_FEEDBACK.CARDS.ITEM_CHILD', {
-                        student: round.student_name,
+                        student: isolate(round.student_name),
                         course,
                         tutor,
                       })
@@ -63,13 +67,15 @@ export const ProgressReportCards: FC<{ showStudent?: boolean }> = ({
                 <span className="trial-fb-list__meta" dir="auto">
                   {round.report ? (
                     <span
-                      className={`trial-fb__badge lesson-fb__badge lesson-fb__badge--${round.report.progress}`}
+                      className={`trial-fb__badge lesson-fb__badge--${round.report.progress}`}
                     >
                       {t(
                         `LESSON_FEEDBACK.PROGRESS.${round.report.progress.toUpperCase()}`,
                       )}
                     </span>
                   ) : (
+                    // Rating still open, but no report is coming
+                    !reportMissed(round) &&
                     t('LESSON_FEEDBACK.CARDS.REPORT_COMING')
                   )}{' '}
                   {t('LESSON_FEEDBACK.PAGE.LESSONS', {
@@ -107,7 +113,7 @@ export const ProgressReportsDueList: FC<{
 }> = ({ wrap }) => {
   const { t } = useTranslation();
   const due = useFeedbackRounds('due').data ?? [];
-  const rating = useMyFamilyRating().data?.rating ?? null;
+  const rating = useMyFamilyRating().data ?? null;
   if (due.length === 0 && !rating) return null;
 
   return wrap(

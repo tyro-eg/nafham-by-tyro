@@ -3635,6 +3635,7 @@
       "OPTIONAL": "(optional)",
       "COUNT": "{{used}} / {{max}}",
       "SEND_NOTE": "Sending emails the report to the family.",
+      "CHANGE_NOTE": "The family sees the corrected report. They aren't emailed again.",
       "SEND": "Send to the family",
       "SAVE_CHANGES": "Save changes",
       "FAILED": "We couldn't send the report. Please try again.",
@@ -3661,6 +3662,7 @@
     },
     "WAITING": {
       "FAMILY": "{{tutor}} is writing the progress report. We'll email you when it's ready.",
+      "FAMILY_CLOSED": "{{tutor}} didn't write a progress report for these lessons. There'll be one after the next few lessons.",
       "TUTOR_CLOSED": "This report can no longer be written: it's been more than two weeks since these lessons."
     },
     "RATE": {

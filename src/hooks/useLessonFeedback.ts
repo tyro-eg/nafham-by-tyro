@@ -1,11 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AxiosRequestConfig } from 'axios';
 
 import { get, putRequest } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
-import { ALL_CHILDREN } from '../lib/family-child';
-import { useAppSelector } from '../redux/store';
-import { selectCurrentUser } from '../redux/user/user.selectors';
+import { useViewerConfig } from './useTrialFeedback';
 
 /**
  * Feedback every few lessons (20 Dec 2026). After every 4 lessons held by
@@ -106,20 +103,12 @@ export interface TutorRating {
   average: number;
 }
 
-/** A parent reads every child's rounds, whatever child is picked */
-const useViewerConfig = (): AxiosRequestConfig => {
-  const isParent = useAppSelector(selectCurrentUser)?.type === 'Parent';
-  return isParent ? { headers: { 'X-Child-Id': ALL_CHILDREN } } : {};
-};
-
 /**
- * Rounds, newest first. due: the tutor's reports still to write; to_rate:
- * what the family can rate now; '' : everything the viewer can see.
+ * Rounds, newest first (at most 50). due: the tutor's reports still to
+ * write; '': everything the viewer can see. (The server also takes to_rate:
+ * what the family can rate now.)
  */
-export function useFeedbackRounds(
-  filter: '' | 'due' | 'to_rate' = '',
-  enabled = true,
-) {
+export function useFeedbackRounds(filter: '' | 'due' = '') {
   const config = useViewerConfig();
   return useQuery({
     queryKey: queryKeys.feedbackRounds.list(filter),
@@ -129,7 +118,6 @@ export function useFeedbackRounds(
           config,
         })
       ).data.data ?? []) as FeedbackRound[],
-    enabled,
     staleTime: 60 * 1000,
   });
 }
@@ -142,26 +130,24 @@ export function useFeedbackRound(id: number) {
     queryFn: async () =>
       (await get(`/feedback_rounds/${id}`, { config })).data
         .data as FeedbackRound,
+    // A round that isn't the viewer's is a 404, which the app's default
+    // retry doesn't ask again
     enabled: id > 0,
-    // A round that isn't the viewer's is a 404: no point asking again
-    retry: (count, error) =>
-      (error as { response?: { status?: number } })?.response?.status !== 404 &&
-      count < 2,
+    // Read again on every visit and on coming back to the tab: the report
+    // may have been sent, or the rating given or closed, meanwhile (a chat
+    // notice opens the page in the same tab)
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
 /** The tutor's average from families, null until three have rated */
-export function useMyFamilyRating(enabled = true) {
+export function useMyFamilyRating() {
   return useQuery({
     queryKey: queryKeys.feedbackRounds.myRating(),
-    queryFn: async () => {
-      const body = (await get('/feedback_rounds/my_rating')).data;
-      return {
-        rating: (body.data ?? null) as TutorRating | null,
-        visibleAfter: (body.meta?.visible_after ?? 3) as number,
-      };
-    },
-    enabled,
+    queryFn: async () =>
+      ((await get('/feedback_rounds/my_rating')).data.data ??
+        null) as TutorRating | null,
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -180,8 +166,14 @@ const useRoundMutation = <T>(id: number, path: string, key: string) => {
       ).data.data as FeedbackRound,
     onSuccess: (round) => {
       queryClient.setQueryData(queryKeys.feedbackRounds.detail(id), round);
+      // The home cards, the tutor's list and average
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbackRounds.all });
     },
+    // The form shows the server's reasons; the round is read again in case
+    // it changed meanwhile (sent or rated in another tab, the time ran out),
+    // so the page shows where it stands
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.feedbackRounds.all }),
   });
 };
 

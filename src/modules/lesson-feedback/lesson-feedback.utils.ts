@@ -1,10 +1,11 @@
 import type {
   FeedbackRound,
-  ReportDraft,
+  ProgressReport,
   ReportInput,
   ReportProgress,
   ReviewInput,
 } from '../../hooks/useLessonFeedback';
+import type { CurrentUser } from '../../assets/types';
 
 export const PROGRESS: ReportProgress[] = [
   'improving',
@@ -24,7 +25,6 @@ export const TAGS = [
   'connection_problems',
   'not_enough_practice',
 ] as const;
-export const POSITIVE_TAGS: readonly string[] = TAGS.slice(0, 5);
 
 /** The backend's limits */
 export const TEXT_MAX = 2000;
@@ -40,6 +40,21 @@ export const roundPath = (id: number, rate = false) =>
 export const wantsRating = (search: string) =>
   new URLSearchParams(search).get('rate') === '1';
 
+/**
+ * Whoever pays rates the lessons: a parent, or a student on their own. A
+ * student with their own login inside a family only reads the report.
+ */
+export const paysForLessons = (
+  user?: Pick<CurrentUser, 'type' | 'family_id'> | null,
+) => user?.type === 'Parent' || (user?.type === 'Student' && !user.family_id);
+
+/**
+ * A name inside a translated sentence, kept apart from the text around it
+ * (Unicode first-strong isolate), so "Omar · IGCSE Chemistry مع Sara" reads
+ * in the page's direction whichever script the names are in.
+ */
+export const isolate = (text: string) => `\u2068${text}\u2069`;
+
 export interface ReportForm {
   progress: ReportProgress | '';
   covered: string;
@@ -49,40 +64,59 @@ export interface ReportForm {
 }
 
 export type ReportField = keyof ReportForm;
+export type ReportText = Exclude<ReportField, 'progress'>;
+
+const REQUIRED_TEXTS = ['covered', 'strengths', 'focus'] as const;
 
 const isProgress = (value: unknown): value is ReportProgress =>
   PROGRESS.includes(value as ReportProgress);
+
+/** The AI's output is stored as it came: anything but text counts as empty */
+const textOf = (value: unknown) => (typeof value === 'string' ? value : '');
 
 /** What the tutor starts from: the sent report, else the AI's draft, else empty */
 export const formFromRound = (
   round: Pick<FeedbackRound, 'report' | 'draft'>,
 ): ReportForm => {
-  const source: ReportDraft | null = round.report ?? round.draft;
+  const source = (round.report ?? round.draft ?? {}) as Record<string, unknown>;
   return {
-    progress: isProgress(source?.progress) ? source.progress : '',
-    covered: source?.covered ?? '',
-    strengths: source?.strengths ?? '',
-    focus: source?.focus ?? '',
-    note_to_family: source?.note_to_family ?? '',
+    progress: isProgress(source.progress) ? source.progress : '',
+    covered: textOf(source.covered),
+    strengths: textOf(source.strengths),
+    focus: textOf(source.focus),
+    note_to_family: textOf(source.note_to_family),
   };
 };
 
-/** The form was filled in by the AI and not sent yet */
+/** The form was filled in by the AI and not sent yet (a draft with only its
+ * language, or only blanks, filled in nothing) */
 export const startsFromDraft = (
   round: Pick<FeedbackRound, 'report' | 'draft'>,
-) => !round.report && !!round.draft && Object.keys(round.draft).length > 0;
+) => {
+  if (round.report || !round.draft) return false;
+  const form = formFromRound(round);
+  return (
+    !!form.progress ||
+    (['covered', 'strengths', 'focus', 'note_to_family'] as const).some(
+      (field) => form[field].trim() !== '',
+    )
+  );
+};
 
-/** What is missing or too long, by field, as translation keys */
+/** What is missing or too long, by field, as translation keys. The text is
+ * measured as it is sent: trimmed */
 export const validateReport = (
   form: ReportForm,
 ): Partial<Record<ReportField, string>> => {
   const errors: Partial<Record<ReportField, string>> = {};
   if (!form.progress) errors.progress = 'PICK_PROGRESS';
-  (['covered', 'strengths', 'focus'] as const).forEach((field) => {
-    if (!form[field].trim()) errors[field] = 'REQUIRED';
-    else if (form[field].length > TEXT_MAX) errors[field] = 'TOO_LONG';
+  REQUIRED_TEXTS.forEach((field) => {
+    const text = form[field].trim();
+    if (!text) errors[field] = 'REQUIRED';
+    else if (text.length > TEXT_MAX) errors[field] = 'TOO_LONG';
   });
-  if (form.note_to_family.length > NOTE_MAX) errors.note_to_family = 'TOO_LONG';
+  if (form.note_to_family.trim().length > NOTE_MAX)
+    errors.note_to_family = 'TOO_LONG';
   return errors;
 };
 
@@ -94,6 +128,36 @@ export const inputFromForm = (form: ReportForm): ReportInput => ({
   focus: form.focus.trim(),
   note_to_family: form.note_to_family.trim() || null,
 });
+
+/**
+ * What the tutor just did: sent it (the family is emailed) or changed one
+ * already sent (no email). Sent from another tab meanwhile counts as a
+ * change: the server keeps created_at and moves updated_at on a correction.
+ */
+export const savedKind = (
+  before: ProgressReport | null,
+  after: ProgressReport | null,
+): 'sent' | 'changed' =>
+  before || (after && after.updated_at !== after.created_at)
+    ? 'changed'
+    : 'sent';
+
+/**
+ * Runs `send` unless the last one is still on its way, so a double-clicked
+ * Send (or Enter pressed twice) is one PUT. `busy` is a ref the form keeps.
+ */
+export const sendOnce = async (
+  busy: { current: boolean },
+  send: () => Promise<void>,
+) => {
+  if (busy.current) return;
+  busy.current = true;
+  try {
+    await send();
+  } finally {
+    busy.current = false;
+  }
+};
 
 export interface RatingForm {
   rating: number;
@@ -115,7 +179,7 @@ export const toggleTag = (tags: string[], tag: string) =>
 /** A translation key for what is wrong, or null when it can be sent */
 export const ratingError = (form: RatingForm): string | null => {
   if (!STARS.includes(form.rating)) return 'PICK_STARS';
-  if (form.comment.length > COMMENT_MAX) return 'TOO_LONG';
+  if (form.comment.trim().length > COMMENT_MAX) return 'TOO_LONG';
   return null;
 };
 
@@ -129,9 +193,34 @@ export const reviewFromForm = (form: RatingForm): ReviewInput => ({
 /** Low ratings invite a call: the form says so and ticks nothing for them */
 export const suggestsCall = (rating: number) => rating > 0 && rating <= 2;
 
-/** The last moment the tutor can correct it: 2 days after sending */
-export const editableUntil = (createdAt: string) =>
-  new Date(new Date(createdAt).getTime() + 2 * 24 * 60 * 60 * 1000);
+/**
+ * The payer's rating card: the form while they can rate, their rating once
+ * given, "closed" when the time ran out (only when they came to rate, or
+ * had the form open), else nothing (never asked).
+ */
+export const ratingCard = (
+  round: Pick<FeedbackRound, 'can_rate' | 'review' | 'review_closes_at'>,
+  cameToRate: boolean,
+): 'form' | 'rated' | 'closed' | null => {
+  if (round.review) return 'rated';
+  if (round.can_rate) return 'form';
+  return cameToRate && round.review_closes_at ? 'closed' : null;
+};
 
-export const firstName = (fullName?: string | null) =>
-  (fullName ?? '').trim().split(/\s+/)[0] ?? '';
+/** No report and none coming: the tutor's two weeks passed */
+export const reportMissed = (
+  round: Pick<FeedbackRound, 'report' | 'report_status'>,
+) => !round.report && round.report_status === 'closed';
+
+/** How many of the latest reports the home pages show */
+export const HOME_LATEST = 3;
+
+/**
+ * The family's home: rounds to rate first, then the latest, leaving out the
+ * ones with nothing to read or do (no report coming, no rating to give).
+ */
+export const homeRounds = (rounds: FeedbackRound[]) =>
+  rounds
+    .filter((round) => round.can_rate || !reportMissed(round))
+    .sort((a, b) => Number(b.can_rate) - Number(a.can_rate))
+    .slice(0, HOME_LATEST);

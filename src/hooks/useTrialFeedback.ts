@@ -66,8 +66,9 @@ export interface SessionTrialFeedback {
   trial: TrialFeedbackDue;
 }
 
-/** A parent reads every child's trials, whatever child is picked */
-const useViewerConfig = (): AxiosRequestConfig => {
+/** A parent reads every child's trials (and progress reports), whatever
+ * child is picked */
+export const useViewerConfig = (): AxiosRequestConfig => {
   const isParent = useAppSelector(selectCurrentUser)?.type === 'Parent';
   return isParent ? { headers: { 'X-Child-Id': ALL_CHILDREN } } : {};
 };

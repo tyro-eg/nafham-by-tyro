@@ -96,17 +96,29 @@
     }
   }
 
+  // A star is a label round a visually hidden radio (as .trial-fb__level)
   &__star {
-    padding: 0;
-    border: 0;
+    position: relative;
     border-radius: $radius-sm;
-    background: none;
     cursor: pointer;
     line-height: 0;
 
-    &:focus-visible {
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    &:has(input:focus-visible) {
       @include focus-ring;
     }
+  }
+
+  // ?rate=1 scrolls here: clear of the phone's fixed top bar
+  &__rating {
+    scroll-margin-top: 8rem;
   }
 
   &__tags {
@@ -146,10 +158,6 @@
   margin: 0 0 $space-3;
   font-size: $font-sm;
   color: $text-muted;
-
-  strong {
-    color: $text-strong;
-  }
 
   .MuiSvgIcon-root {
     color: $warning-500;
