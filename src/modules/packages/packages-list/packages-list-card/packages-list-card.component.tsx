@@ -20,7 +20,7 @@ import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-w
 import NoRoomNotice from './no-room-notice.component';
 import CourseFilesDialog, {
   type CourseFilesTab,
-} from './course-files-dialog.component';
+} from '../../course-files/course-files-dialog.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
@@ -346,22 +346,24 @@ const PackageListCard: FC<PackageListCardProps> = ({
       )}
 
       {/* The course's shared files and its homework */}
-      <div className="pk-card__tools">
-        <Button
-          variant="outlined"
-          startIcon={<FolderOpenRounded />}
-          onClick={() => setFilesTab('materials')}
-        >
-          {t('MYPACKAGES.FILES.MATERIALS')}
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<AssignmentRounded />}
-          onClick={() => setFilesTab('homework')}
-        >
-          {t('MYPACKAGES.FILES.HOMEWORK')}
-        </Button>
-      </div>
+      {packageData.grade_subject?.id && (
+        <div className="pk-card__tools">
+          <Button
+            variant="outlined"
+            startIcon={<FolderOpenRounded />}
+            onClick={() => setFilesTab('materials')}
+          >
+            {t('MYPACKAGES.FILES.MATERIALS')}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<AssignmentRounded />}
+            onClick={() => setFilesTab('homework')}
+          >
+            {t('MYPACKAGES.FILES.HOMEWORK')}
+          </Button>
+        </div>
+      )}
       {filesTab && (
         <CourseFilesDialog
           packageData={packageData}

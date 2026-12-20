@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { get, post, remove } from '../assets/utils/api';
 import { queryKeys, type MaterialFilters } from '../lib/queryKeys';
 import type { AttachmentFile } from './useAssignments';
@@ -115,6 +121,41 @@ export function useMaterials(
     },
     enabled,
   });
+}
+
+/** How many files a course card loads at a time */
+export const MATERIALS_PAGE_SIZE = 50;
+
+/**
+ * The viewer's shared files, a page at a time (a course card on My
+ * Courses): `fetchNextPage` loads more, `count` is how many there are
+ */
+export function useMaterialPages(
+  filters: MaterialFilters,
+  headers?: ChildHeaders,
+) {
+  const query = useInfiniteQuery({
+    queryKey: [...queryKeys.materials.all, 'pages', filters],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }): Promise<MaterialsResponse> => {
+      const response = await get('/materials', {
+        params: { ...filters, per_page: MATERIALS_PAGE_SIZE, page: pageParam },
+        config: { headers },
+      });
+      return response.data as MaterialsResponse;
+    },
+    getNextPageParam: (last) =>
+      last.meta && last.meta.page < last.meta.pages
+        ? last.meta.page + 1
+        : undefined,
+  });
+  const pages = query.data?.pages;
+  const materials = useMemo(
+    () => (pages ?? []).flatMap((page) => page.data),
+    [pages],
+  );
+  const count = pages?.[0]?.meta?.count ?? materials.length;
+  return { ...query, materials, count };
 }
 
 /** Who the viewer can share with, and on which courses */

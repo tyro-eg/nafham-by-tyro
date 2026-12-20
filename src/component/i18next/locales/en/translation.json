@@ -1040,8 +1040,8 @@
       "SET_HOMEWORK": "Set homework",
       "NO_HOMEWORK": "No homework in this course yet.",
       "HOMEWORK_FAILED": "Homework could not be loaded. Please try again.",
-      "MORE_HOMEWORK": "Show more",
-      "DUE": "Due {{date}}"
+      "DUE": "Due {{date}}",
+      "SHOW_MORE": "Show more"
     }
   },
   "DIRECTORY": {

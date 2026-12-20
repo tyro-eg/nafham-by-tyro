@@ -61,6 +61,8 @@ export interface BankItemFilters {
 export interface MaterialFilters {
   student_id?: number;
   tutor_id?: number;
+  /** A course card: that course's files and the pair's files for any course */
+  course_id?: number;
 }
 
 export const queryKeys = {
