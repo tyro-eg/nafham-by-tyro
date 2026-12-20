@@ -4,7 +4,9 @@ import {
   buildSwapPattern,
   groupByLocalDay,
   canUndo,
+  firstChangeDay,
   initialSwapState,
+  patternKey,
   overlaps,
   readyToSend,
   sameEntry,
@@ -94,6 +96,30 @@ const seeded = (seed: number) => () => {
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+
+describe('the first day new times can start', () => {
+  it("is 48 hours ahead on Cairo's calendar, wherever the phone is", () => {
+    // Noon in Cairo
+    expect(firstChangeDay(new Date('2026-12-20T10:00:00Z'))).toBe('2026-12-22');
+    // 11 PM in London is already the 21st in Cairo: the phone's date + 2
+    // (the 22nd) was refused
+    expect(firstChangeDay(new Date('2026-12-20T23:00:00Z'))).toBe('2026-12-23');
+    // 1 AM in Dubai is still the 20th in Cairo
+    expect(firstChangeDay(new Date('2026-12-20T21:00:00Z'))).toBe('2026-12-22');
+    // Egypt's summer clock (UTC+3): 00:30 on 11 July in Cairo
+    expect(firstChangeDay(new Date('2027-07-10T21:30:00Z'))).toBe('2027-07-13');
+  });
+
+  it('tells patterns apart whatever their order', () => {
+    expect(patternKey([entry(1, 600), entry(2, 660)])).toBe(
+      patternKey([entry(2, 660), entry(1, 600)]),
+    );
+    expect(patternKey([entry(1, 600)])).not.toBe(patternKey([entry(1, 630)]));
+    expect(patternKey([entry(1, 600)])).not.toBe(
+      patternKey([entry(1, 600, 90)]),
+    );
+  });
+});
 
 describe('the swap flow step by step', () => {
   it('opens the only time at once, and otherwise waits for Change', () => {

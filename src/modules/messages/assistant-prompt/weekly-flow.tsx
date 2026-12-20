@@ -23,21 +23,17 @@ import {
   MAX_SWAP_TIMES,
   buildSwapPattern,
   canUndo,
+  firstChangeDay,
   initialSwapState,
+  patternKey,
   readyToSend,
   swapReducer,
 } from '../../../lib/weekly-swap';
-import {
-  addDays,
-  formatDate,
-  localTimeZone,
-  today,
-} from '../../trial/trial.types';
+import { formatDate, localTimeZone } from '../../trial/trial.types';
 import type { PackageFlowProps } from './pause-flow';
 import {
   Chip,
   Chips,
-  MIN_LEAD_DAYS,
   NoteField,
   Question,
   SubmitRow,
@@ -133,46 +129,13 @@ const TimeRow: FC<TimeRowProps> = ({
  * same length, so the hours a week never change. Then from when, and send.
  * The steps are swapReducer's (src/lib/weekly-swap.ts).
  */
-const WeeklyFlow: FC<PackageFlowProps> = ({
-  data,
-  pkg,
-  locale,
-  headers,
-  onDone,
-  onRefused,
-}) => {
+const WeeklyFlow: FC<PackageFlowProps> = (props) => {
   const { t } = useTranslation();
-  const propose = useProposeScheduleChange();
+  const { pkg, locale } = props;
   const current = useMemo(
     () => sortUsualTimes(pkg.weekly_times ?? []),
     [pkg.weekly_times],
   );
-  const [state, dispatch] = useReducer(
-    swapReducer,
-    current.length,
-    initialSwapState,
-  );
-  const earliest = addDays(today(), MIN_LEAD_DAYS);
-  const [effectiveFrom, setEffectiveFrom] = useState(earliest);
-  const [noteOpen, setNoteOpen] = useState(false);
-  const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const ready = readyToSend(state);
-  // The card scrolls past a set height: bring the send step into view
-  const sendRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (ready) sendRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [ready]);
-
-  // The other side, who answers the proposal
-  const otherName =
-    data.viewer_role === 'tutor'
-      ? pkg.student?.first_name
-      : pkg.tutor?.first_name;
-  const named = (key: string, plain: string) =>
-    otherName
-      ? t(`SESSION_CHANGES.CHAT.PROMPT.${key}`, { name: otherName })
-      : t(`SESSION_CHANGES.CHAT.PROMPT.${plain}`);
 
   // What the server would refuse anyway, said before any step
   const pending = pkg.pending_schedule_change;
@@ -197,13 +160,62 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
       </Alert>
     );
 
+  // Swaps are by row: when the chat re-reads other times (after a
+  // refusal, say), the form starts again rather than mix them up
+  return <SwapForm key={patternKey(current)} {...props} current={current} />;
+};
+
+/** The steps: rows to swap, from when, send */
+const SwapForm: FC<PackageFlowProps & { current: WeeklyEntry[] }> = ({
+  data,
+  pkg,
+  current,
+  locale,
+  headers,
+  onDone,
+  onRefused,
+}) => {
+  const { t } = useTranslation();
+  const propose = useProposeScheduleChange();
+  const [state, dispatch] = useReducer(
+    swapReducer,
+    current.length,
+    initialSwapState,
+  );
+  // As the server counts it: 48 hours ahead, on Cairo's calendar
+  const earliest = firstChangeDay();
+  const [effectiveFrom, setEffectiveFrom] = useState(earliest);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const ready = readyToSend(state);
+  // The card scrolls past a set height: bring the send step into view
+  const sendRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ready) sendRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [ready]);
+
+  // The other side, who answers the proposal
+  const otherName =
+    data.viewer_role === 'tutor'
+      ? pkg.student?.first_name
+      : pkg.tutor?.first_name;
+  const named = (key: string, plain: string) =>
+    otherName
+      ? t(`SESSION_CHANGES.CHAT.PROMPT.${key}`, { name: otherName })
+      : t(`SESSION_CHANGES.CHAT.PROMPT.${plain}`);
+
+  // A second tap lands before the button greys out: send once
+  const sending = useRef(false);
+
   const act = (action: Parameters<typeof dispatch>[0]) => {
     setError(null);
     dispatch(action);
   };
 
   const submit = async () => {
-    if (!ready || propose.isPending) return;
+    if (!ready || sending.current) return;
+    sending.current = true;
     setError(null);
     try {
       await propose.mutateAsync({
@@ -218,6 +230,8 @@ const WeeklyFlow: FC<PackageFlowProps> = ({
     } catch (err) {
       setError(changeErrorMessage(err, t('SESSION_CHANGES.WEEKLY.ERROR')));
       onRefused();
+    } finally {
+      sending.current = false;
     }
   };
 

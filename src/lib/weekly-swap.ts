@@ -20,6 +20,30 @@ export const MAX_SWAP_TIMES = 3;
 /** An opening, marked when the student has another lesson then */
 export type SwapOpening = WeeklyEntry & { student_busy?: string | null };
 
+/** The soonest new times can start (ScheduleChangeRequest::MIN_LEAD) */
+export const MIN_LEAD_HOURS = 48;
+
+/**
+ * The first day new times can apply, YYYY-MM-DD, as the server counts it:
+ * 48 hours from now on Cairo's calendar. The phone's own date + 2 was a
+ * day early west of Cairo late in the evening (found by the app's stress
+ * test, 20 Dec 2026) and the proposal was refused.
+ */
+export const firstChangeDay = (now: Date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(now.getTime() + MIN_LEAD_HOURS * 3_600_000));
+
+/** The same times, whatever their order: for telling patterns apart */
+export const patternKey = (pattern: WeeklyEntry[]) =>
+  pattern
+    .map((e) => `${e.wday}-${e.minute_of_day}-${e.duration_minutes}`)
+    .sort()
+    .join(',');
+
 /** Only the time itself, not an opening's week counts */
 export const entryOnly = ({
   wday,
