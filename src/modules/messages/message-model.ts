@@ -83,6 +83,8 @@ const PATH_LABELS: Record<string, string> = {
   freeze_created: 'SESSION_CHANGES.CHAT.PACKAGES',
   freeze_resumed: 'SESSION_CHANGES.CHAT.SESSIONS',
   freeze_cancelled: 'SESSION_CHANGES.CHAT.PACKAGES',
+  progress_report: 'LESSON_FEEDBACK.CHAT.READ',
+  lesson_review_request: 'LESSON_FEEDBACK.CHAT.RATE',
 };
 
 /** The translation key for a notice's button */

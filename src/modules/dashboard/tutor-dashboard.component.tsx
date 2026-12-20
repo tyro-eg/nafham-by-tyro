@@ -42,6 +42,7 @@ import {
 } from './dashboard.utils';
 import { buildStudents } from '../my-students/my-students.utils';
 import { TrialFeedbackDueList } from '../trial-feedback/trial-feedback-cards.component';
+import { ProgressReportsDueList } from '../lesson-feedback/lesson-feedback-cards.component';
 
 import './dashboard.styles.scss';
 import './tutor-dashboard.styles.scss';
@@ -625,6 +626,18 @@ const TutorDashboard: FC = () => {
                   icon={<RateReviewRounded />}
                 >
                   {list}
+                </Section>
+              )}
+            />
+
+            {/* ---------- Progress reports every few lessons ---------- */}
+            <ProgressReportsDueList
+              wrap={(content) => (
+                <Section
+                  title={t('LESSON_FEEDBACK.DUE.TITLE')}
+                  icon={<TrendingUpRounded />}
+                >
+                  {content}
                 </Section>
               )}
             />

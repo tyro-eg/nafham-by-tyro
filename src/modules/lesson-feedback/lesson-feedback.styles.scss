@@ -1,0 +1,157 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// Feedback every few lessons: the tutor's progress report and the family's
+// rating. Builds on the trial feedback page's cards and fields (.trial-fb).
+
+.lesson-fb {
+  .dashboard-page__body {
+    display: grid;
+    gap: $space-4;
+  }
+
+  &__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @include respond(phone) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__fact {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+
+    strong {
+      font-size: $font-h3;
+      line-height: 1.1;
+      color: $brand-700;
+    }
+
+    span {
+      font-weight: 600;
+      color: $text-strong;
+    }
+
+    small {
+      font-size: $font-sm;
+      color: $text-muted;
+    }
+  }
+
+  &__badge {
+    &--improving {
+      background: $success-50;
+      color: #2f8f2e;
+    }
+
+    &--steady {
+      background: $brand-50;
+      color: $brand-700;
+    }
+
+    &--needs_attention {
+      background: $warning-50;
+      color: #8a6400;
+    }
+  }
+
+  &__private {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
+  &__rate form {
+    display: grid;
+    gap: $space-4;
+
+    h2 {
+      margin: 0;
+      font-size: $font-h5;
+      color: $text-strong;
+    }
+  }
+
+  &__stars {
+    display: inline-flex;
+    gap: $space-1;
+
+    .MuiSvgIcon-root {
+      font-size: 3.6rem;
+      color: $border;
+    }
+
+    .is-on .MuiSvgIcon-root,
+    .MuiSvgIcon-root.is-on {
+      color: $warning-500;
+    }
+
+    &--static .MuiSvgIcon-root {
+      font-size: 2.4rem;
+    }
+  }
+
+  &__star {
+    padding: 0;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .MuiChip-root.is-on {
+      border-color: $brand-500;
+      background: $brand-50;
+      color: $brand-700;
+      font-weight: 600;
+    }
+  }
+
+  &__rated {
+    justify-items: start;
+
+    h2 {
+      margin: 0;
+      font-size: $font-h5;
+      color: $text-strong;
+    }
+
+    p {
+      margin: 0;
+      color: $text-muted;
+    }
+  }
+}
+
+// The tutor's average from families, under the reports to write
+.lesson-fb-rating {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin: 0 0 $space-3;
+  font-size: $font-sm;
+  color: $text-muted;
+
+  strong {
+    color: $text-strong;
+  }
+
+  .MuiSvgIcon-root {
+    color: $warning-500;
+  }
+}

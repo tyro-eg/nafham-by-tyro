@@ -209,6 +209,16 @@ export const queryKeys = {
       [...queryKeys.trialFeedbacks.all, 'session', sessionId] as const,
   },
 
+  // Feedback every few lessons: the tutor's progress report, the family's rating
+  feedbackRounds: {
+    all: ['feedback_rounds'] as const,
+    list: (filter: string) =>
+      [...queryKeys.feedbackRounds.all, 'list', filter] as const,
+    detail: (id: number) =>
+      [...queryKeys.feedbackRounds.all, 'detail', id] as const,
+    myRating: () => [...queryKeys.feedbackRounds.all, 'my_rating'] as const,
+  },
+
   // Session request keys (students asking support to schedule sessions)
   sessionRequests: {
     all: ['session_requests'] as const,
