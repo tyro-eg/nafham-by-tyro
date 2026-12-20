@@ -22,7 +22,7 @@ const Registered: FC = () => {
         <h1 className="first">{t('REGISTERED.TITLE')}</h1>
         <h2 className="check">{t('REGISTERED.TEXT')}</h2>
         <div className="back_to_home">
-          <Link to="/home">{t('REGISTERED.BACK_HOME')}</Link>
+          <Link to="/">{t('REGISTERED.BACK_HOME')}</Link>
         </div>
       </div>
     </div>

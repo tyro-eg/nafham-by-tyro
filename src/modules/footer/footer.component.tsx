@@ -47,9 +47,6 @@ const Footer = () => {
                 <NavLink className={navClass} to="/dashboard">
                   {t('NAVIGATION.DASHBOARD')}
                 </NavLink>
-                <NavLink className={navClass} to="/home">
-                  {t('NAVIGATION.INSTRUCTORS')}
-                </NavLink>
                 <NavLink className={navClass} to="/my_instructors">
                   {t('NAVIGATION.MY_INSTRUCTORS')}
                 </NavLink>

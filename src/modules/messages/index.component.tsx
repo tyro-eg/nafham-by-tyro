@@ -11,7 +11,6 @@ import {
 } from '@mui/material';
 import {
   ChatBubbleOutlineRounded,
-  PersonSearchRounded,
   SearchRounded,
   SupportAgentRounded,
 } from '@mui/icons-material';
@@ -264,17 +263,6 @@ const Messages: FC = () => {
                     >
                       {t('MESSAGES.SUPPORT.BUTTON')}
                     </Button>
-                    {!isTutor && (
-                      <Button
-                        variant="outlined"
-                        color="secondary"
-                        size="small"
-                        startIcon={<PersonSearchRounded />}
-                        onClick={() => navigate('/home')}
-                      >
-                        {t('NAVIGATION.BROWSE_INSTRUCTORS')}
-                      </Button>
-                    )}
                   </div>
                 )}
                 renderChannels={(channels) =>

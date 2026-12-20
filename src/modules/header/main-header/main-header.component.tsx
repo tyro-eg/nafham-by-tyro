@@ -112,9 +112,6 @@ const MainHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
             {/* Tutors navigate their area from the dashboard sidebar */}
             {currentUser?.type === 'Student' && (
               <>
-                <NavLink className={navClass} to="/home">
-                  {t('NAVIGATION.INSTRUCTORS')}
-                </NavLink>
                 <NavLink className={navClass} to="/my_instructors">
                   {t('NAVIGATION.MY_INSTRUCTORS')}
                 </NavLink>

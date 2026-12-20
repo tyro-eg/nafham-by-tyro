@@ -13,7 +13,6 @@ import {
   EmojiEventsRounded,
   EventAvailableRounded,
   LocalFireDepartmentRounded,
-  PersonSearchRounded,
   VideocamRounded,
 } from '@mui/icons-material';
 
@@ -706,7 +705,7 @@ const Dashboard: FC = () => {
               {!instructorsQuery.isLoading && instructors.length === 0 && (
                 <Empty
                   text={t('DASHBOARD.INSTRUCTORS.EMPTY')}
-                  cta={{ to: '/home', label: t('DASHBOARD.INSTRUCTORS.FIND') }}
+                  cta={{ to: '/trial', label: t('DASHBOARD.BOOK_TRIAL') }}
                 />
               )}
               <ul className="sd-tutors">
@@ -738,16 +737,6 @@ const Dashboard: FC = () => {
                   </li>
                 ))}
               </ul>
-              <Button
-                component={Link}
-                to="/home"
-                variant="outlined"
-                fullWidth
-                startIcon={<PersonSearchRounded />}
-                className="sd-tutors__find"
-              >
-                {t('DASHBOARD.INSTRUCTORS.FIND')}
-              </Button>
             </Section>
           </aside>
         </div>

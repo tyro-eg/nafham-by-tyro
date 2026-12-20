@@ -53,27 +53,6 @@ interface UserInfoUpdateData {
 export type { InstructorFilters } from './useInstructors.utils';
 
 /**
- * Fetch paginated list of instructors
- */
-export function useInstructors(
-  pageNumber: number = 1,
-  pageSize: number = 10,
-  filters?: InstructorFilters,
-) {
-  return useQuery({
-    queryKey: queryKeys.instructors.list({ pageNumber, pageSize, ...filters }),
-    queryFn: async () => {
-      const params = instructorListParams(pageNumber, pageSize, filters);
-      const response = await get(`/tutors`, { params });
-      return {
-        data: response.data.data as Instructor[],
-        pagination: response.headers,
-      };
-    },
-  });
-}
-
-/**
  * Fetch single instructor by ID with relationships
  */
 export function useInstructor(id: number | string, enabled: boolean = true) {
