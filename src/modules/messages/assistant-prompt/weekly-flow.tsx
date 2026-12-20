@@ -20,7 +20,6 @@ import {
   usualTimesList,
 } from '../../../lib/usual-times';
 import {
-  MAX_SWAP_TIMES,
   buildSwapPattern,
   canUndo,
   firstChangeDay,
@@ -147,12 +146,7 @@ const WeeklyFlow: FC<PackageFlowProps> = (props) => {
       : t('SESSION_CHANGES.CHAT.PROMPT.ALREADY_WAITING_PLAIN')
     : !current.length
       ? t('SESSION_CHANGES.CHAT.PROMPT.NO_TIMES_YET')
-      : current.length > MAX_SWAP_TIMES
-        ? t('SESSION_CHANGES.CHAT.PROMPT.TOO_MANY', {
-            times: current.length,
-            max: MAX_SWAP_TIMES,
-          })
-        : null;
+      : null;
   if (stop)
     return (
       <Alert severity="info" className="assistant-prompt__alert">

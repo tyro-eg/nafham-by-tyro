@@ -3408,7 +3408,6 @@
         "SEND_TO": "Send to {{name}}",
         "ALREADY_WAITING": "New weekly times are already waiting for an answer: {{times}}.",
         "ALREADY_WAITING_PLAIN": "New weekly times are already waiting for an answer.",
-        "TOO_MANY": "This course has {{times}} weekly times; the chat can change courses with up to {{max}}. Press Talk to a person and we'll change them with you.",
         "NO_TIMES_YET": "This course has no weekly times yet. Press Talk to a person and we'll set them up with you.",
         "SEND_WEEKLY": "Propose the new times",
         "DONE_MOVE": "Sent. The answer will show up here.",
