@@ -14,8 +14,11 @@ const WEEK_MINUTES = 7 * 1440;
 /** Which current time (by index) becomes which new one */
 export type Swaps = Record<number, WeeklyEntry>;
 
-/** How many weekly times a proposal may name (ScheduleChangeRequest::MAX_ENTRIES) */
-export const MAX_SWAP_TIMES = 3;
+/**
+ * How many weekly times a proposal may name (ScheduleChangeRequest::MAX_ENTRIES).
+ * 10 since 20 Dec 2026: imported courses have up to 9.
+ */
+export const MAX_SWAP_TIMES = 10;
 
 /** An opening, marked when the student has another lesson then */
 export type SwapOpening = WeeklyEntry & { student_busy?: string | null };

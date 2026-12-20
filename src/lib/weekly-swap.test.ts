@@ -6,6 +6,7 @@ import {
   canUndo,
   firstChangeDay,
   initialSwapState,
+  MAX_SWAP_TIMES,
   patternKey,
   overlaps,
   readyToSend,
@@ -195,9 +196,13 @@ describe('stress: any sequence of steps the flow allows', () => {
       LENGTHS[Math.floor(rand() * LENGTHS.length)],
     );
 
-  // 1 to 3 current times that don't overlap, some near the week's edge
+  // 1 to 10 current times (MAX_SWAP_TIMES) that don't overlap, some near
+  // the week's edge; mostly 1 to 3, as most courses have
   const randomCurrent = (rand: () => number) => {
-    const count = 1 + Math.floor(rand() * 3);
+    const count =
+      rand() < 0.7
+        ? 1 + Math.floor(rand() * 3)
+        : 1 + Math.floor(rand() * MAX_SWAP_TIMES);
     const out: ReturnType<typeof entry>[] = [];
     while (out.length < count) {
       const next =
