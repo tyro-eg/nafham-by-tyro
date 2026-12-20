@@ -3644,5 +3644,127 @@
       "READ": "Read the tutor's feedback",
       "READ_OWN": "Read feedback"
     }
+  },
+  "LESSON_FEEDBACK": {
+    "PAGE": {
+      "TITLE": "{{name}}'s progress report",
+      "TITLE_PLAIN": "Progress report",
+      "LESSONS_one": "{{count}} lesson",
+      "LESSONS_other": "{{count}} lessons",
+      "NOT_FOUND": "We couldn't find this progress report. It may belong to another account.",
+      "ERROR": "We couldn't load the progress report. Please try again.",
+      "HOME": "Back to my dashboard",
+      "RETRY": "Try again"
+    },
+    "FACTS": {
+      "HELD_one": "lesson held",
+      "HELD_other": "lessons held",
+      "NOT_HELD": "cancelled or missed",
+      "NOT_HELD_DETAIL": "{{cancelled}} cancelled, {{missed}} missed",
+      "HOMEWORK": "homework handed in"
+    },
+    "PROGRESS": {
+      "IMPROVING": "Improving",
+      "STEADY": "Steady",
+      "NEEDS_ATTENTION": "Needs attention"
+    },
+    "FORM": {
+      "AUDIENCE": "The family reads this report. It's emailed to them as soon as you send it, so write it for them: clear, kind and specific.",
+      "FROM_DRAFT": "We drafted this from your lesson notes. Check every line and change anything that isn't right before you send it.",
+      "EDITABLE_UNTIL": "Sent. You can still correct it until {{date}}; the family won't be emailed again.",
+      "PROGRESS": "How is {{name}} progressing?",
+      "COVERED": "What you covered",
+      "COVERED_HINT": "The topics and skills of these lessons",
+      "STRENGTHS": "What {{name}} does well",
+      "STRENGTHS_HINT": "What {{name}} has got better at or is confident with",
+      "FOCUS": "What to work on next",
+      "FOCUS_HINT": "What comes next, and how the family can help at home",
+      "NOTE_TO_FAMILY": "A note to the family",
+      "NOTE_TO_FAMILY_HINT": "Anything else you'd like them to know",
+      "OPTIONAL": "(optional)",
+      "COUNT": "{{used}} / {{max}}",
+      "SEND_NOTE": "Sending emails the report to the family.",
+      "CHANGE_NOTE": "The family sees the corrected report. They aren't emailed again.",
+      "SEND": "Send to the family",
+      "SAVE_CHANGES": "Save changes",
+      "FAILED": "We couldn't send the report. Please try again.",
+      "ERRORS": {
+        "REQUIRED": "Please fill this in",
+        "TOO_LONG": "This is too long",
+        "PICK_PROGRESS": "Please choose one"
+      }
+    },
+    "SAVED": {
+      "TITLE": "Report sent",
+      "TEXT": "{{name}}'s family has been emailed your report. Thank you!",
+      "CHANGED_TITLE": "Changes saved",
+      "CHANGED_TEXT": "The family sees the corrected report. They weren't emailed again.",
+      "EDIT": "Make a correction"
+    },
+    "VIEW": {
+      "BY": "From {{tutor}}, {{date}}",
+      "COVERED": "What we covered",
+      "STRENGTHS": "What {{name}} does well",
+      "FOCUS": "What to work on next",
+      "NOTE": "A note from {{tutor}}",
+      "LOCKED": "This report can no longer be changed."
+    },
+    "WAITING": {
+      "FAMILY": "{{tutor}} is writing the progress report. We'll email you when it's ready.",
+      "FAMILY_CLOSED": "{{tutor}} didn't write a progress report for these lessons. There'll be one after the next few lessons.",
+      "TUTOR_CLOSED": "This report can no longer be written: it's been more than two weeks since these lessons."
+    },
+    "RATE": {
+      "TITLE": "How are {{name}}'s lessons with {{tutor}} going?",
+      "PRIVATE": "Your rating goes to the Nafham team, not to {{tutor}}.",
+      "STARS_LABEL": "Your rating",
+      "STAR_one": "{{count}} star",
+      "STAR_other": "{{count}} stars",
+      "TAGS": "Anything that stands out? (optional)",
+      "COMMENT": "Anything you'd like to tell us",
+      "COMMENT_HINT": "What's going well, or what could be better",
+      "LOW_HINT": "Sorry to hear that. If you'd like us to call you, switch this on and we'll be in touch.",
+      "CALL": "I'd like a call from Nafham",
+      "CLOSES": "You can rate until {{date}}",
+      "SEND": "Send my rating",
+      "FAILED": "We couldn't send your rating. Please try again.",
+      "DONE_TITLE": "Thanks for your rating",
+      "DONE_TEXT": "It helps us look after {{tutor}}'s lessons. We'll ask again after the next few lessons.",
+      "CLOSED": "Rating these lessons has closed. We'll ask again after the next few lessons.",
+      "ERRORS": {
+        "PICK_STARS": "Please choose 1 to 5 stars"
+      }
+    },
+    "TAGS": {
+      "CLEAR_EXPLANATIONS": "Explains clearly",
+      "ON_TIME": "On time",
+      "ENGAGING": "Engaging lessons",
+      "GOOD_PROGRESS": "Good progress",
+      "WELL_PREPARED": "Well prepared",
+      "HARD_TO_FOLLOW": "Hard to follow",
+      "LATE_OR_RUSHED": "Late or rushed",
+      "CONNECTION_PROBLEMS": "Connection problems",
+      "NOT_ENOUGH_PRACTICE": "Not enough practice"
+    },
+    "CARDS": {
+      "TITLE": "Progress reports",
+      "ITEM": "{{course}} with {{tutor}}",
+      "ITEM_CHILD": "{{student}} · {{course}} with {{tutor}}",
+      "REPORT_COMING": "Report on its way ·",
+      "READ": "Read",
+      "RATE": "Rate the lessons"
+    },
+    "DUE": {
+      "TITLE": "Progress reports",
+      "WRITE": "Write the report",
+      "LATE": "Late: the family is waiting",
+      "NONE": "No reports to write right now.",
+      "RATING_one": "{{average}} from {{count}} family's rating",
+      "RATING_other": "{{average}} average from {{count}} families' ratings"
+    },
+    "CHAT": {
+      "READ": "Read the report",
+      "RATE": "Rate the lessons"
+    }
   }
 }

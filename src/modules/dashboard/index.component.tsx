@@ -32,6 +32,7 @@ import type { SessionType } from '../../assets/types';
 import TrialRequestsCard from '../trial/trial-requests-card.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
 import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
+import { ProgressReportCards } from '../lesson-feedback/lesson-feedback-cards.component';
 import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
@@ -374,6 +375,9 @@ const Dashboard: FC = () => {
 
         {/* ---------- The tutors' feedback after free trials ---------- */}
         <TrialFeedbackCards />
+
+        {/* ---------- Progress reports every few lessons ---------- */}
+        <ProgressReportCards />
 
         <div className="sd-grid">
           <div className="sd-col">
