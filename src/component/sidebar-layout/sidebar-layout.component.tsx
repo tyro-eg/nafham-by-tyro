@@ -1,34 +1,12 @@
-import { FC, Fragment, ReactNode, useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { FC, ReactNode, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar, IconButton, Tooltip } from '@mui/material';
 import {
-  AccountCircleRounded,
-  AddShoppingCartRounded,
-  AssignmentRounded,
-  FolderSharedRounded,
-  CalendarMonthRounded,
   CloseRounded,
   ChevronLeftRounded,
   ChevronRightRounded,
-  CardGiftcardRounded,
-  DashboardRounded,
-  EditCalendarRounded,
-  EventNoteRounded,
-  GroupsRounded,
-  Inventory2Rounded,
-  LogoutRounded,
   MenuRounded,
-  ChatBubbleRounded,
-  PaymentsRounded,
-  PeopleAltRounded,
-  SettingsRounded,
-  AutoAwesomeRounded,
-  FamilyRestroomRounded,
-  MenuBookRounded,
-  ReceiptLongRounded,
-  ScheduleSendRounded,
-  EventRepeatRounded,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
@@ -39,27 +17,21 @@ import { useTrialOffers } from '../../hooks/useTrial';
 import { useRescheduleRequests } from '../../hooks/useSessionChanges';
 import { useScheduleChangeRequests } from '../../hooks/useScheduleChanges';
 import { useRtlClass } from '../../assets/utils/utils';
-import LanguageSelector from '../i18next/LanguageSelector';
+import useDocumentDirection from '../i18next/useDocumentDirection';
 import ChildSwitcher from '../../modules/family/child-switcher.component';
 import logo from '../../assets/images/logo.png';
 
+import AccountMenu from './account-menu.component';
+import { buildNav } from './nav-config';
+import NavBadge from './nav-badge.component';
+import { findActive, sectionBadge, showsTabs } from './nav-sections';
+import NewCourseMenu from './new-course-menu.component';
+import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
 import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
 const SIDEBAR_KEY = 'nafham.sidebar';
-
-/** One link of the sidebar, with an optional count beside it */
-interface NavItem {
-  to: string;
-  icon: JSX.Element;
-  label: string;
-  badge?: number;
-  /** What the count means, for screen readers; unread messages otherwise */
-  badgeLabel?: string;
-  /** A small heading shown above the first item of each group */
-  group?: string;
-}
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -68,14 +40,17 @@ interface SidebarLayoutProps {
 /**
  * App shell for signed-in users (students and tutors): the left sidebar
  * (right in Arabic) replaces the site header and holds the logo, the
- * role's navigation, the language switch and the account/logout block.
- * The language switch and the account block are always in view: the menu
- * scrolls above them when the window is not tall enough for all of it.
+ * role's menu (a few sections, see nav-sections.ts), one button to start a
+ * new course, and the account button, whose menu has the profile, settings,
+ * language and log out. The account button is always in view: the menu
+ * scrolls above it when the window is not tall enough for all of it.
  * On small screens a slim top bar with a menu button slides the same
  * sidebar in as a drawer. Visitors get children unchanged.
  */
 const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
   const { t } = useTranslation();
+  // The language is switched from the account menu
+  useDocumentDirection();
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
   const signOutMutation = useSignOut();
@@ -92,15 +67,6 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
   );
   const requestsWaiting =
     (inboxMoves.data?.length ?? 0) + (inboxWeekly.data?.length ?? 0);
-  const requestsItem: NavItem = {
-    to: '/requests',
-    icon: <EventRepeatRounded />,
-    label: t('NAVIGATION.REQUESTS'),
-    badge: requestsWaiting,
-    badgeLabel: t('SESSION_CHANGES.REQUESTS.WAITING_COUNT', {
-      count: requestsWaiting,
-    }),
-  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Desktop: the sidebar folds to a rail of icons, remembered per browser
   const [collapsed, setCollapsed] = useState(() => {
@@ -140,276 +106,29 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
 
   const isTutor = currentUser.type === 'Tutor';
   const isParent = currentUser.type === 'Parent';
+  const { sections, starts, accountLinks } = buildNav({
+    t,
+    role: isTutor ? 'Tutor' : isParent ? 'Parent' : 'Student',
+    userId: currentUser.id,
+    familyChild: !isTutor && !isParent && !!currentUser.family_id,
+    chat: !!chatClient,
+    unread: unreadCount,
+    requestsWaiting,
+    trialsWaiting: trialOffers.data?.length ?? 0,
+  });
+  const active = findActive(sections, location.pathname);
+  const hasStarts = starts.length > 0;
+  const closeDrawer = () => setDrawerOpen(false);
 
-  // Shown to both roles once Stream Chat is configured
-  // A parent, or an adult student, buys courses; a child asks the parent
-  const buyItem: {
-    to: string;
-    icon: JSX.Element;
-    label: string;
-    badge?: number;
-  }[] =
-    isParent || (!isTutor && !currentUser.family_id)
-      ? [
-          {
-            to: '/buy',
-            icon: <AddShoppingCartRounded />,
-            label: t('BUY.ENTRY'),
-          },
-        ]
-      : [];
-
-  const messagesItem = chatClient
-    ? [
-        {
-          to: '/messages',
-          icon: <ChatBubbleRounded />,
-          label: t('NAVIGATION.MESSAGES'),
-          badge: unreadCount,
-        },
-      ]
-    : [];
-
-  const tutorItems: NavItem[] = [
-    {
-      to: '/dashboard',
-      icon: <DashboardRounded />,
-      label: t('NAVIGATION.DASHBOARD'),
-    },
-    {
-      to: '/trial_requests',
-      icon: <ScheduleSendRounded />,
-      label: t('NAVIGATION.TRIAL_REQUESTS'),
-      badge: trialOffers.data?.length ?? 0,
-      badgeLabel: t('TRIAL_OFFERS.WAITING_COUNT', {
-        count: trialOffers.data?.length ?? 0,
-      }),
-    },
-    requestsItem,
-    {
-      to: '/availability',
-      icon: <EditCalendarRounded />,
-      label: t('NAVIGATION.AVAILABILITY'),
-    },
-    {
-      to: '/my_students',
-      icon: <GroupsRounded />,
-      label: t('NAVIGATION.MY_STUDENTS'),
-    },
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-    },
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-    },
-    {
-      to: '/materials',
-      icon: <FolderSharedRounded />,
-      label: t('NAVIGATION.MATERIALS'),
-    },
-    {
-      to: '/assistant',
-      icon: <AutoAwesomeRounded />,
-      label: t('NAVIGATION.ASSISTANT'),
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-    },
-    ...messagesItem,
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-    },
-    {
-      to: '/my_salary',
-      icon: <PaymentsRounded />,
-      label: t('NAVIGATION.MY_SALARY'),
-    },
-    {
-      to: `/profile/${currentUser.id}`,
-      icon: <AccountCircleRounded />,
-      label: t('HEADER.USER.PROFILE'),
-    },
-    {
-      to: '/account_settings',
-      icon: <SettingsRounded />,
-      label: t('HEADER.USER.SETTINGS'),
-    },
-  ];
-
-  const studentItems: NavItem[] = [
-    {
-      to: '/dashboard',
-      icon: <DashboardRounded />,
-      label: t('NAVIGATION.DASHBOARD'),
-    },
-    {
-      to: '/my_instructors',
-      icon: <PeopleAltRounded />,
-      label: t('NAVIGATION.MY_INSTRUCTORS'),
-    },
-    {
-      to: '/trial',
-      icon: <CardGiftcardRounded />,
-      label: t('NAVIGATION.FREE_TRIAL'),
-    },
-    ...buyItem,
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-    },
-    requestsItem,
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-    },
-    {
-      to: '/materials',
-      icon: <FolderSharedRounded />,
-      label: t('NAVIGATION.MATERIALS'),
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-    },
-    ...messagesItem,
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-    },
-    // A child in a family never pays: the parent does, from their own account
-    ...(currentUser?.family_id
-      ? []
-      : [
-          {
-            to: '/payments',
-            icon: <ReceiptLongRounded />,
-            label: t('NAVIGATION.PAYMENTS'),
-          },
-        ]),
-  ];
-
-  // Parents: the family home first, then three small groups (19 Nov 2026:
-  // 13 loose links before). Free trial and buying sit in the footer.
-  const learning = t('NAVIGATION.GROUP_LEARNING');
-  const money = t('NAVIGATION.GROUP_MONEY');
-  const help = t('NAVIGATION.GROUP_HELP');
-  const parentItems: NavItem[] = [
-    {
-      to: '/family',
-      icon: <FamilyRestroomRounded />,
-      label: t('NAVIGATION.FAMILY'),
-    },
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-      group: learning,
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-      group: learning,
-    },
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-      group: learning,
-    },
-    {
-      to: '/materials',
-      icon: <FolderSharedRounded />,
-      label: t('NAVIGATION.MATERIALS'),
-      group: learning,
-    },
-    {
-      to: '/family/notes',
-      icon: <MenuBookRounded />,
-      label: t('NAVIGATION.NOTES'),
-      group: learning,
-    },
-    {
-      to: '/my_instructors',
-      icon: <PeopleAltRounded />,
-      label: t('NAVIGATION.MY_INSTRUCTORS'),
-      group: learning,
-    },
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-      group: money,
-    },
-    {
-      to: '/payments',
-      icon: <ReceiptLongRounded />,
-      label: t('NAVIGATION.PAYMENTS'),
-      group: money,
-    },
-    { ...requestsItem, group: help },
-    ...messagesItem.map((item) => ({ ...item, group: help })),
-    {
-      to: '/family/settings',
-      icon: <SettingsRounded />,
-      label: t('HEADER.USER.SETTINGS'),
-      group: help,
-    },
-  ];
-  // A parent's two ways to start something new, under the menu
-  const parentStarts: NavItem[] = isParent
-    ? [
-        {
-          to: '/trial',
-          icon: <CardGiftcardRounded />,
-          label: t('NAVIGATION.FREE_TRIAL'),
-        },
-        ...buyItem,
-      ]
-    : [];
-
-  const items = isTutor ? tutorItems : isParent ? parentItems : studentItems;
-  // Links under the menu: a parent's two starts
-  const hasStarts = parentStarts.length > 0;
   const homeLink = isParent ? '/family' : '/dashboard';
-  const accountLink = isTutor
-    ? `/profile/${currentUser.id}`
-    : isParent
-      ? '/family/settings'
-      : '/dashboard';
   const roleLabel = isTutor
     ? t('TUTOR_DASHBOARD.ROLE')
     : isParent
       ? t('FAMILY.ROLE')
       : t('DASHBOARD.ROLE');
-
   const initials = `${currentUser.first_name?.[0] || ''}${
     currentUser.last_name?.[0] || ''
   }`.toUpperCase();
-
-  const logout = (
-    <Tooltip title={t('HEADER.USER.LOGOUT')}>
-      <IconButton
-        className="side-layout__logout"
-        onClick={() => signOutMutation.mutate()}
-        aria-label={t('HEADER.USER.LOGOUT')}
-      >
-        <LogoutRounded />
-      </IconButton>
-    </Tooltip>
-  );
 
   return (
     <div
@@ -489,64 +208,42 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
         {/* What scrolls when the window is short; the footer stays put */}
         <div className="side-layout__scroll">
           <nav className="side-layout__nav" aria-label={t('NAVIGATION.MENU')}>
-            {items.map((item, index) => (
-              <Fragment key={item.to}>
-                {item.group && item.group !== items[index - 1]?.group && (
-                  <p className="side-layout__group" aria-hidden="true">
-                    {item.group}
-                  </p>
-                )}
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  title={collapsed ? item.label : undefined}
-                  onClick={() => setDrawerOpen(false)}
-                  className={({ isActive }) =>
-                    `side-layout__link${
-                      isActive ? ' side-layout__link--active' : ''
-                    }`
-                  }
+            {sections.map((section) => {
+              const isActive = active?.section.key === section.key;
+              return (
+                <Link
+                  key={section.key}
+                  to={section.pages[0].to}
+                  title={collapsed ? section.label : undefined}
+                  onClick={closeDrawer}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`side-layout__link${
+                    isActive ? ' side-layout__link--active' : ''
+                  }`}
                 >
                   <span className="side-layout__icon" aria-hidden="true">
-                    {item.icon}
+                    {section.icon}
                   </span>
-                  <span className="side-layout__label">{item.label}</span>
-                  {!!item.badge && item.badge > 0 && (
-                    <span
-                      className="side-layout__badge"
-                      aria-label={
-                        item.badgeLabel ??
-                        t('MESSAGES.UNREAD_COUNT', { count: item.badge })
-                      }
-                    >
-                      {item.badge > 99 ? '99+' : item.badge}
-                    </span>
-                  )}
-                </NavLink>
-              </Fragment>
-            ))}
+                  <span className="side-layout__label">{section.label}</span>
+                  <NavBadge
+                    className="side-layout__badge"
+                    count={sectionBadge(section)}
+                    label={
+                      section.pages.length === 1
+                        ? section.pages[0].badgeLabel
+                        : undefined
+                    }
+                  />
+                </Link>
+              );
+            })}
           </nav>
 
-          {hasStarts && (
-            <div className="side-layout__starts">
-              {parentStarts.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  title={collapsed ? item.label : undefined}
-                  onClick={() => setDrawerOpen(false)}
-                  className={({ isActive }) =>
-                    `side-layout__browse${
-                      isActive ? ' side-layout__browse--active' : ''
-                    }`
-                  }
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </NavLink>
-              ))}
-            </div>
-          )}
+          <NewCourseMenu
+            starts={starts}
+            collapsed={collapsed}
+            onChoose={closeDrawer}
+          />
         </div>
 
         <div
@@ -554,33 +251,24 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
             hasStarts ? ' side-layout__footer--joined' : ''
           }`}
         >
-          <div className="side-layout__language">
-            <LanguageSelector />
-          </div>
-          <div className="side-layout__account">
-            <Link to={accountLink} className="side-layout__account-link">
-              <Avatar
-                src={currentUser.avatar}
-                alt={currentUser.first_name}
-                className="side-layout__avatar"
-              >
-                {initials}
-              </Avatar>
-              <span className="side-layout__who">
-                <span className="side-layout__name">
-                  {currentUser.first_name} {currentUser.last_name}
-                </span>
-                <span className="side-layout__role">{roleLabel}</span>
-              </span>
-            </Link>
-            {logout}
-          </div>
+          <AccountMenu
+            name={`${currentUser.first_name} ${currentUser.last_name}`}
+            initials={initials}
+            avatar={currentUser.avatar}
+            role={roleLabel}
+            links={accountLinks}
+            onSignOut={() => signOutMutation.mutate()}
+            onChoose={closeDrawer}
+          />
         </div>
       </aside>
 
       <main className="side-layout__main">
         <StaffBanner />
         <NextWeekBanner />
+        {active && showsTabs(active) && (
+          <SectionTabs section={active.section} current={active.page} />
+        )}
         {children}
       </main>
     </div>

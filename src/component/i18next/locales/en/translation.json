@@ -62,9 +62,27 @@
     "PAYMENTS": "Payments",
     "TRIAL_REQUESTS": "Trial requests",
     "REQUESTS": "Requests",
-    "GROUP_LEARNING": "Learning",
-    "GROUP_MONEY": "Money",
-    "GROUP_HELP": "Help"
+    "SECTION": {
+      "HOME": "Home",
+      "SESSIONS": "Sessions",
+      "SCHEDULE": "Schedule",
+      "SCHOOLWORK": "Schoolwork",
+      "TUTORS": "Tutors",
+      "STUDENTS": "Students",
+      "COURSES": "Courses",
+      "ASSISTANT": "Assistant",
+      "NOTES": "Notes"
+    },
+    "NEW_COURSE": {
+      "BUTTON": "New course",
+      "TRIAL_TITLE": "Book a free trial",
+      "TRIAL_TEXT": "Try a tutor first, for free",
+      "BUY_TITLE": "Buy a course",
+      "BUY_TEXT": "Choose the subject, tutor and hours"
+    },
+    "ACCOUNT_MENU": "Account menu",
+    "WAITING_one": "{{count}} waiting",
+    "WAITING_other": "{{count}} waiting"
   },
   "CARDS": {
     "FREE_ASSESMENT": {
