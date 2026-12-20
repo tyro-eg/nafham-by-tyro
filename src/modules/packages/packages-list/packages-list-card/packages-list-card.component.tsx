@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, Dialog } from '@mui/material';
 import {
+  AssignmentRounded,
   AutorenewRounded,
   EditCalendarRounded,
+  FolderOpenRounded,
   EventRepeatRounded,
   Group,
   PauseCircleOutlineRounded,
@@ -16,6 +18,9 @@ import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-p
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
 import NoRoomNotice from './no-room-notice.component';
+import CourseFilesDialog, {
+  type CourseFilesTab,
+} from './course-files-dialog.component';
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
@@ -95,6 +100,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const locale = LOCALES[i18n.language as 'en' | 'ar'] ?? enUS;
   const isTutor = currentUser?.id === packageData.tutor.id;
   const person = isTutor ? packageData.student : packageData.tutor;
+  // The course's shared files and homework, opened on one of its tabs
+  const [filesTab, setFilesTab] = useState<CourseFilesTab | null>(null);
 
   const typeLabel =
     packageData.package_type === 'group_course'
@@ -336,6 +343,32 @@ const PackageListCard: FC<PackageListCardProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* The course's shared files and its homework */}
+      <div className="pk-card__tools">
+        <Button
+          variant="outlined"
+          startIcon={<FolderOpenRounded />}
+          onClick={() => setFilesTab('materials')}
+        >
+          {t('MYPACKAGES.FILES.MATERIALS')}
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<AssignmentRounded />}
+          onClick={() => setFilesTab('homework')}
+        >
+          {t('MYPACKAGES.FILES.HOMEWORK')}
+        </Button>
+      </div>
+      {filesTab && (
+        <CourseFilesDialog
+          packageData={packageData}
+          isTutor={isTutor}
+          initialTab={filesTab}
+          onClose={() => setFilesTab(null)}
+        />
       )}
 
       <dl className="pk-card__facts">

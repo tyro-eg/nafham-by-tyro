@@ -1022,10 +1022,26 @@
         "WAITING_YOU": "New weekly times are waiting for your answer in Requests."
       }
     },
-    "SUBTITLE": "Hours bought, used and still free to book, per tutor.",
+    "SUBTITLE": "Hours, shared materials and homework for each course.",
     "GROUP": {
       "SUMMARY_one": "{{count}} course · {{hours}} hours left",
       "SUMMARY_other": "{{count}} courses · {{hours}} hours left"
+    },
+    "FILES": {
+      "MATERIALS": "Materials",
+      "HOMEWORK": "Homework",
+      "WITH_STUDENT": "with {{name}}",
+      "WITH_TUTOR": "with {{name}}",
+      "MATERIALS_HINT_TUTOR": "Files you and {{name}} share for this course. Upload notes, worksheets or past papers.",
+      "MATERIALS_HINT_FAMILY": "Files you and {{name}} share for this course. Upload school worksheets or anything the tutor should see.",
+      "NO_MATERIALS": "No files shared for this course yet.",
+      "HOMEWORK_HINT_TUTOR": "Homework you set {{name}} in this course.",
+      "HOMEWORK_HINT_FAMILY": "Homework set in this course. Open one to see it or hand it in.",
+      "SET_HOMEWORK": "Set homework",
+      "NO_HOMEWORK": "No homework in this course yet.",
+      "HOMEWORK_FAILED": "Homework could not be loaded. Please try again.",
+      "MORE_HOMEWORK": "Show more",
+      "DUE": "Due {{date}}"
     }
   },
   "DIRECTORY": {

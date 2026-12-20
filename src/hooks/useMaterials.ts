@@ -45,6 +45,9 @@ export interface MaterialContact {
   courses: { id: number; full_course_name: string }[];
 }
 
+/** A parent names the child a call is about (X-Child-Id), from a course card */
+export type ChildHeaders = Record<string, string> | undefined;
+
 export interface MaterialPayload {
   /** The other side: a student for a tutor, a tutor for a student */
   personId: number;
@@ -52,6 +55,7 @@ export interface MaterialPayload {
   gradeSubjectId?: number | null;
   note?: string;
   files: File[];
+  headers?: ChildHeaders;
 }
 
 interface MaterialsResponse {
@@ -95,12 +99,17 @@ export const materialFormData = (payload: MaterialPayload): FormData => {
 };
 
 /** The viewer's shared files, newest first (the first PAGE_SIZE) */
-export function useMaterials(filters: MaterialFilters = {}, enabled = true) {
+export function useMaterials(
+  filters: MaterialFilters = {},
+  enabled = true,
+  headers?: ChildHeaders,
+) {
   return useQuery({
     queryKey: queryKeys.materials.list(filters),
     queryFn: async (): Promise<MaterialsResponse> => {
       const response = await get('/materials', {
         params: { ...filters, per_page: PAGE_SIZE, page: 1 },
+        config: { headers },
       });
       return response.data as MaterialsResponse;
     },
@@ -125,7 +134,9 @@ export function useUploadMaterials() {
 
   return useMutation({
     mutationFn: async (payload: MaterialPayload) => {
-      const response = await post('/materials', materialFormData(payload));
+      const response = await post('/materials', materialFormData(payload), {
+        headers: payload.headers,
+      });
       return (response.data as { data: Material[] }).data;
     },
     onSuccess: () =>
@@ -133,12 +144,12 @@ export function useUploadMaterials() {
   });
 }
 
-export function useDeleteMaterial() {
+export function useDeleteMaterial(headers?: ChildHeaders) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: number) => {
-      await remove(`/materials/${id}`);
+      await remove(`/materials/${id}`, { headers });
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.materials.all }),

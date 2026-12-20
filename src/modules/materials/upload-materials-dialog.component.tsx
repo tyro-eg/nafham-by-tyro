@@ -17,6 +17,7 @@ import {
   MAX_FILES,
   tooBig,
   useUploadMaterials,
+  type ChildHeaders,
   type MaterialContact,
 } from '../../hooks/useMaterials';
 import { assignmentErrorMessage } from '../../hooks/useAssignments';
@@ -28,6 +29,10 @@ interface UploadMaterialsDialogProps {
   contacts: MaterialContact[];
   /** The person the page is filtered on, picked to start with */
   initialPersonId?: number | null;
+  /** The course picked to start with (a course card on My Courses) */
+  initialCourseId?: number | null;
+  /** A parent uploading from a child's course card names that child */
+  headers?: ChildHeaders;
   handleClose: () => void;
 }
 
@@ -41,6 +46,8 @@ const UploadMaterialsDialog: FC<UploadMaterialsDialogProps> = ({
   asTutor,
   contacts,
   initialPersonId,
+  initialCourseId,
+  headers,
   handleClose,
 }) => {
   const { t } = useTranslation();
@@ -54,7 +61,14 @@ const UploadMaterialsDialog: FC<UploadMaterialsDialogProps> = ({
         ? String(contacts[0].id)
         : NONE;
   const [personId, setPersonId] = useState(firstPerson);
-  const [courseId, setCourseId] = useState(NONE);
+  const [courseId, setCourseId] = useState(() =>
+    initialCourseId &&
+    contacts
+      .find((c) => String(c.id) === firstPerson)
+      ?.courses.some((course) => course.id === initialCourseId)
+      ? String(initialCourseId)
+      : NONE,
+  );
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +98,7 @@ const UploadMaterialsDialog: FC<UploadMaterialsDialogProps> = ({
         gradeSubjectId: courseId ? Number(courseId) : null,
         note: note.trim(),
         files,
+        headers,
       });
       snackActions.success(t('MATERIALS.UPLOAD.DONE', { count: files.length }));
       handleClose();

@@ -6,7 +6,7 @@ import {
   MAX_FILE_BYTES,
   type Material,
 } from '../../hooks/useMaterials';
-import { fileKind } from './materials.utils';
+import { fileKind, ofCourse } from './materials.utils';
 
 const material = (overrides: Partial<Material> = {}): Material => ({
   id: 1,
@@ -97,5 +97,18 @@ describe('materials', () => {
     const big = { size: MAX_FILE_BYTES + 1 } as File;
     expect(tooBig(small)).toBe(false);
     expect(tooBig(big)).toBe(true);
+  });
+});
+
+describe('ofCourse', () => {
+  const math = { id: 7, full_course_name: 'IGCSE Maths' };
+
+  it('keeps files of the course and files for any course', () => {
+    expect(ofCourse(material({ grade_subject: math }), 7)).toBe(true);
+    expect(ofCourse(material({ grade_subject: null }), 7)).toBe(true);
+  });
+
+  it('leaves out files of another course', () => {
+    expect(ofCourse(material({ grade_subject: math }), 8)).toBe(false);
   });
 });
