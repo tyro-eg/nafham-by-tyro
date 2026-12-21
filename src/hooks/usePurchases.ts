@@ -24,7 +24,10 @@ export interface PurchaseCourse {
   has_levels: boolean;
   /** A plain course with levels must name its level before it can be bought */
   level_required: boolean;
+  /** Always false since "Not sure" is allowed (21 Dec 2026) */
   board_required: boolean;
+  /** The board is asked (IGCSE), with "Not sure" an answer */
+  board_asked?: boolean;
   exam_boards: ExamBoardOption[];
   exam_board_id: number | null;
 }

@@ -12,7 +12,6 @@ import {
   ShoppingBasketRounded,
 } from '@mui/icons-material';
 
-import { asksExamBoard, curriculumName } from '../trial/steps/course-map';
 import { useAppSelector } from '../../redux/store';
 import { get } from '../../assets/utils/api';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
@@ -186,32 +185,8 @@ const BuyPage: FC = () => {
   }, [coursesQuery.data, draft.courseId]);
   const course = coursesQuery.data?.find((item) => item.id === draft.courseId);
 
-  // A link past the course step (a package's "Choose another tutor") may
-  // name no exam board where the course needs one: the only board is
-  // taken, else the course step asks for it, as the price needs one
-  const boards =
-    course && asksExamBoard(curriculumName(course.curriculum.name))
-      ? course.exam_boards
-      : [];
-  const boardMissing =
-    boards.length > 0 && !boards.some((b) => b.id === draft.examBoardId);
-  useEffect(() => {
-    if (!boardMissing) return;
-    setDraft((prev) =>
-      boards.length === 1
-        ? { ...prev, examBoardId: boards[0].id }
-        : {
-            ...prev,
-            examBoardId: undefined,
-            choice: undefined,
-            times: undefined,
-            step: ['when', 'tutors', 'times', 'hours'].includes(prev.step)
-              ? 'what'
-              : prev.step,
-          },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boardMissing]);
+  // The exam board may be left "Not sure" (21 Dec 2026): it changes no price,
+  // so a link past the course step that names none goes on without one
 
   // The size ticked on the hours step, shown in the rail before it is added
   const [pickedHours, setPickedHours] = useState<number>();
@@ -526,8 +501,7 @@ const BuyPage: FC = () => {
                     }
                     update({
                       courseId,
-                      // kept: a course with several boards would otherwise
-                      // send the family back to the course step
+                      // kept: the renewal is for the board they picked
                       examBoardId,
                       choice: {
                         kind: 'renewal',
