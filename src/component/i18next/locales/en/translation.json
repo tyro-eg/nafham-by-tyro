@@ -1861,6 +1861,7 @@
       "GRADE": "Grade",
       "SUBJECT": "Subject",
       "EXAM_BOARD": "Exam board",
+      "BOARD_NOT_SURE": "Not sure",
       "GENERAL": "General",
       "LOADING": "Loading courses...",
       "EMPTY": "No courses are open for free trials right now. Please check back soon.",

@@ -67,6 +67,13 @@ type Grouped = Choice & { group?: Stage };
 /** The "general" choice: a course with no level */
 const GENERAL = '__general__';
 
+/**
+ * The board choice "Not sure" (21 Dec 2026): the family may not know it yet,
+ * and it changes no price, so the course goes on with no board and ops fill
+ * it in later
+ */
+const NOT_SURE = 0;
+
 /** The distinct names of one part of a course, "general" first */
 const distinct = (
   courses: GradeSubject[],
@@ -107,7 +114,8 @@ const picksFor = (course?: GradeSubject, examBoardId?: number): Picks =>
         sub: course.sub_curriculum?.name ?? GENERAL,
         grade: course.grade.name,
         subject: course.subject.name,
-        board: examBoardId,
+        // A course already chosen without a board was answered "Not sure"
+        board: examBoardId ?? NOT_SURE,
       }
     : {};
 
@@ -203,16 +211,18 @@ const CourseStep: FC<CourseStepProps> = ({
         afterSubject[0])
       : undefined;
 
-  // The board the student sits: IGCSE only, once the course's tutors declare any
-  const boardOptions: Choice[] = asksExamBoard(curriculumLabel)
+  // The board the student sits: IGCSE only, once the course's tutors declare
+  // any; "Not sure" is an answer too, and sends no board
+  const boards: Choice[] = asksExamBoard(curriculumLabel)
     ? (resolved?.exam_boards ?? []).map((b) => ({ id: b.id, label: b.name }))
     : [];
-  const hasBoards = boardOptions.length > 0;
-  const board = hasBoards
-    ? (picks.board ??
-      (boardOptions.length === 1 ? Number(boardOptions[0].id) : undefined))
-    : undefined;
-  const complete = !!resolved && (!hasBoards || board !== undefined);
+  const hasBoards = boards.length > 0;
+  const boardOptions: Choice[] = hasBoards
+    ? [...boards, { id: NOT_SURE, label: t('TRIAL.COURSE.BOARD_NOT_SURE') }]
+    : [];
+  const boardPick = hasBoards ? picks.board : undefined;
+  const board = boardPick ? boardPick : undefined;
+  const complete = !!resolved && (!hasBoards || boardPick !== undefined);
 
   const resolvedId = resolved?.id;
   useEffect(() => {
@@ -322,7 +332,7 @@ const CourseStep: FC<CourseStepProps> = ({
           (!hasSubs || sub !== undefined) &&
           field('subject', t('TRIAL.COURSE.SUBJECT'), subjectOptions, subject)}
         {hasBoards &&
-          field('board', t('TRIAL.COURSE.EXAM_BOARD'), boardOptions, board)}
+          field('board', t('TRIAL.COURSE.EXAM_BOARD'), boardOptions, boardPick)}
       </div>
 
       {resolved && notice}
