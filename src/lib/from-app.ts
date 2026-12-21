@@ -5,6 +5,8 @@
  * Checkouts started here say `client: 'mobile'`, group courses are not sold,
  * and the return page sends the payer back to the app.
  */
+import { isSafePath } from './return-to';
+
 const KEY = 'tyro.fromApp';
 
 /** Where the app listens for the end of a payment */
@@ -38,11 +40,6 @@ export const blockedInApp = (packageType: string | null | undefined) =>
 export const readHandoffCode = (hash: string): string | null =>
   new URLSearchParams(hash.replace(/^#/, '')).get('code') || null;
 
-/** Only a path on this site: never another origin (`//host`, or `/\host`, which browsers read the same way) */
+/** Only a path on this site: never another origin */
 export const safeNextPath = (next: unknown): string =>
-  typeof next === 'string' &&
-  next.startsWith('/') &&
-  !next.startsWith('//') &&
-  !next.startsWith('/\\')
-    ? next
-    : '/';
+  isSafePath(next) ? next : '/';
