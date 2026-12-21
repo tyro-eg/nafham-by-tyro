@@ -7,12 +7,16 @@
 const KEY = 'tyro.returnTo';
 const TTL_MS = 30 * 60 * 1000;
 
-/** Only paths inside this site: "/buy?child=1", never "//evil.example" */
+/**
+ * Only paths inside this site: "/buy?child=1", never "//evil.example" or what
+ * browsers read the same way ("/\evil.example", "/<tab>/evil.example")
+ */
 export const isSafePath = (path: unknown): path is string =>
   typeof path === 'string' &&
   path.startsWith('/') &&
   !path.startsWith('//') &&
-  !path.includes('\\');
+  // eslint-disable-next-line no-control-regex
+  !/[\\\u0000-\u001f]/.test(path);
 
 /** Pages that would bounce a signed-in person straight back out */
 const POINTLESS = ['/login', '/register', '/'];

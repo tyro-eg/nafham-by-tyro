@@ -1,32 +1,32 @@
-name: Lint and Format
+name: Lint, test and build
 
 on:
   push:
-    branches:
-      - development  # Change this if you want to trigger on another branch
+    branches: [development, staging, main]
   pull_request:
-    branches:
-      - development  # Runs on PRs to development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Keep this name: branch rules on GitHub may ask for it
   lint-and-format:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0  # Adjust based on your project needs
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Run Linter
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Types and formatting
         run: npm run lint
-
-      - name: Run Formatter
-        run: npm run format
+      - name: Tests
+        run: npm test -- --run
+      - name: Build
+        run: npm run build

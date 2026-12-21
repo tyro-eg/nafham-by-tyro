@@ -1,3 +1,4 @@
+@use 'sass:color';
 @import '../../assets/styles/variables.scss';
 @import '../../assets/styles/mixins.scss';
 
@@ -113,7 +114,7 @@ html[dir='rtl'] .av-flip svg {
 
     &--open {
       background-color: rgba($av-open, 0.14);
-      color: darken($av-open, 18%);
+      color: color.adjust($av-open, $lightness: -18%);
     }
 
     &--booked {
@@ -123,7 +124,7 @@ html[dir='rtl'] .av-flip svg {
 
     &--held {
       background-color: rgba($av-held, 0.14);
-      color: darken($av-held, 14%);
+      color: color.adjust($av-held, $lightness: -14%);
     }
   }
 }
@@ -357,7 +358,7 @@ html[dir='rtl'] .av-flip svg {
     outline-offset: -2px;
 
     .av-cell__lock {
-      color: darken($av-held, 8%);
+      color: color.adjust($av-held, $lightness: -8%);
     }
   }
 
@@ -374,7 +375,7 @@ html[dir='rtl'] .av-flip svg {
     }
 
     .av-cell__lock {
-      color: darken($av-held, 12%);
+      color: color.adjust($av-held, $lightness: -12%);
     }
   }
 

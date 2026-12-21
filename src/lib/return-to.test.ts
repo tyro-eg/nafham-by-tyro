@@ -89,6 +89,10 @@ describe('isSafePath', () => {
   it('accepts paths inside the site only', () => {
     expect(isSafePath('/buy?child=1')).toBe(true);
     expect(isSafePath('//x')).toBe(false);
+    expect(isSafePath('/\\x')).toBe(false);
+    // Browsers drop tabs and line breaks, which leaves //x
+    expect(isSafePath('/\t/x')).toBe(false);
+    expect(isSafePath('/\n/x')).toBe(false);
     expect(isSafePath('buy')).toBe(false);
     expect(isSafePath(undefined)).toBe(false);
   });

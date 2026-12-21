@@ -48,7 +48,10 @@ const localDay = (iso: string): Date => {
 
 /** Completed hours per week for the last 8 weeks, from the server's summary */
 export const weeklyHours = (summary?: SessionSummary): WeekBucket[] =>
-  (summary?.weeks || []).map((w) => ({ start: localDay(w.start), hours: w.hours }));
+  (summary?.weeks || []).map((w) => ({
+    start: localDay(w.start),
+    hours: w.hours,
+  }));
 
 export interface SubjectShare {
   name: string;
