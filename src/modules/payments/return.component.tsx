@@ -279,7 +279,7 @@ const PaymentReturn: FC = () => {
       student: line.student_first_name,
       tutor: line.tutor_name ?? '',
     };
-    const wording = lineTimesWording(line);
+    const wording = lineTimesWording(line, payment.timesGaveUp);
     if (wording) {
       const keys = TIMES_LINES[wording];
       const times = usualTimesList(line.picked_times ?? [], locale);
