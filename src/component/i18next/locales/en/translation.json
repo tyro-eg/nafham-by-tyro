@@ -3177,6 +3177,7 @@
       "FASTEST": "Sent to several instructors: the first to accept teaches it."
     },
     "ANSWER_BY": "Answer by {{time}}",
+    "LATE": "The time to answer has passed.",
     "YOUR_REASON": "Your reason: {{reason}}",
     "REASON": "Why not? (optional, the family doesn't see it)",
     "ACCEPT": "Accept",

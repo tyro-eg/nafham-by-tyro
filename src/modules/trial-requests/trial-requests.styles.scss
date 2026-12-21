@@ -244,6 +244,12 @@
       font-size: 1.8rem;
       color: $brand-700;
     }
+
+    // Past the answer-by time: only Decline is left
+    &--late,
+    &--late svg {
+      color: $color-danger;
+    }
   }
 
   &__actions {
