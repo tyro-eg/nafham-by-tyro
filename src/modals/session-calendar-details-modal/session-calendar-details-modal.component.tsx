@@ -1,5 +1,7 @@
 import { FC } from 'react';
 import { format, parseISO } from 'date-fns';
+import { arSA } from 'date-fns/locale/ar-SA';
+import { enUS } from 'date-fns/locale/en-US';
 import { useTranslation } from 'react-i18next';
 import { Button, Typography, Box, IconButton } from '@mui/material';
 import {
@@ -13,6 +15,9 @@ import {
 
 import { SessionType } from '../../assets/types';
 import { useRtlClass } from '../../assets/utils/utils';
+import { useAppSelector } from '../../redux/store';
+import { selectCurrentUser } from '../../redux/user/user.selectors';
+import { canJoin, useNow } from '../../modules/sessions/session-state';
 
 import './session-calendar-details-modal.styles.scss';
 
@@ -42,7 +47,9 @@ interface SessionCalendarDetailsModalProps {
  *
  * Displays session details in a modal when clicking on a calendar event.
  * Shows session information including date/time, course, participants, and status.
- * Includes a "Join Meeting" button if a session link is available.
+ * Includes a "Join Meeting" button while the viewer can join (the same
+ * rules as the session cards: canJoin), never on a cancelled or finished
+ * session or before the room opens.
  *
  * @param session - The session data to display
  * @param handleClose - Callback to close the modal
@@ -57,15 +64,18 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
   session,
   handleClose,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const now = useNow();
+  const locale = i18n.language === 'ar' ? arSA : enUS;
 
   // Format date and time
   const startDate = parseISO(session.start_time);
   const endDate = parseISO(session.end_time);
-  const formattedDate = format(startDate, 'EEEE, MMMM d, yyyy');
-  const formattedStartTime = format(startDate, 'h:mm a');
-  const formattedEndTime = format(endDate, 'h:mm a');
+  const formattedDate = format(startDate, 'EEEE, MMMM d, yyyy', { locale });
+  const formattedStartTime = format(startDate, 'h:mm a', { locale });
+  const formattedEndTime = format(endDate, 'h:mm a', { locale });
   const timeRange = `${formattedStartTime} - ${formattedEndTime}`;
 
   // Get session participants
@@ -88,9 +98,14 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
   const hasSessionLink =
     session.session_link && session.session_link.trim() !== '';
 
+  // Join only while the room is open to this viewer: the tutor from 15
+  // minutes before, the student once the session is live
+  const isInstructor = session.tutor?.id === currentUser?.id;
+  const joinable = !!hasSessionLink && canJoin(session, now, isInstructor);
+
   // Handle join button click
   const handleJoinClick = () => {
-    if (hasSessionLink) {
+    if (joinable) {
       window.open(session.session_link, '_blank', 'noopener,noreferrer');
     }
   };
@@ -253,7 +268,7 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
       </div>
 
       {/* Actions */}
-      {hasSessionLink && (
+      {joinable && (
         <Box className="session-calendar-details-modal__actions">
           <Button
             variant="contained"
