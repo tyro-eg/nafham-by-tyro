@@ -150,7 +150,8 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
             endIcon={<ArrowForwardRounded />}
             disabled={!canJoin(session, now, isInstructor)}
             onClick={() =>
-              session.session_link && window.open(session.session_link, '_blank')
+              session.session_link &&
+              window.open(session.session_link, '_blank')
             }
           >
             {t('MYSESSIONS.MAIN.CARD.GOTO')}

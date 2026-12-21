@@ -23,7 +23,7 @@ $tones: (
     fg: #6a52d6,
     solid: #8b7cf6,
   ),
-  coral: (
+  'coral': (
     bg: #fff0ee,
     fg: #d4554a,
     solid: #ff8a7a,
@@ -760,8 +760,8 @@ $sd-radius: 2rem;
     }
 
     &--missed {
-      background-color: map-get(map-get($tones, coral), bg);
-      color: map-get(map-get($tones, coral), fg);
+      background-color: map-get(map-get($tones, 'coral'), bg);
+      color: map-get(map-get($tones, 'coral'), fg);
     }
 
     &--canceled {

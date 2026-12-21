@@ -116,7 +116,7 @@
     }
 
     &--late strong {
-      color: map-get(map-get($hw-tones, coral), fg);
+      color: map-get(map-get($hw-tones, 'coral'), fg);
     }
 
     &--sent_back strong {

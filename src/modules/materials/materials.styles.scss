@@ -173,8 +173,8 @@
     }
 
     &--pdf {
-      background-color: map-get(map-get($hw-tones, coral), bg);
-      color: map-get(map-get($hw-tones, coral), fg);
+      background-color: map-get(map-get($hw-tones, 'coral'), bg);
+      color: map-get(map-get($hw-tones, 'coral'), fg);
     }
     &--image {
       background-color: map-get(map-get($hw-tones, lilac), bg);
@@ -250,7 +250,7 @@
     color: $text-muted;
 
     &:hover {
-      color: map-get(map-get($hw-tones, coral), fg);
+      color: map-get(map-get($hw-tones, 'coral'), fg);
     }
   }
 }
