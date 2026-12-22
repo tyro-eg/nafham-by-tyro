@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
+import { refreshCounters } from '../lib/refresh-counters';
 import type { Package } from '../assets/types';
 import type { ChangeHeaders } from './useSessionChanges';
 
@@ -76,6 +77,7 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.freezes.all });
+  refreshCounters(queryClient);
 };
 
 export function useFreezeOptions(

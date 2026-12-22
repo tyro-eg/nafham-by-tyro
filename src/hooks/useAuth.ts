@@ -10,6 +10,7 @@ import { setCurrentUser, clearCurrentUser } from '../redux/user/user.slice';
 import { CurrentUser, ApiError, AuthHeaders } from '../assets/types';
 import { clearStaffView, setStaffView } from '../lib/staff-view';
 import { setActiveChildId } from '../lib/family-child';
+import { refreshCurrentUser } from '../lib/refresh-counters';
 import { markFromApp, safeNextPath } from '../lib/from-app';
 import { AUTH_KEYS, clearAuthStorage, saveTokens } from '../lib/auth-storage';
 import { changePassword, type NewPassword } from '../lib/change-password';
@@ -364,17 +365,9 @@ export function useHandoff() {
  * were at sign-in. Fetches /me once per page load while a session exists.
  */
 export function useRefreshCurrentUser() {
-  const dispatch = useAppDispatch();
   const signedIn = !!useAppSelector(selectCurrentUser);
 
   useEffect(() => {
-    if (!signedIn || !localStorage.getItem('tyro.token')) return;
-    get('/me')
-      .then(({ data }) => {
-        if (data?.id) dispatch(setCurrentUser(data));
-      })
-      .catch(() => {
-        // an expired session is handled by the API client; nothing to do here
-      });
-  }, [signedIn, dispatch]);
+    if (signedIn) void refreshCurrentUser();
+  }, [signedIn]);
 }

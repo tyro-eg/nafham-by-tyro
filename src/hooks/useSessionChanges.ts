@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../assets/utils/api';
 import { queryKeys } from '../lib/queryKeys';
+import { refreshCounters } from '../lib/refresh-counters';
 import type { SessionType } from '../assets/types';
 
 /** Extra request headers (a parent names the child with X-Child-Id) */
@@ -111,6 +112,7 @@ const invalidateSessions = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.packages.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.rescheduleRequests.all });
+  refreshCounters(queryClient);
 };
 
 /** PATCH /sessions/:id/cancel: the family or the tutor cancels a scheduled lesson */
