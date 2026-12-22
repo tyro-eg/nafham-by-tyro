@@ -30,6 +30,8 @@ import SubmissionView from './submission-view.component';
 
 interface StudentSubmissionProps {
   assignment: Assignment;
+  /** Handed in by a parent, for their child without a login */
+  byParent?: boolean;
 }
 
 /**
@@ -37,10 +39,16 @@ interface StudentSubmissionProps {
  * a multiline text answer and a file picker. Submitting again replaces
  * the previous submission while the assignment is not yet reviewed.
  */
-const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
+const StudentSubmission: FC<StudentSubmissionProps> = ({
+  assignment,
+  byParent = false,
+}) => {
   const { t } = useTranslation();
   const submit = useSubmitAssignment();
   const existing = assignment.submission;
+  const title = t(
+    byParent ? 'HOMEWORK.SUBMISSION.TITLE_TUTOR' : 'HOMEWORK.SUBMISSION.TITLE',
+  );
 
   const currentUser = useAppSelector(selectCurrentUser);
   // An unsent answer stays on this device, so leaving the page or a
@@ -96,6 +104,7 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
     try {
       await submit.mutateAsync({
         slug: assignment.slug,
+        childId: byParent ? assignment.student.id : undefined,
         body: body.trim(),
         files,
       });
@@ -113,7 +122,7 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
   if (assignment.closed) {
     return (
       <section className="hw-section">
-        <h2 className="hw-section__title">{t('HOMEWORK.SUBMISSION.TITLE')}</h2>
+        <h2 className="hw-section__title">{title}</h2>
         <Alert severity="info">
           <strong>{t('HOMEWORK.SUBMISSION.CLOSED')}</strong>
           <p className="hw-muted">{t('HOMEWORK.SUBMISSION.CLOSED_HINT')}</p>
@@ -124,7 +133,14 @@ const StudentSubmission: FC<StudentSubmissionProps> = ({ assignment }) => {
 
   return (
     <section className="hw-section">
-      <h2 className="hw-section__title">{t('HOMEWORK.SUBMISSION.TITLE')}</h2>
+      <h2 className="hw-section__title">{title}</h2>
+      {byParent && (
+        <p className="hw-muted">
+          {t('FAMILY.HOMEWORK_FOR_CHILD', {
+            name: assignment.student.first_name,
+          })}
+        </p>
+      )}
 
       {existing && (
         <SubmissionView

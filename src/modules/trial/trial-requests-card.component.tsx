@@ -18,7 +18,6 @@ import {
 import { bookingErrorMessage } from '../../hooks/useSessions';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
-import { setActiveChildId } from '../../lib/family-child';
 import { formatSlot, pickAgainDraft, saveDraft } from './trial.types';
 
 import './trial-requests-card.styles.scss';
@@ -120,7 +119,6 @@ export const TrialRequestRow: FC<{
   // extra trial our team approved keeps its approval
   const pickAgain = () => {
     const childId = isParent ? request.student?.id : undefined;
-    if (childId) setActiveChildId(childId);
     saveDraft(pickAgainDraft(request, childId));
   };
 

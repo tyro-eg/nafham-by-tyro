@@ -508,11 +508,17 @@ export function useSubmitAssignment() {
   return useMutation({
     mutationFn: async ({
       slug,
+      childId,
       ...payload
-    }: SubmissionPayload & { slug: string }) => {
+    }: SubmissionPayload & {
+      slug: string;
+      /** A parent hands in for this child, whichever one is picked on the site */
+      childId?: number;
+    }) => {
       const response = await post(
         `/assignments/${slug}/submission`,
         submissionFormData(payload),
+        childId ? { headers: { 'X-Child-Id': String(childId) } } : {},
       );
       return response.data.data as Assignment;
     },

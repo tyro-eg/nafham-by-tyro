@@ -239,18 +239,20 @@ const SessionFilter: FC<SessionFilterProps> = ({ onFiltersChange }) => {
                         >
                           {option.first_name} {option.last_name}
                         </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontSize: '12px',
-                            color: 'text.secondary',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {option.email}
-                        </Typography>
+                        {option.email && (
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: '12px',
+                              color: 'text.secondary',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {option.email}
+                          </Typography>
+                        )}
                       </Box>
                       <Typography
                         variant="caption"

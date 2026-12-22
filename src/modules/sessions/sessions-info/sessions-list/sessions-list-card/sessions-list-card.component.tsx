@@ -23,13 +23,7 @@ import AssignHomeworkModal from '../../../../../modals/assign-homework-modal/ass
 import { formatSlot } from '../../../../trial/trial.types';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  differenceInDays,
-  differenceInHours,
-  differenceInMinutes,
-  parseISO,
-  format,
-} from 'date-fns';
+import { differenceInMinutes, parseISO, format } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 import RatingSummary from '../../../../../component/rating-summary/rating-summary.component';
@@ -43,6 +37,7 @@ import {
 import { useAppSelector } from '../../../../../redux/store';
 import { useFamily } from '../../../../../hooks/useFamily';
 import { childColor } from '../../../../../lib/family-child';
+import { timeUntil } from '../../../../../lib/time-until';
 import { SessionType } from '../../../../../assets/types';
 import {
   canJoin,
@@ -157,27 +152,10 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
 
   const getRelativeSessionDate = () => {
     if (!session.start_time) return '';
-    const daysDiff = differenceInDays(parseISO(session.start_time), new Date());
-
-    if (daysDiff === 0) {
-      const hoursDiff = differenceInHours(
-        parseISO(session.start_time),
-        new Date(),
-      );
-
-      if (hoursDiff === 0) {
-        const minutesDiff = differenceInMinutes(
-          parseISO(session.start_time),
-          new Date(),
-        );
-
-        return t('MYSESSIONS.MAIN.CARD.RELATIVE_MINUTES', {
-          count: minutesDiff,
-        });
-      }
-      return t('MYSESSIONS.MAIN.CARD.RELATIVE_HOURS', { count: hoursDiff });
-    }
-    return t('MYSESSIONS.MAIN.CARD.RELATIVE_DAYS', { count: daysDiff });
+    const left = timeUntil(parseISO(session.start_time), now);
+    return t(`MYSESSIONS.MAIN.CARD.RELATIVE_${left.unit}`, {
+      count: left.count,
+    });
   };
 
   const goToSession = () => {

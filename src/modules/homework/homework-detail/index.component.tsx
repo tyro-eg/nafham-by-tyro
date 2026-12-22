@@ -19,6 +19,7 @@ import {
   useAssignment,
   useDeleteAssignment,
 } from '../../../hooks/useAssignments';
+import { useFamily } from '../../../hooks/useFamily';
 import { useRtlClass } from '../../../assets/utils/utils';
 import { snackActions } from '../../../assets/utils/toaster';
 import AttachmentList from './attachment-list.component';
@@ -54,8 +55,10 @@ const HomeworkDetail: FC = () => {
   const navigate = useNavigate();
   const currentUser = useAppSelector(selectCurrentUser);
   const isTutor = currentUser?.type === 'Tutor';
-  // A parent sees the child's homework as the child does, but cannot answer
+  // A parent sees the child's homework as the child does, and answers only
+  // for a child without a login, who has no other way to hand it in
   const isParent = currentUser?.type === 'Parent';
+  const family = useFamily(isParent);
   const viewer = isTutor ? 'tutor' : 'student';
 
   const query = useAssignment(slug);
@@ -133,6 +136,9 @@ const HomeworkDetail: FC = () => {
   const person = isTutor ? assignment.student : assignment.tutor;
   const canDelete = isTutor && !assignment.submission;
   const sentBack = isSentBack(assignment);
+  const handsInForChild =
+    family.data?.children.find((child) => child.id === assignment.student.id)
+      ?.login_enabled === false;
   // The tutor's own files and the shared materials picked for it, as one list
   const homeworkFiles = [
     ...assignment.attachments,
@@ -343,7 +349,7 @@ const HomeworkDetail: FC = () => {
               <ReviewView review={assignment.review} />
               <FeedbackThread assignment={assignment} isTutor={false} />
             </section>
-          ) : isParent ? (
+          ) : isParent && !handsInForChild ? (
             <section className="hw-section">
               <h2 className="hw-section__title">
                 {t('HOMEWORK.SUBMISSION.TITLE_TUTOR')}
@@ -379,6 +385,7 @@ const HomeworkDetail: FC = () => {
             <StudentSubmission
               key={assignment.submission?.id ?? 'new'}
               assignment={assignment}
+              byParent={isParent}
             />
           ))}
 

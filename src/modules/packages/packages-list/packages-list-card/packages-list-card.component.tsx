@@ -209,7 +209,10 @@ const PackageListCard: FC<PackageListCardProps> = ({
           </p>
         </div>
         <div className="pk-card__left">
-          <Ring value={hoursLeftShare(packageData)} label={`${hoursLeft}h`} />
+          <Ring
+            value={hoursLeftShare(packageData)}
+            label={t('MYPACKAGES.CARD.HOURS_SHORT', { hours: hoursLeft })}
+          />
           <span className="pk-card__left-label">
             {t('MYPACKAGES.CARD.REMAINING_HOURS')}
           </span>
@@ -376,9 +379,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
       <dl className="pk-card__facts">
         <div>
           <dt>{t('MYPACKAGES.CARD.BOUGHT_HOURS')}</dt>
-          <dd>
-            {hours.bought} {t('MYPACKAGES.CARD.HOURS')}
-          </dd>
+          <dd>{t('PAYMENTS.RENEW.HOURS', { count: Number(hours.bought) })}</dd>
         </div>
         {!isTutor && (
           <div>
@@ -404,8 +405,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
         <ul className="pk-card__history">
           {purchases.map((entry, index) => (
             <li key={index}>
-              {purchaseLabel(entry.kind)} {entry.hours}{' '}
-              {t('MYPACKAGES.CARD.HOURS')}
+              {purchaseLabel(entry.kind)}{' '}
+              {t('PAYMENTS.RENEW.HOURS', { count: Number(entry.hours) })}
               {entry.kind === 'moved_in' && entry.tutor_name
                 ? ` (${entry.tutor_name})`
                 : ''}{' '}
