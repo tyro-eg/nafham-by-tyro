@@ -1,14 +1,35 @@
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Avatar, Button } from '@mui/material';
+import { Avatar, Button, Dialog } from '@mui/material';
 import {
+  AssignmentRounded,
   AutorenewRounded,
+  EditCalendarRounded,
+  FolderOpenRounded,
+  EventRepeatRounded,
   Group,
+  PauseCircleOutlineRounded,
   Person,
   Star,
   WarningAmberRounded,
 } from '@mui/icons-material';
+import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-package-modal.component';
+import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
+import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
+import NoRoomNotice from './no-room-notice.component';
+import CourseFilesDialog, {
+  type CourseFilesTab,
+} from '../../course-files/course-files-dialog.component';
+import { usualTimesLabel } from '../../../../lib/usual-times';
+import { renewalHoldDays } from '../../../../lib/renewal-hold';
+import { formatInstant } from '../../../../lib/format-instant';
+import {
+  childHeaders,
+  useCancelFreeze,
+  useEndFreeze,
+} from '../../../../hooks/useFreezes';
+import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
@@ -16,7 +37,14 @@ import { useAppSelector } from '../../../../redux/store';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import { subjectName } from '../../../dashboard/dashboard.utils';
 import type { Package } from '../../../../assets/types';
+import {
+  hoursAccounted,
+  hoursLeft as hoursLeftOf,
+  hoursLeftShare,
+} from '../../../../lib/package-hours';
 
+import { usePackageWeeklyOpenings } from '../../../../hooks/useScheduleChanges';
+import { openingsState } from '../../../../lib/no-room';
 import './packages-list-card.styles.scss';
 
 interface PackageListCardProps {
@@ -72,6 +100,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const locale = LOCALES[i18n.language as 'en' | 'ar'] ?? enUS;
   const isTutor = currentUser?.id === packageData.tutor.id;
   const person = isTutor ? packageData.student : packageData.tutor;
+  // The course's shared files and homework, opened on one of its tabs
+  const [filesTab, setFilesTab] = useState<CourseFilesTab | null>(null);
 
   const typeLabel =
     packageData.package_type === 'group_course'
@@ -105,11 +135,12 @@ const PackageListCard: FC<PackageListCardProps> = ({
     unscheduled: remainingHours,
     consistent: true,
   };
-  const active = Math.max(hours.bought - hours.moved_out, 0);
-  // Only taught or missed hours count as gone; a booking is still the student's
-  const hoursLeft = Math.max(active - hours.used, 0);
+  // One rule on every page (lib/package-hours): left = booked + free to book.
+  // The bar splits everything the hours went to, like the Admin's.
+  const hoursLeft = hoursLeftOf(packageData);
+  const accounted = hoursAccounted(packageData);
   const share = (value: number) =>
-    active > 0 ? Math.min(100, Math.max(0, (value / active) * 100)) : 0;
+    accounted > 0 ? Math.min(100, Math.max(0, (value / accounted) * 100)) : 0;
   const purchases = packageData.purchases ?? [];
   const purchaseLabel = (kind: string) =>
     kind === 'top_up'
@@ -121,6 +152,39 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const personName =
     `${person?.first_name ?? ''} ${person?.last_name ?? ''}`.trim();
   const exhausted = hoursLeft === 0;
+  // After a hold or pause the tutor filled the usual times, hours left or
+  // not; with no free weekly time at all, renewing with them is impossible
+  const noRoomHere = !isTutor && !!packageData.no_room;
+  const tutorOpenings = usePackageWeeklyOpenings(
+    packageData.id,
+    noRoomHere,
+    true,
+  );
+  // Only an answer with no free time is full: a failed look keeps Renew
+  // (the notice says it failed, with a retry). The notice runs this same
+  // query, so it is one request.
+  const tutorFull = noRoomHere && openingsState(tutorOpenings) === 'full';
+  // Moved to another tutor: that package is the one renewed, never this one
+  const replacedBy = isTutor ? null : packageData.replaced_by;
+  const privateLessons = packageData.package_type === 'private_session';
+  const usualTimes = packageData.usual_times ?? [];
+  const firstTimesPending =
+    packageData.pending_schedule_change?.kind === 'first_times';
+  const weeklyTimes = usualTimesLabel(
+    usualTimes,
+    `${i18n.language}-u-nu-latn`,
+    (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+  );
+  // Every hour used and the last lesson done: the usual times are kept for
+  // 14 days from that lesson while the family renews (decision R1)
+  const renewalHold = packageData.renewal_hold;
+  const heldTimes = renewalHold
+    ? weeklyPatternLabel(
+        renewalHold.pattern ?? [],
+        `${i18n.language}-u-nu-latn`,
+        (count) => t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count }),
+      )
+    : '';
 
   return (
     <article
@@ -146,8 +210,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
         </div>
         <div className="pk-card__left">
           <Ring
-            value={active ? hoursLeft / active : 0}
-            label={`${hoursLeft}h`}
+            value={hoursLeftShare(packageData)}
+            label={t('MYPACKAGES.CARD.HOURS_SHORT', { hours: hoursLeft })}
           />
           <span className="pk-card__left-label">
             {t('MYPACKAGES.CARD.REMAINING_HOURS')}
@@ -199,7 +263,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
         className="pk-card__bar"
         role="progressbar"
         aria-valuemin={0}
-        aria-valuemax={active}
+        aria-valuemax={accounted}
         aria-valuenow={hoursLeft}
         aria-label={t('MYPACKAGES.CARD.REMAINING_HOURS')}
       >
@@ -215,6 +279,13 @@ const PackageListCard: FC<PackageListCardProps> = ({
           className="pk-card__seg pk-card__seg--free"
           style={{ width: `${share(hours.unscheduled)}%` }}
         />
+        {/* Late-change charges and refunds, so the bar adds up */}
+        <span
+          className="pk-card__seg pk-card__seg--other"
+          style={{
+            width: `${share((hours.charged ?? 0) + (hours.refunded ?? 0))}%`,
+          }}
+        />
       </div>
       <ul className="pk-card__legend">
         <li className="pk-card__legend-item pk-card__legend-item--used">
@@ -228,6 +299,18 @@ const PackageListCard: FC<PackageListCardProps> = ({
           <strong>{hours.unscheduled}</strong>{' '}
           {t('MYPACKAGES.CARD.LEGEND.FREE')}
         </li>
+        {(hours.charged ?? 0) > 0 && (
+          <li className="pk-card__legend-item">
+            <strong>{hours.charged}</strong>{' '}
+            {t('MYPACKAGES.CARD.LEGEND.CHARGED')}
+          </li>
+        )}
+        {(hours.refunded ?? 0) > 0 && (
+          <li className="pk-card__legend-item">
+            <strong>{hours.refunded}</strong>{' '}
+            {t('MYPACKAGES.CARD.LEGEND.REFUNDED')}
+          </li>
+        )}
         {hours.moved_out > 0 && (
           <li className="pk-card__legend-item">
             <strong>{hours.moved_out}</strong>{' '}
@@ -236,12 +319,67 @@ const PackageListCard: FC<PackageListCardProps> = ({
         )}
       </ul>
 
+      {/* The weekly times the lessons repeat at, in the viewer's time zone */}
+      {privateLessons && (usualTimes.length > 0 || !exhausted) && (
+        <div className="pk-card__weekly">
+          <EventRepeatRounded aria-hidden="true" />
+          <div className="pk-card__weekly-text">
+            <span className="pk-card__weekly-label">
+              {t('MYPACKAGES.CARD.WEEKLY_TIMES.LABEL')}
+            </span>
+            {weeklyTimes ? (
+              <strong className="pk-card__weekly-value">
+                {t('MYPACKAGES.CARD.WEEKLY_TIMES.EVERY', {
+                  times: weeklyTimes,
+                })}
+              </strong>
+            ) : (
+              <span className="pk-card__weekly-none">
+                {firstTimesPending
+                  ? t(
+                      isTutor
+                        ? 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_YOU'
+                        : 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_TUTOR',
+                    )
+                  : t('MYPACKAGES.CARD.WEEKLY_TIMES.NONE')}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* The course's shared files and its homework */}
+      {packageData.grade_subject?.id && (
+        <div className="pk-card__tools">
+          <Button
+            variant="outlined"
+            startIcon={<FolderOpenRounded />}
+            onClick={() => setFilesTab('materials')}
+          >
+            {t('MYPACKAGES.FILES.MATERIALS')}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<AssignmentRounded />}
+            onClick={() => setFilesTab('homework')}
+          >
+            {t('MYPACKAGES.FILES.HOMEWORK')}
+          </Button>
+        </div>
+      )}
+      {filesTab && (
+        <CourseFilesDialog
+          packageData={packageData}
+          isTutor={isTutor}
+          initialTab={filesTab}
+          onClose={() => setFilesTab(null)}
+        />
+      )}
+
       <dl className="pk-card__facts">
         <div>
           <dt>{t('MYPACKAGES.CARD.BOUGHT_HOURS')}</dt>
-          <dd>
-            {hours.bought} {t('MYPACKAGES.CARD.HOURS')}
-          </dd>
+          <dd>{t('PAYMENTS.RENEW.HOURS', { count: Number(hours.bought) })}</dd>
         </div>
         {!isTutor && (
           <div>
@@ -267,8 +405,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
         <ul className="pk-card__history">
           {purchases.map((entry, index) => (
             <li key={index}>
-              {purchaseLabel(entry.kind)} {entry.hours}{' '}
-              {t('MYPACKAGES.CARD.HOURS')}
+              {purchaseLabel(entry.kind)}{' '}
+              {t('PAYMENTS.RENEW.HOURS', { count: Number(entry.hours) })}
               {entry.kind === 'moved_in' && entry.tutor_name
                 ? ` (${entry.tutor_name})`
                 : ''}{' '}
@@ -278,7 +416,50 @@ const PackageListCard: FC<PackageListCardProps> = ({
         </ul>
       )}
 
-      {!isTutor && renewal && (
+      {!isTutor && renewalHold && !renewalHold.renewed_at && (
+        <div className="pk-card__hold" role="status">
+          <EventRepeatRounded fontSize="inherit" />
+          <span>
+            <strong>
+              {t('PAYMENTS.RENEW.HOLD_TITLE', {
+                count: renewalHoldDays(renewalHold),
+                date: format(parseISO(renewalHold.expires_at), 'PPp', {
+                  locale,
+                }),
+              })}
+            </strong>
+            {heldTimes && (
+              <span className="pk-card__hold-note">
+                {t('PAYMENTS.RENEW.HOLD_NOTE', {
+                  times: heldTimes,
+                  tutor: personName,
+                })}
+              </span>
+            )}
+          </span>
+        </div>
+      )}
+
+      {/* After a hold, the tutor has filled the usual times: tutors free then */}
+      {!isTutor && packageData.no_room && (
+        <NoRoomNotice
+          packageData={packageData}
+          summary={packageData.no_room}
+          renewal={renewal}
+        />
+      )}
+
+      {!isTutor && renewal && replacedBy && (
+        <footer className="pk-card__actions">
+          <p className="pk-card__ask">
+            {t('PAYMENTS.RENEW.REPLACED', {
+              tutor: replacedBy.tutor_name ?? '',
+            })}
+          </p>
+        </footer>
+      )}
+
+      {!isTutor && renewal && !tutorFull && !replacedBy && (
         <footer className="pk-card__actions">
           {hoursLeft <= LOW_HOURS && (
             <span className="pk-card__low">
@@ -304,7 +485,284 @@ const PackageListCard: FC<PackageListCardProps> = ({
           )}
         </footer>
       )}
+
+      {/* Pausing the lessons and changing the weekly times, while the course runs */}
+      {!exhausted && packageData.package_type === 'private_session' && (
+        <PackageChanges packageData={packageData} isTutor={isTutor} />
+      )}
     </article>
+  );
+};
+
+/**
+ * The family pauses the package (or ends a pause early, or calls one off
+ * before it starts); either side proposes new weekly times. A pause or an
+ * open proposal shows as a strip with where it stands.
+ */
+const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
+  packageData,
+  isTutor,
+}) => {
+  const { t, i18n } = useTranslation();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const locale = `${i18n.language}-u-nu-latn`;
+  const [modal, setModal] = useState<'freeze' | 'weekly' | 'set' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const endFreeze = useEndFreeze();
+  const cancelFreeze = useCancelFreeze();
+  const asChild = childHeaders(currentUser?.type, packageData.student?.id);
+  const freeze = packageData.freeze;
+  // Times inside the pause given to another student meanwhile: they stay
+  // if the family comes back early, which is said before confirming
+  const lentTimes = freeze?.lent_times ?? [];
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const change = packageData.pending_schedule_change;
+  // A child with their own login does not pause; the parent does
+  const family =
+    currentUser?.type === 'Parent' || currentUser?.type === 'Student';
+  // No weekly times yet: the family picks the first ones (sent to the
+  // tutor), instead of proposing a change
+  // The tutor filled the times after a hold (no-room): the notice above
+  // offers picking new times with them, or says they are full, so neither
+  // weekly-times button shows here
+  const noRoom = !isTutor && !!packageData.no_room;
+  const canSet =
+    !isTutor &&
+    family &&
+    !!packageData.can_set_weekly_times &&
+    !change &&
+    !noRoom;
+  const minutes = (count: number) =>
+    t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
+  // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
+  const shortDay = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+
+  const run = async (action: () => Promise<unknown>) => {
+    setError(null);
+    try {
+      await action();
+    } catch {
+      setError(t('SESSION_CHANGES.FREEZE.ERROR'));
+    }
+  };
+
+  // The usual weekly time (F2) is the card's Weekly times block above, which
+  // also covers none yet and waiting for the tutor
+
+  return (
+    <div className="pk-card__changes">
+      {freeze && (
+        <div className={`pk-card__strip pk-card__strip--${freeze.status}`}>
+          <PauseCircleOutlineRounded aria-hidden="true" />
+          <div className="pk-card__strip-text">
+            <strong>
+              {t(
+                `SESSION_CHANGES.FREEZE.STRIP.${freeze.status.toUpperCase()}`,
+                {
+                  from: shortDay(freeze.starts_on),
+                  to: shortDay(freeze.ends_on),
+                  resume: shortDay(freeze.resumes_on),
+                },
+              )}
+            </strong>
+            {(freeze.hold_mode === 'kept' ||
+              freeze.hold_mode === 'released') && (
+              <span className="pk-card__strip-note">
+                {t(
+                  freeze.hold_mode === 'kept'
+                    ? 'SESSION_CHANGES.FREEZE.STRIP_KEPT'
+                    : 'SESSION_CHANGES.FREEZE.STRIP_RELEASED',
+                )}
+              </span>
+            )}
+            {!isTutor && family && (
+              <span className="pk-card__strip-actions">
+                {freeze.status === 'active' && !confirmEnd && (
+                  <Button
+                    size="small"
+                    variant="text"
+                    disabled={endFreeze.isPending}
+                    onClick={() =>
+                      lentTimes.length
+                        ? setConfirmEnd(true)
+                        : run(() =>
+                            endFreeze.mutateAsync({
+                              freezeId: freeze.id,
+                              headers: asChild,
+                            }),
+                          )
+                    }
+                  >
+                    {t('SESSION_CHANGES.FREEZE.END_EARLY')}
+                  </Button>
+                )}
+                {freeze.status === 'scheduled' && (
+                  <Button
+                    size="small"
+                    variant="text"
+                    disabled={cancelFreeze.isPending}
+                    onClick={() =>
+                      run(() =>
+                        cancelFreeze.mutateAsync({
+                          freezeId: freeze.id,
+                          headers: asChild,
+                        }),
+                      )
+                    }
+                  >
+                    {t('SESSION_CHANGES.FREEZE.CALL_OFF')}
+                  </Button>
+                )}
+              </span>
+            )}
+            {confirmEnd && freeze.status === 'active' && (
+              <div className="pk-card__strip-confirm" role="alert">
+                <span>
+                  {t('SESSION_CHANGES.FREEZE.END_EARLY_LENT', {
+                    count: lentTimes.length,
+                    times: lentTimes
+                      .map((time) => formatInstant(time, locale))
+                      .join(' · '),
+                  })}
+                </span>
+                <span className="pk-card__strip-actions">
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={endFreeze.isPending}
+                    onClick={() =>
+                      run(async () => {
+                        await endFreeze.mutateAsync({
+                          freezeId: freeze.id,
+                          headers: asChild,
+                        });
+                        setConfirmEnd(false);
+                      })
+                    }
+                  >
+                    {t('SESSION_CHANGES.FREEZE.END_EARLY_CONFIRM')}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="text"
+                    onClick={() => setConfirmEnd(false)}
+                  >
+                    {t('SESSION_CHANGES.FREEZE.END_EARLY_KEEP')}
+                  </Button>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {change && (
+        <div className="pk-card__strip pk-card__strip--change">
+          <EventRepeatRounded aria-hidden="true" />
+          <div className="pk-card__strip-text">
+            <strong>
+              {change.kind === 'first_times'
+                ? t(
+                    isTutor
+                      ? 'SESSION_CHANGES.FIRST_TIMES.STRIP_TUTOR'
+                      : 'SESSION_CHANGES.FIRST_TIMES.STRIP',
+                    {
+                      times: weeklyPatternLabel(
+                        change.pattern,
+                        locale,
+                        minutes,
+                      ),
+                      deadline: formatInstant(change.expires_at, locale),
+                    },
+                  )
+                : t('SESSION_CHANGES.WEEKLY.STRIP', {
+                    times: weeklyPatternLabel(change.pattern, locale, minutes),
+                    date: shortDay(change.effective_from),
+                  })}
+            </strong>
+            <Link to="/requests" className="pk-card__strip-link">
+              {t('SESSION_CHANGES.PROPOSAL.OPEN_REQUESTS')}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="pk-card__strip-error">{error}</p>}
+
+      <div className="pk-card__change-buttons">
+        {!isTutor && family && !freeze && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<PauseCircleOutlineRounded />}
+            onClick={() => setModal('freeze')}
+          >
+            {t('SESSION_CHANGES.FREEZE.BUTTON')}
+          </Button>
+        )}
+        {canSet && (
+          <Button
+            size="small"
+            variant="contained"
+            startIcon={<EditCalendarRounded />}
+            onClick={() => setModal('set')}
+          >
+            {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
+          </Button>
+        )}
+        {!canSet && !change && !freeze && !noRoom && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<EventRepeatRounded />}
+            onClick={() => setModal('weekly')}
+          >
+            {t('SESSION_CHANGES.WEEKLY.BUTTON')}
+          </Button>
+        )}
+      </div>
+
+      <Dialog
+        open={modal === 'freeze'}
+        onClose={() => setModal(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <FreezePackageModal
+          packageData={packageData}
+          handleClose={() => setModal(null)}
+        />
+      </Dialog>
+      <Dialog
+        open={modal === 'weekly'}
+        onClose={() => setModal(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <ScheduleChangeModal
+          packageData={packageData}
+          handleClose={() => setModal(null)}
+        />
+      </Dialog>
+      <Dialog
+        open={modal === 'set'}
+        onClose={() => setModal(null)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <SetWeeklyTimesModal
+          packageData={packageData}
+          handleClose={() => setModal(null)}
+        />
+      </Dialog>
+    </div>
   );
 };
 

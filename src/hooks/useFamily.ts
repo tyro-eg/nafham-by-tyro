@@ -8,6 +8,8 @@ import {
   setActiveChildId,
   type ActiveChild,
 } from '../lib/family-child';
+import type { PackageType } from './usePayments';
+import type { MarksOverTime } from './useAssignments';
 
 /**
  * The family account: the parent's children with where each stands, the
@@ -24,6 +26,10 @@ export interface FamilySession {
 }
 
 export interface FamilyPackage {
+  /** Hours used up and the tutor filled the old times after a hold: another tutor may be bought */
+  tutor_full_after_hold?: boolean;
+  /** Moved to this tutor after the hold or pause: this package is not renewed (18 Dec 2026) */
+  replaced_by_tutor?: string | null;
   id: number;
   slug: string;
   course_name: string;
@@ -34,10 +40,35 @@ export interface FamilyPackage {
   hours_left: number;
   recording_enabled: boolean;
   recording_consented_at: string | null;
+  package_type?: PackageType;
+  /** The tutor filled the old weekly times: renewed on its own, new times
+   * picked first (the basket cannot take it) */
+  needs_new_times?: boolean;
+  /** The board it was bought or taught for; null when unknown */
+  exam_board_id?: number | null;
+  /** Whether the package can be renewed online right now */
+  renewable?: boolean;
+  /** Still in use: its course can only be renewed, not bought again
+   * (older servers leave it out) */
+  running?: boolean;
 }
 
 export interface FamilySessionSummary extends FamilySession {
   status: string;
+}
+
+export interface FamilyChildHomework {
+  /** Not handed in yet */
+  open: number;
+  /** Open and past the due date */
+  late: number;
+  handed_in_this_week: number;
+  handed_in_late_this_week: number;
+  /** Average released mark, 0 to 100, or null before any */
+  average_mark: number | null;
+  /** The latest marks of any age, oldest first (older servers leave them out) */
+  marks?: MarksOverTime['marks'];
+  trend?: MarksOverTime['trend'];
 }
 
 export interface FamilyChild {
@@ -52,6 +83,8 @@ export interface FamilyChild {
   upcoming: FamilySessionSummary[];
   hours_left: number;
   homework_due: number;
+  /** Where the child's homework stands (older servers leave it out) */
+  homework?: FamilyChildHomework;
   latest_note_at: string | null;
   lessons_completed: number;
   packages: FamilyPackage[];

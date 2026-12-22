@@ -19,6 +19,194 @@
     opacity: 0.8;
   }
 
+  // The 14-day renewal hold: how long the family has to renew
+  &__hold {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $warning-50;
+    color: #6b4a00;
+    font-size: $font-sm;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    > span {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-note {
+      line-height: 1.4;
+    }
+  }
+
+  // After a hold the tutor has no room: the tutors free at the usual times
+  &__no-room {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $warning-50;
+    color: #6b4a00;
+    font-size: $font-sm;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    // In the weekly times window: another tutor when none of the times suit
+    // The tutor is fully booked: the reason to switch, said plainly
+    &-why {
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    &-others {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      color: #6b4a00;
+      font-size: $font-sm;
+    }
+
+    &-body {
+      display: grid;
+      gap: 0.5rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    &-list {
+      display: grid;
+      gap: 0.6rem;
+      margin: 0.2rem 0 0;
+      padding: 0;
+      list-style: none;
+
+      > li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.6rem 0.8rem;
+        border-radius: $radius-md;
+        background: #fff;
+        color: inherit;
+      }
+    }
+
+    &-who {
+      display: grid;
+      gap: 0.1rem;
+      flex: 1;
+      min-width: 12rem;
+    }
+
+    &-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      margin-inline-start: 0.5rem;
+      font-weight: 600;
+      font-size: 0.85em;
+      color: #2e7d32;
+    }
+
+    &-sent {
+      color: #2e7d32;
+      font-weight: 600;
+    }
+
+    &-error {
+      color: #c62828;
+    }
+  }
+
+  // Pauses and weekly-time changes: a strip for what is running, then the buttons
+  &__changes {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  &__strip {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $warning-50;
+    color: #6b4a00;
+    font-size: $font-sm;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    &--active {
+      background: $gray-100;
+      color: $text-body;
+    }
+
+    &--change {
+      background: $brand-50;
+      color: $brand-800;
+    }
+
+    &-text {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-note {
+      line-height: 1.4;
+    }
+
+    &-confirm {
+      display: grid;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      padding: 0.8rem 1rem;
+      border-radius: $radius-sm;
+      background: $surface;
+      color: $text-body;
+    }
+
+    &-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-inline-start: -0.6rem;
+    }
+
+    &-link {
+      font-weight: 600;
+      color: $brand-700;
+    }
+
+    &-error {
+      margin: 0;
+      font-size: $font-sm;
+      color: $danger-500;
+    }
+  }
+
+  &__change-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
   &__head {
     display: flex;
     align-items: flex-start;
@@ -162,6 +350,10 @@
     &--free {
       background: #2f9a3a;
     }
+
+    &--other {
+      background: $gray-300;
+    }
   }
 
   &__legend {
@@ -198,6 +390,69 @@
 
     &--free::before {
       background: #2f9a3a;
+    }
+  }
+
+  // The weekly times the lessons repeat at, or that there are none yet
+  // Materials and Homework: the course's shared files and its homework
+  &__tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+
+    .MuiButton-root {
+      gap: 0.8rem;
+      border-radius: $radius-pill;
+      text-transform: none;
+      font-weight: 700;
+    }
+
+    // The gap spaces the icon in either direction (Arabic too)
+    .MuiButton-startIcon {
+      margin: 0;
+    }
+  }
+
+  &__weekly {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 1rem 1.2rem;
+    border-radius: $radius-md;
+    background: $gray-100;
+    color: $text-body;
+
+    > svg {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+      color: $brand-600;
+    }
+
+    &-text {
+      display: grid;
+      gap: 0.2rem;
+      min-width: 0;
+    }
+
+    &-label {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $text-muted;
+
+      html[dir='rtl'] & {
+        letter-spacing: 0;
+      }
+    }
+
+    &-value {
+      font-size: $font-sm;
+      color: $text-strong;
+    }
+
+    &-none {
+      font-size: $font-sm;
+      color: $text-muted;
     }
   }
 

@@ -72,6 +72,8 @@ const toSaved = (record: RawAvailability): SavedSlot => ({
   held: !!record.held,
   heldUntil: record.held_until ?? null,
   heldFor: record.held_for ?? null,
+  pausedUntil: record.paused_until ?? null,
+  releasable: !!record.releasable,
 });
 
 const errorText = (error: unknown, fallback: string): string => {
@@ -166,6 +168,7 @@ const AvailabilityPage: FC = () => {
         hadSlot: !!slot,
         heldFor: slot?.heldFor,
         heldUntil: slot?.heldUntil,
+        pausedUntil: slot?.pausedUntil,
       };
     },
     [saved, pending, isPast],
@@ -347,9 +350,28 @@ const AvailabilityPage: FC = () => {
       }
     });
     try {
-      await save.mutateAsync({ add, removeIds });
+      const { kept } = await save.mutateAsync({ add, removeIds });
       setPending(new Map());
-      snackActions.success(t('AVAILABILITY.SAVED'));
+      if (kept.length) {
+        // Some times stay: a lesson, or a paused student's time after their return
+        const timeFormat = new Intl.DateTimeFormat(i18n.language, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        snackActions.warning(
+          t('AVAILABILITY.KEPT', {
+            count: kept.length,
+            times: kept
+              .map((slot) => timeFormat.format(new Date(slot.start_time)))
+              .join(' · '),
+          }),
+        );
+      } else {
+        snackActions.success(t('AVAILABILITY.SAVED'));
+      }
     } catch (error) {
       snackActions.error(errorText(error, t('AVAILABILITY.SAVE_FAILED')));
     }
@@ -494,7 +516,14 @@ const AvailabilityPage: FC = () => {
           )}
           <ul className="av-legend" aria-label={t('AVAILABILITY.LEGEND.TITLE')}>
             {(
-              ['available', 'reserved', 'held', 'adding', 'removing'] as const
+              [
+                'available',
+                'reserved',
+                'held',
+                'paused',
+                'adding',
+                'removing',
+              ] as const
             ).map((state) => (
               <li key={state} className="av-legend__item">
                 <span className={`av-legend__swatch av-cell--${state}`} />

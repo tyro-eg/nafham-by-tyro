@@ -1,8 +1,8 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { Avatar, Skeleton } from '@mui/material';
-import { Inventory } from '@mui/icons-material';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Avatar, Button, Skeleton } from '@mui/material';
+import { AddShoppingCartRounded, Inventory } from '@mui/icons-material';
 
 import { useInfinitePackages } from '../../../hooks/usePackages';
 import { useFamily } from '../../../hooks/useFamily';
@@ -15,18 +15,13 @@ import PackageListCard from './packages-list-card/packages-list-card.component';
 import RenewDialog from '../../payments/renew-dialog.component';
 import RenewAllSheet from '../../payments/renew-all-sheet.component';
 import RenewAllBanner from '../../payments/renew-all-banner.component';
+import OpenPaymentBanner from '../../payments/open-payment-banner.component';
 import RequestSessionsModal from '../../../modals/request-sessions-modal/request-sessions-modal.component';
 
 import './packages-list.styles.scss';
+import { hoursLeft } from '../../../lib/package-hours';
 
 const PAGE = 50;
-
-/** Hours still owned on a package: bought less moved out and taught */
-const hoursLeft = (pkg: Package) => {
-  const hours = pkg.hours;
-  if (!hours) return pkg.remaining_hours ?? 0;
-  return Math.max(hours.bought - hours.moved_out - hours.used, 0);
-};
 
 /**
  * Every package of the viewer, loaded in full. A parent looking at all the
@@ -56,7 +51,6 @@ const PackagesList: FC = () => {
   const [renewingAll, setRenewingAll] = useState(
     () => searchParams.get('renew') === 'all' && renewal === 'renew',
   );
-  const [requesting, setRequesting] = useState(false);
   const dropParam = () => {
     if (searchParams.has('renew')) {
       searchParams.delete('renew');
@@ -71,15 +65,30 @@ const PackagesList: FC = () => {
     setRenewingAll(false);
     dropParam();
   };
+  // A package that cannot be renewed online: ask the office for hours instead
+  const [requesting, setRequesting] = useState(false);
+  const requestInstead = () => {
+    closeRenew();
+    closeRenewAll();
+    setRequesting(true);
+  };
+  const requestModal = requesting && (
+    <RequestSessionsModal
+      handleClose={() => setRequesting(false)}
+      defaultKind="more_hours"
+    />
+  );
   const sheet = renewal === 'renew' && (
     <>
+      <OpenPaymentBanner />
       <RenewAllBanner onOpen={() => setRenewingAll(true)} />
       {renewingAll && (
         <RenewAllSheet
           onClose={closeRenewAll}
-          onRequestInstead={() => {
-            closeRenewAll();
-            setRequesting(true);
+          onRequestInstead={requestInstead}
+          onRenewOne={(packageId) => {
+            setRenewingAll(false);
+            setRenewing(packageId);
           }}
         />
       )}
@@ -111,6 +120,14 @@ const PackagesList: FC = () => {
       ),
     [data],
   );
+
+  const renewingPackage = packages.find((pkg) => pkg.id === renewing);
+  const renewingHours = renewingPackage
+    ? hoursLeft(renewingPackage)
+    : undefined;
+  const renewingType = renewingPackage?.package_type;
+  // Buying with another tutor starts on the board the course was learnt for
+  const renewingExamBoard = renewingPackage?.grade_subject?.exam_board?.id;
 
   // A parent's groups follow the family's order, so the colours match the calendar
   const groups = useMemo(() => {
@@ -172,6 +189,16 @@ const PackagesList: FC = () => {
         <Inventory />
         <p className="title">{t('MYPACKAGES.NO_PACKAGES_TITLE')}</p>
         <p className="subtitle">{t('MYPACKAGES.NO_PACKAGES_SUBTITLE')}</p>
+        {renewal === 'renew' && (
+          <Button
+            component={Link}
+            to="/buy"
+            variant="contained"
+            startIcon={<AddShoppingCartRounded />}
+          >
+            {t('BUY.FIRST_COURSE')}
+          </Button>
+        )}
       </div>
     );
   }
@@ -214,19 +241,14 @@ const PackagesList: FC = () => {
         {renewing !== null && (
           <RenewDialog
             packageId={renewing}
+            hoursLeft={renewingHours}
+            packageType={renewingType}
+            examBoardId={renewingExamBoard}
             onClose={closeRenew}
-            onRequestInstead={() => {
-              closeRenew();
-              setRequesting(true);
-            }}
+            onRequestInstead={requestInstead}
           />
         )}
-        {requesting && (
-          <RequestSessionsModal
-            handleClose={() => setRequesting(false)}
-            defaultKind="more_hours"
-          />
-        )}
+        {requestModal}
       </div>
     );
   }
@@ -248,19 +270,14 @@ const PackagesList: FC = () => {
       {renewing !== null && (
         <RenewDialog
           packageId={renewing}
+          hoursLeft={renewingHours}
+          packageType={renewingType}
+          examBoardId={renewingExamBoard}
           onClose={closeRenew}
-          onRequestInstead={() => {
-            closeRenew();
-            setRequesting(true);
-          }}
+          onRequestInstead={requestInstead}
         />
       )}
-      {requesting && (
-        <RequestSessionsModal
-          handleClose={() => setRequesting(false)}
-          defaultKind="more_hours"
-        />
-      )}
+      {requestModal}
     </>
   );
 };

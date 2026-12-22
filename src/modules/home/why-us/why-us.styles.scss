@@ -1,3 +1,4 @@
+@use 'sass:color';
 @import '../../../assets/styles/variables.scss';
 @import '../../../assets/styles/mixins.scss';
 
@@ -150,7 +151,7 @@
     }
 
     &__badge {
-      @include badge($success-50, darken($success-500, 18%));
+      @include badge($success-50, color.adjust($success-500, $lightness: -18%));
       position: absolute;
       top: -1rem;
       inset-inline-end: $space-3;

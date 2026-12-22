@@ -1,17 +1,18 @@
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Avatar, Button, Dialog, Skeleton } from '@mui/material';
+import { Alert, Avatar, Button, Skeleton } from '@mui/material';
 import {
   AccessTimeRounded,
+  AddShoppingCartRounded,
   ArrowForwardRounded,
   AutorenewRounded,
+  CardGiftcardRounded,
   CheckCircleRounded,
   CalendarMonthRounded,
   EmojiEventsRounded,
   EventAvailableRounded,
   LocalFireDepartmentRounded,
-  PersonSearchRounded,
   VideocamRounded,
 } from '@mui/icons-material';
 
@@ -23,12 +24,15 @@ import {
   useLiveSessionToast,
   useNow,
 } from '../sessions/session-state';
-import { useSessions } from '../../hooks/useSessions';
+import { useSessionHistory, useSessionSummary } from '../../hooks/useSessions';
 import { usePackages } from '../../hooks/usePackages';
 import { useMyInstructors } from '../../hooks/useInstructors';
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionType } from '../../assets/types';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
+import TrialRequestsCard from '../trial/trial-requests-card.component';
+import TrialFollowUps from '../buy/trial-follow-ups.component';
+import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
+import { ProgressReportCards } from '../lesson-feedback/lesson-feedback-cards.component';
 import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
@@ -41,9 +45,11 @@ import {
 } from './dashboard.utils';
 
 import './dashboard.styles.scss';
-
-// Enough history for the insights without paging through the API
-const HISTORY_SIZE = 100;
+import {
+  hoursBought,
+  hoursLeft,
+  hoursLeftShare,
+} from '../../lib/package-hours';
 
 // Friendly rotating colours for subjects and packages
 const TONES = ['sky', 'mint', 'sun', 'lilac', 'coral'] as const;
@@ -120,16 +126,14 @@ const Dashboard: FC = () => {
   const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
-  // Students cannot book sessions; they send a request to support
-  const [requestOpen, setRequestOpen] = useState(false);
-  const openRequest = () => setRequestOpen(true);
-  const closeRequest = () => setRequestOpen(false);
 
-  const sessionsQuery = useSessions(1, HISTORY_SIZE);
+  const sessionsQuery = useSessionHistory();
+  const summaryQuery = useSessionSummary();
+  const summary = summaryQuery.data;
   const packagesQuery = usePackages(1, 50);
   // More than one low package sends the payer to the renew-all sheet
   const lowPackages = (packagesQuery.data?.data ?? []).filter(
-    (pkg) => Number(pkg.remaining_hours) <= 2 && Number(pkg.original_hours) > 0,
+    (pkg) => hoursLeft(pkg) <= 2 && hoursBought(pkg) > 0,
   ).length;
   const instructorsQuery = useMyInstructors();
 
@@ -153,13 +157,20 @@ const Dashboard: FC = () => {
     [sessions, now],
   );
   const insights = useMemo(
-    () => studentInsights(sessions, packages, now),
-    [sessions, packages, now],
+    () => studentInsights(summary, packages),
+    [summary, packages],
   );
-  const weeks = useMemo(() => weeklyHours(sessions, now), [sessions, now]);
-  const subjects = useMemo(() => subjectBreakdown(sessions, 5), [sessions]);
+  const weeks = useMemo(() => weeklyHours(summary), [summary]);
+  const subjects = useMemo(() => subjectBreakdown(summary, 5), [summary]);
 
   const loading = sessionsQuery.isLoading;
+  // Someone who has not had a lesson or a package yet starts with the free
+  // trial; everyone else asks support for more sessions as before
+  const newcomer =
+    sessionsQuery.isSuccess &&
+    packagesQuery.isSuccess &&
+    sessions.length === 0 &&
+    packages.length === 0;
   useLiveSessionToast(sessionsQuery.data ? sessions : undefined, (session) =>
     t('MYSESSIONS.MAIN.CARD.LIVE_TOAST', {
       name: counterpartName(session, currentUser?.id),
@@ -234,16 +245,17 @@ const Dashboard: FC = () => {
       icon: <CalendarMonthRounded />,
       value: String(upcoming.length),
       label: t('DASHBOARD.STATS.UPCOMING'),
+      to: '/my_sessions?status=scheduled',
     },
     {
       key: 'completed',
       tone: 'mint',
       icon: <CheckCircleRounded />,
-      // Counted on the server over every session, not only the page loaded here
-      value: String(
-        currentUser?.completed_sessions_count ?? insights.completed,
-      ),
+      // The server's summary, the same count as the Attendance box below (free
+      // trials included); `completed_sessions_count` left trials out (837 vs 843)
+      value: summary ? String(insights.completed) : '–',
       label: t('DASHBOARD.STATS.COMPLETED'),
+      to: '/my_sessions?status=completed',
     },
     {
       key: 'remaining',
@@ -251,6 +263,7 @@ const Dashboard: FC = () => {
       icon: <AccessTimeRounded />,
       value: formatHours(insights.hoursRemaining),
       label: t('DASHBOARD.STATS.HOURS_REMAINING'),
+      to: '/my_packages',
     },
     {
       key: 'attendance',
@@ -261,6 +274,7 @@ const Dashboard: FC = () => {
           ? '–'
           : `${Math.round(insights.attendanceRate * 100)}%`,
       label: t('DASHBOARD.STATS.ATTENDANCE'),
+      to: '/my_sessions?status=completed',
     },
   ];
 
@@ -291,13 +305,25 @@ const Dashboard: FC = () => {
               <p className="sd-hero__message">{heroMessage}</p>
             )}
             <div className="sd-hero__actions">
-              <Button
-                onClick={openRequest}
-                className="sd-hero__primary"
-                startIcon={<EventAvailableRounded />}
-              >
-                {t('DASHBOARD.BOOK_SESSION')}
-              </Button>
+              {newcomer ? (
+                <Button
+                  component={Link}
+                  to="/trial"
+                  className="sd-hero__primary"
+                  startIcon={<CardGiftcardRounded />}
+                >
+                  {t('DASHBOARD.BOOK_TRIAL')}
+                </Button>
+              ) : (
+                <Button
+                  component={Link}
+                  to="/my_packages"
+                  className="sd-hero__primary"
+                  startIcon={<EventAvailableRounded />}
+                >
+                  {t('NAVIGATION.PACKAGES')}
+                </Button>
+              )}
               <Button
                 component={Link}
                 to="/my_sessions"
@@ -305,6 +331,16 @@ const Dashboard: FC = () => {
               >
                 {t('DASHBOARD.HERO.MY_SESSIONS')}
               </Button>
+              {!currentUser?.family_id && (
+                <Button
+                  component={Link}
+                  to="/buy"
+                  className="sd-hero__secondary"
+                  startIcon={<AddShoppingCartRounded />}
+                >
+                  {t('BUY.ENTRY')}
+                </Button>
+              )}
             </div>
           </div>
           <img src={heroArt} alt="" className="sd-hero__art" />
@@ -313,7 +349,11 @@ const Dashboard: FC = () => {
         {/* ---------- Quick stats ---------- */}
         <div className="sd-stats">
           {stats.map((stat) => (
-            <div key={stat.key} className={`sd-stat sd-stat--${stat.tone}`}>
+            <Link
+              key={stat.key}
+              to={stat.to}
+              className={`sd-stat sd-stat--${stat.tone} sd-stat--link`}
+            >
               <span className="sd-stat__icon" aria-hidden="true">
                 {stat.icon}
               </span>
@@ -323,9 +363,21 @@ const Dashboard: FC = () => {
                 <span className="sd-stat__value">{stat.value}</span>
               )}
               <span className="sd-stat__label">{stat.label}</span>
-            </div>
+            </Link>
           ))}
         </div>
+
+        {/* ---------- Free trials waiting for an instructor ---------- */}
+        <TrialRequestsCard />
+
+        {/* ---------- "Continue with your tutor" after a free trial ---------- */}
+        <TrialFollowUps enabled={!currentUser?.family_id} />
+
+        {/* ---------- The tutors' feedback after free trials ---------- */}
+        <TrialFeedbackCards />
+
+        {/* ---------- Progress reports every few lessons ---------- */}
+        <ProgressReportCards />
 
         <div className="sd-grid">
           <div className="sd-col">
@@ -338,10 +390,11 @@ const Dashboard: FC = () => {
               {!loading && !nextSession && (
                 <Empty
                   text={t('DASHBOARD.NEXT.EMPTY')}
-                  cta={{
-                    onClick: openRequest,
-                    label: t('DASHBOARD.BOOK_SESSION'),
-                  }}
+                  cta={
+                    newcomer
+                      ? { to: '/trial', label: t('DASHBOARD.BOOK_TRIAL') }
+                      : { to: '/my_packages', label: t('NAVIGATION.PACKAGES') }
+                  }
                 />
               )}
               {nextSession && (
@@ -538,18 +591,24 @@ const Dashboard: FC = () => {
                     {t('DASHBOARD.PROGRESS.ATTENDANCE')}
                   </h3>
                   <div className="sd-attendance">
-                    <span className="sd-attendance__item sd-attendance__item--done">
+                    <Link
+                      to="/my_sessions?status=completed"
+                      className="sd-attendance__item sd-attendance__item--done sd-attendance__item--link"
+                    >
                       <strong>{insights.completed}</strong>
                       {t('DASHBOARD.PROGRESS.COMPLETED')}
-                    </span>
+                    </Link>
                     <span className="sd-attendance__item sd-attendance__item--missed">
                       <strong>{insights.missed}</strong>
                       {t('DASHBOARD.PROGRESS.MISSED')}
                     </span>
-                    <span className="sd-attendance__item sd-attendance__item--canceled">
+                    <Link
+                      to="/my_sessions?status=cancelled"
+                      className="sd-attendance__item sd-attendance__item--canceled sd-attendance__item--link"
+                    >
                       <strong>{insights.canceled}</strong>
                       {t('DASHBOARD.PROGRESS.CANCELED')}
-                    </span>
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -563,18 +622,21 @@ const Dashboard: FC = () => {
                 severity="warning"
                 icon={<AutorenewRounded fontSize="inherit" />}
                 action={
-                  <Button
-                    component={Link}
-                    to={
-                      lowPackages > 1 && !currentUser?.family_id
-                        ? '/my_packages?renew=all'
-                        : '/my_packages'
-                    }
-                    color="inherit"
-                    size="small"
-                  >
-                    {t('PAYMENTS.BANNER.RENEW')}
-                  </Button>
+                  // A child in a family asks the parent: no Renew button
+                  currentUser?.family_id ? undefined : (
+                    <Button
+                      component={Link}
+                      to={
+                        lowPackages > 1
+                          ? '/my_packages?renew=all'
+                          : '/my_packages'
+                      }
+                      color="inherit"
+                      size="small"
+                    >
+                      {t('PAYMENTS.BANNER.RENEW')}
+                    </Button>
+                  )
                 }
                 sx={{ mb: 2, borderRadius: '1.6rem' }}
               >
@@ -596,34 +658,40 @@ const Dashboard: FC = () => {
               )}
               <ul className="sd-packages">
                 {packages.slice(0, 4).map((pkg, index) => {
-                  const total = Number(pkg.original_hours) || 0;
-                  const remaining = Number(pkg.remaining_hours) || 0;
+                  // Same rule as every page: left = booked + free to book
+                  const total = hoursBought(pkg);
+                  const remaining = hoursLeft(pkg);
                   const tone = TONES[index % TONES.length];
                   return (
-                    <li key={pkg.id} className="sd-package">
-                      <Ring
-                        value={total > 0 ? remaining / total : 0}
-                        label={formatHours(remaining)}
-                        tone={tone}
-                      />
-                      <div className="sd-package__text">
-                        <span className="sd-package__subject" dir="auto">
-                          {subjectName(pkg.grade_subject?.full_course_name)}
-                        </span>
-                        <span className="sd-package__tutor">
-                          {t('DASHBOARD.PACKAGES.WITH', {
-                            tutor: `${pkg.tutor?.first_name || ''} ${
-                              pkg.tutor?.last_name || ''
-                            }`.trim(),
-                          })}
-                        </span>
-                        <span className="sd-package__meta">
-                          {t('DASHBOARD.PACKAGES.LEFT_OF', {
-                            left: formatHours(remaining),
-                            total: formatHours(total),
-                          })}
-                        </span>
-                      </div>
+                    <li key={pkg.id}>
+                      <Link
+                        to="/my_packages"
+                        className="sd-package sd-package--link"
+                      >
+                        <Ring
+                          value={hoursLeftShare(pkg)}
+                          label={formatHours(remaining)}
+                          tone={tone}
+                        />
+                        <div className="sd-package__text">
+                          <span className="sd-package__subject" dir="auto">
+                            {subjectName(pkg.grade_subject?.full_course_name)}
+                          </span>
+                          <span className="sd-package__tutor">
+                            {t('DASHBOARD.PACKAGES.WITH', {
+                              tutor: `${pkg.tutor?.first_name || ''} ${
+                                pkg.tutor?.last_name || ''
+                              }`.trim(),
+                            })}
+                          </span>
+                          <span className="sd-package__meta">
+                            {t('DASHBOARD.PACKAGES.LEFT_OF', {
+                              left: formatHours(remaining),
+                              total: formatHours(total),
+                            })}
+                          </span>
+                        </div>
+                      </Link>
                     </li>
                   );
                 })}
@@ -641,7 +709,7 @@ const Dashboard: FC = () => {
               {!instructorsQuery.isLoading && instructors.length === 0 && (
                 <Empty
                   text={t('DASHBOARD.INSTRUCTORS.EMPTY')}
-                  cta={{ to: '/home', label: t('DASHBOARD.INSTRUCTORS.FIND') }}
+                  cta={{ to: '/trial', label: t('DASHBOARD.BOOK_TRIAL') }}
                 />
               )}
               <ul className="sd-tutors">
@@ -673,32 +741,10 @@ const Dashboard: FC = () => {
                   </li>
                 ))}
               </ul>
-              <Button
-                component={Link}
-                to="/home"
-                variant="outlined"
-                fullWidth
-                startIcon={<PersonSearchRounded />}
-                className="sd-tutors__find"
-              >
-                {t('DASHBOARD.INSTRUCTORS.FIND')}
-              </Button>
             </Section>
           </aside>
         </div>
       </div>
-
-      {requestOpen && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={closeRequest}
-          aria-labelledby="request-sessions-dialog"
-        >
-          <RequestSessionsModal handleClose={closeRequest} />
-        </Dialog>
-      )}
     </div>
   );
 };

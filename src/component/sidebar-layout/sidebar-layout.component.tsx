@@ -1,43 +1,35 @@
 import { FC, ReactNode, useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar, IconButton, Tooltip } from '@mui/material';
 import {
-  AccountCircleRounded,
-  AssignmentRounded,
-  CalendarMonthRounded,
   CloseRounded,
   ChevronLeftRounded,
   ChevronRightRounded,
-  CardGiftcardRounded,
-  DashboardRounded,
-  EditCalendarRounded,
-  EventNoteRounded,
-  GroupsRounded,
-  Inventory2Rounded,
-  LogoutRounded,
   MenuRounded,
-  ChatBubbleRounded,
-  PaymentsRounded,
-  PeopleAltRounded,
-  PersonSearchRounded,
-  SettingsRounded,
-  AutoAwesomeRounded,
-  FamilyRestroomRounded,
-  MenuBookRounded,
-  ReceiptLongRounded,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useSignOut } from '../../hooks/useAuth';
 import { useStreamChat } from '../../hooks/useStreamChat';
+import { useTrialOffers } from '../../hooks/useTrial';
+import { useRescheduleRequests } from '../../hooks/useSessionChanges';
+import { useScheduleChangeRequests } from '../../hooks/useScheduleChanges';
 import { useRtlClass } from '../../assets/utils/utils';
-import LanguageSelector from '../i18next/LanguageSelector';
+import useDocumentDirection from '../i18next/useDocumentDirection';
 import ChildSwitcher from '../../modules/family/child-switcher.component';
 import logo from '../../assets/images/logo.png';
 
+import AccountMenu from './account-menu.component';
+import { buildNav } from './nav-config';
+import NavBadge from './nav-badge.component';
+import { findActive, sectionBadge, showsTabs } from './nav-sections';
+import NewCourseMenu from './new-course-menu.component';
+import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
+import StaffBanner from '../staff-banner/staff-banner.component';
+import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
 const SIDEBAR_KEY = 'nafham.sidebar';
 
@@ -48,17 +40,33 @@ interface SidebarLayoutProps {
 /**
  * App shell for signed-in users (students and tutors): the left sidebar
  * (right in Arabic) replaces the site header and holds the logo, the
- * role's navigation, the language switch and the account/logout block.
+ * role's menu (a few sections, see nav-sections.ts), one button to start a
+ * new course, and the account button, whose menu has the profile, settings,
+ * language and log out. The account button is always in view: the menu
+ * scrolls above it when the window is not tall enough for all of it.
  * On small screens a slim top bar with a menu button slides the same
  * sidebar in as a drawer. Visitors get children unchanged.
  */
 const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
   const { t } = useTranslation();
+  // The language is switched from the account menu
+  useDocumentDirection();
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
   const signOutMutation = useSignOut();
   const { client: chatClient, unreadCount } = useStreamChat();
   const location = useLocation();
+  // A tutor's trial requests still waiting for their answer
+  const trialOffers = useTrialOffers('pending', currentUser?.type === 'Tutor');
+  // Proposals to move a lesson or change weekly times waiting for this side
+  const inboxMoves = useRescheduleRequests('inbox', 'pending', !!currentUser);
+  const inboxWeekly = useScheduleChangeRequests(
+    'inbox',
+    'pending',
+    !!currentUser,
+  );
+  const requestsWaiting =
+    (inboxMoves.data?.length ?? 0) + (inboxWeekly.data?.length ?? 0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Desktop: the sidebar folds to a rail of icons, remembered per browser
   const [collapsed, setCollapsed] = useState(() => {
@@ -98,205 +106,29 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
 
   const isTutor = currentUser.type === 'Tutor';
   const isParent = currentUser.type === 'Parent';
+  const { sections, starts, accountLinks } = buildNav({
+    t,
+    role: isTutor ? 'Tutor' : isParent ? 'Parent' : 'Student',
+    userId: currentUser.id,
+    familyChild: !isTutor && !isParent && !!currentUser.family_id,
+    chat: !!chatClient,
+    unread: unreadCount,
+    requestsWaiting,
+    trialsWaiting: trialOffers.data?.length ?? 0,
+  });
+  const active = findActive(sections, location.pathname);
+  const hasStarts = starts.length > 0;
+  const closeDrawer = () => setDrawerOpen(false);
 
-  // Shown to both roles once Stream Chat is configured
-  const messagesItem = chatClient
-    ? [
-        {
-          to: '/messages',
-          icon: <ChatBubbleRounded />,
-          label: t('NAVIGATION.MESSAGES'),
-          badge: unreadCount,
-        },
-      ]
-    : [];
-
-  const tutorItems = [
-    {
-      to: '/dashboard',
-      icon: <DashboardRounded />,
-      label: t('NAVIGATION.DASHBOARD'),
-    },
-    {
-      to: '/availability',
-      icon: <EditCalendarRounded />,
-      label: t('NAVIGATION.AVAILABILITY'),
-    },
-    {
-      to: '/my_students',
-      icon: <GroupsRounded />,
-      label: t('NAVIGATION.MY_STUDENTS'),
-    },
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-    },
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-    },
-    {
-      to: '/assistant',
-      icon: <AutoAwesomeRounded />,
-      label: t('NAVIGATION.ASSISTANT'),
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-    },
-    ...messagesItem,
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-    },
-    {
-      to: '/my_salary',
-      icon: <PaymentsRounded />,
-      label: t('NAVIGATION.MY_SALARY'),
-    },
-    {
-      to: `/profile/${currentUser.id}`,
-      icon: <AccountCircleRounded />,
-      label: t('HEADER.USER.PROFILE'),
-    },
-    {
-      to: '/account_settings',
-      icon: <SettingsRounded />,
-      label: t('HEADER.USER.SETTINGS'),
-    },
-  ];
-
-  const studentItems = [
-    {
-      to: '/dashboard',
-      icon: <DashboardRounded />,
-      label: t('NAVIGATION.DASHBOARD'),
-    },
-    {
-      to: '/my_instructors',
-      icon: <PeopleAltRounded />,
-      label: t('NAVIGATION.MY_INSTRUCTORS'),
-    },
-    {
-      to: '/trial',
-      icon: <CardGiftcardRounded />,
-      label: t('NAVIGATION.FREE_TRIAL'),
-    },
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-    },
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-    },
-    ...messagesItem,
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-    },
-    {
-      to: '/payments',
-      icon: <ReceiptLongRounded />,
-      label: t('NAVIGATION.PAYMENTS'),
-    },
-  ];
-
-  // Parents: the family home first, then the picked child's pages
-  const parentItems = [
-    {
-      to: '/family',
-      icon: <FamilyRestroomRounded />,
-      label: t('NAVIGATION.FAMILY'),
-    },
-    {
-      to: '/family/notes',
-      icon: <MenuBookRounded />,
-      label: t('NAVIGATION.NOTES'),
-    },
-    {
-      to: '/trial',
-      icon: <CardGiftcardRounded />,
-      label: t('NAVIGATION.FREE_TRIAL'),
-    },
-    {
-      to: '/my_instructors',
-      icon: <PeopleAltRounded />,
-      label: t('NAVIGATION.MY_INSTRUCTORS'),
-    },
-    {
-      to: '/my_sessions',
-      icon: <EventNoteRounded />,
-      label: t('NAVIGATION.SESSIONS'),
-    },
-    {
-      to: '/homework',
-      icon: <AssignmentRounded />,
-      label: t('NAVIGATION.HOMEWORK'),
-    },
-    {
-      to: '/calendar',
-      icon: <CalendarMonthRounded />,
-      label: t('NAVIGATION.CALENDAR'),
-    },
-    ...messagesItem,
-    {
-      to: '/my_packages',
-      icon: <Inventory2Rounded />,
-      label: t('NAVIGATION.PACKAGES'),
-    },
-    {
-      to: '/payments',
-      icon: <ReceiptLongRounded />,
-      label: t('NAVIGATION.PAYMENTS'),
-    },
-    {
-      to: '/family/settings',
-      icon: <SettingsRounded />,
-      label: t('HEADER.USER.SETTINGS'),
-    },
-  ];
-
-  const items = isTutor ? tutorItems : isParent ? parentItems : studentItems;
   const homeLink = isParent ? '/family' : '/dashboard';
-  const accountLink = isTutor
-    ? `/profile/${currentUser.id}`
-    : isParent
-      ? '/family/settings'
-      : '/dashboard';
   const roleLabel = isTutor
     ? t('TUTOR_DASHBOARD.ROLE')
     : isParent
       ? t('FAMILY.ROLE')
       : t('DASHBOARD.ROLE');
-
   const initials = `${currentUser.first_name?.[0] || ''}${
     currentUser.last_name?.[0] || ''
   }`.toUpperCase();
-
-  const logout = (
-    <Tooltip title={t('HEADER.USER.LOGOUT')}>
-      <IconButton
-        className="side-layout__logout"
-        onClick={() => signOutMutation.mutate()}
-        aria-label={t('HEADER.USER.LOGOUT')}
-      >
-        <LogoutRounded />
-      </IconButton>
-    </Tooltip>
-  );
 
   return (
     <div
@@ -373,77 +205,72 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
           </div>
         )}
 
-        <nav className="side-layout__nav" aria-label={t('NAVIGATION.MENU')}>
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              title={collapsed ? item.label : undefined}
-              onClick={() => setDrawerOpen(false)}
-              className={({ isActive }) =>
-                `side-layout__link${
-                  isActive ? ' side-layout__link--active' : ''
-                }`
-              }
-            >
-              <span className="side-layout__icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              <span className="side-layout__label">{item.label}</span>
-              {'badge' in item && item.badge > 0 && (
-                <span
-                  className="side-layout__badge"
-                  aria-label={t('MESSAGES.UNREAD_COUNT', {
-                    count: item.badge,
-                  })}
+        {/* What scrolls when the window is short; the footer stays put */}
+        <div className="side-layout__scroll">
+          <nav className="side-layout__nav" aria-label={t('NAVIGATION.MENU')}>
+            {sections.map((section) => {
+              const isActive = active?.section.key === section.key;
+              return (
+                <Link
+                  key={section.key}
+                  to={section.pages[0].to}
+                  title={collapsed ? section.label : undefined}
+                  onClick={closeDrawer}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`side-layout__link${
+                    isActive ? ' side-layout__link--active' : ''
+                  }`}
                 >
-                  {item.badge > 99 ? '99+' : item.badge}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+                  <span className="side-layout__icon" aria-hidden="true">
+                    {section.icon}
+                  </span>
+                  <span className="side-layout__label">{section.label}</span>
+                  <NavBadge
+                    className="side-layout__badge"
+                    count={sectionBadge(section)}
+                    label={
+                      section.pages.length === 1
+                        ? section.pages[0].badgeLabel
+                        : undefined
+                    }
+                  />
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="side-layout__footer">
-          {!isTutor && !isParent && (
-            <NavLink
-              to="/home"
-              onClick={() => setDrawerOpen(false)}
-              className={({ isActive }) =>
-                `side-layout__browse${
-                  isActive ? ' side-layout__browse--active' : ''
-                }`
-              }
-            >
-              <PersonSearchRounded aria-hidden="true" />
-              {t('NAVIGATION.BROWSE_INSTRUCTORS')}
-            </NavLink>
-          )}
-          <div className="side-layout__language">
-            <LanguageSelector />
-          </div>
-          <div className="side-layout__account">
-            <Link to={accountLink} className="side-layout__account-link">
-              <Avatar
-                src={currentUser.avatar}
-                alt={currentUser.first_name}
-                className="side-layout__avatar"
-              >
-                {initials}
-              </Avatar>
-              <span className="side-layout__who">
-                <span className="side-layout__name">
-                  {currentUser.first_name} {currentUser.last_name}
-                </span>
-                <span className="side-layout__role">{roleLabel}</span>
-              </span>
-            </Link>
-            {logout}
-          </div>
+          <NewCourseMenu
+            starts={starts}
+            collapsed={collapsed}
+            onChoose={closeDrawer}
+          />
+        </div>
+
+        <div
+          className={`side-layout__footer${
+            hasStarts ? ' side-layout__footer--joined' : ''
+          }`}
+        >
+          <AccountMenu
+            name={`${currentUser.first_name} ${currentUser.last_name}`}
+            initials={initials}
+            avatar={currentUser.avatar}
+            role={roleLabel}
+            links={accountLinks}
+            onSignOut={() => signOutMutation.mutate()}
+            onChoose={closeDrawer}
+          />
         </div>
       </aside>
 
-      <main className="side-layout__main">{children}</main>
+      <main className="side-layout__main">
+        <StaffBanner />
+        <NextWeekBanner />
+        {active && showsTabs(active) && (
+          <SectionTabs section={active.section} current={active.page} />
+        )}
+        {children}
+      </main>
     </div>
   );
 };

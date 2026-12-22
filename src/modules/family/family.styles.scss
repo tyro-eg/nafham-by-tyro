@@ -1,4 +1,5 @@
 @import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
 
 $hw-muted: $text-muted;
 $hw-surface: $surface;
@@ -173,317 +174,533 @@ $hw-border: $border;
 }
 
 // ---------- the parent's home ----------
+// ============================================================
+// Family home (19 Nov 2026): calm header, three tiles, the children's
+// cards, and a side column (coming up, notes). Same tokens as the Admin
+// pass: white cards, one hairline border, 16px corners, one accent.
+// ============================================================
 .family-home {
-  .sd-hero.fam-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    align-items: center;
-    gap: 1.5rem;
-    min-height: 0;
-    padding: 2.4rem 2.8rem;
+  min-height: 100%;
+  background-color: $surface-alt;
+}
 
-    @media (max-width: 900px) {
-      grid-template-columns: minmax(0, 1fr);
+// The page sits on the shared dashboard styles (.student-dashboard, .sd-*),
+// as the tutor's does (20 Dec 2026); these rules only add the family's bits
+.fam-container {
+  padding-block: 0;
+}
+
+// ---------- welcome banner ----------
+.sd-hero.fam-hero {
+  grid-template-columns: minmax(0, 1fr) 26rem;
+  margin-bottom: $space-4;
+
+  @include respond(tab-port) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sd-hero__art {
+    max-width: 26rem;
+  }
+
+  // Phones: the main action on its own row, the other two side by side,
+  // so the banner stays as short as the tutor's
+  @include respond(phone) {
+    .sd-hero__actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: $space-2;
+    }
+
+    .sd-hero__primary.MuiButton-root {
+      grid-column: 1 / -1;
+    }
+
+    .sd-hero__secondary.MuiButton-root {
+      min-height: 4.4rem;
+      padding-inline: $space-3;
+      font-size: $font-sm;
+    }
+  }
+}
+
+// ---------- layout: main column and a side column, as the tutor's ----------
+.sd-grid.fam-grid {
+  grid-template-columns: minmax(0, 1fr) 36rem;
+
+  @media only screen and (max-width: 90em) {
+    grid-template-columns: minmax(0, 1fr);
+
+    .sd-col--side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
     }
+  }
 
-    .sd-hero__title {
-      font-size: 3rem;
+  @include respond(tab-port) {
+    .sd-col--side {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
 
-.fam-hero {
-  &__totals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem 1.6rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
-
-    li {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    svg {
-      font-size: 1.7rem;
-      opacity: 0.85;
-    }
-  }
-
-  // One narrow column of buttons beside the words; a row under them on phones
-  &__actions {
-    display: grid;
-    gap: 0.6rem;
-    justify-items: stretch;
-    min-width: 20rem;
-
-    .MuiButton-root {
-      justify-content: flex-start;
-    }
-
-    @media (max-width: 900px) {
-      display: flex;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-  }
-}
-
+// ---------- the children, under the schedule ----------
 .fam-kids {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 60rem), 1fr));
+  gap: $space-5;
+  align-items: start;
+  margin-top: $space-5;
+
+  // Half-width cards keep their four numbers readable: two to a row
+  .fam-kid__facts {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
 }
 
+// A child's initial in their colour, next to a lesson
+.fam-kid-dot.MuiAvatar-root {
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.fam-live {
+  margin-inline-start: $space-2;
+  padding: 0.1rem 0.8rem;
+  border-radius: $radius-pill;
+  background-color: #eafaf0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2f9a3a;
+  vertical-align: middle;
+}
+
+// ---------- needs attention ----------
+.td-attention__item.fam-attn {
+  .td-attention__text {
+    flex: 1 1 auto;
+  }
+}
+
+.fam-attn__avatar.MuiAvatar-root {
+  color: #fff;
+}
+
+.fam-attn__go {
+  flex: none;
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: $radius-pill;
+  background-color: $surface;
+  box-shadow: 0 1px 3px rgba(15, 27, 45, 0.08);
+  font: inherit;
+  font-size: $font-xs;
+  font-weight: 700;
+  color: $brand-700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color $transition;
+
+  &:hover {
+    background-color: $brand-50;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-500;
+    outline-offset: 2px;
+  }
+}
+
+.fam-notice.MuiAlert-root {
+  margin-bottom: $space-4;
+  border: 1px solid #f6dfa0;
+  border-radius: $radius-md;
+  align-items: center;
+
+  .MuiAlert-action {
+    padding-top: 0;
+
+    .MuiButton-root {
+      font-weight: 700;
+      text-transform: none;
+      background-color: $surface;
+      border: 1px solid #f6dfa0;
+    }
+  }
+}
+
+// ---------- cards ----------
+.fam-card {
+  padding: $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background-color: $surface;
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    margin: 0 0 $space-2;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-base;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: $font-sm;
+    font-weight: 700;
+    color: $brand-800;
+    text-decoration: none;
+    cursor: pointer;
+
+    .MuiSvgIcon-root {
+      font-size: 1.6rem;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.fam-muted {
+  margin: $space-2 0;
+  font-size: $font-sm;
+  color: $text-body;
+}
+
+// ---------- a child ----------
 .fam-kid {
-  --kid: #{$brand-700};
-  border-top: 4px solid var(--kid);
+  --kid: #{$brand-500};
 
   &__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    gap: $space-3;
+    margin-bottom: $space-4;
   }
 
   &__avatar.MuiAvatar-root {
-    width: 4.4rem;
-    height: 4.4rem;
-    font-size: 1.8rem;
-    font-weight: 700;
-    background: var(--kid);
+    width: 4.8rem;
+    height: 4.8rem;
+    background-color: var(--kid);
+    font-weight: 800;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kid) 18%, transparent);
   }
 
   &__who {
     display: grid;
-    gap: 0.1rem;
     margin-inline-end: auto;
-    min-width: 0;
   }
 
   &__name {
     margin: 0;
-    font-size: 1.8rem;
+    font-size: $font-lg;
     font-weight: 800;
+    color: $text-strong;
   }
 
   &__login {
+    font-size: 1.3rem;
     color: $text-muted;
-    font-size: 1.2rem;
   }
 
-  &__open.MuiButton-root {
-    background: var(--kid);
-    white-space: nowrap;
+  &__head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
 
-    &:hover {
-      background: var(--kid);
-      filter: brightness(0.92);
+    .MuiButton-root {
+      border-radius: 1rem;
+      border-color: $border-strong;
+      color: $text-strong;
+      font-weight: 700;
+      text-transform: none;
+      white-space: nowrap;
+
+      &:hover {
+        border-color: $brand-500;
+        background-color: $brand-50;
+      }
     }
   }
 
   &__facts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin: 0 0 1rem;
-    padding: 1rem;
-    border-radius: 1.2rem;
-    background: $surface-alt;
+    gap: $space-3;
+    margin: 0 0 $space-5;
 
-    @media (max-width: 480px) {
+    @include respond(tab-port) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    // Tinted in the child's colour, like the tiles at the top
     div {
-      display: grid;
-      gap: 0.1rem;
+      padding: $space-3 $space-4;
+      border-radius: 1.4rem;
+      border: 1px solid color-mix(in srgb, var(--kid) 18%, transparent);
+      background-color: color-mix(in srgb, var(--kid) 8%, #fff);
     }
 
     dt {
+      order: 2;
+      font-size: 1.2rem;
       color: $text-muted;
-      font-size: 1.1rem;
     }
 
     dd {
       margin: 0;
-      font-size: 1.8rem;
+      font-size: $font-lg;
       font-weight: 800;
-      line-height: 1.1;
+      color: $text-strong;
+      white-space: nowrap;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
     }
   }
 
-  &__next {
+  &__more {
     display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-    padding: 0.9rem 1rem;
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--kid) 10%, white);
-    color: $text-strong;
-    font-size: 1.3rem;
-    line-height: 1.5;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-top: $space-2;
+    padding-top: $space-3;
+    border-top: 1px solid $border;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+}
 
-    svg {
-      flex: none;
-      font-size: 1.8rem;
-      color: var(--kid);
+// ---------- a child's homework ----------
+.fam-hw {
+  margin-bottom: $space-4;
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: $radius-pill;
+      background-color: $surface-alt;
+      font-size: $font-sm;
+      color: $text-body;
     }
 
     strong {
-      color: var(--kid);
-    }
-
-    &--live {
-      background: #eafaf0;
-
-      strong,
-      svg {
-        color: #2f9a3a;
-      }
+      font-size: $font-base;
+      font-weight: 800;
+      color: $text-strong;
     }
   }
 
-  &__packages {
-    list-style: none;
-    margin: 0 0 1rem;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
+  &__late strong {
+    color: $danger-500;
   }
 
-  &__package {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+  &__note {
+    font-size: 1.2rem;
+    color: $text-muted;
   }
 
-  &__package-text {
+  &__marks {
+    margin-top: $space-2;
+  }
+}
+
+// ---------- package rows ----------
+.fam-pks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fam-pk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-2 0;
+  border-top: 1px solid $border;
+
+  .sd-ring {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+
+  .sd-ring__track {
+    stroke: $gray-100;
+  }
+
+  .sd-ring__label {
+    font-size: 1.2rem;
+  }
+
+  &--done {
+    opacity: 0.7;
+  }
+
+  &__text {
     display: grid;
-    gap: 0.1rem;
     min-width: 0;
   }
 
-  &__package-course {
+  &__course {
     font-weight: 700;
+    color: $text-strong;
+    @include ellipsis;
   }
 
-  &__package-meta {
+  &__meta {
+    font-size: 1.3rem;
     color: $text-muted;
+  }
+
+  &__low,
+  &__renew {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid transparent;
+    border-radius: $radius-pill;
+    font: inherit;
     font-size: 1.2rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  &__low {
+    background-color: $warning-50;
+    border-color: #f6dfa0;
+    color: #9a6a00;
+
+    &:hover {
+      background-color: #fff1cc;
+    }
+  }
+
+  &__renew {
+    background-color: $surface;
+    border-color: $border-strong;
+    color: $text-body;
+
+    &:hover {
+      border-color: $brand-500;
+      color: $brand-800;
+    }
+  }
+}
+
+// ---------- side column ----------
+.fam-notes__list {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+
+  .MuiSvgIcon-root {
+    font-size: 1.8rem;
+    color: $brand-700;
+  }
+
+  a {
+    font-weight: 700;
+    color: $text-strong;
+  }
+}
+
+.fam-empty {
+  display: grid;
+  gap: $space-3;
+  justify-items: start;
+
+  &__title {
+    margin: 0;
+    color: $text-body;
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: $space-2;
   }
 }
 
-.fam-upcoming {
-  &__list {
-    list-style: none;
+// Icon gaps that also work right-to-left (Arabic): MUI's own margins are
+// physical, so the icon touched the text in Arabic
+.family-home {
+  .MuiButton-startIcon {
     margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.6rem;
+    margin-inline-start: -0.4rem;
+    margin-inline-end: 0.8rem;
   }
 
-  &__item {
-    --kid: #{$brand-700};
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.8rem 1rem;
-    border-radius: 1.2rem;
-    border: 1px solid $border;
-    border-inline-start: 4px solid var(--kid);
-    background: $surface;
-
-    @media (max-width: 600px) {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
+  .MuiButton-endIcon {
+    margin: 0;
+    margin-inline-start: 0.8rem;
+    margin-inline-end: -0.4rem;
   }
+}
 
-  &__date {
-    display: grid;
-    place-items: center;
-    width: 5.2rem;
-    padding: 0.5rem 0;
-    border-radius: 1rem;
-    background: $surface-alt;
-    line-height: 1.1;
-  }
+// The terms notice wraps instead of sliding under its button on phones
+.fam-notice.MuiAlert-root {
+  flex-wrap: wrap;
+  row-gap: $space-2;
 
-  &__day {
-    font-size: 2rem;
-    font-weight: 800;
-  }
-
-  &__month {
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    color: $text-muted;
-  }
-
-  &__main {
-    display: grid;
-    gap: 0.15rem;
+  .MuiAlert-message {
+    flex: 1 1 20rem;
     min-width: 0;
   }
 
-  &__who {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--kid);
-  }
-
-  &__dot {
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 50%;
-    background: var(--kid);
-  }
-
-  &__live {
-    padding: 0.1rem 0.6rem;
-    border-radius: 999px;
-    background: #eafaf0;
-    color: #2f9a3a;
-    font-size: 1.1rem;
-  }
-
-  &__subject {
-    font-weight: 700;
-    color: $text-strong;
-  }
-
-  &__meta {
-    font-size: 1.2rem;
-    color: $text-muted;
-  }
-
-  &__in {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: $text-body;
-    white-space: nowrap;
-
-    @media (max-width: 600px) {
-      grid-column: 2;
-    }
+  .MuiAlert-action {
+    margin: 0;
+    margin-inline-start: auto;
+    padding-inline-start: $space-3;
   }
 }

@@ -1,7 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Button } from '@mui/material';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Alert, Button } from '@mui/material';
 import {
   CheckRounded,
   EventRounded,
@@ -17,12 +17,19 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useFamily } from '../../hooks/useFamily';
 import {
+  resetFunnelOnce,
+  trackFunnel,
+  trackFunnelOnce,
+} from '../../lib/funnel';
+import {
+  useTrialAllowance,
   useTrialCourses,
   useTrialTutors,
+  type TrialRequest,
   type TrialSearch,
 } from '../../hooks/useTrial';
-import TrialSessionSuccessModal from '../../modals/trial-session-success-modal/trial-session-success-modal.component';
 import {
+  NO_CHOICE,
   TIME_WINDOWS,
   stepsFor,
   clearDraft,
@@ -31,16 +38,20 @@ import {
   loadDraft,
   localTimeZone,
   rangeFor,
+  replacingAfterSend,
   saveDraft,
   type Step as WizardStep,
   type TrialDraft,
+  wantedFirst,
 } from './trial.types';
+import { DISPATCH_UI } from './dispatch-ui';
 import ChildStep from './steps/child-step.component';
 import CourseStep from './steps/course-step.component';
 import WhenStep from './steps/when-step.component';
 import TutorsStep from './steps/tutors-step.component';
 import SlotStep from './steps/slot-step.component';
 import ConfirmStep from './steps/confirm-step.component';
+import RequestSent from './request-sent.component';
 
 import './trial.styles.scss';
 
@@ -55,9 +66,11 @@ const ICONS: Record<WizardStep, JSX.Element> = {
 
 /**
  * The free-trial wizard, for visitors and signed-in students alike: course,
- * dates and time of day, the tutors our team ranks best for it, a slot,
- * then confirmation. A visitor creates their account at the last step; the
- * draft lives in sessionStorage so it survives the sign-up round trip.
+ * dates and time of day, then either one time for us to find the
+ * instructor (quickest to confirm, or best match) or a tutor and their
+ * slot, then confirmation. What is sent is a request the instructor
+ * confirms. A visitor creates their account at the last step; the draft
+ * is kept for a week, so it survives the sign-up round trip and a new tab.
  */
 const TrialPage: FC = () => {
   const { t, i18n } = useTranslation();
@@ -66,8 +79,20 @@ const TrialPage: FC = () => {
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
   const steps = stepsFor(isParent);
+  const [params, setParams] = useSearchParams();
   const [draft, setDraft] = useState<TrialDraft>(() => {
-    const saved = loadDraft();
+    let saved = loadDraft();
+    // From a tutor's profile (/trial?tutor=12): that tutor is shown first.
+    // The course still comes first, since a tutor teaches several.
+    const wantTutorId = Number(params.get('tutor'));
+    if (Number.isInteger(wantTutorId) && wantTutorId > 0) {
+      saved = {
+        ...saved,
+        ...NO_CHOICE,
+        wantTutorId,
+        step: saved.courseId === undefined ? 'course' : 'when',
+      };
+    }
     // A parent starts by saying which child; a student never sees that step
     if (isParent && saved.childId === undefined)
       return { ...saved, step: 'child' };
@@ -75,13 +100,67 @@ const TrialPage: FC = () => {
       return { ...saved, step: 'course' };
     return saved;
   });
-  const [booked, setBooked] = useState(false);
+  const [sent, setSent] = useState<TrialRequest | null>(null);
   const family = useFamily(isParent);
   const child = family.data?.children.find((c) => c.id === draft.childId);
+
+  // Free trials left: said on opening the page, not after every step
+  const allowance = useTrialAllowance(
+    currentUser?.type === 'Student' || isParent,
+  );
+  const trialsLeft = Object.fromEntries(
+    (allowance.data ?? []).map((a) => [a.student_id, a.left]),
+  ) as Record<number, number>;
+  const maxTrials = allowance.data?.[0]?.max ?? 3;
+  const usedUp =
+    !!allowance.data?.length && allowance.data.every((a) => a.left === 0);
+  const childUsedUp =
+    isParent && draft.childId !== undefined && trialsLeft[draft.childId] === 0;
+  // An approved extra trial nobody took, picked again: it keeps the approval
+  const keepsApproval = draft.replacingId !== undefined;
+  // Out of free trials: the student, or the parent's chosen child, has none left
+  const outOfTrials = isParent ? childUsedUp : usedUp;
+  // Past the limit, the request goes to our team before any instructor
+  // (unless it keeps an approval they already have)
+  const pastLimit = outOfTrials && !keepsApproval;
 
   useEffect(() => {
     saveDraft(draft);
   }, [draft]);
+
+  // A parent with one child has nothing to choose: that child is picked and
+  // the "which child" step passed (they can still go back to it)
+  const children = family.data?.children;
+  useEffect(() => {
+    if (!isParent || children?.length !== 1) return;
+    setDraft((prev) =>
+      prev.childId !== undefined
+        ? prev
+        : {
+            ...prev,
+            childId: children[0].id,
+            step: prev.step === 'child' ? 'course' : prev.step,
+          },
+    );
+  }, [isParent, children]);
+
+  // The funnel: the flow was opened, and each step as it is reached
+  useEffect(() => {
+    trackFunnelOnce('trial', 'trial_started', {
+      parent: isParent,
+      guest: !currentUser,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    trackFunnel('trial_step_viewed', { step: draft.step });
+  }, [draft.step]);
+
+  // The link's tutor is in the draft now; keep the address clean
+  useEffect(() => {
+    if (params.has('tutor')) setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const update = (patch: Partial<TrialDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -93,10 +172,14 @@ const TrialPage: FC = () => {
   const coursesQuery = useTrialCourses();
   const course = coursesQuery.data?.find((item) => item.id === draft.courseId);
 
+  const range = useMemo(
+    () => rangeFor(draft.day, draft.date),
+    [draft.day, draft.date],
+  );
+  const hours = TIME_WINDOWS[draft.window];
   const search = useMemo<TrialSearch | null>(() => {
     if (!course) return null;
     const window = TIME_WINDOWS[draft.window];
-    const range = rangeFor(draft.day, draft.date);
     return {
       grade_subject_id: course.id,
       exam_board_id: draft.examBoardId,
@@ -106,13 +189,17 @@ const TrialPage: FC = () => {
       end_hour: window.end,
       time_zone: localTimeZone(),
     };
-  }, [course, draft.examBoardId, draft.day, draft.date, draft.window]);
+  }, [course, draft.examBoardId, range, draft.window]);
 
   const stepIndex = steps.indexOf(draft.step);
   const tutorsQuery = useTrialTutors(
     stepIndex >= steps.indexOf('tutors') ? search : null,
   );
   const tutor = tutorsQuery.data?.find((item) => item.id === draft.tutorId);
+  const listedTutors = useMemo(
+    () => wantedFirst(tutorsQuery.data, draft.wantTutorId),
+    [tutorsQuery.data, draft.wantTutorId],
+  );
 
   if (currentUser?.type === 'Tutor') {
     return (
@@ -134,12 +221,74 @@ const TrialPage: FC = () => {
     );
   }
 
-  if (booked) {
+  if (usedUp && !sent && !draft.exception && !keepsApproval) {
+    return (
+      <div className={`trial ${rtlClass}`}>
+        <div className="trial__container container">
+          <div className="trial__card trial__out">
+            <h1 className="trial__step-title">{t('TRIAL.NO_TRIALS.TITLE')}</h1>
+            <p className="trial__hint">
+              {t(isParent ? 'TRIAL.NO_TRIALS.PARENT' : 'TRIAL.NO_TRIALS.TEXT', {
+                count: maxTrials,
+              })}
+            </p>
+            <div className="trial__actions">
+              <Button
+                component={Link}
+                to="/dashboard"
+                className="trial__back"
+                variant="outlined"
+              >
+                {t('NAVIGATION.DASHBOARD')}
+              </Button>
+              <Button
+                component={Link}
+                to="/buy"
+                className="trial__cta"
+                variant="contained"
+              >
+                {t('TRIAL.NO_TRIALS.BUY')}
+              </Button>
+            </div>
+            <p className="trial__hint trial__out-ask">
+              {t('TRIAL.NO_TRIALS.ASK_HINT')}{' '}
+              <Button
+                variant="text"
+                className="trial__link"
+                onClick={() =>
+                  update({
+                    exception: true,
+                    step: isParent ? 'child' : 'course',
+                  })
+                }
+              >
+                {t('TRIAL.NO_TRIALS.ASK')}
+              </Button>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (sent) {
     return (
       <div className={`trial ${rtlClass}`}>
         <div className="trial__container container">
           <div className="trial__card trial__card--success">
-            <TrialSessionSuccessModal onClose={() => undefined} />
+            <RequestSent
+              request={sent}
+              onRetry={() => {
+                setSent(null);
+                // An approved extra trial that again found no instructor is
+                // picked again from the request just sent, not the old one
+                update({
+                  ...NO_CHOICE,
+                  step: 'tutors',
+                  replacingId: replacingAfterSend(sent),
+                });
+              }}
+            />
           </div>
         </div>
       </div>
@@ -166,8 +315,14 @@ const TrialPage: FC = () => {
         ? formatDate(draft.date, locale)
         : t(`TRIAL.WHEN.${draft.day.toUpperCase()}`)
     } · ${t(`TRIAL.WHEN.${draft.window.toUpperCase()}`)}`,
-    tutors: tutor ? `${tutor.first_name} ${tutor.last_name}`.trim() : undefined,
-    slot: draft.slot ? formatSlot(draft.slot.start_time, locale) : undefined,
+    tutors: (() => {
+      const label = draft.dispatch && DISPATCH_UI[draft.dispatch].label;
+      if (label) return t(label);
+      return tutor
+        ? `${tutor.first_name} ${tutor.last_name}`.trim()
+        : undefined;
+    })(),
+    slot: draft.startTime ? formatSlot(draft.startTime, locale) : undefined,
     confirm: undefined,
   };
 
@@ -179,6 +334,12 @@ const TrialPage: FC = () => {
           <h1 className="trial__title">{t('TRIAL.TITLE')}</h1>
           <p className="trial__subtitle">{t('TRIAL.SUBTITLE')}</p>
         </header>
+
+        {pastLimit && (
+          <Alert severity="info" className="trial__exception">
+            {t('TRIAL.EXCEPTION.BANNER', { count: maxTrials })}
+          </Alert>
+        )}
 
         <div className="trial__layout">
           <aside className="trial__rail">
@@ -232,13 +393,14 @@ const TrialPage: FC = () => {
             {draft.step === 'child' && (
               <ChildStep
                 childId={draft.childId}
+                trialsLeft={trialsLeft}
                 onNext={(childId) => {
                   update({
                     childId,
-                    // Another child: the tutors and slot are looked up afresh
-                    tutorId:
-                      childId === draft.childId ? draft.tutorId : undefined,
-                    slot: childId === draft.childId ? draft.slot : undefined,
+                    // Another child: the tutors and time are looked up afresh
+                    ...(childId === draft.childId
+                      ? {}
+                      : { ...NO_CHOICE, replacingId: undefined }),
                   });
                   goTo('course');
                 }}
@@ -259,8 +421,11 @@ const TrialPage: FC = () => {
                   update({
                     courseId,
                     examBoardId,
-                    tutorId: same ? draft.tutorId : undefined,
-                    slot: same ? draft.slot : undefined,
+                    ...(same ? {} : NO_CHOICE),
+                    // Another course is a new request, not the approved one again
+                    ...(courseId === draft.courseId
+                      ? {}
+                      : { replacingId: undefined }),
                   });
                   goTo('when');
                 }}
@@ -271,9 +436,7 @@ const TrialPage: FC = () => {
                 day={draft.day}
                 date={draft.date}
                 window={draft.window}
-                onChange={(patch) =>
-                  update({ ...patch, tutorId: undefined, slot: undefined })
-                }
+                onChange={(patch) => update({ ...patch, ...NO_CHOICE })}
                 onBack={() => goTo('course')}
                 onNext={() => goTo('tutors')}
               />
@@ -281,18 +444,41 @@ const TrialPage: FC = () => {
             {draft.step === 'tutors' && (
               <TutorsStep
                 course={course}
-                tutors={tutorsQuery.data}
+                tutors={listedTutors}
                 loading={tutorsQuery.isLoading}
                 failed={tutorsQuery.isError}
                 signedIn={!!currentUser}
+                range={range}
+                window={hours}
+                examBoardId={draft.examBoardId}
+                startTime={draft.startTime}
                 onPickTutor={(tutorId) => {
-                  update({ tutorId, slot: undefined });
+                  update({ ...NO_CHOICE, tutorId, dispatch: 'direct' });
                   goTo('slot');
                 }}
                 onPickSlot={(tutorId, slot) => {
-                  update({ tutorId, slot });
+                  update({
+                    tutorId,
+                    slot,
+                    dispatch: 'direct',
+                    startTime: slot.start_time,
+                  });
                   goTo('confirm');
                 }}
+                onPickMatch={(dispatch, startTime) => {
+                  update({ ...NO_CHOICE, dispatch, startTime });
+                  goTo('confirm');
+                }}
+                onAskTime={(tutorId, startTime) => {
+                  update({
+                    ...NO_CHOICE,
+                    tutorId,
+                    dispatch: 'direct',
+                    startTime,
+                  });
+                  goTo('confirm');
+                }}
+                pastLimit={outOfTrials}
                 onBack={() => goTo('when')}
               />
             )}
@@ -301,7 +487,13 @@ const TrialPage: FC = () => {
                 tutor={tutor}
                 loading={tutorsQuery.isLoading}
                 slot={draft.slot}
-                onPick={(slot) => update({ slot })}
+                onPick={(slot) =>
+                  update({
+                    slot,
+                    dispatch: 'direct',
+                    startTime: slot.start_time,
+                  })
+                }
                 onBack={() => goTo('tutors')}
                 onNext={() => goTo('confirm')}
               />
@@ -310,19 +502,37 @@ const TrialPage: FC = () => {
               <ConfirmStep
                 course={course}
                 examBoard={board}
+                dispatch={draft.dispatch}
                 tutor={tutor}
-                slot={draft.slot}
-                loading={tutorsQuery.isLoading || coursesQuery.isLoading}
+                startTime={draft.startTime}
+                onCalendar={!!draft.slot}
+                loading={
+                  coursesQuery.isLoading ||
+                  (draft.dispatch === 'direct' && tutorsQuery.isLoading)
+                }
+                note={draft.note}
+                onNote={(note) => update({ note })}
                 guardianPhone={
                   draft.guardianPhone ||
                   (isParent ? (currentUser?.phone_number ?? '') : '')
                 }
                 onGuardianPhone={(guardianPhone) => update({ guardianPhone })}
+                exception={pastLimit}
+                exceptionReason={draft.exceptionReason ?? ''}
+                onExceptionReason={(exceptionReason) =>
+                  update({ exceptionReason })
+                }
+                replacingId={draft.replacingId}
                 signedIn={!!currentUser}
-                onBack={() => goTo('slot')}
-                onBooked={() => {
+                childId={isParent ? draft.childId : undefined}
+                needsChild={isParent}
+                // A slot was picked on the slot step; a time asked for, on the tutors step
+                onBack={() => goTo(draft.slot ? 'slot' : 'tutors')}
+                onSent={(request) => {
                   clearDraft();
-                  setBooked(true);
+                  // The next trial in this tab is a new start
+                  resetFunnelOnce('trial');
+                  setSent(request);
                 }}
               />
             )}

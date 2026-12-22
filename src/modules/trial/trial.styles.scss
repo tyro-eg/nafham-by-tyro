@@ -419,6 +419,31 @@ $gold-fg: #b07800;
     border-radius: $radius-sm;
   }
 
+  // Files for the tutor: a worksheet, a photo of a question
+  &__files {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__files-label {
+    font-size: $font-sm;
+    font-weight: 600;
+  }
+
+  &__files-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__files-hint {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+
   // ---------- Actions ----------
   &__actions {
     display: flex;
@@ -1032,9 +1057,28 @@ $gold-fg: #b07800;
 
 .trial-select__menu .MuiPaper-root {
   margin-top: $space-1;
+  // The menu scrolls as a whole when it must; the site-wide 17rem cap on
+  // menu lists (base.scss) made long lists scroll in a small box
+  max-height: min(70vh, 48rem);
+
+  .MuiMenu-list {
+    max-height: none;
+  }
+
   border: 1px solid $border;
   border-radius: $radius-md;
   box-shadow: $shadow-lg;
+
+  // A stage heading over its grades (Primary: G1…G6)
+  .trial-select__group {
+    line-height: 3.2rem;
+    font-size: $font-xs;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $brand-800;
+    background-color: $gray-50;
+  }
 
   .MuiMenuItem-root {
     min-height: 4.2rem;
@@ -1045,6 +1089,46 @@ $gold-fg: #b07800;
       background-color: $brand-50;
       color: $brand-800;
       font-weight: 600;
+    }
+  }
+}
+
+// Grades: a compact grid under each stage, so the whole list fits without
+// scrolling (Primary: G1 G2 G3 G4 / G5 G6 …)
+.trial-select__menu--grid .MuiPaper-root {
+  .MuiList-root {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem 0.8rem;
+  }
+
+  .trial-select__group {
+    grid-column: 1 / -1;
+    margin: 0.4rem -0.8rem 0;
+    padding: 0 1.6rem;
+    line-height: 2.8rem;
+    position: static;
+  }
+
+  .MuiMenuItem-root {
+    min-height: 3.6rem;
+    justify-content: center;
+    padding: 0 0.4rem;
+    border: 1px solid $gray-200;
+    border-radius: $radius-sm;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+
+    &:hover,
+    &.Mui-focusVisible {
+      border-color: $brand-100;
+      background-color: $brand-50;
+    }
+
+    &.Mui-selected {
+      border-color: $brand-800;
     }
   }
 }
@@ -1103,4 +1187,259 @@ $gold-fg: #b07800;
   &-name {
     font-weight: 700;
   }
+}
+
+// ---------- "Let us find your instructor": one time, two ways ----------
+.trial-match {
+  display: grid;
+  gap: $space-4;
+  padding: $space-5;
+  border: 1.5px solid rgba($brand-400, 0.45);
+  border-radius: $radius-lg;
+  background:
+    radial-gradient(
+      30rem 16rem at 100% 0%,
+      rgba($accent-400, 0.14),
+      transparent 70%
+    ),
+    $brand-50;
+  animation: trial-rise 200ms ease-out;
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__head {
+    display: grid;
+    gap: $space-1;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-lg;
+    font-weight: 700;
+    color: $navy-950;
+  }
+
+  &__count {
+    display: flex;
+    align-items: center;
+    min-height: 2.4rem;
+    margin: 0;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $brand-800;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-3;
+
+    @include respond(tab-port) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'icon text'
+      'action action';
+    gap: $space-3;
+    align-items: start;
+    padding: $space-4;
+    border-radius: $radius-md;
+    background-color: $surface;
+    box-shadow: $shadow-xs;
+
+    .MuiButton-root {
+      grid-area: action;
+      justify-self: start;
+    }
+  }
+
+  &__icon {
+    grid-area: icon;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: $radius-sm;
+    background-color: $gold-bg;
+    color: $gold-fg;
+
+    svg {
+      font-size: 2.2rem;
+    }
+  }
+
+  &__text {
+    grid-area: text;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  &__name {
+    font-weight: 700;
+    color: $navy-950;
+  }
+
+  &__desc {
+    font-size: $font-sm;
+    color: $text-body;
+  }
+}
+
+// ---------- One start time: a day, then a time ----------
+.trial-ask {
+  display: grid;
+  gap: $space-2;
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+
+    .MuiTextField-root {
+      min-width: 16rem;
+      background-color: $surface;
+    }
+  }
+
+  &__zone {
+    margin: 0;
+    font-size: $font-xs;
+    color: $text-muted;
+  }
+}
+
+.trial-receipt__how {
+  margin: $space-4 0 0;
+  font-size: $font-sm;
+  color: $text-body;
+}
+
+// ---------- After the request is sent ----------
+.trial-sent {
+  display: grid;
+  justify-items: center;
+  gap: $space-3;
+  text-align: center;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6.4rem;
+    height: 6.4rem;
+    border-radius: 50%;
+    background-color: $gold-bg;
+    color: $gold-fg;
+
+    svg {
+      font-size: 3.2rem;
+    }
+
+    &--muted {
+      background-color: $gray-100;
+      color: $text-muted;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-h4;
+    color: $navy-950;
+  }
+
+  &__text,
+  &__deadline {
+    margin: 0;
+    color: $text-body;
+  }
+
+  &__deadline {
+    font-weight: 600;
+    color: $brand-800;
+  }
+
+  &__next {
+    display: grid;
+    gap: $space-2;
+    margin: $space-2 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: $space-2;
+      color: $text-body;
+      font-size: $font-sm;
+    }
+
+    svg {
+      flex-shrink: 0;
+      font-size: 2rem;
+      color: $brand-700;
+    }
+  }
+
+  &__actions {
+    margin-top: $space-3;
+  }
+}
+
+// A tutor who takes requests but has no published time in the window
+.trial-tutor__ask-hint {
+  font-size: $font-sm;
+  color: $text-body;
+}
+
+// ---------- free trials used up: said on opening the page ----------
+.trial__out {
+  max-width: 64rem;
+  margin: 0 auto;
+  text-align: center;
+
+  .trial__actions {
+    justify-content: center;
+    gap: 1rem;
+  }
+}
+
+// Several refusals at once, one per line
+.trial__errors {
+  margin: 0;
+  padding-inline-start: 1.8rem;
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+}
+
+// A child with no free trials left cannot be picked
+.trial__child--out {
+  cursor: not-allowed;
+  opacity: 0.55;
+
+  &:hover {
+    border-color: $border;
+  }
+}
+
+.trial__child-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.trial__child-note {
+  font-size: $font-xs;
+  font-weight: 600;
+  color: $text-body;
 }

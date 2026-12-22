@@ -142,13 +142,6 @@ const MobileHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
               <>
                 <NavLink
                   className={navClass}
-                  to="/home"
-                  onClick={closeMobileHeader}
-                >
-                  {t('NAVIGATION.INSTRUCTORS')}
-                </NavLink>
-                <NavLink
-                  className={navClass}
                   to="/my_instructors"
                   onClick={closeMobileHeader}
                 >

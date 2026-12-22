@@ -6,6 +6,7 @@ export interface ApiError {
   response?: {
     data?: {
       error?: string;
+      errors?: string[];
     };
   };
   message?: string;
@@ -129,6 +130,72 @@ export type Package = {
   hours?: PackageHours;
   /** The purchase, top-ups and hours moved in, oldest first */
   purchases?: PackagePurchase[];
+  /** The usual weekly times (UTC entries), saved on the package or worked out from its lessons */
+  usual_times?: {
+    wday: number;
+    minute_of_day: number;
+    duration_minutes: number;
+  }[];
+  /** A pause running or about to start */
+  freeze?: {
+    id: number;
+    slug: string;
+    status: 'scheduled' | 'active';
+    starts_on: string;
+    ends_on: string;
+    resumes_on: string;
+    reason?: string | null;
+    /** kept: the usual times stay the student's; released: over 14 days */
+    hold_mode?: 'kept' | 'released' | 'legacy';
+    /** Times inside the pause given to another student meanwhile */
+    lent_times?: string[];
+  } | null;
+  /** The viewer (student or parent) may set the first weekly times */
+  can_set_weekly_times?: boolean;
+  /** An open proposal to change the weekly times */
+  pending_schedule_change?: {
+    id: number;
+    slug: string;
+    /** A new student's first weekly times, picked when buying */
+    kind?: 'change' | 'first_times';
+    proposer_role: 'student' | 'tutor';
+    pattern: {
+      wday: number;
+      minute_of_day: number;
+      duration_minutes: number;
+    }[];
+    effective_from: string;
+    /** First times: until when the tutor can confirm the short-notice lessons */
+    expires_at: string;
+    /** First times: lessons within 48 hours the tutor still has to confirm */
+    short_notice_starts?: string[];
+  } | null;
+  /**
+   * The 14-day renewal hold: every hour used and the last lesson done, so
+   * the usual weekly times are kept until expires_at for the family to renew
+   */
+  renewal_hold?: {
+    starts_at: string;
+    expires_at: string;
+    pattern: {
+      wday: number;
+      minute_of_day: number;
+      duration_minutes: number;
+    }[];
+    renewed_at?: string | null;
+  } | null;
+  /**
+   * After a hold let the usual times go, the tutor has filled them all
+   * (17 Dec 2026): the card offers tutors free then (GET /packages/:id/no_room).
+   * Only on the family's own list.
+   */
+  no_room?: import('../hooks/useNoRoom').NoRoomSummary | null;
+  /**
+   * The family moved the course to another tutor after the hold or pause
+   * let this package's times go (18 Dec 2026): it is not renewed, so the
+   * card offers no Renew. Only on the family's own list.
+   */
+  replaced_by?: { package_id: number; tutor_name: string | null } | null;
 };
 
 export type PackageHours = {
@@ -137,6 +204,12 @@ export type PackageHours = {
   used: number;
   scheduled: number;
   unscheduled: number;
+  /** Hours the cancellation policy took for late changes by the family */
+  charged?: number;
+  /** Hours approved refunds took off */
+  refunded?: number;
+  /** Hours added or taken outside a sale (may be negative) */
+  granted?: number;
   consistent: boolean;
 };
 
@@ -168,6 +241,8 @@ export type Field = {
 
 export type Instructor = {
   id: number;
+  /** Takes free-trial requests outside their published times */
+  wants_students?: boolean;
   available?: boolean;
   online?: boolean;
   rate_to_display?: number;
@@ -191,6 +266,14 @@ export type Instructor = {
   last_name: string;
   phone_number: string;
   recommended: boolean;
+  // Only on the instructor's own profile: teaching preferences and progress
+  target_students?: number | null;
+  accepting_new_students?: boolean;
+  same_day_trials?: boolean;
+  /** The standing backup room for lessons Zoom cannot host (Meet, Zoom, Teams) */
+  backup_meeting_link?: string | null;
+  active_students_count?: number;
+  target_progress?: number | null;
   updated_at: string;
   created_at: string;
 };
@@ -242,6 +325,8 @@ export type CurrentUser = {
   completed_sessions_count?: number;
   cancelled_sessions_count?: number;
   recommended?: boolean;
+  /** Tutors: takes free-trial requests outside their published times */
+  wants_students?: boolean;
   unscheduled_hours?: number;
   upcoming_sessions_count?: number;
   video_url?: string;
@@ -259,9 +344,63 @@ export type SessionType = {
   };
   session_type: 'regular' | 'trial' | 'group';
   start_time: string;
-  status: 'open' | 'scheduled' | 'completed' | 'missed' | 'canceled';
+  status:
+    | 'open'
+    | 'scheduled'
+    | 'completed'
+    | 'missed'
+    | 'cancelled'
+    | 'canceled';
   /** Who booked it: support from the admin panel, or the student (free trials) */
   booked_by?: 'admin' | 'student';
+  /** Who cancelled it (the side) and why, once cancelled */
+  cancelled_at?: string | null;
+  cancelled_by?: 'student' | 'tutor' | 'admin' | 'system' | null;
+  cancellation_reason?: string | null;
+  cancellation_note?: string | null;
+  /** How many times it was moved, and its first time when it was */
+  rescheduled_count?: number;
+  rescheduled_from?: string | null;
+  /** What this viewer may do now (SessionPolicy) */
+  can_cancel?: boolean;
+  can_propose_move?: boolean;
+  /** The tutor may add or replace the lesson's meeting link (30 min before until the end) */
+  can_set_meeting_link?: boolean;
+  /** The student side may say the link isn't working (while Join is open) */
+  can_report_link_problem?: boolean;
+  /** No Zoom room and no link at all: the tutor is asked to add one */
+  needs_meeting_link?: boolean;
+  /** The link typed for the lesson (tutor's view only) */
+  meeting_link?: string | null;
+  /** When the student last said the link isn't working */
+  link_problem_reported_at?: string | null;
+  /**
+   * The cancellation policy if this viewer cancelled or moved the lesson now
+   * (null once it can't be changed): the family's charge, or the free time
+   * the student would get from the tutor's late change
+   */
+  change_terms?: {
+    side: 'family' | 'tutor';
+    notice_hours: number;
+    hours: number;
+    percent: number;
+    charge: boolean;
+    compensation: boolean;
+  } | null;
+  /** What the policy booked for this lesson: charges (negative hours) or free time */
+  policy_adjustments?: { category: string; hours: number; at: string }[];
+  /** The open proposal to move this lesson, if any */
+  pending_reschedule_request?: {
+    id: number;
+    slug: string;
+    proposer_role: 'student' | 'tutor';
+    proposed_by_first_name: string;
+    options: { start_time: string; end_time: string }[];
+    note?: string | null;
+    expires_at: string;
+    /** The viewer's side proposed it */
+    mine: boolean;
+  } | null;
   /** What this session pays the tutor per hour, decided by the backend; null while unpriced */
   tutor_rate?: number | null;
   tutor_rate_currency?: string;
@@ -301,4 +440,6 @@ export type SessionType = {
   note_status?: 'ready' | null;
   /** AI Teaching Assistant: the plan for this session */
   plan_status?: 'draft' | 'accepted' | null;
+  /** Free trials only: the tutor's feedback is written, or still owed */
+  trial_feedback_status?: 'written' | 'due' | null;
 };

@@ -1,5 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Autocomplete, TextField } from '@mui/material';
 import {
   CalendarMonthRounded,
@@ -16,12 +17,15 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useChildStats } from '../../hooks/useFamily';
 import { useMyInstructors } from '../../hooks/useInstructors';
 import { useGradeSubjects } from '../../hooks/useGradeSubjects';
+import { useSessionSummary } from '../../hooks/useSessions';
 import { useRtlClass } from '../../assets/utils/utils';
 import type { GradeSubject, Instructor } from '../../assets/types';
 import ChildTabs from '../family/child-tabs.component';
+import TrialRequestsCard from '../trial/trial-requests-card.component';
 
 import SessionsList from './sessions-info/sessions-list/sessions-list.component';
 import SessionsCalendarContainer from './sessions-info/sessions-calendar-container/sessions-calendar-container.component';
+import NextUp from './next-up/next-up.component';
 
 import './dashboard-shell.styles.scss';
 import './index.styles.scss';
@@ -36,8 +40,9 @@ const STATUSES = [
 type Status = (typeof STATUSES)[number];
 
 /**
- * The sessions page: the numbers in one strip, one toolbar (status pills,
- * tutor, course, list or calendar), then the lessons grouped by day.
+ * The sessions page: the numbers beside the title, the live or next lesson
+ * large, one toolbar (status pills, tutor, course, list or calendar), then
+ * the lessons as a timeline grouped by day.
  */
 const Sessions: FC = () => {
   const { t } = useTranslation();
@@ -46,14 +51,23 @@ const Sessions: FC = () => {
   const isParent = currentUser?.type === 'Parent';
   const isTutor = currentUser?.type === 'Tutor';
 
-  const [status, setStatus] = useState<Status>('all');
+  // A dashboard tile can open the page on one status: /my_sessions?status=completed
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState<Status>(() => {
+    const asked = searchParams.get('status');
+    return STATUSES.find((key) => key === asked) ?? 'all';
+  });
   const [tutor, setTutor] = useState<Instructor | null>(null);
   const [course, setCourse] = useState<GradeSubject | null>(null);
   const [view, setView] = useState<'list' | 'calendar'>('list');
 
-  // A parent sees the chosen child's counts; a student their own
+  // A parent sees the chosen child's counts; a student their own. A tutor's
+  // profile has no session totals, so theirs come from the summary (catchup:
+  // My Sessions showed a tutor 0 completed and 0 cancelled)
   const childStats = useChildStats(isParent);
+  const tutorSummary = useSessionSummary(isTutor);
   const stats = useMemo(() => {
+    const totals = isTutor ? tutorSummary.data?.totals : undefined;
     const source = isParent ? childStats.data : currentUser;
     return [
       {
@@ -62,6 +76,7 @@ const Sessions: FC = () => {
         tone: 'brand',
         value: source?.upcoming_sessions_count ?? 0,
         label: t('MYSESSIONS.OVERVIEW.UPCOMING'),
+        status: 'scheduled' as Status,
       },
       {
         key: 'unscheduled',
@@ -69,23 +84,38 @@ const Sessions: FC = () => {
         tone: 'accent',
         value: source?.unscheduled_hours ?? 0,
         label: t('MYSESSIONS.OVERVIEW.UNSCHEDULED'),
+        to: '/my_packages',
       },
       {
         key: 'completed',
         icon: <CheckCircleOutlined />,
         tone: 'mint',
-        value: source?.completed_sessions_count ?? 0,
+        value: totals?.completed ?? source?.completed_sessions_count ?? 0,
         label: t('MYSESSIONS.OVERVIEW.COMPLETED'),
+        status: 'completed' as Status,
       },
       {
         key: 'cancelled',
         icon: <CancelOutlined />,
         tone: 'neutral',
-        value: source?.cancelled_sessions_count ?? 0,
+        value: totals?.cancelled ?? source?.cancelled_sessions_count ?? 0,
         label: t('MYSESSIONS.OVERVIEW.CANCELLED'),
+        status: 'cancelled' as Status,
       },
-    ];
-  }, [currentUser, childStats.data, isParent, t]);
+    ] as {
+      key: string;
+      icon: JSX.Element;
+      tone: string;
+      value: number;
+      label: string;
+      status?: Status;
+      to?: string;
+    }[];
+  }, [currentUser, childStats.data, isParent, isTutor, tutorSummary.data, t]);
+
+  const statsLoading = isTutor
+    ? tutorSummary.isLoading
+    : isParent && childStats.isLoading;
 
   const instructorsQuery = useMyInstructors({}, { enabled: !isTutor });
   const coursesQuery = useGradeSubjects();
@@ -111,23 +141,56 @@ const Sessions: FC = () => {
               {t('MYSESSIONS.SUBTITLE')}
             </p>
           </div>
+          <ul className="ss-stats" aria-label={t('MYSESSIONS.OVERVIEW.TITLE')}>
+            {stats.map((stat) => {
+              const className = `ss-stat ss-stat--${stat.tone} ss-stat--link${
+                stat.status && stat.status === status ? ' ss-stat--on' : ''
+              }`;
+              // "–" until the numbers arrive, never a misleading 0
+              const body = (
+                <>
+                  <span className="ss-stat__icon" aria-hidden="true">
+                    {stat.icon}
+                  </span>
+                  <span className="ss-stat__value">
+                    {statsLoading ? '–' : stat.value}
+                  </span>
+                  <span className="ss-stat__label">{stat.label}</span>
+                </>
+              );
+              return (
+                <li key={stat.key}>
+                  {stat.to ? (
+                    <Link to={stat.to} className={className}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={className}
+                      aria-pressed={stat.status === status}
+                      onClick={() =>
+                        stat.status &&
+                        setStatus(stat.status === status ? 'all' : stat.status)
+                      }
+                    >
+                      {body}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </header>
 
       <div className="sessions__container container dashboard-page__body">
         {isParent && <ChildTabs />}
 
-        <ul className="ss-stats" aria-label={t('MYSESSIONS.OVERVIEW.TITLE')}>
-          {stats.map((stat) => (
-            <li key={stat.key} className={`ss-stat ss-stat--${stat.tone}`}>
-              <span className="ss-stat__icon" aria-hidden="true">
-                {stat.icon}
-              </span>
-              <span className="ss-stat__value">{stat.value}</span>
-              <span className="ss-stat__label">{stat.label}</span>
-            </li>
-          ))}
-        </ul>
+        {/* Free trials still waiting for an instructor to confirm */}
+        {!isTutor && <TrialRequestsCard showStudent={isParent} />}
+
+        <NextUp filters={filters} />
 
         <div className="ss-toolbar">
           <div

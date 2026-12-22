@@ -1,0 +1,81 @@
+@import '../../assets/styles/variables.scss';
+
+// Marks over time: name, bars, the latest mark and the direction
+.hw-trend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background-color: $surface;
+  font-size: $font-sm;
+  color: $text-body;
+
+  &__name {
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__label {
+    color: $text-muted;
+  }
+
+  &__chart {
+    flex: none;
+    overflow: visible;
+  }
+
+  &__bar {
+    fill: $brand-200;
+
+    &--last {
+      fill: $brand-500;
+    }
+  }
+
+  &__last {
+    font-weight: 800;
+    color: $text-strong;
+  }
+
+  &__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.9rem;
+    border-radius: $radius-pill;
+    font-size: $font-xs;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--up {
+      background-color: $success-50;
+      color: $success-500;
+    }
+
+    &--down {
+      background-color: $danger-50;
+      color: $danger-500;
+    }
+
+    &--steady,
+    &--not_enough {
+      background-color: $surface-alt;
+      color: $text-muted;
+    }
+  }
+
+  // Arrows read with the text in Arabic
+  .rtl &__trend svg {
+    transform: scaleX(-1);
+  }
+}
+
+.hw-trend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin: 0 0 $space-4;
+}

@@ -1,0 +1,153 @@
+@import '../../../assets/styles/variables.scss';
+@import '../../../assets/styles/mixins.scss';
+@import '../hw-tokens';
+
+// ---------- The bank on the Homework page ----------
+.hwb {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__intro {
+    margin: 0;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+}
+
+.hwb-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-5;
+
+  &:hover {
+    transform: none;
+  }
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    min-width: 0;
+  }
+
+  &__instructions {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: $font-sm;
+    color: $text-body;
+    white-space: pre-line;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+    }
+  }
+}
+
+// Inline confirm (as on the homework page)
+.hwb .hw-confirm,
+.hwb-categories .hw-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  width: 100%;
+  padding: $space-4;
+  border: 1px solid rgba($danger-500, 0.3);
+  border-inline-start: 4px solid $danger-500;
+  border-radius: $radius-sm;
+  background-color: $danger-50;
+  color: $text-strong;
+
+  p {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+
+  .hw-confirm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $space-2;
+    margin-top: $space-2;
+  }
+}
+
+// ---------- Categories dialog ----------
+.hwb-categories {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+
+  &__add {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-2;
+
+    .MuiButton-root {
+      flex: none;
+      min-height: 4rem;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+    padding: $space-2 0;
+    border-bottom: 1px solid $border;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  &__name {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    color: $text-strong;
+
+    small {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: $text-muted;
+    }
+  }
+
+  &__edit {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: $space-2;
+  }
+}
+
+// ---------- Save to bank (homework page) ----------
+.hwb-save {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}

@@ -1,13 +1,8 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dialog } from '@mui/material';
-import {
-  ChatBubbleOutlineRounded,
-  Check,
-  Edit,
-  EventAvailableRounded,
-} from '@mui/icons-material';
-import { useParams } from 'react-router-dom';
+import { Button } from '@mui/material';
+import { ChatBubbleOutlineRounded, Check, Edit } from '@mui/icons-material';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
@@ -27,9 +22,9 @@ import ProfileMissingInfoBanner from './profile-missing-info-banner/profile-miss
 import ProfileReviewsList from './profile-reviews-list/profile-reviews-list.component';
 import ProfileInfo from './profile-info/profile-info.component';
 import ProfileFields from './profile-fields/profile-fields.component';
-import RequestSessionsModal from '../../../modals/request-sessions-modal/request-sessions-modal.component';
-import type { SessionRequestKind } from '../../../hooks/useSessionRequests';
+import ProfilePreferences from './profile-preferences/profile-preferences.component';
 import { getYoutubeId } from './edit-profile.utils';
+import WantsStudents from './wants-students/wants-students.component';
 
 import './index.scss';
 
@@ -58,6 +53,7 @@ export type UserInfoType =
 const EditProfile: FC = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const currentUser = useAppSelector(selectCurrentUser);
   const updateTutorProfileMutation = useUpdateTutorProfile();
@@ -192,14 +188,9 @@ const EditProfile: FC = () => {
   const onBlockingMissingInformation = (flag: boolean) =>
     setMissingInformationFlag(flag);
 
-  // Students cannot book sessions themselves; they send a request to support
-  const [requestKind, setRequestKind] = useState<SessionRequestKind | null>(
-    null,
-  );
-  const openRequestModal = (kind?: SessionRequestKind) =>
-    setRequestKind(kind ?? 'schedule');
-  const closeRequestModal = () => setRequestKind(null);
-  const openFreeTrialModal = () => openRequestModal('trial');
+  // The free trial is booked in the trial flow, with this tutor listed first
+  const openFreeTrialModal = () =>
+    navigate(id ? `/trial?tutor=${id}` : '/trial');
 
   const freeTrailCardFlag = () =>
     !showEditMode &&
@@ -280,9 +271,11 @@ const EditProfile: FC = () => {
         {renderProfileInfo()}
         <div className="profile__container container">
           {showEditMode && renderProfileMissingInfoBanner()}
-          {!showEditMode && currentUser?.type === 'Student' && !!instructor && (
-            <div className="profile__visitor-actions">
-              {canMessage && (
+          {!showEditMode &&
+            currentUser?.type === 'Student' &&
+            !!instructor &&
+            canMessage && (
+              <div className="profile__visitor-actions">
                 <Button
                   variant="outlined"
                   color="secondary"
@@ -298,33 +291,8 @@ const EditProfile: FC = () => {
                 >
                   {t('MESSAGES.MESSAGE_BUTTON')}
                 </Button>
-              )}
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<EventAvailableRounded />}
-                className="profile__request"
-                onClick={() => openRequestModal()}
-              >
-                {t('SESSION_REQUEST.BUTTON')}
-              </Button>
-            </div>
-          )}
-          {requestKind && !!instructor && (
-            <Dialog
-              maxWidth="sm"
-              fullWidth
-              open
-              onClose={closeRequestModal}
-              aria-labelledby="request-sessions-dialog"
-            >
-              <RequestSessionsModal
-                instructor={instructor}
-                defaultKind={requestKind}
-                handleClose={closeRequestModal}
-              />
-            </Dialog>
-          )}
+              </div>
+            )}
           {showEditMode && (
             <div className="profile__owner-actions">
               <Button
@@ -343,6 +311,15 @@ const EditProfile: FC = () => {
                   : t('PROFILE.EDITPROFILE.EDITACTION.EDITYOURPROFILE')}
               </Button>
             </div>
+          )}
+          {showEditMode && !!instructor && (
+            <ProfilePreferences instructor={instructor} />
+          )}
+          {showEditMode && currentUser?.type === 'Tutor' && !!instructor && (
+            <WantsStudents
+              tutorId={instructor.id}
+              value={!!instructor.wants_students}
+            />
           )}
           <div className="profile__fieldsTrail">
             {!!instructor?.grade_subjects?.length && (

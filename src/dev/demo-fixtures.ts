@@ -770,6 +770,38 @@ const rubrics: Rubric[] = [
   },
 ];
 
+// Ready rubrics a tutor starts from ("Start from a template")
+const rubricTemplates: Rubric[] = [
+  {
+    id: 901,
+    title: 'Essay / writing',
+    shared: false,
+    template: true,
+    created_at: TS,
+    criteria: [
+      { name: 'Ideas and argument', description: null, max_points: 10 },
+      { name: 'Structure', description: null, max_points: 5 },
+      {
+        name: 'Spelling, grammar and punctuation',
+        description: null,
+        max_points: 5,
+      },
+    ],
+  },
+  {
+    id: 902,
+    title: 'Problem solving (maths)',
+    shared: false,
+    template: true,
+    created_at: TS,
+    criteria: [
+      { name: 'Method and working', description: null, max_points: 5 },
+      { name: 'Accuracy', description: null, max_points: 5 },
+      { name: 'Explanation', description: null, max_points: 2 },
+    ],
+  },
+];
+
 const assignmentPerson = (id: number) => {
   const s = studentById.get(id)!;
   return {
@@ -1087,6 +1119,9 @@ export function resolveDemoRequest(
     }
 
     if (cleanPath === '/rubrics') return ok({ data: rubrics });
+    if (cleanPath === '/rubrics/templates') {
+      return ok({ data: rubricTemplates });
+    }
 
     if ((match = cleanPath.match(/^\/sessions\/(\d+)\/(cancel|end)$/))) {
       return ok({ data: { id: Number(match[1]) } });
@@ -1095,8 +1130,27 @@ export function resolveDemoRequest(
 
   if (method === 'POST') {
     if (cleanPath === '/users/tokens') return ok({});
-    if (cleanPath === '/sessions/trial' || cleanPath === '/sessions/private') {
+    if (cleanPath === '/sessions/private') {
       return { status: 201, data: { data: { id: 9999 } } };
+    }
+    if (cleanPath === '/trial_requests') {
+      return {
+        status: 201,
+        data: {
+          data: {
+            id: 9999,
+            slug: 'TR-demo',
+            dispatch: 'fastest',
+            status: 'pending',
+            start_time: new Date(Date.now() + 86400000).toISOString(),
+            end_time: new Date(Date.now() + 88200000).toISOString(),
+            offers_count: 3,
+            pending_until: new Date(Date.now() + 21600000).toISOString(),
+            actionable: true,
+            created_at: new Date().toISOString(),
+          },
+        },
+      };
     }
     if (cleanPath === '/availabilities') return { status: 201, data: {} };
     if (cleanPath === '/assignments') {
@@ -1123,7 +1177,7 @@ export function resolveDemoRequest(
       delete changes.avatar;
       return ok({ data: { ...user, ...changes } });
     }
-    if (/^\/\w+\/passwords$/.test(cleanPath)) return ok({});
+    if (cleanPath === '/users/passwords') return ok({});
     if (/^\/assignments\/[\w-]+\/review$/.test(cleanPath)) {
       return ok({ data: assignments[2] });
     }

@@ -5,29 +5,31 @@ import { Avatar, Button, Skeleton } from '@mui/material';
 import { ArrowForward, PersonAddRounded } from '@mui/icons-material';
 
 import { useFamily } from '../../../hooks/useFamily';
-import { getActiveChildId, setActiveChildId } from '../../../lib/family-child';
+import { getActiveChildId } from '../../../lib/family-child';
 
 interface ChildStepProps {
   childId?: number;
+  /** Free trials left per child id; for a child with none, our team decides */
+  trialsLeft?: Record<number, number>;
   onNext: (childId: number) => void;
 }
 
 /**
- * A parent's first step: which child the trial is for. The pick becomes the
- * child the rest of the wizard, and every request, is about.
+ * A parent's first step: which child the trial is for. The pick belongs to
+ * the wizard alone, which sends it with the request: the child shown on the
+ * rest of the site stays as the parent left it.
  */
-const ChildStep: FC<ChildStepProps> = ({ childId, onNext }) => {
+const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
   const { t } = useTranslation();
   const family = useFamily();
   const children = family.data?.children ?? [];
   const active = getActiveChildId();
-  const [picked, setPicked] = useState<number | undefined>(
-    childId ?? (typeof active === 'number' ? active : undefined),
-  );
+  const usedUp = (id?: number) => id !== undefined && trialsLeft?.[id] === 0;
+  const first = childId ?? (typeof active === 'number' ? active : undefined);
+  const [picked, setPicked] = useState<number | undefined>(first);
 
   const next = () => {
     if (picked === undefined) return;
-    setActiveChildId(picked);
     onNext(picked);
   };
 
@@ -60,14 +62,21 @@ const ChildStep: FC<ChildStepProps> = ({ childId, onNext }) => {
               type="button"
               role="radio"
               aria-checked={picked === child.id}
-              className={`trial__child${picked === child.id ? ' trial__child--on' : ''}`}
+              className={`trial__child${picked === child.id ? ' trial__child--on' : ''}${usedUp(child.id) ? ' trial__child--out' : ''}`}
               onClick={() => setPicked(child.id)}
             >
               <Avatar className="trial__child-avatar">
                 {child.first_name[0]}
               </Avatar>
-              <span className="trial__child-name">
-                {child.first_name} {child.last_name}
+              <span className="trial__child-text">
+                <span className="trial__child-name">
+                  {child.first_name} {child.last_name}
+                </span>
+                {usedUp(child.id) && (
+                  <span className="trial__child-note">
+                    {t('TRIAL.CHILD.NO_TRIALS_ASK')}
+                  </span>
+                )}
               </span>
             </button>
           ))}

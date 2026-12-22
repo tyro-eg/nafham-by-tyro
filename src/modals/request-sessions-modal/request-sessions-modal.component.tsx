@@ -29,6 +29,8 @@ import {
 import type { Package } from '../../assets/types';
 
 import './request-sessions-modal.styles.scss';
+import { hoursFree } from '../../lib/package-hours';
+import { formatHours } from '../../modules/dashboard/dashboard.utils';
 
 /** The minimum an instructor option needs; cards and profiles pass more */
 export interface RequestInstructor {
@@ -43,6 +45,11 @@ interface RequestSessionsModalProps {
   /** Preselect (and lock) an instructor, e.g. from their card or profile */
   instructor?: RequestInstructor;
   defaultKind?: SessionRequestKind;
+  /**
+   * Ask to cancel or move this session (or free trial). Families do not
+   * cancel or move anything themselves: the back office does it (19 Nov 2026).
+   */
+  changeSession?: { id: number; label: string };
 }
 
 const NONE = '';
@@ -58,6 +65,7 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
   handleClose,
   instructor,
   defaultKind,
+  changeSession,
 }) => {
   const { t } = useTranslation();
   const createRequest = useCreateSessionRequest();
@@ -148,7 +156,7 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
     [packages, tutorId, courseId],
   );
 
-  const needsTimes = kind !== 'more_hours';
+  const needsTimes = kind !== 'more_hours' && !changeSession;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -159,7 +167,22 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
       return;
     }
 
+    if (changeSession && !note.trim()) {
+      setError(t('SESSION_REQUEST.CHANGE.REQUIRED'));
+      return;
+    }
+
     try {
+      if (changeSession) {
+        await createRequest.mutateAsync({
+          kind: 'change',
+          session_id: changeSession.id,
+          preferred_times: preferredTimes.trim(),
+          note: note.trim(),
+        });
+        setSent(true);
+        return;
+      }
       await createRequest.mutateAsync({
         kind,
         tutor_id: tutorId ? Number(tutorId) : null,
@@ -180,7 +203,11 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
       <div className="request-sessions-modal__success">
         <CheckCircleRounded className="request-sessions-modal__success-icon" />
         <h4 className="success-title">{t('SESSION_REQUEST.SUCCESS.TITLE')}</h4>
-        <p className="success-text">{t('SESSION_REQUEST.SUCCESS.TEXT')}</p>
+        <p className="success-text">
+          {changeSession
+            ? t('SESSION_REQUEST.CHANGE.SUCCESS')
+            : t('SESSION_REQUEST.SUCCESS.TEXT')}
+        </p>
         <Button variant="contained" color="primary" onClick={handleClose}>
           {t('SESSION_REQUEST.SUCCESS.BUTTON')}
         </Button>
@@ -196,10 +223,16 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
         </div>
         <div className="request-sessions-modal__heading">
           <h4 className="request-sessions-modal__title">
-            {t('SESSION_REQUEST.TITLE')}
+            {changeSession
+              ? t('SESSION_REQUEST.CHANGE.TITLE')
+              : t('SESSION_REQUEST.TITLE')}
           </h4>
           <p className="request-sessions-modal__subtitle">
-            {t('SESSION_REQUEST.SUBTITLE')}
+            {changeSession
+              ? t('SESSION_REQUEST.CHANGE.SUBTITLE', {
+                  session: changeSession.label,
+                })
+              : t('SESSION_REQUEST.SUBTITLE')}
           </p>
         </div>
         <IconButton
@@ -212,101 +245,126 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
       </header>
 
       <div className="request-sessions-modal__body">
-        <FormControl
-          component="fieldset"
-          className="request-sessions-modal__field"
-        >
-          <span className="request-sessions-modal__label">
-            {t('SESSION_REQUEST.KIND.LABEL')}
-          </span>
-          <RadioGroup
-            value={kind}
-            onChange={(e) => setKind(e.target.value as SessionRequestKind)}
-          >
-            {hasHours && (
-              <FormControlLabel
-                value="schedule"
-                control={<Radio size="small" />}
-                label={t('SESSION_REQUEST.KIND.SCHEDULE')}
-              />
+        {!changeSession && (
+          <>
+            <FormControl
+              component="fieldset"
+              className="request-sessions-modal__field"
+            >
+              <span className="request-sessions-modal__label">
+                {t('SESSION_REQUEST.KIND.LABEL')}
+              </span>
+              <RadioGroup
+                value={kind}
+                onChange={(e) => setKind(e.target.value as SessionRequestKind)}
+              >
+                {hasHours && (
+                  <FormControlLabel
+                    value="schedule"
+                    control={<Radio size="small" />}
+                    label={t('SESSION_REQUEST.KIND.SCHEDULE')}
+                  />
+                )}
+                <FormControlLabel
+                  value="more_hours"
+                  control={<Radio size="small" />}
+                  label={t('SESSION_REQUEST.KIND.MORE_HOURS')}
+                />
+                <FormControlLabel
+                  value="trial"
+                  control={<Radio size="small" />}
+                  label={t('SESSION_REQUEST.KIND.TRIAL')}
+                />
+              </RadioGroup>
+            </FormControl>
+
+            <div className="request-sessions-modal__row">
+              <FormControl
+                className="request-sessions-modal__field"
+                size="small"
+              >
+                <InputLabel id="request-instructor-label">
+                  {t('SESSION_REQUEST.INSTRUCTOR')}
+                </InputLabel>
+                <Select
+                  labelId="request-instructor-label"
+                  label={t('SESSION_REQUEST.INSTRUCTOR')}
+                  value={tutorId}
+                  disabled={!!instructor}
+                  onChange={(e) => setTutorId(e.target.value)}
+                >
+                  <MenuItem value={NONE}>
+                    {t('SESSION_REQUEST.ANY_INSTRUCTOR')}
+                  </MenuItem>
+                  {instructorOptions.map((ins) => (
+                    <MenuItem key={ins.id} value={String(ins.id)}>
+                      {fullName(ins)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <FormControl
+                className="request-sessions-modal__field"
+                size="small"
+              >
+                <InputLabel id="request-course-label">
+                  {t('SESSION_REQUEST.COURSE')}
+                </InputLabel>
+                <Select
+                  labelId="request-course-label"
+                  label={t('SESSION_REQUEST.COURSE')}
+                  value={courseId}
+                  onChange={(e) => setCourseId(e.target.value)}
+                >
+                  <MenuItem value={NONE}>
+                    {t('SESSION_REQUEST.ANY_COURSE')}
+                  </MenuItem>
+                  {courseOptions.map((course) => (
+                    <MenuItem key={course.id} value={String(course.id)}>
+                      {course.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
+
+            {kind === 'schedule' && matchedPackage && (
+              <p className="request-sessions-modal__hint">
+                {t('SESSION_REQUEST.HOURS_LEFT', {
+                  hours: formatHours(hoursFree(matchedPackage)),
+                  course: matchedPackage.grade_subject.full_course_name,
+                })}
+              </p>
             )}
-            <FormControlLabel
-              value="more_hours"
-              control={<Radio size="small" />}
-              label={t('SESSION_REQUEST.KIND.MORE_HOURS')}
+
+            <TextField
+              className="request-sessions-modal__field"
+              size="small"
+              type="number"
+              label={t('SESSION_REQUEST.HOURS')}
+              helperText={t('SESSION_REQUEST.HOURS_HINT')}
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+              inputProps={{ min: 1, max: 100, step: 1 }}
             />
-            <FormControlLabel
-              value="trial"
-              control={<Radio size="small" />}
-              label={t('SESSION_REQUEST.KIND.TRIAL')}
-            />
-          </RadioGroup>
-        </FormControl>
-
-        <div className="request-sessions-modal__row">
-          <FormControl className="request-sessions-modal__field" size="small">
-            <InputLabel id="request-instructor-label">
-              {t('SESSION_REQUEST.INSTRUCTOR')}
-            </InputLabel>
-            <Select
-              labelId="request-instructor-label"
-              label={t('SESSION_REQUEST.INSTRUCTOR')}
-              value={tutorId}
-              disabled={!!instructor}
-              onChange={(e) => setTutorId(e.target.value)}
-            >
-              <MenuItem value={NONE}>
-                {t('SESSION_REQUEST.ANY_INSTRUCTOR')}
-              </MenuItem>
-              {instructorOptions.map((ins) => (
-                <MenuItem key={ins.id} value={String(ins.id)}>
-                  {fullName(ins)}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormControl className="request-sessions-modal__field" size="small">
-            <InputLabel id="request-course-label">
-              {t('SESSION_REQUEST.COURSE')}
-            </InputLabel>
-            <Select
-              labelId="request-course-label"
-              label={t('SESSION_REQUEST.COURSE')}
-              value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
-            >
-              <MenuItem value={NONE}>
-                {t('SESSION_REQUEST.ANY_COURSE')}
-              </MenuItem>
-              {courseOptions.map((course) => (
-                <MenuItem key={course.id} value={String(course.id)}>
-                  {course.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </div>
-
-        {kind === 'schedule' && matchedPackage && (
-          <p className="request-sessions-modal__hint">
-            {t('SESSION_REQUEST.HOURS_LEFT', {
-              hours: matchedPackage.remaining_hours,
-              course: matchedPackage.grade_subject.full_course_name,
-            })}
-          </p>
+          </>
         )}
 
-        <TextField
-          className="request-sessions-modal__field"
-          size="small"
-          type="number"
-          label={t('SESSION_REQUEST.HOURS')}
-          helperText={t('SESSION_REQUEST.HOURS_HINT')}
-          value={hours}
-          onChange={(e) => setHours(e.target.value)}
-          inputProps={{ min: 1, max: 100, step: 1 }}
-        />
+        {changeSession && (
+          <TextField
+            className="request-sessions-modal__field"
+            size="small"
+            multiline
+            minRows={2}
+            required
+            label={t('SESSION_REQUEST.CHANGE.WHAT')}
+            placeholder={t('SESSION_REQUEST.CHANGE.WHAT_PLACEHOLDER')}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            inputProps={{ maxLength: 2000 }}
+          />
+        )}
 
         <TextField
           className="request-sessions-modal__field"
@@ -314,24 +372,30 @@ const RequestSessionsModal: FC<RequestSessionsModalProps> = ({
           multiline
           minRows={2}
           required={needsTimes}
-          label={t('SESSION_REQUEST.PREFERRED_TIMES')}
+          label={
+            changeSession
+              ? t('SESSION_REQUEST.CHANGE.TIMES')
+              : t('SESSION_REQUEST.PREFERRED_TIMES')
+          }
           placeholder={t('SESSION_REQUEST.PREFERRED_TIMES_PLACEHOLDER')}
           value={preferredTimes}
           onChange={(e) => setPreferredTimes(e.target.value)}
           inputProps={{ maxLength: 1000 }}
         />
 
-        <TextField
-          className="request-sessions-modal__field"
-          size="small"
-          multiline
-          minRows={2}
-          label={t('SESSION_REQUEST.NOTE')}
-          placeholder={t('SESSION_REQUEST.NOTE_PLACEHOLDER')}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          inputProps={{ maxLength: 2000 }}
-        />
+        {!changeSession && (
+          <TextField
+            className="request-sessions-modal__field"
+            size="small"
+            multiline
+            minRows={2}
+            label={t('SESSION_REQUEST.NOTE')}
+            placeholder={t('SESSION_REQUEST.NOTE_PLACEHOLDER')}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            inputProps={{ maxLength: 2000 }}
+          />
+        )}
 
         {error && <Alert severity="error">{error}</Alert>}
       </div>

@@ -8,13 +8,19 @@ interface SubmissionViewProps {
   submission: AssignmentSubmission;
   /** Shown under the files, e.g. the "submitting again replaces" hint */
   footnote?: string;
+  /** The tutor's notes on the answer files (see AttachmentList) */
+  notes?: { slug: string; canWrite: boolean };
 }
 
 /**
  * What the student handed in: when, the text and the files. The same block
  * serves the student's own page and the tutor's review page.
  */
-const SubmissionView: FC<SubmissionViewProps> = ({ submission, footnote }) => {
+const SubmissionView: FC<SubmissionViewProps> = ({
+  submission,
+  footnote,
+  notes,
+}) => {
   const { t, i18n } = useTranslation();
   return (
     <div className="hw-submission">
@@ -28,7 +34,7 @@ const SubmissionView: FC<SubmissionViewProps> = ({ submission, footnote }) => {
           {submission.body}
         </p>
       )}
-      <AttachmentList files={submission.files} />
+      <AttachmentList files={submission.files} notes={notes} />
       {footnote && <p className="hw-muted">{footnote}</p>}
     </div>
   );

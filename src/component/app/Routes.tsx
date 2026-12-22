@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import GuardedRoute from '../guarded-route/guarded-route.component';
+import AfterAuth from '../guarded-route/after-auth.component';
 import Loader from './Loader';
 import { CurrentUser } from '../../assets/types';
 import { getHomePath } from '../../assets/utils/home-path';
@@ -21,6 +22,9 @@ const TutorDashboard = lazy(
 );
 const Dashboard = lazy(() => import('../../modules/dashboard/index.component'));
 const SignIn = lazy(() => import('../../modules/auth/signin/signin.component'));
+const Activate = lazy(
+  () => import('../../modules/auth/activate/activate.component'),
+);
 const Register = lazy(
   () => import('../../modules/auth/register/register.component'),
 );
@@ -30,33 +34,43 @@ const Registered = lazy(
 const Impersonate = lazy(
   () => import('../../modules/auth/impersonate/impersonate.component'),
 );
+const Handoff = lazy(
+  () => import('../../modules/auth/handoff/handoff.component'),
+);
 const AccountSettings = lazy(
   () => import('../../modules/user/account-settings/index'),
 );
 const EditProfile = lazy(() => import('../../modules/user/edit-profile'));
-const PrivateSessions = lazy(
-  () => import('../../modules/private-sessions/index.component'),
-);
 const MyInstructors = lazy(
   () => import('../../modules/my-instructors/index.component'),
 );
-// const CoursesList = lazy(
-//   () => import('../../modules/courses/courses-list/courses-list.component'),
-// );
-// const CourseDetails = lazy(
-//   () => import('../../modules/courses/course-details/index.component'),
-// );
 const Sessions = lazy(() => import('../../modules/sessions/index.component'));
 const Messages = lazy(() => import('../../modules/messages/index.component'));
 const Homework = lazy(() => import('../../modules/homework/index.component'));
+const Materials = lazy(() => import('../../modules/materials/index.component'));
 const HomeworkDetail = lazy(
   () => import('../../modules/homework/homework-detail/index.component'),
 );
 const Packages = lazy(() => import('../../modules/packages/index.component'));
 const Assistant = lazy(() => import('../../modules/assistant/index.component'));
-const Checkout = lazy(() => import('../../modules/checkout/index.component'));
 const Terms = lazy(() => import('../../modules/terms/index.component'));
+const DeleteAccount = lazy(
+  () => import('../../modules/delete-account/index.component'),
+);
 const TrialPage = lazy(() => import('../../modules/trial/index.component'));
+const TrialRequests = lazy(
+  () => import('../../modules/trial-requests/index.component'),
+);
+const TrialFeedbackPage = lazy(
+  () => import('../../modules/trial-feedback/index.component'),
+);
+const LessonFeedbackPage = lazy(
+  () => import('../../modules/lesson-feedback/index.component'),
+);
+const RequestsPage = lazy(
+  () => import('../../modules/requests/index.component'),
+);
+const BuyPage = lazy(() => import('../../modules/buy/index.component'));
 const FamilyHome = lazy(() => import('../../modules/family/index.component'));
 const FamilySettings = lazy(
   () => import('../../modules/family/family-settings.component'),
@@ -138,22 +152,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
         <Route path="/payments/:slug/return" element={<PaymentReturn />} />
         <Route
           path="/login"
-          element={
-            currentUser ? (
-              <Navigate to={getHomePath(currentUser)} />
-            ) : (
-              <SignIn />
-            )
-          }
+          element={currentUser ? <AfterAuth user={currentUser} /> : <SignIn />}
         />
         <Route
           path="/register"
           element={
-            currentUser ? (
-              <Navigate to={getHomePath(currentUser)} />
-            ) : (
-              <Register />
-            )
+            currentUser ? <AfterAuth user={currentUser} /> : <Register />
           }
         />
         <Route
@@ -162,7 +166,11 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             <GuardedRoute element={<Registered />} auth={!!currentUser} />
           }
         />
+        {/* An account sales made, activated with a code sent on WhatsApp */}
+        <Route path="/activate/:token" element={<Activate />} />
         <Route path="/impersonate" element={<Impersonate />} />
+        {/* The mobile app's way into the website, signed in, to pay */}
+        <Route path="/handoff" element={<Handoff />} />
         <Route
           path="/account_settings"
           element={
@@ -172,11 +180,11 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             />
           }
         />
+        {/* The old tutor search page is gone; saved links land on the
+            user's own home page */}
         <Route
           path="/home"
-          element={
-            <GuardedRoute element={<PrivateSessions />} auth={!!currentUser} />
-          }
+          element={<Navigate to={getHomePath(currentUser)} replace />}
         />
         <Route
           path="/my_instructors"
@@ -230,11 +238,48 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             />
           }
         />
-        {/* <Route path="/courses" element={<CoursesList />} />
-      <Route path="/course/:courseId" element={<CourseDetails />} /> */}
+        {/* A tutor's free-trial requests; their emails and chat notices link here */}
+        <Route
+          path="/trial_requests"
+          element={
+            <GuardedRoute
+              element={<TrialRequests />}
+              auth={!!currentUser && currentUser.type === 'Tutor'}
+            />
+          }
+        />
+        {/* The tutor's feedback after a free trial: the tutor writes it, the
+            family reads it and books the plan; emails link here */}
+        <Route
+          path="/trial-feedback/:sessionId"
+          element={
+            <GuardedRoute
+              element={<TrialFeedbackPage />}
+              auth={!!currentUser}
+            />
+          }
+        />
+        {/* Every few lessons: the tutor's progress report and the family's
+            rating of the lessons; emails and chat notices link here */}
+        <Route
+          path="/progress-reports/:id"
+          element={
+            <GuardedRoute
+              element={<LessonFeedbackPage />}
+              auth={!!currentUser}
+            />
+          }
+        />
         <Route
           path="/my_sessions"
           element={<GuardedRoute element={<Sessions />} auth={!!currentUser} />}
+        />
+        {/* Proposals to move a lesson or change weekly times; emails and chat notices link here */}
+        <Route
+          path="/requests"
+          element={
+            <GuardedRoute element={<RequestsPage />} auth={!!currentUser} />
+          }
         />
         <Route
           path="/my_packages"
@@ -253,6 +298,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
           element={<GuardedRoute element={<Homework />} auth={!!currentUser} />}
         />
         <Route
+          path="/materials"
+          element={
+            <GuardedRoute element={<Materials />} auth={!!currentUser} />
+          }
+        />
+        <Route
           path="/homework/:slug"
           element={
             <GuardedRoute element={<HomeworkDetail />} auth={!!currentUser} />
@@ -264,10 +315,32 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             <GuardedRoute element={<EditProfile />} auth={!!currentUser} />
           }
         />
-        {/* The free-trial wizard: visitors register at the last step */}
-        <Route path="/trial" element={<TrialPage />} />
-        <Route path="/checkout" element={<Checkout />} />
+        {/* The free-trial wizard. A visitor creates their account first
+            (as a parent, unless they say they are the student) and lands
+            back here to pick the subject, the tutor and the time */}
+        <Route
+          path="/trial"
+          element={
+            <GuardedRoute
+              element={<TrialPage />}
+              auth={!!currentUser}
+              signUpFirst
+            />
+          }
+        />
+        {/* The buy wizard: a parent, or an adult student, buys a course */}
+        <Route
+          path="/buy"
+          element={
+            <GuardedRoute
+              element={<BuyPage />}
+              auth={isParent || currentUser?.type === 'Student'}
+            />
+          }
+        />
         <Route path="/terms" element={<Terms />} />
+        {/* Linked from the App Store and Google Play listings */}
+        <Route path="/delete-account" element={<DeleteAccount />} />
         <Route path="*" element={<NotFound404 />} />
       </Routes>
     </Suspense>

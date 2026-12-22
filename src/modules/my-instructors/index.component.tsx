@@ -5,7 +5,6 @@ import {
   Autocomplete,
   Avatar,
   Button,
-  Dialog,
   Skeleton,
   TextField,
 } from '@mui/material';
@@ -35,46 +34,32 @@ import { useRtlClass } from '../../assets/utils/utils';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { formatRelative } from '../homework/homework.utils';
 import ChildTabs from '../family/child-tabs.component';
-import RequestSessionsModal from '../../modals/request-sessions-modal/request-sessions-modal.component';
 import { ReactComponent as EmptyImg } from '../../assets/images/empty.svg';
 
 import '../sessions/dashboard-shell.styles.scss';
 import './index.styles.scss';
+import { hoursLeft } from '../../lib/package-hours';
+import { formatInstant } from '../../lib/format-instant';
 
 const UPCOMING = ['scheduled', 'open'];
-
-/** Hours still owned on a package: bought less moved out and taught */
-const hoursLeft = (pkg: Package) => {
-  const hours = pkg.hours;
-  if (!hours) return pkg.remaining_hours ?? 0;
-  return Math.max(hours.bought - hours.moved_out - hours.used, 0);
-};
 
 interface TutorCardProps {
   tutor: Instructor;
   packages: Package[];
   next?: SessionType;
   isParent: boolean;
-  canRequest: boolean;
 }
 
 /**
  * One tutor the family learns with: who they are, what they teach us, the
  * hours left with them, the next lesson, and the ways to reach them.
  */
-const TutorCard: FC<TutorCardProps> = ({
-  tutor,
-  packages,
-  next,
-  isParent,
-  canRequest,
-}) => {
+const TutorCard: FC<TutorCardProps> = ({ tutor, packages, next, isParent }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const locale = `${i18n.language}-u-nu-latn`;
   const { startConversation, isStarting } = useStartConversation();
   const canMessage = useCanMessage(tutor.id);
-  const [requestOpen, setRequestOpen] = useState(false);
 
   const name = `${tutor.first_name} ${tutor.last_name}`.trim();
   const hours = packages.reduce((sum, pkg) => sum + hoursLeft(pkg), 0);
@@ -172,7 +157,12 @@ const TutorCard: FC<TutorCardProps> = ({
       <dl className="mi-card__facts">
         <div>
           <dt>{t('MYINSTRUCTORS.CARD.HOURS_LEFT')}</dt>
-          <dd>{hours}</dd>
+          <dd>
+            {/* Same rule as every page; opens the packages behind it */}
+            <Link to="/my_packages" className="mi-card__hours-link">
+              {Math.round(hours * 100) / 100}
+            </Link>
+          </dd>
         </div>
         <div className="mi-card__fact-wide">
           <dt>{t('MYINSTRUCTORS.CARD.NEXT_LESSON')}</dt>
@@ -182,13 +172,7 @@ const TutorCard: FC<TutorCardProps> = ({
                 <EventNoteRounded aria-hidden="true" />
                 <span dir="auto">
                   {formatRelative(next.start_time, i18n.language)} ·{' '}
-                  {new Date(next.start_time).toLocaleString(locale, {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'short',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
+                  {formatInstant(next.start_time, locale)}
                   {isParent && next.student?.first_name
                     ? ` · ${next.student.first_name}`
                     : ''}
@@ -223,30 +207,7 @@ const TutorCard: FC<TutorCardProps> = ({
             {t('MESSAGES.MESSAGE_BUTTON')}
           </Button>
         )}
-        {canRequest && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={() => setRequestOpen(true)}
-          >
-            {t('SESSION_REQUEST.BUTTON')}
-          </Button>
-        )}
       </div>
-
-      {requestOpen && (
-        <Dialog
-          maxWidth="sm"
-          fullWidth
-          open
-          onClose={() => setRequestOpen(false)}
-        >
-          <RequestSessionsModal
-            instructor={tutor}
-            handleClose={() => setRequestOpen(false)}
-          />
-        </Dialog>
-      )}
     </article>
   );
 };
@@ -261,7 +222,7 @@ const MyInstructors: FC = () => {
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
   const family = useFamily(isParent);
-  const { all } = useActiveChild(family.data?.children);
+  useActiveChild(family.data?.children); // keeps the picked child valid
   const [course, setCourse] = useState<GradeSubject | null>(null);
 
   const coursesQuery = useGradeSubjects();
@@ -293,8 +254,6 @@ const MyInstructors: FC = () => {
     return map;
   }, [sessionsQuery.data]);
 
-  // A request is about one student: a parent asks for a child, not for all
-  const canRequest = currentUser?.type === 'Student' || (isParent && !all);
   const loading = instructorsQuery.isLoading;
 
   return (
@@ -364,15 +323,14 @@ const MyInstructors: FC = () => {
             <p className="dashboard-empty__text">
               {t('MYINSTRUCTORS.EMPTY.SECOND_P')}
             </p>
-            <Button
-              component={Link}
-              to={isParent ? '/trial' : '/home'}
-              variant="contained"
-            >
-              {isParent
-                ? t('NAVIGATION.FREE_TRIAL')
-                : t('DASHBOARD.INSTRUCTORS.FIND')}
+            <Button component={Link} to="/trial" variant="contained">
+              {t('NAVIGATION.FREE_TRIAL')}
             </Button>
+            {(isParent || !currentUser?.family_id) && (
+              <Button component={Link} to="/buy" variant="outlined">
+                {t('BUY.ENTRY')}
+              </Button>
+            )}
           </div>
         )}
 
@@ -385,7 +343,6 @@ const MyInstructors: FC = () => {
                 packages={packages.filter((pkg) => pkg.tutor?.id === tutor.id)}
                 next={nextByTutor.get(tutor.id)}
                 isParent={isParent}
-                canRequest={canRequest}
               />
             ))}
           </div>

@@ -742,7 +742,7 @@
     }
 
     &--bad {
-      color: map-get(map-get($hw-tones, coral), fg);
+      color: map-get(map-get($hw-tones, 'coral'), fg);
     }
   }
 }
