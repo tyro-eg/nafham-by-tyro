@@ -5,8 +5,6 @@ import { Button, InputLabel, TextField } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useAppSelector } from '../../../../redux/store';
-import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import { useChangePassword } from '../../../../hooks/useAuth';
 import {
   changePasswordSchema,
@@ -20,7 +18,6 @@ const ChangePassword: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const changePasswordMutation = useChangePassword();
-  const currentUser = useAppSelector(selectCurrentUser);
 
   const [editPasswordFlag, setEditPasswordFlag] = useState(false);
 
@@ -50,12 +47,9 @@ const ChangePassword: FC = () => {
   const onSubmit = async (values: ChangePasswordFormData) => {
     try {
       await changePasswordMutation.mutateAsync({
-        type: currentUser?.type || 'users',
-        userData: {
-          old_password: values.current_password,
-          password: values.new_password,
-          password_confirmation: values.confirm_password,
-        },
+        old_password: values.current_password,
+        password: values.new_password,
+        password_confirmation: values.confirm_password,
       });
       reset();
       cancelPasswordEdit();

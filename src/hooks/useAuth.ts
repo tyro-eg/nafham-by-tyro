@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { post, patch, remove, get } from '../assets/utils/api';
+import { post, remove, get } from '../assets/utils/api';
 import { selectCurrentUser } from '../redux/user/user.selectors';
 import { snackActions } from '../assets/utils/toaster';
 import { showSpinner, hideSpinner } from '../assets/utils/utils';
@@ -10,8 +10,10 @@ import { setCurrentUser, clearCurrentUser } from '../redux/user/user.slice';
 import { CurrentUser, ApiError, AuthHeaders } from '../assets/types';
 import { clearStaffView, setStaffView } from '../lib/staff-view';
 import { setActiveChildId } from '../lib/family-child';
+import { refreshCurrentUser } from '../lib/refresh-counters';
 import { markFromApp, safeNextPath } from '../lib/from-app';
 import { AUTH_KEYS, clearAuthStorage, saveTokens } from '../lib/auth-storage';
+import { changePassword, type NewPassword } from '../lib/change-password';
 import i18n from '../component/i18next/i18n';
 import { noteSignOut } from '../lib/return-to';
 import { clearLocalSession } from '../lib/session-storage';
@@ -39,18 +41,6 @@ interface SignUpPayload {
   nationality?: string;
   /** Parent sign-up: the first child, a profile without a login */
   child?: { first_name: string; last_name: string };
-}
-
-/**
- * Change password payload
- */
-interface ChangePasswordPayload {
-  type: string;
-  userData: {
-    old_password: string;
-    password: string;
-    password_confirmation: string;
-  };
 }
 
 /** The session's tokens from a sign-in, sign-up or handoff response */
@@ -226,10 +216,10 @@ export function useSignOut() {
  */
 export function useChangePassword() {
   return useMutation({
-    mutationFn: async (payload: ChangePasswordPayload) => {
+    mutationFn: async (password: NewPassword) => {
       showSpinner();
       try {
-        await patch(`/${payload.type}/passwords`, payload.userData);
+        await changePassword(password);
       } finally {
         hideSpinner();
       }
@@ -375,17 +365,9 @@ export function useHandoff() {
  * were at sign-in. Fetches /me once per page load while a session exists.
  */
 export function useRefreshCurrentUser() {
-  const dispatch = useAppDispatch();
   const signedIn = !!useAppSelector(selectCurrentUser);
 
   useEffect(() => {
-    if (!signedIn || !localStorage.getItem('tyro.token')) return;
-    get('/me')
-      .then(({ data }) => {
-        if (data?.id) dispatch(setCurrentUser(data));
-      })
-      .catch(() => {
-        // an expired session is handled by the API client; nothing to do here
-      });
-  }, [signedIn, dispatch]);
+    if (signedIn) void refreshCurrentUser();
+  }, [signedIn]);
 }

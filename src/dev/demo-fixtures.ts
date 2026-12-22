@@ -1177,7 +1177,7 @@ export function resolveDemoRequest(
       delete changes.avatar;
       return ok({ data: { ...user, ...changes } });
     }
-    if (/^\/\w+\/passwords$/.test(cleanPath)) return ok({});
+    if (cleanPath === '/users/passwords') return ok({});
     if (/^\/assignments\/[\w-]+\/review$/.test(cleanPath)) {
       return ok({ data: assignments[2] });
     }

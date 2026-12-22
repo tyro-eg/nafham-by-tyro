@@ -1011,7 +1011,7 @@
       "GROUP_COURSE": "دورة جماعية",
       "REMAINING_HOURS": "الساعات المتبقية",
       "ORIGINAL_HOURS": "الساعات الأصلية",
-      "HOURS": "ساعات",
+      "HOURS_SHORT": "{{hours}} س",
       "COURSE": "المادة",
       "AMOUNT_PAID": "المبلغ المدفوع",
       "PAYMENT_METHOD": "طريقة الدفع",
@@ -2884,6 +2884,7 @@
     "CANCEL": "إلغاء",
     "BACK": "العودة إلى العائلة",
     "SWITCHER": "أي طفل",
+    "HOMEWORK_FOR_CHILD": "ليس لدى {{name}} حساب دخول، لذلك تسلّم الواجب بدلاً منه.",
     "HOMEWORK_PARENT_HINT": "الطالب وحده من يسلّم الواجب. يمكنك متابعته من هنا.",
     "CARD": {
       "NEW_NOTE": "ملاحظة حصة جديدة",

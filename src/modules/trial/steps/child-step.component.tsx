@@ -5,7 +5,7 @@ import { Avatar, Button, Skeleton } from '@mui/material';
 import { ArrowForward, PersonAddRounded } from '@mui/icons-material';
 
 import { useFamily } from '../../../hooks/useFamily';
-import { getActiveChildId, setActiveChildId } from '../../../lib/family-child';
+import { getActiveChildId } from '../../../lib/family-child';
 
 interface ChildStepProps {
   childId?: number;
@@ -15,8 +15,9 @@ interface ChildStepProps {
 }
 
 /**
- * A parent's first step: which child the trial is for. The pick becomes the
- * child the rest of the wizard, and every request, is about.
+ * A parent's first step: which child the trial is for. The pick belongs to
+ * the wizard alone, which sends it with the request: the child shown on the
+ * rest of the site stays as the parent left it.
  */
 const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
   const { t } = useTranslation();
@@ -29,7 +30,6 @@ const ChildStep: FC<ChildStepProps> = ({ childId, trialsLeft, onNext }) => {
 
   const next = () => {
     if (picked === undefined) return;
-    setActiveChildId(picked);
     onNext(picked);
   };
 

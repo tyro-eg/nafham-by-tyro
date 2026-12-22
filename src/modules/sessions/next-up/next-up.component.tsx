@@ -18,6 +18,7 @@ import {
 import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
 import { SessionFilters } from '../../../lib/queryKeys';
+import { timeUntil } from '../../../lib/time-until';
 import {
   canJoin,
   minutesSinceStart,
@@ -68,20 +69,10 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
   const phase = sessionPhase(session, now);
   const start = parseISO(session.start_time);
   const end = parseISO(session.end_time);
-  const minutesUntil = Math.max(
-    0,
-    Math.round((start.getTime() - now.getTime()) / 60_000),
-  );
-  const until =
-    minutesUntil < 60
-      ? t('MYSESSIONS.MAIN.CARD.RELATIVE_MINUTES', { count: minutesUntil })
-      : minutesUntil < 24 * 60
-        ? t('MYSESSIONS.MAIN.CARD.RELATIVE_HOURS', {
-            count: Math.round(minutesUntil / 60),
-          })
-        : t('MYSESSIONS.MAIN.CARD.RELATIVE_DAYS', {
-            count: Math.round(minutesUntil / (24 * 60)),
-          });
+  const left = timeUntil(start, now);
+  const until = t(`MYSESSIONS.MAIN.CARD.RELATIVE_${left.unit}`, {
+    count: left.count,
+  });
   const name = [counterpart?.first_name, counterpart?.last_name]
     .filter(Boolean)
     .join(' ');
@@ -105,7 +96,7 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
           ) : (
             <>
               {t('MYSESSIONS.NEXT_UP.LABEL')} ·{' '}
-              {minutesUntil > 0
+              {left.count > 0
                 ? t('MYSESSIONS.NEXT_UP.STARTS_IN', { time: until })
                 : t('MYSESSIONS.MAIN.CARD.STARTING_NOW')}
             </>

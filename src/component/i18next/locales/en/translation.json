@@ -982,7 +982,7 @@
       "GROUP_COURSE": "Group Course",
       "REMAINING_HOURS": "Hours Left",
       "ORIGINAL_HOURS": "Original Hours",
-      "HOURS": "Hours",
+      "HOURS_SHORT": "{{hours}}h",
       "COURSE": "Course",
       "AMOUNT_PAID": "Amount Paid",
       "PAYMENT_METHOD": "Payment Method",
@@ -2699,6 +2699,7 @@
     "CANCEL": "Cancel",
     "BACK": "Back to the family",
     "SWITCHER": "Which child",
+    "HOMEWORK_FOR_CHILD": "{{name}} has no login of their own, so you hand the homework in for them.",
     "HOMEWORK_PARENT_HINT": "Only the student can hand in the homework. You can follow it here.",
     "CARD": {
       "NEW_NOTE": "New session note",
