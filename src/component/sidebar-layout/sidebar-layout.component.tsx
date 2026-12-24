@@ -24,7 +24,12 @@ import logo from '../../assets/images/logo.png';
 import AccountMenu from './account-menu.component';
 import { buildNav } from './nav-config';
 import NavBadge from './nav-badge.component';
-import { findActive, sectionBadge, showsTabs } from './nav-sections';
+import {
+  findActive,
+  sectionBadge,
+  sectionLink,
+  showsTabs,
+} from './nav-sections';
 import NewCourseMenu from './new-course-menu.component';
 import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
@@ -109,7 +114,6 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
   const { sections, starts, accountLinks } = buildNav({
     t,
     role: isTutor ? 'Tutor' : isParent ? 'Parent' : 'Student',
-    userId: currentUser.id,
     familyChild: !isTutor && !isParent && !!currentUser.family_id,
     chat: !!chatClient,
     unread: unreadCount,
@@ -213,13 +217,13 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
               return (
                 <Link
                   key={section.key}
-                  to={section.pages[0].to}
+                  to={sectionLink(section)}
                   title={collapsed ? section.label : undefined}
                   onClick={closeDrawer}
                   aria-current={isActive ? 'page' : undefined}
                   className={`side-layout__link${
                     isActive ? ' side-layout__link--active' : ''
-                  }`}
+                  }${section.startsGroup ? ' side-layout__link--group' : ''}`}
                 >
                   <span className="side-layout__icon" aria-hidden="true">
                     {section.icon}

@@ -3,33 +3,102 @@
 
 // Tutor dashboard: builds on the shared .sd-* dashboard styles
 .tutor-dashboard {
-  // Narrower content area next to the sidebar
+  // A greeting, not a poster: today's lessons and what waits come first
   .sd-hero {
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: $space-5;
+    padding: $space-5 $space-6;
 
-    @include respond(tab-port) {
-      grid-template-columns: minmax(0, 1fr);
+    @include respond(phone) {
+      padding: $space-4;
+    }
+
+    &__content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: $space-5;
+
+      @include respond(tab-port) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &__eyebrow {
+      justify-self: start;
+      margin-bottom: $space-2;
+    }
+
+    &__title {
+      grid-column: 1;
+      font-size: 3rem;
+
+      @include respond(phone) {
+        font-size: 2.4rem;
+      }
+    }
+
+    &__message {
+      grid-column: 1;
+      margin-top: $space-2;
+      font-size: $font-base;
+    }
+
+    &__actions {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      margin-top: 0;
+
+      @include respond(tab-port) {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: $space-4;
+      }
+
+      @include respond(phone) {
+        flex-direction: row;
+
+        .MuiButton-root {
+          flex: 1;
+          padding-inline: 1.2rem;
+        }
+      }
     }
   }
 
   .sd-grid.td-grid {
     grid-template-columns: minmax(0, 1fr) 34rem;
 
-    @media only screen and (max-width: 90em) {
+    // One column below 1200px: the schedule, what waits, then the rest
+    @media only screen and (max-width: 75em) {
       grid-template-columns: minmax(0, 1fr);
 
-      .sd-col--side {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+      .sd-col {
+        display: contents;
       }
-    }
 
-    @include respond(tab-port) {
-      .sd-col--side {
-        grid-template-columns: minmax(0, 1fr);
+      .td-first {
+        order: 1;
+      }
+
+      .td-second {
+        order: 2;
+      }
+
+      .td-third {
+        order: 3;
+      }
+
+      .td-fourth {
+        order: 4;
       }
     }
+  }
+
+  // Beside the schedule there is room for two
+  .sd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
   }
 }
 
@@ -55,6 +124,59 @@
   color: #2f9a3a;
   font-size: $font-sm;
   font-weight: 600;
+
+  &--row {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+  }
+}
+
+// ---------- Waiting for the tutor ----------
+.td-waiting {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3;
+    border-radius: 1.4rem;
+    background-color: #fff6e0;
+    color: $text-strong;
+    font-size: $font-sm;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color $transition;
+
+    &:hover {
+      background-color: #ffefc7;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 1.2rem;
+    background-color: $surface;
+    color: #b07800;
+  }
+
+  &__text {
+    flex: 1;
+  }
 }
 
 // ---------- Students needing attention ----------
@@ -73,6 +195,16 @@
     padding: $space-2 $space-3;
     border-radius: 1.4rem;
     background-color: $gray-50;
+    text-decoration: none;
+    transition: background-color $transition;
+
+    &:hover {
+      background-color: $brand-50;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
   }
 
   &__avatar.MuiAvatar-root {

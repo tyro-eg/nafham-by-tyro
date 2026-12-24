@@ -110,7 +110,7 @@ const TrialRequestsPage: FC = () => {
             {tab === 'pending' && currentUser && (
               <Button
                 component={Link}
-                to={`/profile/${currentUser.id}`}
+                to="/availability/preferences"
                 variant="outlined"
               >
                 {t('TRIAL_OFFERS.MORE_STUDENTS')}

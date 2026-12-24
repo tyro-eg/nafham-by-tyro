@@ -38,6 +38,9 @@ export interface StudentSummary {
   lastName: string;
   email?: string;
   avatar?: string;
+  /** Their family and parent's name; none for an adult student */
+  familyId?: number;
+  parentName?: string;
   courses: StudentCourse[];
   hoursRemaining: number;
   hoursPurchased: number;
@@ -86,6 +89,48 @@ const shortName = (student: StudentSummary, key: string): string => {
   return twice && course.level
     ? `${course.subject} · ${course.level}`
     : course.subject;
+};
+
+/** "First Last" */
+export const studentName = (s: StudentSummary): string =>
+  `${s.firstName} ${s.lastName ?? ''}`.trim();
+
+export const initialsOf = (s: StudentSummary): string =>
+  `${s.firstName?.[0] || ''}${s.lastName?.[0] || ''}`.toUpperCase();
+
+const TONES = ['sky', 'mint', 'sun', 'lilac', 'coral'] as const;
+
+/** A student keeps one colour on the list, however it is sorted */
+export const toneOf = (id: number) => TONES[id % TONES.length];
+
+/** One parent's children, for the page grouped by parent */
+export interface StudentFamily {
+  key: string;
+  /** Empty for students with no parent account */
+  parentName: string;
+  students: StudentSummary[];
+}
+
+/**
+ * The students under their parents, in the order they came; the ones with
+ * no parent account last, together.
+ */
+export const groupByParent = (students: StudentSummary[]): StudentFamily[] => {
+  const families = new Map<string, StudentFamily>();
+  students.forEach((student) => {
+    const known = !!student.familyId && !!student.parentName;
+    const key = known ? String(student.familyId) : 'none';
+    const family = families.get(key) ?? {
+      key,
+      parentName: known ? student.parentName! : '',
+      students: [],
+    };
+    family.students.push(student);
+    families.set(key, family);
+  });
+  return [...families.values()].sort(
+    (a, b) => Number(a.key === 'none') - Number(b.key === 'none'),
+  );
 };
 
 /**
@@ -189,6 +234,8 @@ export const buildStudents = (
 
   summaryStudents.forEach((row) => {
     const s = ensure(row.id, row.first_name, row.last_name, row.email);
+    if (row.family_id) s.familyId = row.family_id;
+    if (row.parent_name) s.parentName = row.parent_name;
     row.courses.forEach((name) => addCourse(s, name));
     s.completedSessions = row.completed;
     s.hoursTaught = row.hours;

@@ -34,7 +34,11 @@ const ACTIVE = ['live', 'starting_soon', 'upcoming'];
  * The lesson that matters right now, large at the top of the page: the live
  * one if there is one, else the next to start, with Join and Message.
  */
-const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
+const NextUp: FC<{
+  filters?: SessionFilters;
+  /** Only a lesson this close, e.g. a tutor's within the day */
+  withinHours?: number;
+}> = ({ filters, withinHours }) => {
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
   const now = useNow();
@@ -43,6 +47,8 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
   // The API sorts sessions still to come first, nearest first
   const { data } = useSessions(1, 10, {
     tutor_id: filters?.tutor_id,
+    student_id: filters?.student_id,
+    family_id: filters?.family_id,
     grade_subject_id: filters?.grade_subject_id,
   });
 
@@ -65,6 +71,13 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
   const chat = useStartConversation();
 
   if (!session) return null;
+  if (
+    withinHours !== undefined &&
+    parseISO(session.start_time).getTime() - now.getTime() >
+      withinHours * 60 * 60 * 1000
+  ) {
+    return null;
+  }
 
   const phase = sessionPhase(session, now);
   const start = parseISO(session.start_time);

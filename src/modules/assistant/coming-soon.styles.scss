@@ -1,0 +1,94 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+.as-soon {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: $space-6 $space-4 $space-8;
+  background-color: $surface-alt;
+
+  &__card {
+    display: grid;
+    justify-items: center;
+    gap: $space-3;
+    width: min(100%, 64rem);
+    padding: $space-7 $space-5;
+    border-radius: 2.4rem;
+    background-color: $surface;
+    box-shadow: $shadow-md;
+    text-align: center;
+
+    @include respond(phone) {
+      padding: $space-6 $space-4;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 7.2rem;
+    height: 7.2rem;
+    border-radius: 2.2rem;
+    background-color: #f2efff;
+    color: #6a52d6;
+
+    svg {
+      font-size: 3.6rem;
+    }
+  }
+
+  &__tag {
+    padding: 0.4rem 1.4rem;
+    border-radius: $radius-pill;
+    background-color: #f2efff;
+    color: #6a52d6;
+    font-size: $font-sm;
+    font-weight: 700;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-h3;
+    color: $text-strong;
+  }
+
+  &__text {
+    max-width: 46rem;
+    margin: 0;
+    font-size: $font-base;
+    line-height: 1.6;
+    color: $text-body;
+  }
+
+  &__points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-3;
+    width: 100%;
+    margin: $space-3 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include respond(phone) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    li {
+      display: grid;
+      justify-items: center;
+      gap: $space-2;
+      padding: $space-4 $space-3;
+      border-radius: 1.6rem;
+      background-color: $gray-50;
+      font-size: $font-sm;
+      font-weight: 600;
+      color: $text-strong;
+    }
+
+    svg {
+      font-size: 2.4rem;
+      color: $brand-400;
+    }
+  }
+}

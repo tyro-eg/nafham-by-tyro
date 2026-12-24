@@ -179,13 +179,6 @@ const MobileHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
                 >
                   {t('NAVIGATION.SESSIONS')}
                 </NavLink>
-                <NavLink
-                  className={navClass}
-                  to="/my_packages"
-                  onClick={closeMobileHeader}
-                >
-                  {t('NAVIGATION.PACKAGES')}
-                </NavLink>
               </>
             )}
           </nav>
@@ -193,7 +186,7 @@ const MobileHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
           {currentUser && currentUser.type === 'Tutor' && (
             <div className="app-header-mobile__body-profile">
               <Link
-                to={`/profile/${currentUser.id}`}
+                to="/my_profile"
                 className="item"
                 onClick={closeMobileHeader}
               >

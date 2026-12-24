@@ -9,16 +9,14 @@ import type { EventClickArg } from '@fullcalendar/core';
 import { useInfiniteSessions } from '../../../../hooks/useSessions';
 import type { EventInput } from '@fullcalendar/core';
 import { SessionType } from '../../../../assets/types';
+import type { SessionFilters } from '../../../../lib/queryKeys';
 import { returnDay } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
 import './sessions-calendar-container.styles.scss';
 
 interface SessionsCalendarContainerProps {
-  filters?: {
-    status?: string;
-    tutor_id?: number;
-  };
+  filters?: SessionFilters;
   /** Adds a Month/Week switcher (used by the Calendar page) */
   enableWeekView?: boolean;
   /** Only show sessions with these statuses (client-side) */
@@ -28,6 +26,8 @@ interface SessionsCalendarContainerProps {
    * of the status colours; the status stays as the event's label
    */
   colorByStudent?: Record<number, string>;
+  /** A tutor's own calendar: every lesson is theirs, so only the student */
+  ownLessons?: boolean;
 }
 
 /**
@@ -50,6 +50,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
   filters,
   enableWeekView = false,
   colorByStudent,
+  ownLessons = false,
   onlyStatuses,
 }) => {
   const { t, i18n } = useTranslation();
@@ -117,7 +118,9 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         : 'N/A';
       const title = childColor
         ? `${session.student?.first_name} · ${tutorName}`
-        : `${tutorName} - ${studentName}`;
+        : ownLessons
+          ? studentName
+          : `${tutorName} - ${studentName}`;
 
       return {
         id: session.id.toString(),
@@ -148,7 +151,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         },
       };
     });
-  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent]);
+  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent, ownLessons]);
 
   /**
    * Handle event click - open popover with session details

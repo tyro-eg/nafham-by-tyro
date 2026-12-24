@@ -13,6 +13,8 @@ export interface NavPage {
   badge?: number;
   /** What the count means, for screen readers */
   badgeLabel?: string;
+  /** A word beside the label ("Coming soon") */
+  tag?: string;
   /** Only this exact address (a home page whose address starts others) */
   exact?: boolean;
 }
@@ -23,7 +25,19 @@ export interface NavSection<Icon = unknown> {
   label: string;
   icon: Icon;
   pages: NavPage[];
+  /** The menu item opens the page where something waits, not always the first */
+  opensWaiting?: boolean;
+  /** A thin line above this item: a new group of the menu */
+  startsGroup?: boolean;
 }
+
+/** Where the menu item leads */
+export const sectionLink = (section: NavSection): string =>
+  (
+    (section.opensWaiting &&
+      section.pages.find((page) => (page.badge ?? 0) > 0)) ||
+    section.pages[0]
+  ).to;
 
 /** How closely `pathname` is this page: 0 when it isn't, else the length */
 export const pageMatch = (page: NavPage, pathname: string): number => {

@@ -6,6 +6,20 @@ import { SessionType } from '../assets/types';
 /** How often session lists re-read the server while the tab is visible */
 export const LIVE_REFRESH_MS = 30_000;
 
+/** The filters as the server takes them: only the ones that are set */
+export const sessionParams = (filters: SessionFilters = {}) => {
+  const { status, tutor_id, student_id, family_id, grade_subject_id } = filters;
+  return Object.fromEntries(
+    Object.entries({
+      status: status === 'all' ? undefined : status,
+      tutor_id,
+      student_id,
+      family_id,
+      grade_subject_id,
+    }).filter(([, value]) => !!value),
+  );
+};
+
 /**
  * Fetch paginated sessions
  */
@@ -17,23 +31,13 @@ export function useSessions(
   return useQuery({
     queryKey: queryKeys.sessions.list({ pageNumber, pageSize, ...filters }),
     queryFn: async () => {
-      const params: Record<string, any> = {
-        per_page: pageSize,
-        page: pageNumber,
-      };
-
-      // Add filters if provided
-      if (filters?.status && filters.status !== 'all') {
-        params.status = filters.status;
-      }
-      if (filters?.tutor_id) {
-        params.tutor_id = filters.tutor_id;
-      }
-      if (filters?.grade_subject_id) {
-        params.grade_subject_id = filters.grade_subject_id;
-      }
-
-      const response = await get(`/sessions`, { params });
+      const response = await get(`/sessions`, {
+        params: {
+          per_page: pageSize,
+          page: pageNumber,
+          ...sessionParams(filters),
+        },
+      });
       return {
         data: (response.data.data || response.data) as SessionType[],
         pagination: response.headers,
@@ -49,7 +53,7 @@ export function useSessions(
  * Infinite scroll sessions with filters
  *
  * @param pageSize - Number of items per page
- * @param filters - Optional filters (status, tutor_id)
+ * @param filters - Optional filters (see SessionFilters)
  */
 export function useInfiniteSessions(
   pageSize: number = 10,
@@ -58,23 +62,13 @@ export function useInfiniteSessions(
   return useInfiniteQuery({
     queryKey: queryKeys.sessions.infinite(filters),
     queryFn: async ({ pageParam = 1 }) => {
-      const params: Record<string, any> = {
-        per_page: pageSize,
-        page: pageParam,
-      };
-
-      // Add filters if provided
-      if (filters?.status && filters.status !== 'all') {
-        params.status = filters.status;
-      }
-      if (filters?.tutor_id) {
-        params.tutor_id = filters.tutor_id;
-      }
-      if (filters?.grade_subject_id) {
-        params.grade_subject_id = filters.grade_subject_id;
-      }
-
-      const response = await get(`/sessions`, { params });
+      const response = await get(`/sessions`, {
+        params: {
+          per_page: pageSize,
+          page: pageParam,
+          ...sessionParams(filters),
+        },
+      });
       return {
         data: (response.data.data || response.data) as SessionType[],
         pagination: response.headers,
@@ -157,6 +151,9 @@ export interface SummaryStudent {
   first_name: string;
   last_name: string;
   email?: string;
+  /** The student's family and the parent's name; none for an adult student */
+  family_id?: number | null;
+  parent_name?: string | null;
   /** Full course names ("IGCSE - G10 - Math") */
   courses: string[];
   completed: number;

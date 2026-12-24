@@ -19,7 +19,6 @@
     }
   }
 
-  // Owner-only edit / save action: stays reachable while scrolling the profile
   // Student viewing an instructor: open a conversation
   &__visitor-actions {
     display: flex;
@@ -34,29 +33,16 @@
     }
   }
 
-  &__owner-actions {
-    position: sticky;
-    top: calc(#{$header-height} + #{$space-3});
-    z-index: 5;
+  // Their own page, opened to see what families see
+  &__preview.container {
     display: flex;
-    justify-content: flex-end;
-    pointer-events: none;
-
-    @include respond(phone) {
-      top: auto;
-      bottom: $space-4;
-      order: 99;
-    }
-  }
-
-  &__edit {
-    pointer-events: auto;
-    min-height: 4.4rem;
-    box-shadow: $shadow-md !important;
-
-    @include respond(phone) {
-      width: 100%;
-    }
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-3;
+    padding-block: $space-4 0;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-body;
   }
 
   &__fieldsTrail {

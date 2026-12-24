@@ -76,10 +76,10 @@ interface AssignHomeworkModalProps {
   /** "Assign" from the bank: start from this bank homework */
   fromBank?: BankItem;
   /**
-   * "Set homework" from a session (that student, course and session) or
-   * from a course card on My Courses (no session)
+   * "Set homework" from a session (that student, course and session), from
+   * a course card (no session), or from a student (the course to pick)
    */
-  fromSession?: { studentId: number; courseId: number; sessionId?: number };
+  fromSession?: { studentId: number; courseId?: number; sessionId?: number };
 }
 
 /** What the new homework starts from: its files come along */
@@ -203,7 +203,7 @@ const AssignHomeworkModal: FC<AssignHomeworkModalProps> = ({
   }, [bankQueryResult.items, bankItem, bankCategories]);
   // The course to pick once the students allow it
   const [preferredCourse, setPreferredCourse] = useState(
-    fromSession
+    fromSession?.courseId
       ? String(fromSession.courseId)
       : (prefill?.grade_subject_id ?? NONE),
   );

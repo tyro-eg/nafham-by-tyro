@@ -17,6 +17,8 @@ interface SessionsListProps {
   filters?: SessionFilters;
   /** Headed by day (today, tomorrow, the date), the date tile dropped */
   grouped?: boolean;
+  /** A tutor's list: each student's parent, by the student's id */
+  parentNames?: Map<number, string>;
 }
 
 const dayKey = (iso: string) => {
@@ -32,7 +34,11 @@ const dayKey = (iso: string) => {
  *
  * @param filters - Session filters (status, tutor_id)
  */
-const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
+const SessionsList: FC<SessionsListProps> = ({
+  filters,
+  grouped = false,
+  parentNames,
+}) => {
   const { t, i18n } = useTranslation();
 
   const {
@@ -148,7 +154,11 @@ const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
                   </h2>
                   <div className="sessions-day__items">
                     {group.items.map((session) => (
-                      <SessionListCard key={session.id} session={session} />
+                      <SessionListCard
+                        key={session.id}
+                        session={session}
+                        parentName={parentNames?.get(session.student?.id)}
+                      />
                     ))}
                   </div>
                 </section>

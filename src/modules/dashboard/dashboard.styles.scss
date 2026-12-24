@@ -592,9 +592,14 @@ $sd-radius: 2rem;
     display: inline-flex;
     align-items: center;
     gap: $space-2;
+    min-width: 0;
+    max-width: 100%;
     font-size: $font-sm;
     color: $text-body;
-    white-space: nowrap;
+
+    > span {
+      @include ellipsis;
+    }
   }
 }
 

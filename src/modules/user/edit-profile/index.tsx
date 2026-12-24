@@ -1,8 +1,11 @@
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@mui/material';
-import { ChatBubbleOutlineRounded, Check, Edit } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router-dom';
+import {
+  ChatBubbleOutlineRounded,
+  VisibilityRounded,
+} from '@mui/icons-material';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
@@ -10,21 +13,14 @@ import {
   useCanMessage,
   useStartConversation,
 } from '../../../hooks/useStreamChat';
-import {
-  useInstructor,
-  useUpdateTutorProfile,
-} from '../../../hooks/useInstructors';
+import { useInstructor } from '../../../hooks/useInstructors';
 import { useSlots } from '../../../hooks/useCalendar';
 import { Instructor } from '../../../assets/types';
 import AppCard from '../../../component/card/app-card.component';
 import ProfileCalendar from './profile-calendar-container/profile-calendar-container.component';
-import ProfileMissingInfoBanner from './profile-missing-info-banner/profile-missing-info-banner.component';
 import ProfileReviewsList from './profile-reviews-list/profile-reviews-list.component';
 import ProfileInfo from './profile-info/profile-info.component';
 import ProfileFields from './profile-fields/profile-fields.component';
-import ProfilePreferences from './profile-preferences/profile-preferences.component';
-import { getYoutubeId } from './edit-profile.utils';
-import WantsStudents from './wants-students/wants-students.component';
 
 import './index.scss';
 
@@ -51,25 +47,23 @@ export type UserInfoType =
     }
   | undefined;
 
+const ignore = () => undefined;
+
+/** A tutor's profile as families see it */
 const EditProfile: FC = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const currentUser = useAppSelector(selectCurrentUser);
-  const updateTutorProfileMutation = useUpdateTutorProfile();
+  // A tutor looks at their own page as families see it; editing is on /my_profile
+  const isOwn = Number(currentUser?.id) === Number(id);
   const chat = useStartConversation();
 
-  const [showEditMode, setShowEditMode] = useState(false);
-  const [editMode, setEditMode] = useState(false);
   const [profileData, setProfileData] = useState<any>({});
   const [profileReviewsData, setProfileReviewsData] = useState<any[]>([]);
   const [profileInfoData, setProfileInfoData] = useState<ProfileInfoType>({});
   const [profilePackagesData, setProfilePackagesData] = useState<any>([]);
-  const [missingInformationFlag, setMissingInformationFlag] = useState(false);
-  const [updateSlots, doUpdateSlots] = useState(0);
-  const [profileUserInfo, setProfileUserInfo] = useState<UserInfoType>();
-
   // Memoize dates to prevent infinite re-fetches
   const dateRange = useMemo(() => {
     const from = new Date().toISOString();
@@ -80,7 +74,8 @@ const EditProfile: FC = () => {
   // Use TanStack Query hooks
   const { data: instructor } = useInstructor(id!, !!id);
   const canMessage = useCanMessage(instructor?.id);
-  const { data: slots = [] } = useSlots(
+  // No `= []` here: a new array on every render would run the effect forever
+  const { data: slots } = useSlots(
     Number(id),
     dateRange.from,
     dateRange.to,
@@ -88,21 +83,13 @@ const EditProfile: FC = () => {
   );
 
   useEffect(() => {
-    onBlockingMissingInformation(false);
-    if (currentUser && currentUser.id) {
-      setShowEditMode(Number(currentUser.id) === Number(id));
-    }
-  }, [id, currentUser]);
-
-  useEffect(() => {
     if (instructor) {
-      setProfileData({ ...instructor, slots: slots || [] });
+      setProfileData({ ...instructor, slots: slots ?? [] });
       setProfileReviewsData(instructor?.tutor_reviews!);
       setProfileInfoData(initProfileInfoObj(instructor));
       if (instructor.tutor_packages) {
         setProfilePackagesData(instructor.tutor_packages);
       }
-      setProfileUserInfo(initProfileUserInfoObj(instructor, slots || []));
     }
   }, [instructor, slots]);
 
@@ -122,206 +109,52 @@ const EditProfile: FC = () => {
     number_of_hours: profile?.number_of_hours,
   });
 
-  const initProfileUserInfoObj = (
-    profile: Partial<Instructor>,
-    slots: any[],
-  ): UserInfoType => ({
-    bio: profile?.bio,
-    video_url: profile?.video_url,
-    avatar: profile?.avatar,
-    slots: slots,
-  });
-
-  // const initProfilePackagesObj = (profilePackages: any[]) => {
-  //   let output = {};
-  //   if (instructor.packages?.data) {
-  //     const defaultPackage = profilePackages.find(
-  //       (el) => el.type === 'DefaultPackage',
-  //     );
-
-  //     const freeTrialPackage = profilePackages.find(
-  //       (el) => el.type === 'TrialPackage',
-  //     );
-
-  //     profilePackages.forEach((el, i) => {
-  //       if (el.type === 'TrialPackage') {
-  //         profilePackages.splice(i, 1);
-  //       }
-  //     });
-
-  //     profilePackages.sort((a, b) => a.minutes - b.minutes);
-
-  //     const defaultPackageRate = defaultPackage.rate;
-
-  //     const newProfilePackages = JSON.parse(JSON.stringify(profilePackages));
-  //     newProfilePackages.forEach((el) => {
-  //       const packageObj = el;
-  //       if (
-  //         packageObj.type !== 'DefaultPackage' &&
-  //         packageObj.type !== 'TrialPackage'
-  //       ) {
-  //         const savings =
-  //           100 - Math.round((packageObj.rate / defaultPackageRate) * 100);
-  //         packageObj.savings = savings;
-  //         return packageObj;
-  //       }
-  //       return undefined;
-  //     });
-
-  //     output = {
-  //       freeTrialPackage,
-  //       newProfilePackages,
-  //     };
-  //   }
-  //   return output;
-  // };
-
-  const toggleEditMode = () => setEditMode((prevState) => !prevState);
-
-  const updateProfile = async () => {
-    doUpdateSlots((prev) => prev + 1);
-    const { slots, ...info } = profileUserInfo || {};
-    await updateTutorProfileMutation.mutateAsync({
-      id: +id!,
-      userData: { tutor: info },
-    });
-  };
-
-  const onBlockingMissingInformation = (flag: boolean) =>
-    setMissingInformationFlag(flag);
-
   // The free trial is booked in the trial flow, with this tutor listed first
   const openFreeTrialModal = () =>
     navigate(id ? `/trial?tutor=${id}` : '/trial');
 
   const freeTrailCardFlag = () =>
-    !showEditMode &&
     profileData?.free_trial?.enabled &&
     !profileData?.free_trial?.claimed &&
     profilePackagesData?.filter((el: any) => el.type === 'TrialPackage')
       .length > 0;
 
-  const getProfileInfo = (updatedData: Partial<UserInfoType>) => {
-    if (!updatedData) return;
-
-    setProfileUserInfo((prevState) => {
-      const updateField = (
-        field: keyof NonNullable<UserInfoType>,
-        transform?: (value: any) => any,
-      ) => {
-        if (updatedData[field] !== undefined) {
-          const newValue = updatedData[field];
-          return transform ? transform(newValue) : newValue;
-        }
-        return prevState?.[field];
-      };
-
-      return {
-        ...prevState,
-        bio: updateField('bio'),
-        video_url: updateField('video_url', getYoutubeId),
-        avatar: updateField('avatar'),
-        slots: updateField('slots', (slots) =>
-          slots && slots.length > 0 ? slots : [],
-        ),
-      };
-    });
-  };
-
-  const renderProfileInfo = useCallback(
-    () => (
-      <ProfileInfo
-        data={profileInfoData}
-        editMode={editMode}
-        getProfileInfo={getProfileInfo}
-      />
-    ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [profileInfoData, editMode],
-  );
-
-  const renderProfileCalender = useCallback(
-    () => (
-      <ProfileCalendar
-        showEditMode={showEditMode}
-        editModeFlag={editMode}
-        toggleEditMode={onToggleEditFromCalender}
-        getProfileInfo={getProfileInfo}
-        updateSlots={updateSlots}
-        instructorId={id!}
-      />
-    ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editMode, showEditMode, updateSlots, id],
-  );
-
-  const renderProfileMissingInfoBanner = useCallback(
-    () => (
-      <ProfileMissingInfoBanner
-        data={profileUserInfo!}
-        blockingMissingInfo={onBlockingMissingInformation}
-      />
-    ),
-    [profileUserInfo],
-  );
-
-  const onToggleEditFromCalender = () => setEditMode(true);
-
   return (
     <>
       <section className="profile">
-        {renderProfileInfo()}
+        {isOwn && (
+          <div className="container profile__preview">
+            <VisibilityRounded aria-hidden="true" />
+            <span>{t('MY_PROFILE.PREVIEW_NOTE')}</span>
+            <Button component={Link} to="/my_profile" size="small">
+              {t('MY_PROFILE.PREVIEW_EDIT')}
+            </Button>
+          </div>
+        )}
+        <ProfileInfo
+          data={profileInfoData}
+          editMode={false}
+          getProfileInfo={ignore}
+        />
         <div className="profile__container container">
-          {showEditMode && renderProfileMissingInfoBanner()}
-          {!showEditMode &&
-            currentUser?.type === 'Student' &&
-            !!instructor &&
-            canMessage && (
-              <div className="profile__visitor-actions">
-                <Button
-                  variant="outlined"
-                  color="secondary"
-                  startIcon={<ChatBubbleOutlineRounded />}
-                  disabled={chat.isStarting}
-                  className="profile__message"
-                  onClick={() =>
-                    chat.startConversation(
-                      instructor.id,
-                      instructor.grade_subjects?.[0]?.full_course_name,
-                    )
-                  }
-                >
-                  {t('MESSAGES.MESSAGE_BUTTON')}
-                </Button>
-              </div>
-            )}
-          {showEditMode && (
-            <div className="profile__owner-actions">
+          {currentUser?.type === 'Student' && !!instructor && canMessage && (
+            <div className="profile__visitor-actions">
               <Button
-                onClick={() => {
-                  toggleEditMode();
-                  if (editMode) updateProfile();
-                }}
-                startIcon={editMode ? <Check /> : <Edit />}
-                variant="contained"
-                color="primary"
-                disabled={editMode && missingInformationFlag}
-                className="profile__edit"
+                variant="outlined"
+                color="secondary"
+                startIcon={<ChatBubbleOutlineRounded />}
+                disabled={chat.isStarting}
+                className="profile__message"
+                onClick={() =>
+                  chat.startConversation(
+                    instructor.id,
+                    instructor.grade_subjects?.[0]?.full_course_name,
+                  )
+                }
               >
-                {editMode
-                  ? t('PROFILE.EDITPROFILE.EDITACTION.SAVE&UPDATE')
-                  : t('PROFILE.EDITPROFILE.EDITACTION.EDITYOURPROFILE')}
+                {t('MESSAGES.MESSAGE_BUTTON')}
               </Button>
             </div>
-          )}
-          {showEditMode && !!instructor && (
-            <ProfilePreferences instructor={instructor} />
-          )}
-          {showEditMode && currentUser?.type === 'Tutor' && !!instructor && (
-            <WantsStudents
-              tutorId={instructor.id}
-              value={!!instructor.wants_students}
-            />
           )}
           <div className="profile__fieldsTrail">
             {!!instructor?.grade_subjects?.length && (
@@ -346,32 +179,19 @@ const EditProfile: FC = () => {
               </div>
             )}
           </div>
-          {/* <div className="profile__available-packages">
-              <h4 className="profile__available-packages__title">
-                {t('PROFILE.PACKAGES.TITLE')}
-              </h4>
-              <div className="profile__available-packages__packages">
-                <Carousel>
-                  {profilePackagesData
-                    .filter(
-                      (newPackage: any) => newPackage.type !== 'TrialPackage',
-                    )
-                    .map((newPackage: any) => (
-                      <ProfilePackage
-                        key={newPackage.id}
-                        packageData={newPackage}
-                        instructorId={instructor.id}
-                      />
-                    ))}
-                </Carousel>
-              </div>
-            </div> */}
           <div className="profile__calendar">
             <h2 className="profile__calendar__title">
               {t('PROFILE.INSTRUCTOR_AVAILABILITY')}
             </h2>
             <div className="profile__calendar__slots">
-              {renderProfileCalender()}
+              <ProfileCalendar
+                showEditMode={false}
+                editModeFlag={false}
+                toggleEditMode={ignore}
+                getProfileInfo={ignore}
+                updateSlots={0}
+                instructorId={id!}
+              />
             </div>
           </div>
           {profileReviewsData?.length > 0 && (

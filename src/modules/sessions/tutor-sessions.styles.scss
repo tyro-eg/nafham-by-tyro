@@ -1,0 +1,116 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// A tutor's sessions: tabs and filters in one card, then the timeline
+.ts {
+  .dashboard-header__subtitle {
+    min-height: 2.2rem;
+  }
+
+  .ss-view {
+    margin: 0;
+    background: $surface;
+    border: 1px solid $border;
+
+    &__btn--on {
+      background: $brand-50;
+      box-shadow: none;
+    }
+  }
+}
+
+.ts-bar {
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-xs;
+}
+
+.ts-tabs {
+  display: flex;
+  gap: $space-2;
+  padding: 0 $space-4;
+  border-bottom: 1px solid $border;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @include respond(phone) {
+    padding-inline: $space-2;
+  }
+}
+
+.ts-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+  padding: 1.4rem $space-3;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: $text-body;
+  font: inherit;
+  font-size: $font-sm;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: $text-strong;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-400;
+    outline-offset: -4px;
+  }
+
+  &--on {
+    border-bottom-color: $brand-400;
+    color: $text-strong;
+  }
+
+  &__count {
+    min-width: 2.2rem;
+    padding: 0.1rem 0.7rem;
+    border-radius: $radius-pill;
+    background: $gray-100;
+    color: $navy-800;
+    font-size: $font-xs;
+    text-align: center;
+  }
+}
+
+.ts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  padding: $space-3 $space-4;
+
+  &__course {
+    flex: 1 1 20rem;
+  }
+
+  &__clear.MuiButton-root {
+    flex: none;
+  }
+}
+
+.sessions-card__name a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sessions-card__parent {
+  margin: 0;
+  font-size: $font-xs;
+  color: $text-muted;
+}
+
+.rtl .sessions-card__name,
+.rtl .sessions-card__parent {
+  text-align: right;
+}

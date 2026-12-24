@@ -84,17 +84,7 @@ const ProfilePreferences: FC<ProfilePreferencesProps> = ({ instructor }) => {
   };
 
   return (
-    <section
-      className="profile-preferences"
-      aria-labelledby="profile-preferences-title"
-    >
-      <header className="profile-preferences__header">
-        <h2 id="profile-preferences-title">
-          {t('PROFILE.EDITPROFILE.PREFERENCES.TITLE')}
-        </h2>
-        <p>{t('PROFILE.EDITPROFILE.PREFERENCES.SUBTITLE')}</p>
-      </header>
-
+    <section className="profile-preferences">
       <form className="profile-preferences__row" onSubmit={saveTarget}>
         <div className="profile-preferences__text">
           <label

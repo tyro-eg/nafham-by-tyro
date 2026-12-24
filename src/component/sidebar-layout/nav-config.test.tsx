@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildNav, NavInput } from './nav-config';
-import { sectionBadge } from './nav-sections';
+import { findActive, sectionBadge, sectionLink } from './nav-sections';
 
 // Keys stand in for the words
 const t = (key: string) => key;
@@ -10,7 +10,6 @@ const nav = (over: Partial<NavInput> = {}) =>
   buildNav({
     t,
     role: 'Parent',
-    userId: 7,
     familyChild: false,
     chat: true,
     unread: 0,
@@ -62,33 +61,76 @@ describe('buildNav', () => {
     expect(nav(child).starts.map((s) => s.to)).toEqual(['/trial']);
   });
 
-  it('a tutor: seven sections, no New course, profile and settings', () => {
+  it('a tutor: teaching first, then what is theirs', () => {
     const tutor = { role: 'Tutor' as const };
     expect(keys(tutor)).toEqual([
       'home',
-      'schedule',
+      'sessions',
       'students',
-      'schoolwork',
-      'assistant',
+      'requests',
       'messages',
+      'schoolwork',
+      'availability',
       'salary',
+      'profile',
     ]);
-    expect(pages(tutor, 'schedule')).toEqual([
-      '/my_sessions',
-      '/calendar',
+    expect(pages(tutor, 'sessions')).toEqual(['/my_sessions']);
+    expect(pages(tutor, 'students')).toEqual(['/my_students']);
+    expect(pages(tutor, 'requests')).toEqual(['/requests', '/trial_requests']);
+    expect(pages(tutor, 'availability')).toEqual([
       '/availability',
-      '/requests',
+      '/availability/preferences',
     ]);
-    expect(pages(tutor, 'students')).toEqual([
-      '/my_students',
-      '/trial_requests',
-      '/my_packages',
+    expect(pages(tutor, 'profile')).toEqual([
+      '/my_profile',
+      '/account_settings',
     ]);
     expect(nav(tutor).starts).toEqual([]);
     expect(nav(tutor).accountLinks.map((l) => l.to)).toEqual([
-      '/profile/7',
       '/account_settings',
     ]);
+  });
+
+  it("a tutor's courses are on each student's page, not in the menu", () => {
+    const all = nav({ role: 'Tutor' }).sections.flatMap((s) => s.pages);
+    expect(all.map((p) => p.to)).not.toContain('/my_packages');
+  });
+
+  it('the assistant is under schoolwork, marked as coming soon', () => {
+    const schoolwork = nav({ role: 'Tutor' }).sections.find(
+      (s) => s.key === 'schoolwork',
+    )!;
+    expect(schoolwork.pages.at(-1)).toMatchObject({
+      to: '/assistant',
+      tag: 'NAVIGATION.TUTOR.COMING_SOON',
+    });
+    expect(pages({}, 'schoolwork')).toEqual(['/homework', '/materials']);
+  });
+
+  it('Requests opens where something waits', () => {
+    const link = (over: Partial<NavInput>) =>
+      sectionLink(
+        nav({ role: 'Tutor', ...over }).sections.find(
+          (s) => s.key === 'requests',
+        )!,
+      );
+    expect(link({})).toBe('/requests');
+    expect(link({ trialsWaiting: 1 })).toBe('/trial_requests');
+    expect(link({ trialsWaiting: 1, requestsWaiting: 1 })).toBe('/requests');
+    // A family's Sessions keeps opening on the sessions
+    const sessions = nav({ requestsWaiting: 2 }).sections.find(
+      (s) => s.key === 'sessions',
+    )!;
+    expect(sectionLink(sessions)).toBe('/my_sessions');
+  });
+
+  it('the preferences page belongs to Availability', () => {
+    const active = findActive(
+      nav({ role: 'Tutor' }).sections,
+      '/availability/preferences',
+    );
+    expect(active?.section.key).toBe('availability');
+    expect(active?.page.to).toBe('/availability/preferences');
   });
 
   it('no Messages until chat is set up', () => {
@@ -105,8 +147,8 @@ describe('buildNav', () => {
     });
     const count = (key: string) =>
       sectionBadge(tutor.sections.find((s) => s.key === key)!);
-    expect(count('schedule')).toBe(2);
-    expect(count('students')).toBe(3);
+    expect(count('requests')).toBe(5);
+    expect(count('students')).toBe(0);
     expect(count('messages')).toBe(4);
     expect(count('home')).toBe(0);
   });

@@ -82,7 +82,13 @@
     },
     "ACCOUNT_MENU": "Account menu",
     "WAITING_one": "{{count}} waiting",
-    "WAITING_other": "{{count}} waiting"
+    "WAITING_other": "{{count}} waiting",
+    "TUTOR": {
+      "SCHEDULE_REQUESTS": "Schedule requests",
+      "OPEN_TIMES": "Open times",
+      "PREFERENCES": "Teaching preferences",
+      "COMING_SOON": "Coming soon"
+    }
   },
   "CARDS": {
     "FREE_ASSESMENT": {
@@ -568,14 +574,6 @@
       }
     },
     "EDITPROFILE": {
-      "MISSING_INFORMATION": {
-        "TITLE": "Your profile is missing some important information",
-        "DESCRIPTION": "Completing your profile would help making it more professional. Make sure to complete the missing information to help students choose the best suitable tutor that fits their needs. And by default, it serves a better learning process and student-tutor communication.",
-        "AVAILABILITY": "No Availability Set in Calendar",
-        "PICTURE": "Missing Profile Picture",
-        "ABOUT": "Missing About Information",
-        "VIDEO": "Missing Video"
-      },
       "ABOUTME": {
         "READMORE": "Read more",
         "READLESS": "Read less"
@@ -613,7 +611,6 @@
         "CATEGORY": "Category"
       },
       "PREFERENCES": {
-        "TITLE": "My teaching preferences",
         "SUBTITLE": "Only you and the Nafham team can see these.",
         "TARGET_LABEL": "Target number of students",
         "TARGET_HINT": "How many students you'd like to teach at the same time.",
@@ -1548,14 +1545,14 @@
   },
   "MY_STUDENTS": {
     "TITLE": "My Students",
-    "SUBTITLE": "Everyone enrolled with you, their hours and what's coming up next.",
+    "SUBTITLE": "Open a student to see their courses, lessons, homework and materials.",
     "STATS": {
       "STUDENTS": "Students",
       "ACTIVE": "Active students",
       "HOURS_REMAINING": "Hours remaining",
       "HOURS_TAUGHT": "Hours taught"
     },
-    "SEARCH": "Search students by name or email",
+    "SEARCH": "Search by student or parent name",
     "FILTER_COURSE": "Filter by course",
     "ALL_COURSES": "All courses",
     "STATUS": {
@@ -1566,7 +1563,7 @@
     "EMPTY_TITLE": "No students yet",
     "EMPTY_TEXT": "Students appear here once they book a session or buy a course with you.",
     "NO_MATCH_TITLE": "No matching students",
-    "NO_MATCH_TEXT": "Try a different name, course or status.",
+    "NO_MATCH_TEXT": "Try a different name, parent, course or status.",
     "CARD": {
       "HOURS_LEFT": "Hours left",
       "HOURS_OF": "{{left}} of {{total}} h",
@@ -1576,17 +1573,46 @@
       "SESSIONS_HOURS_one": "{{count}} session · {{hours}} h",
       "SESSIONS_HOURS_other": "{{count}} sessions · {{hours}} h",
       "LAST": "Last session",
-      "EMAIL": "Email",
-      "SESSIONS": "Sessions",
       "NO_PACKAGE": "No course yet (trial or single sessions)",
       "RATE": "Your rate",
-      "RATE_VALUE": "{{rate}} {{currency}}/hour"
+      "RATE_VALUE": "{{rate}} {{currency}}/hour",
+      "PARENT": "Parent: {{name}}",
+      "MORE_COURSES": "+{{count}} more",
+      "UPLOAD": "Upload material",
+      "HOMEWORK": "Add homework",
+      "MESSAGE_NAMED": "Message {{name}}"
+    },
+    "ERROR": "We couldn't load your students. Please refresh the page.",
+    "NO_PARENT": "No parent account",
+    "FOUND_one": "{{count}} student",
+    "FOUND_other": "{{count}} students",
+    "VIEW": {
+      "LABEL": "Show by",
+      "STUDENTS": "Students",
+      "PARENTS": "Parents"
+    },
+    "PAGE": {
+      "NOT_FOUND_TITLE": "This student isn't in your list",
+      "NOT_FOUND_TEXT": "They may have moved to another tutor. Go back to see all your students.",
+      "ALSO": "You also teach:",
+      "LESSONS_DONE": "Sessions completed",
+      "COURSES": "Courses",
+      "NO_COURSES": "No running course right now.",
+      "SHOW_PAST_one": "Show {{count}} finished course",
+      "SHOW_PAST_other": "Show {{count}} finished courses",
+      "HIDE_PAST": "Hide finished courses",
+      "COMING_UP": "Coming up",
+      "TAUGHT": "Last completed",
+      "NO_UPCOMING": "Nothing booked.",
+      "NO_TAUGHT": "No completed sessions yet.",
+      "NO_HOMEWORK": "No homework yet.",
+      "NO_MATERIALS": "No files shared yet.",
+      "PAUSED": "Paused"
     }
   },
   "TUTOR_DASHBOARD": {
     "ROLE": "Tutor",
     "HERO": {
-      "EYEBROW": "Tutor space",
       "TODAY_one": "You have {{count}} session today. Next up: {{subject}} with {{student}}, {{when}}.",
       "TODAY_other": "You have {{count}} sessions today. Next up: {{subject}} with {{student}}, {{when}}.",
       "NEXT": "Your next session is {{subject}} with {{student}}, {{when}}.",
@@ -1620,8 +1646,7 @@
       "TITLE": "Courses",
       "ACTIVE": "Active",
       "SOLD": "Hours sold",
-      "LEFT": "Hours left",
-      "VIEW": "View courses"
+      "LEFT": "Hours left"
     },
     "ATTENTION": {
       "TITLE": "Needs attention",
@@ -1634,6 +1659,16 @@
     "REVIEWS": {
       "TITLE": "Latest reviews",
       "EMPTY": "No reviews yet. They'll appear here after your students rate their sessions."
+    },
+    "WAITING": {
+      "TITLE": "Waiting for you",
+      "TRIALS_one": "{{count}} trial request to answer",
+      "TRIALS_other": "{{count}} trial requests to answer",
+      "REQUESTS_one": "{{count}} schedule request to answer",
+      "REQUESTS_other": "{{count}} schedule requests to answer",
+      "HOMEWORK_one": "{{count}} homework to review",
+      "HOMEWORK_other": "{{count}} homework to review",
+      "NONE": "You're all caught up."
     }
   },
   "MY_SALARY": {
@@ -3163,7 +3198,7 @@
     "ERROR_LOADING": "We couldn't load your trial requests. Please try again.",
     "EMPTY": "No trial requests right now. We email you and message you in the support chat when a family asks for you.",
     "EMPTY_ANSWERED": "Requests you answered will show here.",
-    "MORE_STUDENTS": "Want more students? Open your profile",
+    "MORE_STUDENTS": "Want more students? Open your teaching preferences",
     "ON_CALENDAR": "On your calendar",
     "OFF_CALENDAR": "Outside your calendar",
     "OFF_HINT": "Accepting adds this half hour to your calendar.",
@@ -3772,5 +3807,67 @@
       "READ": "Read the report",
       "RATE": "Rate the lessons"
     }
+  },
+  "PEOPLE_FILTER": {
+    "STUDENT": "Student",
+    "PARENT": "Parent",
+    "NO_STUDENTS": "No students found",
+    "NO_PARENTS": "No parents found",
+    "CLEAR": "Clear filters"
+  },
+  "TUTOR_SESSIONS": {
+    "SUBTITLE": "{{month}} hours taught this month, {{total}} in total.",
+    "VIEW": "Show as",
+    "STATUS": {
+      "UPCOMING": "Upcoming",
+      "COMPLETED": "Completed",
+      "MISSED": "Missed",
+      "CANCELLED": "Cancelled",
+      "ALL": "All"
+    }
+  },
+  "ASSISTANT_SOON": {
+    "TEXT": "A helper that prepares your lessons with you. We're still getting it ready and will let you know when it opens.",
+    "PLANS": "Lesson plans",
+    "HOMEWORK": "Homework ideas",
+    "INSIGHTS": "Student insights"
+  },
+  "MY_PROFILE": {
+    "PREVIEW": "See what families see",
+    "PREVIEW_NOTE": "This is how families see your profile.",
+    "PREVIEW_EDIT": "Back to editing",
+    "LOAD_ERROR": "We couldn't load your profile. Please refresh the page.",
+    "SAVE": "Save",
+    "EDIT": "Edit",
+    "ADD": "Add",
+    "SAVE_ERROR": "We couldn't save this. Please try again.",
+    "CHANGE_PICTURE": "Change your picture",
+    "STATS": {
+      "STUDENTS": "Students taught",
+      "SESSIONS": "Sessions taught",
+      "HOURS": "Hours taught",
+      "RATING": "Rating"
+    },
+    "STEPS": {
+      "TITLE": "Finish your profile",
+      "DONE": "{{done}} of {{total}} done",
+      "PICTURE": "Profile picture",
+      "ABOUT": "About you",
+      "VIDEO": "Intro video",
+      "TIMES": "Open times"
+    },
+    "ABOUT": "About me",
+    "ABOUT_EMPTY": "Tell families how you teach, your experience and what students like about your lessons.",
+    "ABOUT_PLACEHOLDER": "How you teach, your experience, what students can expect…",
+    "TEACHES": "What I teach",
+    "TEACHES_EMPTY": "No subjects yet.",
+    "TEACHES_NOTE": "To add or remove a subject, message Nafham.",
+    "REVIEWS": "Reviews",
+    "VIDEO": "Intro video",
+    "VIDEO_EMPTY": "A short video helps families choose you. Upload it to YouTube, then add the link here.",
+    "VIDEO_HINT": "Paste the full YouTube link.",
+    "VIDEO_INVALID": "This isn't a YouTube video link. Copy the full link from YouTube.",
+    "TIMES_TEXT": "Choose when students can book you",
+    "PREFERENCES_TEXT": "Number of students, trials, backup room"
   }
 }
