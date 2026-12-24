@@ -9,6 +9,7 @@ import type { EventClickArg } from '@fullcalendar/core';
 import { useInfiniteSessions } from '../../../../hooks/useSessions';
 import type { EventInput } from '@fullcalendar/core';
 import { SessionType } from '../../../../assets/types';
+import { returnDay } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
 import './sessions-calendar-container.styles.scss';
@@ -132,7 +133,11 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         ],
         extendedProps: {
           status: session.status,
-          statusLabel: getStatusLabel(session.status as string),
+          statusLabel: session.paused
+            ? t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
+                date: returnDay(session.paused.returns_on, i18n.language),
+              })
+            : getStatusLabel(session.status as string),
           statusTitle: t('SESSION_CALENDAR_MODAL.STATUS'),
           tutor: tutorName,
           student: studentName,
@@ -143,7 +148,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         },
       };
     });
-  }, [sessions, t, onlyStatuses, colorByStudent]);
+  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent]);
 
   /**
    * Handle event click - open popover with session details

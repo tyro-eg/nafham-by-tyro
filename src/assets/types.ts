@@ -248,7 +248,9 @@ export type Instructor = {
   rate_to_display?: number;
   number_of_reviews?: number;
   average_rating?: number;
+  /** Lessons and hours taught, and students taught (the profile page only) */
   number_of_sessions?: number;
+  number_of_hours?: number;
   number_of_students?: number;
   instructor_fields?: string[];
   tutor_fields?: (string | number)[][];
@@ -332,6 +334,13 @@ export type CurrentUser = {
   video_url?: string;
 };
 
+/** A lesson's pause: its days, and the day the student is back (YYYY-MM-DD) */
+export type PausedDates = {
+  from: string;
+  until: string;
+  returns_on: string;
+};
+
 export type SessionType = {
   id: number;
   created_at: string;
@@ -358,6 +367,8 @@ export type SessionType = {
   cancelled_by?: 'student' | 'tutor' | 'admin' | 'system' | null;
   cancellation_reason?: string | null;
   cancellation_note?: string | null;
+  /** Off the calendar because its course is paused, not cancelled */
+  paused?: PausedDates | null;
   /** How many times it was moved, and its first time when it was */
   rescheduled_count?: number;
   rescheduled_from?: string | null;

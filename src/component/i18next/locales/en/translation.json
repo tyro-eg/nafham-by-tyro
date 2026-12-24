@@ -603,7 +603,8 @@
       "STATISTICS": {
         "RATE": "Rate",
         "REVIEWS": "Reviews",
-        "ACTIVE_HOURS": "Active Hours",
+        "HOURS": "Hours Taught",
+        "SESSIONS": "Number of Sessions",
         "NUMBER_OF_STUDENTS": "Number of Students"
       },
       "FIELDS": {
@@ -848,6 +849,7 @@
         "GOTO": "Join session",
         "COMPLETED": "Session Completed",
         "MISSED": "Session Missed",
+        "PAUSED_BACK": "Paused, back {{date}}",
         "CANCELLED": "Session Cancelled",
         "DOWNLOAD": "Download",
         "MINUTE": "minute",
@@ -1915,6 +1917,7 @@
       "ASK": "Ask for a time",
       "ASK_HINT": "{{name}} has no free time in that window but takes requests."
     },
+    "BUSY": "Already booked: {{label}}, {{from}} to {{to}}",
     "SLOT": {
       "TITLE": "Pick a time with {{name}}",
       "DAY": "Day",

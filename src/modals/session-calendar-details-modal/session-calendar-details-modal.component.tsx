@@ -17,7 +17,11 @@ import { SessionType } from '../../assets/types';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
-import { canJoin, useNow } from '../../modules/sessions/session-state';
+import {
+  canJoin,
+  returnDay,
+  useNow,
+} from '../../modules/sessions/session-state';
 
 import './session-calendar-details-modal.styles.scss';
 
@@ -241,7 +245,11 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
             className="session-calendar-details-modal__field-value"
             sx={{ color: statusColor }}
           >
-            {getStatusLabel(session.status)}
+            {session.paused
+              ? t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
+                  date: returnDay(session.paused.returns_on, i18n.language),
+                })
+              : getStatusLabel(session.status)}
           </Typography>
         </Box>
 

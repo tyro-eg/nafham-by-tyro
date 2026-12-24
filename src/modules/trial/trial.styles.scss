@@ -739,6 +739,27 @@ $gold-fg: #b07800;
   }
 }
 
+// ---------- The student's own lessons behind the times switched off ----------
+.trial__busy {
+  display: grid;
+  gap: $space-1;
+  margin: $space-2 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: $font-xs;
+  color: $text-muted;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  svg {
+    font-size: 1.6rem;
+  }
+}
+
 // ---------- One tutor the wizard offers ----------
 .trial-tutor {
   position: relative;

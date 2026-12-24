@@ -22,6 +22,7 @@ import {
   trackFunnelOnce,
 } from '../../lib/funnel';
 import {
+  useBusyTimes,
   useTrialAllowance,
   useTrialCourses,
   useTrialTutors,
@@ -123,6 +124,15 @@ const TrialPage: FC = () => {
   // Past the limit, the request goes to our team before any instructor
   // (unless it keeps an approval they already have)
   const pastLimit = outOfTrials && !keepsApproval;
+
+  // The lessons already booked for the student (or the parent's chosen
+  // child): no trial can be asked for at those times
+  const busyTimes = useBusyTimes(
+    currentUser?.type === 'Student' ||
+      (isParent && draft.childId !== undefined),
+    isParent ? draft.childId : undefined,
+  );
+  const busy = busyTimes.data;
 
   useEffect(() => {
     saveDraft(draft);
@@ -479,6 +489,7 @@ const TrialPage: FC = () => {
                   goTo('confirm');
                 }}
                 pastLimit={outOfTrials}
+                busy={busy}
                 onBack={() => goTo('when')}
               />
             )}
@@ -487,6 +498,7 @@ const TrialPage: FC = () => {
                 tutor={tutor}
                 loading={tutorsQuery.isLoading}
                 slot={draft.slot}
+                busy={busy}
                 onPick={(slot) =>
                   update({
                     slot,

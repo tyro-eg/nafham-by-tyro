@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  busyAt,
   clearAutoSend,
   emptyDraft,
   firstDay,
@@ -226,5 +227,26 @@ describe('replacingAfterSend', () => {
         exception_approved: false,
       }),
     ).toBeUndefined();
+  });
+});
+
+describe('busyAt', () => {
+  const lesson = {
+    start_time: '2026-12-28T13:00:00Z',
+    end_time: '2026-12-28T14:00:00Z',
+    label: 'Biology with Reem Ossama',
+  };
+
+  it('finds the lesson a 30-minute trial would overlap', () => {
+    ['12:45', '13:00', '13:30'].forEach((time) =>
+      expect(busyAt(`2026-12-28T${time}:00Z`, [lesson])).toBe(lesson),
+    );
+  });
+
+  it('leaves the times right before and right after it free', () => {
+    ['12:30', '14:00'].forEach((time) =>
+      expect(busyAt(`2026-12-28T${time}:00Z`, [lesson])).toBeUndefined(),
+    );
+    expect(busyAt('2026-12-28T13:00:00Z')).toBeUndefined();
   });
 });

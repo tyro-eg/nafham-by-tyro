@@ -26,6 +26,7 @@ import { useStartConversation } from '../../hooks/useStreamChat';
 import { useRtlClass } from '../../assets/utils/utils';
 import { formatHours, subjectName } from '../dashboard/dashboard.utils';
 import { buildStudents, StudentSummary } from './my-students.utils';
+import { returnDay } from '../sessions/session-state';
 import { usualTimesLabel } from '../../lib/usual-times';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 
@@ -62,7 +63,15 @@ const MyStudents: FC = () => {
   );
 
   const courses = useMemo(
-    () => [...new Set(students.flatMap((s) => s.courses))].sort(),
+    () =>
+      [
+        ...new Map(
+          students.flatMap((s) => s.courses).map((c) => [c.key, c]),
+        ).values(),
+      ].sort(
+        (a, b) =>
+          a.subject.localeCompare(b.subject) || a.level.localeCompare(b.level),
+      ),
     [students],
   );
 
@@ -71,7 +80,8 @@ const MyStudents: FC = () => {
     return students.filter((s) => {
       if (status === 'active' && !s.active) return false;
       if (status === 'inactive' && s.active) return false;
-      if (course !== 'all' && !s.courses.includes(course)) return false;
+      if (course !== 'all' && !s.courses.some((c) => c.key === course))
+        return false;
       if (!query) return true;
       return `${s.firstName} ${s.lastName} ${s.email || ''}`
         .toLowerCase()
@@ -196,9 +206,9 @@ const MyStudents: FC = () => {
             aria-label={t('MY_STUDENTS.FILTER_COURSE')}
           >
             <MenuItem value="all">{t('MY_STUDENTS.ALL_COURSES')}</MenuItem>
-            {courses.map((name) => (
-              <MenuItem key={name} value={name}>
-                {name}
+            {courses.map((c) => (
+              <MenuItem key={c.key} value={c.key}>
+                {[c.subject, c.level].filter(Boolean).join(' · ')}
               </MenuItem>
             ))}
           </TextField>
@@ -281,13 +291,23 @@ const MyStudents: FC = () => {
                   </div>
 
                   {student.courses.length > 0 && (
-                    <div className="ms-card__courses">
-                      {student.courses.map((name) => (
-                        <span key={name} className="ms-card__course" dir="auto">
-                          {name}
-                        </span>
+                    <ul className="ms-card__courses">
+                      {student.courses.map((c) => (
+                        <li key={c.key} className="ms-card__course">
+                          <span dir="auto">
+                            <strong>{c.subject}</strong>
+                            {c.level && ` · ${c.level}`}
+                          </span>
+                          {c.backOn && (
+                            <span className="ms-card__paused">
+                              {t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
+                                date: returnDay(c.backOn, i18n.language),
+                              })}
+                            </span>
+                          )}
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
 
                   {student.hoursPurchased > 0 ? (
@@ -430,7 +450,10 @@ const MyStudents: FC = () => {
                         startIcon={<ChatBubbleOutlineRounded />}
                         disabled={chat.isStarting}
                         onClick={() =>
-                          chat.startConversation(student.id, student.courses[0])
+                          chat.startConversation(
+                            student.id,
+                            student.courses[0]?.subject,
+                          )
                         }
                       >
                         {t('MESSAGES.MESSAGE_BUTTON')}

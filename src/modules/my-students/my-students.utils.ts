@@ -1,7 +1,7 @@
 import type { Package } from '../../assets/types';
 import type { WeeklyEntry } from '../../hooks/useFreezes';
 import type { SummaryStudent } from '../../hooks/useSessions';
-import { subjectName } from '../dashboard/dashboard.utils';
+import { courseParts, subjectName } from '../dashboard/dashboard.utils';
 import { hoursLeft } from '../../lib/package-hours';
 
 /** A running private package's weekly times, as the tutor sees them */
@@ -12,6 +12,17 @@ export interface StudentWeekly {
   times: WeeklyEntry[];
   /** First weekly times the family sent, waiting for the tutor's answer */
   waiting: boolean;
+}
+
+/** One course of the student: subject, and the curriculum and grade it is in */
+export interface StudentCourse {
+  /** The full course name: maths in two curriculums is two courses */
+  key: string;
+  subject: string;
+  /** "IGCSE OL · G10"; empty for a name with no parts */
+  level: string;
+  /** The day the student is back (YYYY-MM-DD) while this course is paused */
+  backOn?: string;
 }
 
 /** What the tutor earns per hour with this student on one course */
@@ -27,7 +38,7 @@ export interface StudentSummary {
   lastName: string;
   email?: string;
   avatar?: string;
-  courses: string[];
+  courses: StudentCourse[];
   hoursRemaining: number;
   hoursPurchased: number;
   completedSessions: number;
@@ -61,6 +72,20 @@ export const studentWeekly = (pkg: Package): StudentWeekly | null => {
     times: pkg.usual_times ?? [],
     waiting: pkg.pending_schedule_change?.kind === 'first_times',
   };
+};
+
+/**
+ * A course named beside its student: "Math" says enough, unless they learn
+ * maths in two curriculums; then "Math · IGCSE OL · G10"
+ */
+const shortName = (student: StudentSummary, key: string): string => {
+  const course = student.courses.find((c) => c.key === key);
+  if (!course) return subjectName(key);
+  const twice =
+    student.courses.filter((c) => c.subject === course.subject).length > 1;
+  return twice && course.level
+    ? `${course.subject} · ${course.level}`
+    : course.subject;
 };
 
 /**
@@ -107,8 +132,14 @@ export const buildStudents = (
   };
 
   const addCourse = (student: StudentSummary, fullCourseName?: string) => {
-    const name = subjectName(fullCourseName);
-    if (name && !student.courses.includes(name)) student.courses.push(name);
+    const key = fullCourseName?.trim();
+    if (!key) return undefined;
+    let course = student.courses.find((c) => c.key === key);
+    if (!course) {
+      course = { key, ...courseParts(key) };
+      student.courses.push(course);
+    }
+    return course;
   };
 
   // The newest package per student and course sets the rate shown
@@ -116,7 +147,7 @@ export const buildStudents = (
   const addRate = (student: StudentSummary, pkg: Package) => {
     const rate = Number(pkg.tutor_rate);
     if (pkg.tutor_rate == null || !Number.isFinite(rate) || rate <= 0) return;
-    const course = subjectName(pkg.grade_subject?.full_course_name) || '';
+    const course = pkg.grade_subject?.full_course_name?.trim() || '';
     const key = `${student.id}|${course}`;
     const since = new Date(pkg.created_at).getTime() || 0;
     if ((rateSince.get(key) ?? -Infinity) > since) return;
@@ -142,9 +173,17 @@ export const buildStudents = (
     );
     s.hoursRemaining += hoursLeft(pkg);
     s.hoursPurchased += Number(pkg.original_hours) || 0;
-    addCourse(s, pkg.grade_subject?.full_course_name);
+    const course = addCourse(s, pkg.grade_subject?.full_course_name);
+    if (course && pkg.freeze?.status === 'active') {
+      course.backOn = pkg.freeze.resumes_on;
+    }
     const weekly = studentWeekly(pkg);
-    if (weekly) s.weekly.push(weekly);
+    if (weekly) {
+      s.weekly.push({
+        ...weekly,
+        course: pkg.grade_subject?.full_course_name?.trim() || '',
+      });
+    }
     addRate(s, pkg);
   });
 
@@ -160,6 +199,8 @@ export const buildStudents = (
 
   byId.forEach((s) => {
     s.active = s.hoursRemaining > 0 || !!s.nextSessionAt;
+    s.weekly.forEach((w) => (w.course = shortName(s, w.course)));
+    s.rates.forEach((r) => (r.course = shortName(s, r.course)));
   });
 
   // Active students first, then by soonest session, then by name

@@ -323,18 +323,34 @@ $ms-radius: 2rem;
     }
   }
 
+  // One row per course: maths in two curriculums is two rows
   &__courses {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__course {
-    padding: 0.4rem 1.2rem;
-    border-radius: $radius-pill;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem $space-2;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1rem;
     background-color: $brand-50;
     color: $brand-700;
     font-size: $font-sm;
+  }
+
+  &__paused {
+    padding: 0.1rem 0.8rem;
+    border-radius: $radius-pill;
+    background-color: $gray-50;
+    color: $navy-800;
     font-weight: 600;
   }
 
