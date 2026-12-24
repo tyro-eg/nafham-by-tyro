@@ -23,6 +23,8 @@ export const splitCourse = (fullCourseName?: string | null): CourseParts => {
 /** Rates and amounts from GET /my_salary are in EGP */
 export const SALARY_CURRENCY = 'EGP';
 
+export type RateTier = 'old' | 'new';
+
 export interface MySalaryLine {
   session_id: number;
   start_time: string;
@@ -46,6 +48,13 @@ export interface MySalaryLine {
    * cancel time is on record, negative when it was cancelled after the start
    */
   cancel_notice_hours?: number | null;
+  /** A group lesson: paid at the group rate, which raises don't change */
+  group?: boolean;
+  /**
+   * Paid at the rate before or after the last raise on the course; null when
+   * there is no old and new to tell apart, missing from an older backend
+   */
+  rate_tier?: RateTier | null;
   flags: string[];
 }
 
@@ -62,14 +71,6 @@ export interface MySalaryResponse {
     /** A rate above any tutor's (imported placeholder): not paid until fixed */
     rate_looks_wrong?: number;
   };
-  groups: {
-    grade_subject_id: number;
-    course: string | null;
-    rate: number | null;
-    sessions: number;
-    hours: number;
-    amount: number;
-  }[];
   lines: MySalaryLine[];
   /** Sessions still booked later this month, at their rate */
   upcoming: { sessions: number; amount: number };
@@ -98,19 +99,9 @@ export interface SalaryDeduction {
   createdAt: string;
 }
 
-export interface SalaryGroup {
-  key: string;
-  course: CourseParts;
-  sessions: number;
-  hours: number;
-  rate: number | null;
-  amount: number;
-}
-
 export interface SalaryReport {
   /** Paid sessions only, newest first */
   lines: MySalaryLine[];
-  groups: SalaryGroup[];
   hours: number;
   sessions: number;
   amount: number;
@@ -142,7 +133,6 @@ export const monthKey = (now: Date, offset: number): string => {
 
 export const EMPTY_REPORT: SalaryReport = {
   lines: [],
-  groups: [],
   hours: 0,
   sessions: 0,
   amount: 0,
@@ -168,14 +158,6 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     );
   return {
     lines,
-    groups: data.groups.map((group) => ({
-      key: `${group.grade_subject_id}|${group.rate}`,
-      course: splitCourse(group.course),
-      sessions: group.sessions,
-      hours: group.hours,
-      rate: group.rate,
-      amount: group.amount,
-    })),
     hours: data.totals.hours,
     sessions: data.totals.sessions,
     amount: data.totals.amount,

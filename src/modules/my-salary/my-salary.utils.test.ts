@@ -46,16 +46,6 @@ const response = (lines: MySalaryLine[]): MySalaryResponse => ({
     amount: 300,
     unpriced: 0,
   },
-  groups: [
-    {
-      grade_subject_id: 3,
-      course: 'IGCSE - Year 10 - Mathematics',
-      rate: 200,
-      sessions: 2,
-      hours: 1.5,
-      amount: 300,
-    },
-  ],
   lines,
   upcoming: { sessions: 2, amount: 400 },
 });
@@ -122,7 +112,6 @@ describe('toSalaryReport', () => {
       2, 1.5, 300,
     ]);
     expect([report.upcomingSessions, report.upcomingAmount]).toEqual([2, 400]);
-    expect(report.groups[0].course.subject).toBe('Mathematics');
   });
 
   it('averages only over hours that have a rate', () => {

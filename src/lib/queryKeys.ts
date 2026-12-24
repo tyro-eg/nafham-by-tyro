@@ -161,6 +161,7 @@ export const queryKeys = {
   mySalary: {
     all: ['mySalary'] as const,
     month: (month: string) => [...queryKeys.mySalary.all, month] as const,
+    rates: () => [...queryKeys.mySalary.all, 'rates'] as const,
   },
   packages: {
     all: ['packages'] as const,

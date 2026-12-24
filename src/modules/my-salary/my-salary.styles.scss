@@ -1,25 +1,6 @@
 @import '../../assets/styles/variables.scss';
 @import '../../assets/styles/mixins.scss';
 
-$tones: (
-  sky: (
-    bg: #e8f8fe,
-    fg: #1792ba,
-  ),
-  mint: (
-    bg: #eafaf0,
-    fg: #2f9a3a,
-  ),
-  sun: (
-    bg: #fff6e0,
-    fg: #b07800,
-  ),
-  lilac: (
-    bg: #f2efff,
-    fg: #6a52d6,
-  ),
-);
-
 $sal-radius: 2rem;
 
 .my-salary {
@@ -101,105 +82,77 @@ $sal-radius: 2rem;
   }
 }
 
-// ---------- Stats ----------
-.sal-stats {
-  display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
-  gap: $space-4;
-  margin-bottom: $space-4;
-
-  @include respond(tab-land) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @include respond(phone) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $space-3;
-
-    .sal-stat--sun {
-      grid-column: 1 / -1;
-    }
-  }
+.sal-tabs {
+  margin-bottom: $space-5;
 }
 
-.sal-stat {
+// ---------- The month at a glance ----------
+.sal-receipt {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: $space-3;
-  padding: $space-4;
+  gap: $space-4 $space-6;
+  margin-bottom: $space-4;
+  padding: $space-5;
   border-radius: $sal-radius;
+  background-color: $surface;
+  box-shadow:
+    0 2px 6px rgba(15, 27, 45, 0.04),
+    0 12px 32px rgba(15, 27, 45, 0.05);
 
   @include respond(phone) {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: $space-4;
   }
 
-  &__icon {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 4.4rem;
-    height: 4.4rem;
-    border-radius: 1.4rem;
-    background-color: #fff;
-    box-shadow: 0 4px 12px rgba(15, 27, 45, 0.06);
-
-    svg {
-      font-size: 2.4rem;
-    }
-  }
-
-  &__body {
+  &__total {
     display: flex;
     flex-direction: column;
-    min-width: 0;
-  }
-
-  &__value {
-    font-size: 2.6rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: $text-strong;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  &__label {
+    padding: $space-4 $space-5;
+    border-radius: 1.6rem;
+    background-color: #eafaf0;
     font-size: $font-sm;
     font-weight: 600;
-    color: $text-body;
+    color: #24733a;
+
+    strong {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: $text-strong;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @include respond(phone) {
+      flex: 1 0 100%;
+    }
   }
 
-  @each $name, $tone in $tones {
-    &--#{$name} {
-      background-color: map-get($tone, bg);
+  &__parts {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: $space-4 $space-6;
+    margin: 0;
 
-      .sal-stat__icon {
-        color: map-get($tone, fg);
+    dt {
+      font-size: $font-sm;
+      font-weight: 600;
+      color: $text-body;
+    }
+
+    dd {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+      color: $text-strong;
+      font-variant-numeric: tabular-nums;
+
+      &.muted {
+        font-size: $font-sm;
+        font-weight: 400;
+        color: $text-muted;
       }
-    }
-  }
-
-  &--highlight {
-    background: linear-gradient(135deg, #2fbf71 0%, #54c853 100%);
-    box-shadow: 0 12px 28px rgba(84, 200, 83, 0.3);
-
-    .sal-stat__value,
-    .sal-stat__label {
-      color: #fff;
-    }
-
-    .sal-stat__value {
-      font-size: 3rem;
-    }
-
-    .sal-stat__icon {
-      color: #2f9a3a;
-    }
-
-    @include respond(tab-land) {
-      grid-column: 1 / -1;
     }
   }
 }
@@ -313,6 +266,38 @@ $sal-radius: 2rem;
     color: $text-strong;
   }
 
+  .muted {
+    color: $text-muted;
+  }
+
+  .wrap {
+    white-space: normal;
+  }
+
+  // The row's own heading: who or what it is about
+  tbody th {
+    font-size: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    border-bottom: 1px solid $gray-100;
+  }
+
+  &__sub {
+    display: block;
+    font-weight: 400;
+    color: $text-muted;
+  }
+
+  // A student with several rates: the line, then each rate under it
+  .has-parts > * {
+    border-bottom-color: transparent;
+  }
+
+  .is-part td {
+    padding-top: 0.4rem;
+    font-size: $font-xs;
+  }
+
   tfoot td {
     padding-top: $space-3;
     font-size: $font-base;
@@ -328,6 +313,7 @@ $sal-radius: 2rem;
 
     tbody,
     tbody tr,
+    tbody th,
     tbody td,
     tfoot,
     tfoot tr,
@@ -343,6 +329,37 @@ $sal-radius: 2rem;
       background-color: $gray-50;
     }
 
+    tbody th {
+      padding: 0.6rem 0;
+      border: 0;
+      font-size: $font-base;
+    }
+
+    // The rates of one student stay on their card
+    .has-parts {
+      margin-bottom: 0;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    .is-part {
+      margin-bottom: 0;
+      border-radius: 0;
+      box-shadow: inset 0 1px 0 $border;
+
+      &:not(:has(+ .is-part)) {
+        margin-bottom: $space-3;
+        border-end-start-radius: 1.4rem;
+        border-end-end-radius: 1.4rem;
+      }
+    }
+
+    // Nothing to say: a column needs its dash, a card doesn't
+    tbody td.none,
+    tbody td.blank {
+      display: none;
+    }
+
     tbody td {
       display: flex;
       justify-content: space-between;
@@ -354,6 +371,7 @@ $sal-radius: 2rem;
 
       &::before {
         content: attr(data-label);
+        flex: none;
         font-weight: 600;
         color: $text-muted;
         text-align: start;
@@ -373,6 +391,123 @@ $sal-radius: 2rem;
         display: none;
       }
     }
+  }
+}
+
+.sal-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &.is-on {
+    color: $text-strong;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  svg {
+    font-size: 1.4rem;
+  }
+}
+
+// ---------- Per student / every session, and search ----------
+.sal-views {
+  display: inline-flex;
+  padding: 0.3rem;
+  border-radius: $radius-pill;
+  background-color: $gray-100;
+
+  button {
+    padding: 0.7rem 1.4rem;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $text-body;
+    font: inherit;
+    font-size: $font-sm;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.is-on {
+      background-color: $surface;
+      color: $text-strong;
+      box-shadow: $shadow-xs;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.sal-search.MuiTextField-root {
+  margin-bottom: $space-3;
+}
+
+// ---------- Old rate, new rate ----------
+.sal-rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-2;
+  white-space: nowrap;
+}
+
+.sal-tier,
+.sal-up {
+  flex: none;
+  padding: 0.1rem 0.8rem;
+  border-radius: $radius-pill;
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sal-tier--new,
+.sal-up {
+  background-color: #eafaf0;
+  color: #24733a;
+}
+
+.sal-tier--old {
+  background-color: #fff6e0;
+  color: #8a5a00;
+}
+
+.sal-tier--group {
+  background-color: #f2efff;
+  color: #5b45c2;
+}
+
+.sal-tier--none {
+  padding: 0;
+  font-weight: 400;
+  color: $text-muted;
+}
+
+.sal-upcoming {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  font-size: $font-xs;
+  font-weight: 600;
+  color: #24733a;
+
+  svg {
+    flex: none;
+    font-size: 1.6rem;
   }
 }
 
@@ -509,6 +644,9 @@ $sal-radius: 2rem;
   }
 
   &__calc {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
     font-size: $font-sm;
     color: $text-muted;
     white-space: nowrap;
