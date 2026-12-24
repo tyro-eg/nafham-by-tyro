@@ -1,4 +1,5 @@
 import type {
+  BusyTime,
   TrialDispatch,
   TrialRequest,
   TrialSlot,
@@ -359,4 +360,18 @@ export const daysBetween = (from: string, to: string): string[] => {
   const days: string[] = [];
   for (let day = from; day <= last; day = addDays(day, 1)) days.push(day);
   return days;
+};
+
+/** The student's own lesson that a trial starting then would overlap */
+export const busyAt = (
+  iso: string,
+  busy: BusyTime[] = [],
+): BusyTime | undefined => {
+  const start = new Date(iso).getTime();
+  const end = start + STEP_MINUTES * 60 * 1000;
+  return busy.find(
+    (lesson) =>
+      new Date(lesson.start_time).getTime() < end &&
+      new Date(lesson.end_time).getTime() > start,
+  );
 };

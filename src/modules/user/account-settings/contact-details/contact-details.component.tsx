@@ -9,7 +9,10 @@ import 'react-phone-input-2/lib/material.css';
 
 import { useAppSelector } from '../../../../redux/store';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
-import { useUpdateTutorProfile } from '../../../../hooks/useInstructors';
+import {
+  useUpdateTutorProfile,
+  useUpdateUserInfo,
+} from '../../../../hooks/useInstructors';
 import {
   contactDetailsSchema,
   type ContactDetailsFormData,
@@ -22,6 +25,7 @@ const ContactDetails: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const updateTutorProfileMutation = useUpdateTutorProfile();
+  const updateUserInfoMutation = useUpdateUserInfo();
   const currentUser = useAppSelector(selectCurrentUser);
 
   const [editInfoFlag, setEditInfoFlag] = useState(false);
@@ -63,11 +67,24 @@ const ContactDetails: FC = () => {
   };
 
   const onSubmit = async (values: ContactDetailsFormData) => {
+    const id = currentUser?.id!;
+    // The phone field gives the digits without their "+"
+    const phone_number = `+${values.phone_number.replace(/^\+/, '')}`;
+    const { country_code, ...details } = { ...values, phone_number };
     try {
-      await updateTutorProfileMutation.mutateAsync({
-        userData: { tutor: values },
-        id: currentUser?.id!,
-      });
+      if (currentUser?.type === 'Tutor') {
+        await updateTutorProfileMutation.mutateAsync({
+          userData: { tutor: details },
+          id,
+        });
+      } else {
+        // Students and parents have their own address: /tutors/:id refuses them
+        await updateUserInfoMutation.mutateAsync({
+          type: 'users',
+          userData: { user: details },
+          id,
+        });
+      }
       cancelInfoEdit();
     } catch (error) {
       console.error('Update error:', error);

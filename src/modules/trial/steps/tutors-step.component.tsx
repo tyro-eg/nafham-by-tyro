@@ -13,11 +13,13 @@ import type { GradeSubject } from '../../../assets/types';
 import { getNameInitials } from '../../../assets/utils/utils';
 import {
   useTrialEligibility,
+  type BusyTime,
   type TrialDispatch,
   type TrialSlot,
   type TrialTutor,
 } from '../../../hooks/useTrial';
-import { formatSlot } from '../trial.types';
+import { busyAt, formatSlot } from '../trial.types';
+import BusyNote from './busy-note.component';
 import MatchCards from './match-cards.component';
 import RequestTime from './request-time.component';
 
@@ -44,6 +46,8 @@ interface TutorsStepProps {
   startTime?: string;
   /** Out of free trials: only a tutor they already had a trial with is out */
   pastLimit?: boolean;
+  /** The student's own lessons: those times are switched off */
+  busy?: BusyTime[];
   onBack: () => void;
 }
 
@@ -72,6 +76,7 @@ const TutorsStep: FC<TutorsStepProps> = ({
   examBoardId,
   startTime,
   pastLimit = false,
+  busy,
   onBack,
 }) => {
   const { t, i18n } = useTranslation();
@@ -80,7 +85,10 @@ const TutorsStep: FC<TutorsStepProps> = ({
   // The tutor whose "Ask for a time" is open, and the time picked there
   const [asking, setAsking] = useState<number | null>(null);
   const [askTime, setAskTime] = useState<string | undefined>(startTime);
-  const onAskChange = useCallback((value: string) => setAskTime(value), []);
+  const onAskChange = useCallback(
+    (value: string | undefined) => setAskTime(value),
+    [],
+  );
   // A signed-in student may have used their trial with some of these tutors
   const eligibility = useTrialEligibility(course?.id, signedIn);
 
@@ -124,6 +132,7 @@ const TutorsStep: FC<TutorsStepProps> = ({
       to={range.to}
       window={window}
       startTime={startTime}
+      busy={busy}
       onPick={onPickMatch}
     />
   ) : null;
@@ -242,6 +251,7 @@ const TutorsStep: FC<TutorsStepProps> = ({
                       to={range.to}
                       window={window}
                       value={askTime}
+                      busy={busy}
                       onChange={onAskChange}
                     />
                   )}
@@ -257,13 +267,17 @@ const TutorsStep: FC<TutorsStepProps> = ({
                         key={slot.id}
                         type="button"
                         className="trial-slot-chip"
-                        disabled={used}
+                        disabled={used || !!busyAt(slot.start_time, busy)}
                         onClick={() => onPickSlot(tutor.id, slot)}
                       >
                         {formatSlot(slot.start_time, locale)}
                       </button>
                     ))}
                   </div>
+                  <BusyNote
+                    times={tutor.slots.slice(0, 3).map((s) => s.start_time)}
+                    busy={busy}
+                  />
                 </div>
               )}
 

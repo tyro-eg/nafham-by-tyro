@@ -4,6 +4,7 @@ import {
   TimerTwoTone,
   CheckCircle,
   Cancel,
+  PauseCircleOutlined,
   ChatBubbleOutlineRounded,
   Group,
   Person,
@@ -42,6 +43,7 @@ import { SessionType } from '../../../../../assets/types';
 import {
   canJoin,
   minutesSinceStart,
+  returnDay,
   sessionPhase,
   useNow,
 } from '../../../session-state';
@@ -261,6 +263,15 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
             <span className="sessions-card__status sessions-card__status--missed">
               <Cancel aria-hidden="true" />
               {t('MYSESSIONS.MAIN.CARD.MISSED')}
+            </span>
+          )}
+
+          {session.paused && phase === 'paused' && (
+            <span className="sessions-card__status sessions-card__status--paused">
+              <PauseCircleOutlined aria-hidden="true" />
+              {t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
+                date: returnDay(session.paused.returns_on, i18n.language),
+              })}
             </span>
           )}
 

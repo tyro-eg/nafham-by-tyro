@@ -39,6 +39,7 @@ export type ProfileInfoType = {
   rate?: number;
   number_of_students?: number;
   number_of_sessions?: number;
+  number_of_hours?: number;
 };
 
 export type UserInfoType =
@@ -118,6 +119,7 @@ const EditProfile: FC = () => {
     rate: profile?.rate_to_display,
     number_of_students: profile?.number_of_students,
     number_of_sessions: profile?.number_of_sessions,
+    number_of_hours: profile?.number_of_hours,
   });
 
   const initProfileUserInfoObj = (

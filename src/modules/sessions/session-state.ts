@@ -14,6 +14,7 @@ export type SessionPhase =
   | 'awaiting'
   | 'completed'
   | 'missed'
+  | 'paused'
   | 'cancelled';
 
 /** Tutors can open the meeting this long before the start (the host link window) */
@@ -21,12 +22,21 @@ export const TUTOR_EARLY_MINUTES = 15;
 /** After this, a session nobody closed is treated as missed (the server does the same) */
 export const AWAITING_HOURS = 72;
 
+/** The day a paused lesson's student is back, as "Tue 5 Jan" */
+export const returnDay = (isoDay: string, language: string): string =>
+  new Date(`${isoDay.slice(0, 10)}T00:00:00`).toLocaleDateString(
+    `${language}-u-nu-latn`,
+    { weekday: 'short', day: 'numeric', month: 'short' },
+  );
+
 const minutesUntil = (iso: string, now: Date) =>
   (new Date(iso).getTime() - now.getTime()) / 60_000;
 
 export const sessionPhase = (session: SessionType, now: Date): SessionPhase => {
   const status = session.status as string;
-  if (status === 'canceled' || status === 'cancelled') return 'cancelled';
+  if (status === 'canceled' || status === 'cancelled') {
+    return session.paused ? 'paused' : 'cancelled';
+  }
   if (status === 'completed') return 'completed';
   if (status === 'missed') return 'missed';
 

@@ -342,6 +342,12 @@ $tl-dot-phone: 2.6rem;
     display: none;
   }
 
+  .sessions-card__status--paused {
+    border-color: $brand-100;
+    background: $brand-50;
+    color: $navy-800;
+  }
+
   .sessions-card__status--canceled {
     border-color: $gray-200;
     background: transparent;

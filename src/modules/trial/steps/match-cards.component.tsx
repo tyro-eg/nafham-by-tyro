@@ -9,6 +9,7 @@ import {
 
 import {
   useTrialCandidates,
+  type BusyTime,
   type TrialDispatch,
 } from '../../../hooks/useTrial';
 import RequestTime from './request-time.component';
@@ -21,6 +22,8 @@ interface MatchCardsProps {
   window: { start: number; end: number };
   /** The time picked earlier, when coming back to this step */
   startTime?: string;
+  /** The student's own lessons: those times are switched off */
+  busy?: BusyTime[];
   onPick: (dispatch: Exclude<TrialDispatch, 'direct'>, start: string) => void;
 }
 
@@ -36,11 +39,15 @@ const MatchCards: FC<MatchCardsProps> = ({
   to,
   window,
   startTime,
+  busy,
   onPick,
 }) => {
   const { t } = useTranslation();
   const [start, setStart] = useState<string | undefined>(startTime);
-  const onChange = useCallback((value: string) => setStart(value), []);
+  const onChange = useCallback(
+    (value: string | undefined) => setStart(value),
+    [],
+  );
 
   const search = useMemo(
     () =>
@@ -92,6 +99,7 @@ const MatchCards: FC<MatchCardsProps> = ({
         to={to}
         window={window}
         value={start}
+        busy={busy}
         onChange={onChange}
       />
 

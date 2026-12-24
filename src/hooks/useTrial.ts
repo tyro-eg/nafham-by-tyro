@@ -217,6 +217,8 @@ export const trialKeys = {
     [...trialKeys.all, 'requests', { allChildren }] as const,
   offers: (tab: TrialOfferTab) => [...trialKeys.all, 'offers', tab] as const,
   allowance: () => [...trialKeys.all, 'allowance'] as const,
+  busyTimes: (childId?: number) =>
+    [...trialKeys.all, 'busy-times', childId] as const,
 };
 
 /** A student's free trials: used, left and the most there are */
@@ -243,6 +245,33 @@ export function useTrialAllowance(enabled: boolean) {
     },
     enabled,
     staleTime: 30 * 1000,
+  });
+}
+
+/** A lesson the student already has: no trial can overlap it */
+export interface BusyTime {
+  start_time: string;
+  end_time: string;
+  /** "Biology with Reem Ossama" */
+  label: string;
+}
+
+/**
+ * The lessons the signed-in student (or a parent's picked child) already
+ * has, so the trial page switches those times off. The backend checks
+ * again when the request is sent.
+ */
+export function useBusyTimes(enabled: boolean, childId?: number) {
+  return useQuery({
+    queryKey: trialKeys.busyTimes(childId),
+    queryFn: async () => {
+      const response = await get('/trial_requests/busy_times', {
+        config: childId ? { headers: { 'X-Child-Id': String(childId) } } : {},
+      });
+      return (response.data.data || []) as BusyTime[];
+    },
+    enabled,
+    staleTime: 60 * 1000,
   });
 }
 

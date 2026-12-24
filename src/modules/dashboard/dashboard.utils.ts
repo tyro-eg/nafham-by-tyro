@@ -18,6 +18,20 @@ export const subjectName = (fullCourseName?: string): string => {
   return parts[parts.length - 1].trim();
 };
 
+/**
+ * "IGCSE OL - G10 - Math" as { subject: "Math", level: "IGCSE OL · G10" }:
+ * the subject alone can't tell two courses of one student apart
+ */
+export const courseParts = (
+  fullCourseName: string,
+): { subject: string; level: string } => {
+  const parts = fullCourseName
+    .split(' - ')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return { subject: parts.pop() ?? '', level: parts.join(' · ') };
+};
+
 export const isUpcoming = (session: SessionType, now: Date): boolean =>
   (session.status === 'open' || session.status === 'scheduled') &&
   !session.awaiting_confirmation &&

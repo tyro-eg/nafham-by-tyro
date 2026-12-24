@@ -27,7 +27,7 @@ const ProfileInfo: FC<ProfileInfoProps> = ({
   editMode,
   getProfileInfo,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [youtubeThumbnail, setYoutubeThumbnail] =
@@ -88,6 +88,26 @@ const ProfileInfo: FC<ProfileInfoProps> = ({
       setCroppedImg(updatedData);
     }
   };
+
+  const stats: { label: string; value: number; unit?: string }[] = [
+    {
+      label: t('PROFILE.EDITPROFILE.STATISTICS.REVIEWS'),
+      value: data.number_of_reviews || 0,
+    },
+    {
+      label: t('PROFILE.EDITPROFILE.STATISTICS.SESSIONS'),
+      value: data.number_of_sessions || 0,
+    },
+    {
+      label: t('PROFILE.EDITPROFILE.STATISTICS.HOURS'),
+      value: data.number_of_hours || 0,
+      unit: t('GENEREL.HOURS'),
+    },
+    {
+      label: t('PROFILE.EDITPROFILE.STATISTICS.NUMBER_OF_STUDENTS'),
+      value: data.number_of_students || 0,
+    },
+  ].filter((stat) => stat.value > 0);
 
   return (
     <section className={`profile-info ${rtlClass}`}>
@@ -181,39 +201,22 @@ const ProfileInfo: FC<ProfileInfoProps> = ({
                     <ReadMore text={about || ''} maxLength={394} />
                   )}
                 </div>
-                {/* Statistics Section */}
-                <div className="profile-info__statistics">
-                  {[
-                    // {
-                    //   label: t('PROFILE.EDITPROFILE.STATISTICS.RATE'),
-                    //   value: `${data.rate} ${t('GENEREL.EGP_PER_HOUR')}`,
-                    // },
-                    {
-                      label: t('PROFILE.EDITPROFILE.STATISTICS.REVIEWS'),
-                      value: data.number_of_reviews || 0,
-                    },
-                    {
-                      label: t('PROFILE.EDITPROFILE.STATISTICS.ACTIVE_HOURS'),
-                      value: data.number_of_sessions || 0,
-                      unit: t('GENEREL.HOURS'),
-                    },
-                    {
-                      label: t(
-                        'PROFILE.EDITPROFILE.STATISTICS.NUMBER_OF_STUDENTS',
-                      ),
-                      value: data.number_of_students || 0,
-                    },
-                  ].map(
-                    (
-                      stat: { label: string; value: number; unit?: string },
-                      idx,
-                    ) => (
-                      <div key={idx} className="profile-info__statistics-card">
+                {/* What they have taught; a number the server has none of is left
+                    out (reviews come for the tutor's own profile only) */}
+                {stats.length > 0 && (
+                  <div className="profile-info__statistics">
+                    {stats.map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="profile-info__statistics-card"
+                      >
                         <p className="profile-info__statistics-card__name">
                           {stat.label}
                         </p>
                         <p className="profile-info__statistics-card__value">
-                          {stat.value}
+                          {stat.value.toLocaleString(
+                            `${i18n.language}-u-nu-latn`,
+                          )}
                           {stat.unit && (
                             <span className="profile-info__statistics-card__unit">
                               {stat.unit}
@@ -221,9 +224,9 @@ const ProfileInfo: FC<ProfileInfoProps> = ({
                           )}
                         </p>
                       </div>
-                    ),
-                  )}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
               {/* Video Section */}
               <div className="profile-info__video-banner">

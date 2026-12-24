@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Button, CircularProgress } from '@mui/material';
 import { ArrowBackRounded, ArrowForwardRounded } from '@mui/icons-material';
 
-import type { TrialSlot, TrialTutor } from '../../../hooks/useTrial';
-import { dayOf, formatTime } from '../trial.types';
+import type { BusyTime, TrialSlot, TrialTutor } from '../../../hooks/useTrial';
+import { busyAt, dayOf, formatTime } from '../trial.types';
+import BusyNote from './busy-note.component';
 
 interface SlotStepProps {
   tutor?: TrialTutor;
   loading: boolean;
   slot?: TrialSlot;
+  /** The student's own lessons: those times are switched off */
+  busy?: BusyTime[];
   onPick: (slot: TrialSlot) => void;
   onBack: () => void;
   onNext: () => void;
@@ -20,6 +23,7 @@ const SlotStep: FC<SlotStepProps> = ({
   tutor,
   loading,
   slot,
+  busy,
   onPick,
   onBack,
   onNext,
@@ -101,6 +105,7 @@ const SlotStep: FC<SlotStepProps> = ({
                 type="button"
                 className={`trial-choice__item ${selected ? 'is-selected' : ''}`}
                 aria-pressed={selected}
+                disabled={!!busyAt(item.start_time, busy)}
                 onClick={() => onPick(item)}
               >
                 <span className="trial-choice__name">
@@ -110,6 +115,7 @@ const SlotStep: FC<SlotStepProps> = ({
             );
           })}
         </div>
+        <BusyNote times={slotsOfDay.map((s) => s.start_time)} busy={busy} />
       </div>
 
       <div className="trial__actions">
@@ -125,7 +131,7 @@ const SlotStep: FC<SlotStepProps> = ({
           className="trial__cta"
           variant="contained"
           endIcon={<ArrowForwardRounded />}
-          disabled={!slot}
+          disabled={!slot || !!busyAt(slot.start_time, busy)}
           onClick={onNext}
         >
           {t('TRIAL.ACTIONS.NEXT')}

@@ -89,7 +89,9 @@ describe('totals from the server summary', () => {
       [7, true, '2026-11-20T06:00:00Z', 'IB - DP2 - Physics'],
       [8, false, undefined, undefined],
     ]);
-    expect(students[0].courses).toEqual(['Physics']);
+    expect(students[0].courses).toEqual([
+      { key: 'IB - DP2 - Physics', subject: 'Physics', level: 'IB · DP2' },
+    ]);
   });
 
   it('weekly times: each running private package, with its times or none yet', () => {
@@ -165,6 +167,52 @@ describe('totals from the server summary', () => {
     expect(student.rates).toEqual([
       { course: 'Math', rate: 150, currency: 'EGP' },
       { course: 'Physics', rate: 100, currency: 'EGP' },
+    ]);
+  });
+
+  it('one row per course: the same subject in two curriculums stays two, a paused one says until when', () => {
+    const pkg = (id: number, name: string, more: object = {}) =>
+      ({
+        id,
+        package_type: 'private_session',
+        student: { id: 8, first_name: 'Ali', last_name: 'B' },
+        grade_subject: { full_course_name: name },
+        original_hours: 10,
+        remaining_hours: 4,
+        usual_times: [],
+        tutor_rate: 100 + id,
+        created_at: '2026-12-01T10:00:00Z',
+        ...more,
+      }) as unknown as Package;
+    const freeze = { status: 'active', resumes_on: '2027-01-05' };
+
+    const [student] = buildStudents(
+      [
+        pkg(1, 'IGCSE OL - G10 - Math', { freeze }),
+        pkg(2, 'IGCSE OL - G10 - Math'),
+        pkg(3, 'American - G9 - Math', {
+          freeze: { ...freeze, status: 'scheduled' },
+        }),
+        pkg(4, 'IGCSE OL - G10 - Physics'),
+      ],
+      [],
+    );
+    expect(student.courses.map((c) => [c.subject, c.level, c.backOn])).toEqual([
+      ['Math', 'IGCSE OL · G10', '2027-01-05'],
+      ['Math', 'American · G9', undefined],
+      ['Physics', 'IGCSE OL · G10', undefined],
+    ]);
+    // The rates and weekly times name the curriculum only where it is needed
+    expect(student.rates.map((r) => [r.course, r.rate])).toEqual([
+      ['Math · IGCSE OL · G10', 102],
+      ['Math · American · G9', 103],
+      ['Physics', 104],
+    ]);
+    expect(student.weekly.map((w) => w.course)).toEqual([
+      'Math · IGCSE OL · G10',
+      'Math · IGCSE OL · G10',
+      'Math · American · G9',
+      'Physics',
     ]);
   });
 });

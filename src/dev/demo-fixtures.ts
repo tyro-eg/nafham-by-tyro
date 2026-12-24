@@ -196,6 +196,7 @@ const makeTutor = (seed: TutorSeed): Instructor => ({
   number_of_reviews: seed.reviews,
   number_of_students: seed.students,
   number_of_sessions: seed.sessions,
+  number_of_hours: seed.sessions,
   rate_to_display: seed.rate,
   grade_subjects: seed.fields.map(field),
   instructor_fields: seed.fields.map((id) => gs(id).subject.name),

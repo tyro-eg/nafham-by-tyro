@@ -137,9 +137,12 @@ const Sessions: FC = () => {
             <h1 className="dashboard-header__title">
               {t('NAVIGATION.SESSIONS')}
             </h1>
-            <p className="dashboard-header__subtitle">
-              {t('MYSESSIONS.SUBTITLE')}
-            </p>
+            {/* Written for families: a tutor needs no "with its tutor" */}
+            {!isTutor && (
+              <p className="dashboard-header__subtitle">
+                {t('MYSESSIONS.SUBTITLE')}
+              </p>
+            )}
           </div>
           <ul className="ss-stats" aria-label={t('MYSESSIONS.OVERVIEW.TITLE')}>
             {stats.map((stat) => {
