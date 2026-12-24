@@ -11,6 +11,7 @@ import {
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionFilters } from '../../lib/queryKeys';
 import { useMyStudents } from '../../hooks/useMyStudents';
+import LineTabs from '../../component/line-tabs/line-tabs.component';
 import PeopleFilter from '../../component/people-filter/people-filter.component';
 import { readPick, writePick } from '../../component/people-filter/people';
 import { formatHours } from '../dashboard/dashboard.utils';
@@ -88,6 +89,27 @@ const TutorSessions: FC = () => {
       ? totals?.[key]
       : undefined;
 
+  const viewSwitch = (
+    <div className="ss-view" role="group" aria-label={t('TUTOR_SESSIONS.VIEW')}>
+      {(['list', 'calendar'] as const).map((key) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={view === key}
+          className={`ss-view__btn${view === key ? ' ss-view__btn--on' : ''}`}
+          onClick={() => set('view', key === 'calendar' ? key : undefined)}
+        >
+          {key === 'list' ? (
+            <ViewAgendaRounded aria-hidden="true" />
+          ) : (
+            <CalendarMonthRounded aria-hidden="true" />
+          )}{' '}
+          {t(`MYSESSIONS.MAIN.${key.toUpperCase()}`)}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <section className={`sessions ts dashboard-page ${rtlClass}`}>
       <header className="dashboard-header">
@@ -105,59 +127,24 @@ const TutorSessions: FC = () => {
                 : ' '}
             </p>
           </div>
-          <div
-            className="ss-view"
-            role="group"
-            aria-label={t('TUTOR_SESSIONS.VIEW')}
-          >
-            {(['list', 'calendar'] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={view === key}
-                className={`ss-view__btn${view === key ? ' ss-view__btn--on' : ''}`}
-                onClick={() =>
-                  set('view', key === 'calendar' ? key : undefined)
-                }
-              >
-                {key === 'list' ? (
-                  <ViewAgendaRounded aria-hidden="true" />
-                ) : (
-                  <CalendarMonthRounded aria-hidden="true" />
-                )}{' '}
-                {t(`MYSESSIONS.MAIN.${key.toUpperCase()}`)}
-              </button>
-            ))}
-          </div>
         </div>
       </header>
 
       <div className="sessions__container container dashboard-page__body">
         <div className="ts-bar">
-          <div
-            className="ts-tabs"
-            role="radiogroup"
-            aria-label={t('MYSESSIONS.FILTERS.SESSIONSTATE')}
-          >
-            {TUTOR_STATUSES.map((key) => {
-              const count = countOf(key);
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={status === key}
-                  className={`ts-tab${status === key ? ' ts-tab--on' : ''}`}
-                  onClick={() =>
-                    set('status', key === 'upcoming' ? undefined : key)
-                  }
-                >
-                  {t(`TUTOR_SESSIONS.STATUS.${key.toUpperCase()}`)}
-                  {!!count && <span className="ts-tab__count">{count}</span>}
-                </button>
-              );
-            })}
-          </div>
+          <LineTabs
+            label={t('MYSESSIONS.FILTERS.SESSIONSTATE')}
+            value={status}
+            onChange={(key) =>
+              set('status', key === 'upcoming' ? undefined : key)
+            }
+            tabs={TUTOR_STATUSES.map((key) => ({
+              key,
+              label: t(`TUTOR_SESSIONS.STATUS.${key.toUpperCase()}`),
+              count: countOf(key),
+            }))}
+            end={viewSwitch}
+          />
 
           <div className="ts-filters">
             <PeopleFilter
@@ -202,7 +189,7 @@ const TutorSessions: FC = () => {
               // Further away it would only repeat the first row
               <NextUp filters={filters} withinHours={24} />
             )}
-            <SessionsList filters={filters} grouped parentNames={parentNames} />
+            <SessionsList filters={filters} agenda parentNames={parentNames} />
           </>
         ) : (
           <div className="ss-calendar">

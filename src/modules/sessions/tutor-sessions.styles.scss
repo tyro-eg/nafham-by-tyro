@@ -9,73 +9,24 @@
 
   .ss-view {
     margin: 0;
-    background: $surface;
-    border: 1px solid $border;
 
-    &__btn--on {
-      background: $brand-50;
-      box-shadow: none;
+    @include respond(phone) {
+      // The icons say it; the names stay for screen readers
+      &__btn {
+        font-size: 0;
+      }
     }
   }
 }
 
 .ts-bar {
   border: 1px solid $border;
-  border-radius: $radius-lg;
+  border-radius: 1.8rem;
   background: $surface;
-  box-shadow: $shadow-xs;
-}
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
 
-.ts-tabs {
-  display: flex;
-  gap: $space-2;
-  padding: 0 $space-4;
-  border-bottom: 1px solid $border;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  @include respond(phone) {
-    padding-inline: $space-2;
-  }
-}
-
-.ts-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex: none;
-  padding: 1.4rem $space-3;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: $text-body;
-  font: inherit;
-  font-size: $font-sm;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    color: $text-strong;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $brand-400;
-    outline-offset: -4px;
-  }
-
-  &--on {
-    border-bottom-color: $brand-400;
-    color: $text-strong;
-  }
-
-  &__count {
-    min-width: 2.2rem;
-    padding: 0.1rem 0.7rem;
-    border-radius: $radius-pill;
-    background: $gray-100;
-    color: $navy-800;
-    font-size: $font-xs;
-    text-align: center;
+  .line-tabs__row {
+    padding-inline: $space-3;
   }
 }
 

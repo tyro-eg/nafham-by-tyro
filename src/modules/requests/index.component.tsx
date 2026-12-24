@@ -1,18 +1,13 @@
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { Alert, Button, CircularProgress, Skeleton } from '@mui/material';
 import {
-  Alert,
-  Button,
-  CircularProgress,
-  Skeleton,
-  TextField,
-} from '@mui/material';
-import {
-  CheckRounded,
-  CloseRounded,
+  CalendarMonthRounded,
+  CheckCircleRounded,
   EventRepeatRounded,
   FormatQuoteRounded,
+  InboxRounded,
   TimerOutlined,
   UndoRounded,
 } from '@mui/icons-material';
@@ -27,7 +22,6 @@ import {
   useRescheduleRequests,
   useWithdrawMove,
   type RequestBox,
-  type RequestTab,
   type RescheduleRequest,
 } from '../../hooks/useSessionChanges';
 import {
@@ -39,19 +33,68 @@ import {
 } from '../../hooks/useScheduleChanges';
 import { formatSlot, localTimeZone } from '../trial/trial.types';
 import { useTrialRequests } from '../../hooks/useTrial';
+import LineTabs from '../../component/line-tabs/line-tabs.component';
+import RequestCard, {
+  AnswerBar,
+} from '../../component/request-card/request-card.component';
+import type { Row } from '../../component/request-card/settled';
+import {
+  useSettled,
+  type Waiting,
+} from '../../component/request-card/useSettled';
 import { TrialRequestRow } from '../trial/trial-requests-card.component';
 
 import '../sessions/dashboard-shell.styles.scss';
-import './requests.styles.scss';
 import '../trial/trial-requests-card.styles.scss';
 
 type View = 'inbox' | 'sent' | 'history';
-const VIEWS: View[] = ['inbox', 'sent', 'history'];
-const REASON_LENGTH = 500;
 
-const boxOf = (view: View): RequestBox => (view === 'sent' ? 'sent' : 'inbox');
-const tabOf = (view: View): RequestTab =>
-  view === 'history' ? 'answered' : 'pending';
+type Entry =
+  | { kind: 'move'; row: Row<RescheduleRequest> }
+  | { kind: 'weekly'; row: Row<ScheduleChangeRequest> };
+
+/** When it was answered; one that lapsed counts from when it was sent */
+const answeredAt = (request: RescheduleRequest | ScheduleChangeRequest) =>
+  new Date(request.responded_at ?? request.created_at).getTime();
+
+/** A box's proposals of both kinds, the ones just answered folding away */
+const useBox = (box: RequestBox) => {
+  const moves = useRescheduleRequests(box, 'pending');
+  const weekly = useScheduleChangeRequests(box, 'pending');
+  const moveRows = useSettled(moves.data ?? []);
+  const weeklyRows = useSettled(weekly.data ?? []);
+  const both = [moveRows, weeklyRows];
+  return {
+    loading: moves.isLoading || weekly.isLoading,
+    failed: moves.isError || weekly.isError,
+    moves: moveRows,
+    weekly: weeklyRows,
+    waiting: moveRows.waiting + weeklyRows.waiting,
+    news: moveRows.news + weeklyRows.news,
+    openAnswered: () => both.forEach((rows) => rows.openAnswered()),
+    leaveAnswered: () => both.forEach((rows) => rows.leaveAnswered()),
+  };
+};
+
+/** Answered on either side: both boxes together */
+const useHistory = (enabled: boolean) => {
+  const lists = [
+    useRescheduleRequests('inbox', 'answered', enabled),
+    useRescheduleRequests('sent', 'answered', enabled),
+  ];
+  const weekly = [
+    useScheduleChangeRequests('inbox', 'answered', enabled),
+    useScheduleChangeRequests('sent', 'answered', enabled),
+  ];
+  const rows = <T,>(queries: { data?: T[] }[]): Row<T>[] =>
+    queries.flatMap((query) => (query.data ?? []).map((item) => ({ item })));
+  return {
+    loading: [...lists, ...weekly].some((query) => query.isLoading),
+    failed: [...lists, ...weekly].some((query) => query.isError),
+    moves: rows<RescheduleRequest>(lists),
+    weekly: rows<ScheduleChangeRequest>(weekly),
+  };
+};
 
 /**
  * Proposals between a family and a tutor: to move one lesson to one of up
@@ -77,38 +120,34 @@ const RequestsPage: FC = () => {
       : view === 'history'
         ? (trials.data ?? []).filter((r) => !r.actionable)
         : [];
-  const moves = useRescheduleRequests(boxOf(view), tabOf(view));
-  const weekly = useScheduleChangeRequests(boxOf(view), tabOf(view));
-  const inboxMoves = useRescheduleRequests('inbox', 'pending');
-  const inboxWeekly = useScheduleChangeRequests('inbox', 'pending');
-  const waiting =
-    (inboxMoves.data?.length ?? 0) + (inboxWeekly.data?.length ?? 0);
-  // History also shows the proposals this side made
-  const sentHistory = useScheduleChangeRequests(
-    'sent',
-    'answered',
-    view === 'history',
-  );
-  const sentMoveHistory = useRescheduleRequests(
-    'sent',
-    'answered',
-    view === 'history',
-  );
-
-  const loading = moves.isLoading || weekly.isLoading;
-  const moveList = [
-    ...(moves.data ?? []),
-    ...(view === 'history' ? (sentMoveHistory.data ?? []) : []),
+  const inbox = useBox('inbox');
+  const sent = useBox('sent');
+  const history = useHistory(view === 'history');
+  const box = view === 'sent' ? sent : inbox;
+  const { loading, failed } = view === 'history' ? history : box;
+  const list: Entry[] = [
+    ...(view === 'history' ? history.moves : box.moves.rows).map((row) => ({
+      kind: 'move' as const,
+      row,
+    })),
+    ...(view === 'history' ? history.weekly : box.weekly.rows).map((row) => ({
+      kind: 'weekly' as const,
+      row,
+    })),
   ];
-  const weeklyList = [
-    ...(weekly.data ?? []),
-    ...(view === 'history' ? (sentHistory.data ?? []) : []),
-  ];
+  // The latest answer first, whichever kind and whoever asked
+  if (view === 'history')
+    list.sort((a, b) => answeredAt(b.row.item) - answeredAt(a.row.item));
   const empty =
-    !loading &&
-    moveList.length === 0 &&
-    weeklyList.length === 0 &&
-    trialList.length === 0;
+    !loading && !failed && list.length === 0 && trialList.length === 0;
+
+  const open = (next: View) => {
+    [inbox, sent].forEach((each) =>
+      next === 'history' ? each.openAnswered() : each.leaveAnswered(),
+    );
+    setView(next);
+  };
+  const seeHistory = () => open('history');
 
   return (
     <section className={`requests dashboard-page ${rtlClass}`}>
@@ -126,44 +165,46 @@ const RequestsPage: FC = () => {
       </header>
 
       <div className="container dashboard-page__body">
-        <div
-          className="requests__tabs"
-          role="tablist"
-          aria-label={t('SESSION_CHANGES.REQUESTS.TITLE')}
-        >
-          {VIEWS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={view === key}
-              className={`requests__tab${view === key ? ' is-on' : ''}`}
-              onClick={() => setView(key)}
-            >
-              {t(`SESSION_CHANGES.REQUESTS.TABS.${key.toUpperCase()}`)}
-              {key === 'inbox' && waiting > 0 && ` (${waiting})`}
-              {key === 'sent' &&
-                openTrials.length > 0 &&
-                ` (${openTrials.length})`}
-            </button>
-          ))}
-        </div>
+        <LineTabs
+          label={t('SESSION_CHANGES.REQUESTS.TITLE')}
+          value={view}
+          onChange={open}
+          tabs={[
+            {
+              key: 'inbox',
+              label: t('SESSION_CHANGES.REQUESTS.TABS.INBOX'),
+              count: inbox.waiting,
+              urgent: true,
+            },
+            {
+              key: 'sent',
+              label: t('SESSION_CHANGES.REQUESTS.TABS.SENT'),
+              count: sent.waiting + openTrials.length,
+            },
+            {
+              key: 'history',
+              label: t('SESSION_CHANGES.REQUESTS.TABS.HISTORY'),
+              count: inbox.news + sent.news,
+              fresh: true,
+            },
+          ]}
+        />
 
         {loading && (
-          <div className="requests__list">
-            <Skeleton variant="rounded" height={160} />
+          <div>
             <Skeleton variant="rounded" height={160} />
           </div>
         )}
 
-        {(moves.isError || weekly.isError) && (
+        {failed && (
           <Alert severity="error">
             {t('SESSION_CHANGES.REQUESTS.ERROR_LOADING')}
           </Alert>
         )}
 
         {empty && (
-          <div className="requests__empty">
+          <div className="rq-empty">
+            <InboxRounded aria-hidden="true" />
             <p>{t(`SESSION_CHANGES.REQUESTS.EMPTY.${view.toUpperCase()}`)}</p>
             <Button component={Link} to="/my_sessions" variant="outlined">
               {t('TRIAL_OFFERS.OPEN_SESSIONS')}
@@ -171,23 +212,30 @@ const RequestsPage: FC = () => {
           </div>
         )}
 
-        {moveList.length > 0 && (
-          <ul className="requests__list">
-            {moveList.map((request) => (
-              <MoveCard key={request.id} request={request} />
-            ))}
-          </ul>
-        )}
-        {weeklyList.length > 0 && (
-          <ul className="requests__list">
-            {weeklyList.map((request) => (
-              <WeeklyCard key={request.id} request={request} />
-            ))}
+        {!loading && list.length > 0 && (
+          <ul key={view} className="rq-list">
+            {list.map((entry) =>
+              entry.kind === 'move' ? (
+                <MoveCard
+                  key={`move-${entry.row.item.id}`}
+                  row={entry.row}
+                  waiting={entry.row.item.mine ? sent.moves : inbox.moves}
+                  onSeeHistory={seeHistory}
+                />
+              ) : (
+                <WeeklyCard
+                  key={`weekly-${entry.row.item.id}`}
+                  row={entry.row}
+                  waiting={entry.row.item.mine ? sent.weekly : inbox.weekly}
+                  onSeeHistory={seeHistory}
+                />
+              ),
+            )}
           </ul>
         )}
         {trialList.length > 0 && (
           <section
-            className="trial-reqs requests__trials"
+            className="trial-reqs"
             aria-label={t('TRIAL.REQUESTS.SECTION')}
           >
             <header className="trial-reqs__head">
@@ -224,34 +272,129 @@ const useCounterpart = () => {
   };
 };
 
-const MoveCard: FC<{ request: RescheduleRequest }> = ({ request }) => {
+const statusTone = (status: string) =>
+  ['accepted', 'approved'].includes(status)
+    ? ' rq__chip--good'
+    : ['declined', 'expired'].includes(status)
+      ? ' rq__chip--warn'
+      : '';
+
+const StatusChip: FC<{ status: string }> = ({ status }) => {
+  const { t } = useTranslation();
+  if (status === 'pending') return null;
+  return (
+    <span className={`rq__chip${statusTone(status)}`}>
+      {t(`SESSION_CHANGES.STATUS.${status.toUpperCase()}`)}
+    </span>
+  );
+};
+
+const Deadline: FC<{ at: string }> = ({ at }) => {
+  const { t, i18n } = useTranslation();
+  return (
+    <p className="rq__deadline">
+      <TimerOutlined />
+      {t('TRIAL_OFFERS.ANSWER_BY', {
+        time: formatSlot(at, `${i18n.language}-u-nu-latn`),
+      })}
+    </p>
+  );
+};
+
+const WithdrawButton: FC<{ sending: boolean; onClick: () => void }> = ({
+  sending,
+  onClick,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Button
+      variant="outlined"
+      color="inherit"
+      startIcon={
+        sending ? (
+          <CircularProgress size={16} color="inherit" />
+        ) : (
+          <UndoRounded />
+        )
+      }
+      disabled={sending}
+      onClick={onClick}
+    >
+      {t('SESSION_CHANGES.REQUESTS.WITHDRAW')}
+    </Button>
+  );
+};
+
+const OpenSessions: FC = () => {
+  const { t } = useTranslation();
+  return (
+    <Button component={Link} to="/my_sessions" size="small">
+      {t('TRIAL_OFFERS.OPEN_SESSIONS')}
+    </Button>
+  );
+};
+
+interface CardProps<T extends { id: number }> {
+  row: Row<T>;
+  waiting: Waiting<T>;
+  onSeeHistory: () => void;
+}
+
+const MoveCard: FC<CardProps<RescheduleRequest>> = ({
+  row,
+  waiting,
+  onSeeHistory,
+}) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const counterpart = useCounterpart();
+  const request = row.item;
   const answer = useAnswerMove();
   const withdraw = useWithdrawMove();
-  const [declining, setDeclining] = useState(false);
-  const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState(request.options);
+  // One time only: nothing to choose
+  const [picked, setPicked] = useState<string | null>(
+    request.options.length === 1 ? request.options[0].start_time : null,
+  );
   const pending = request.status === 'pending';
-  const busy = answer.isPending || withdraw.isPending;
+  const current = formatSlot(request.original_start_time, locale);
 
-  const accept = async (startTime: string) => {
+  const failed = (err: unknown) => {
+    const left = remainingOptions(err);
+    if (left) {
+      setOptions(left);
+      setPicked(left.length === 1 ? left[0].start_time : null);
+    }
+    const message = changeErrorMessage(
+      err,
+      t('SESSION_CHANGES.MOVE.ERROR_ANSWER'),
+    );
+    setError(message);
+    // Other times left: still theirs to answer. None: it closed
+    if (!left) waiting.refuse(request, message);
+    else if (left.length === 0)
+      waiting.refuse(request, t('REQUEST_CARD.MOVE_TAKEN', { when: current }));
+  };
+  const accept = async () => {
+    if (!picked) return;
     setError(null);
     try {
       await answer.mutateAsync({
         requestId: request.id,
         answer: 'accept',
-        startTime,
+        startTime: picked,
       });
+      waiting.settle(
+        request,
+        'accepted',
+        t('REQUEST_CARD.MOVE_ACCEPTED', { when: formatSlot(picked, locale) }),
+      );
     } catch (err) {
-      const left = remainingOptions(err);
-      if (left) setOptions(left);
-      setError(changeErrorMessage(err, t('SESSION_CHANGES.MOVE.ERROR_ANSWER')));
+      failed(err);
     }
   };
-  const decline = async () => {
+  const decline = async (reason: string) => {
     setError(null);
     try {
       await answer.mutateAsync({
@@ -259,197 +402,154 @@ const MoveCard: FC<{ request: RescheduleRequest }> = ({ request }) => {
         answer: 'decline',
         reason,
       });
+      waiting.settle(
+        request,
+        'declined',
+        t('REQUEST_CARD.MOVE_DECLINED', { when: current }),
+      );
     } catch (err) {
-      setError(changeErrorMessage(err, t('SESSION_CHANGES.MOVE.ERROR_ANSWER')));
+      failed(err);
     }
   };
   const takeBack = async () => {
     setError(null);
     try {
       await withdraw.mutateAsync(request.id);
+      waiting.settle(request, 'withdrawn', t('REQUEST_CARD.WITHDRAWN'));
     } catch (err) {
-      setError(changeErrorMessage(err, t('SESSION_CHANGES.MOVE.ERROR_ANSWER')));
+      failed(err);
     }
   };
 
   return (
-    <li className={`request-card request-card--${request.status}`}>
-      <div className="request-card__kind">
-        <EventRepeatRounded />
-        <span>{t('SESSION_CHANGES.REQUESTS.KIND.MOVE')}</span>
-      </div>
-      <div className="request-card__body">
-        <div className="request-card__top">
-          <h2 className="request-card__who">
-            {request.mine
-              ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
-                  name: counterpart(request.session),
-                })
-              : t('SESSION_CHANGES.REQUESTS.ASKS', {
-                  name: request.proposed_by.first_name,
-                })}
-          </h2>
-          {!pending && (
-            <span
-              className={`request-card__status request-card__status--${request.status}`}
-            >
-              {t(`SESSION_CHANGES.STATUS.${request.status.toUpperCase()}`)}
-            </span>
-          )}
-        </div>
-        <p className="request-card__course" dir="auto">
-          {request.session.grade_subject?.full_course_name}
-        </p>
-        <p className="request-card__from">
-          {t(
-            pending
-              ? 'SESSION_CHANGES.MOVE.CURRENT'
-              : 'SESSION_CHANGES.MOVE.WAS',
-            {
-              when: formatSlot(request.original_start_time, locale),
-            },
-          )}
-        </p>
-        {request.note && (
-          <blockquote className="request-card__note" dir="auto">
-            <FormatQuoteRounded aria-hidden="true" />
-            {request.note}
-          </blockquote>
+    <RequestCard
+      {...row}
+      tile={<EventRepeatRounded aria-hidden="true" />}
+      title={
+        request.mine
+          ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
+              name: counterpart(request.session),
+            })
+          : t('SESSION_CHANGES.REQUESTS.ASKS', {
+              name: request.proposed_by.first_name,
+            })
+      }
+      chips={
+        <>
+          <span className="rq__chip">
+            {t('SESSION_CHANGES.REQUESTS.KIND.MOVE')}
+          </span>
+          <StatusChip status={request.status} />
+        </>
+      }
+      movedTo={{ label: t('REQUEST_CARD.SEE'), onOpen: onSeeHistory }}
+      fresh={!pending && waiting.answered.includes(request.id)}
+      quiet={!pending}
+      footer={
+        pending ? (
+          <>
+            <Deadline at={request.expires_at} />
+            {request.can_answer && (
+              <AnswerBar
+                onAccept={accept}
+                acceptDisabled={!picked}
+                onDecline={decline}
+                sending={
+                  answer.isPending ? (answer.variables?.answer ?? null) : null
+                }
+                error={error}
+              />
+            )}
+            {request.can_withdraw && (
+              <WithdrawButton sending={withdraw.isPending} onClick={takeBack} />
+            )}
+          </>
+        ) : (
+          request.status === 'accepted' && <OpenSessions />
+        )
+      }
+    >
+      <p>
+        <bdi>{request.session.grade_subject?.full_course_name}</bdi>
+      </p>
+      <p className="rq__muted">
+        {t(
+          pending ? 'SESSION_CHANGES.MOVE.CURRENT' : 'SESSION_CHANGES.MOVE.WAS',
+          { when: current },
         )}
-
-        {pending && (
-          <div className="request-card__options">
-            {options.map((option) => (
+      </p>
+      {request.note && (
+        <blockquote className="rq__note">
+          <FormatQuoteRounded aria-hidden="true" />
+          <bdi>{request.note}</bdi>
+        </blockquote>
+      )}
+      {pending && request.can_answer && options.length > 1 && (
+        <p>{t('SESSION_CHANGES.MOVE.PICK_ONE')}</p>
+      )}
+      {pending &&
+        (request.can_answer ? (
+          <div
+            className="rq__options"
+            role="radiogroup"
+            aria-label={t('SESSION_CHANGES.MOVE.PICK_ONE')}
+          >
+            {options.map(({ start_time: time }) => (
               <button
-                key={option.start_time}
+                key={time}
                 type="button"
-                className="request-card__option"
-                disabled={!request.can_answer || busy}
-                onClick={() => request.can_answer && accept(option.start_time)}
+                role="radio"
+                aria-checked={picked === time}
+                className={`rq__option${picked === time ? ' is-on' : ''}`}
+                disabled={answer.isPending}
+                onClick={() => setPicked(time)}
               >
-                {request.can_answer && <CheckRounded />}
-                {formatSlot(option.start_time, locale)}
+                <CheckCircleRounded aria-hidden="true" />
+                {formatSlot(time, locale)}
               </button>
             ))}
           </div>
-        )}
-        {request.status === 'accepted' && request.chosen_start_time && (
-          <p className="request-card__result">
-            {t('SESSION_CHANGES.MOVE.MOVED_TO', {
-              when: formatSlot(request.chosen_start_time, locale),
-            })}
-          </p>
-        )}
-        {request.status === 'declined' && request.decline_reason && (
-          <p className="request-card__result" dir="auto">
-            {t('SESSION_CHANGES.REQUESTS.REASON', {
-              reason: request.decline_reason,
-            })}
-          </p>
-        )}
-        {pending && (
-          <p className="request-card__deadline">
-            <TimerOutlined />
-            {t('TRIAL_OFFERS.ANSWER_BY', {
-              time: formatSlot(request.expires_at, locale),
-            })}
-          </p>
-        )}
-        {pending && request.can_answer && (
-          <p className="request-card__hint">
-            {t('SESSION_CHANGES.MOVE.PICK_ONE')}
-          </p>
-        )}
-
-        {error && (
-          <Alert severity="error" className="request-card__error">
-            {error}
-          </Alert>
-        )}
-
-        {pending && declining && (
-          <TextField
-            size="small"
-            fullWidth
-            multiline
-            minRows={2}
-            label={t('TRIAL_OFFERS.REASON')}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            inputProps={{ maxLength: REASON_LENGTH, dir: 'auto' }}
-          />
-        )}
-      </div>
-
-      <div className="request-card__actions">
-        {pending && request.can_answer && !declining && (
-          <Button
-            variant="outlined"
-            color="inherit"
-            startIcon={<CloseRounded />}
-            disabled={busy}
-            onClick={() => setDeclining(true)}
-          >
-            {t('TRIAL_OFFERS.DECLINE')}
-          </Button>
-        )}
-        {pending && declining && (
-          <>
-            <Button
-              variant="contained"
-              color="error"
-              disabled={busy}
-              onClick={decline}
-            >
-              {t('TRIAL_OFFERS.DECLINE_CONFIRM')}
-            </Button>
-            <Button
-              variant="text"
-              disabled={busy}
-              onClick={() => setDeclining(false)}
-            >
-              {t('TRIAL_OFFERS.BACK')}
-            </Button>
-          </>
-        )}
-        {pending && request.can_withdraw && (
-          <Button
-            variant="outlined"
-            color="inherit"
-            startIcon={
-              withdraw.isPending ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <UndoRounded />
-              )
-            }
-            disabled={busy}
-            onClick={takeBack}
-          >
-            {t('SESSION_CHANGES.REQUESTS.WITHDRAW')}
-          </Button>
-        )}
-        {request.status === 'accepted' && (
-          <Button component={Link} to="/my_sessions" variant="outlined">
-            {t('TRIAL_OFFERS.OPEN_SESSIONS')}
-          </Button>
-        )}
-      </div>
-    </li>
+        ) : (
+          <div className="rq__options">
+            {options.map(({ start_time: time }) => (
+              <span key={time} className="rq__option rq__option--plain">
+                {formatSlot(time, locale)}
+              </span>
+            ))}
+          </div>
+        ))}
+      {request.status === 'accepted' && request.chosen_start_time && (
+        <p className="rq__strong">
+          {t('SESSION_CHANGES.MOVE.MOVED_TO', {
+            when: formatSlot(request.chosen_start_time, locale),
+          })}
+        </p>
+      )}
+      {request.status === 'declined' && request.decline_reason && (
+        <p>
+          {t('SESSION_CHANGES.REQUESTS.REASON', {
+            reason: request.decline_reason,
+          })}
+        </p>
+      )}
+      {error && request.can_withdraw && <Alert severity="error">{error}</Alert>}
+    </RequestCard>
   );
 };
 
-const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
+const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
+  row,
+  waiting,
+  onSeeHistory,
+}) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const counterpart = useCounterpart();
+  const request = row.item;
   const answer = useAnswerScheduleChange();
   const withdraw = useWithdrawScheduleChange();
-  const [declining, setDeclining] = useState(false);
-  const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const pending = request.status === 'pending';
-  const busy = answer.isPending || withdraw.isPending;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // A new student's first weekly times, picked when the family bought
@@ -460,227 +560,183 @@ const WeeklyCard: FC<{ request: ScheduleChangeRequest }> = ({ request }) => {
   const deadline = formatSlot(request.expires_at, locale);
   const times = weeklyPatternLabel(request.pattern, locale, minutes);
 
-  const act = async (what: 'approve' | 'decline' | 'withdraw') => {
+  const act = async (
+    what: 'approve' | 'decline' | 'withdraw',
+    reason?: string,
+  ) => {
     setError(null);
     try {
-      if (what === 'withdraw') await withdraw.mutateAsync(request.id);
+      if (what === 'withdraw') {
+        await withdraw.mutateAsync(request.id);
+        waiting.settle(request, 'withdrawn', t('REQUEST_CARD.WITHDRAWN'));
+        return;
+      }
+      await answer.mutateAsync({ requestId: request.id, answer: what, reason });
+      if (what === 'approve')
+        waiting.settle(
+          request,
+          'accepted',
+          t('REQUEST_CARD.WEEKLY_ACCEPTED', { times }),
+        );
       else
-        await answer.mutateAsync({
-          requestId: request.id,
-          answer: what,
-          reason,
-        });
+        waiting.settle(
+          request,
+          'declined',
+          t('REQUEST_CARD.WEEKLY_DECLINED', { times }),
+        );
     } catch (err) {
-      setError(
-        changeErrorMessage(err, t('SESSION_CHANGES.WEEKLY.ERROR_ANSWER')),
+      const message = changeErrorMessage(
+        err,
+        t('SESSION_CHANGES.WEEKLY.ERROR_ANSWER'),
       );
+      setError(message);
+      waiting.refuse(request, message);
     }
   };
 
+  const title = first
+    ? request.mine
+      ? t('SESSION_CHANGES.FIRST_TIMES.YOU_SENT', {
+          name: counterpart(request.package),
+        })
+      : t('SESSION_CHANGES.FIRST_TIMES.ASKS', {
+          name:
+            request.package.student?.first_name ||
+            request.proposed_by.first_name,
+          times,
+        })
+    : request.mine
+      ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
+          name: counterpart(request.package),
+        })
+      : t('SESSION_CHANGES.REQUESTS.ASKS', {
+          name: request.proposed_by.first_name,
+        });
+  const sending = !answer.isPending
+    ? null
+    : answer.variables?.answer === 'decline'
+      ? 'decline'
+      : 'accept';
+
   return (
-    <li className={`request-card request-card--${request.status}`}>
-      <div className="request-card__kind request-card__kind--weekly">
-        <EventRepeatRounded />
-        <span>
-          {first
-            ? t('SESSION_CHANGES.FIRST_TIMES.KIND')
-            : t('SESSION_CHANGES.REQUESTS.KIND.WEEKLY')}
-        </span>
-      </div>
-      <div className="request-card__body">
-        <div className="request-card__top">
-          <h2 className="request-card__who">
-            {first && !request.mine
-              ? t('SESSION_CHANGES.FIRST_TIMES.ASKS', {
-                  name:
-                    request.package.student?.first_name ||
-                    request.proposed_by.first_name,
-                  times,
-                })
-              : first
-                ? t('SESSION_CHANGES.FIRST_TIMES.YOU_SENT', {
-                    name: counterpart(request.package),
-                  })
-                : request.mine
-                  ? t('SESSION_CHANGES.REQUESTS.YOU_ASKED', {
-                      name: counterpart(request.package),
-                    })
-                  : t('SESSION_CHANGES.REQUESTS.ASKS', {
-                      name: request.proposed_by.first_name,
-                    })}
-          </h2>
-          {!pending && (
-            <span
-              className={`request-card__status request-card__status--${request.status}`}
-            >
-              {t(`SESSION_CHANGES.STATUS.${request.status.toUpperCase()}`)}
-            </span>
-          )}
-        </div>
-        <p className="request-card__course" dir="auto">
-          {request.package.grade_subject?.full_course_name}
-        </p>
-        <p className="request-card__times">
-          {!(first && !request.mine) && <strong>{times}</strong>}
-          {request.previous_pattern.length > 0 && (
-            <span className="request-card__old">
-              {t('SESSION_CHANGES.WEEKLY.INSTEAD_OF', {
-                times: weeklyPatternLabel(
-                  request.previous_pattern,
-                  locale,
-                  minutes,
-                ),
-              })}
-            </span>
-          )}
-        </p>
-        <p className="request-card__from">
-          {t('SESSION_CHANGES.WEEKLY.EFFECTIVE', {
-            date: request.effective_from,
+    <RequestCard
+      {...row}
+      tone="sun"
+      tile={<CalendarMonthRounded aria-hidden="true" />}
+      title={title}
+      chips={
+        <>
+          <span className="rq__chip">
+            {first
+              ? t('SESSION_CHANGES.FIRST_TIMES.KIND')
+              : t('SESSION_CHANGES.REQUESTS.KIND.WEEKLY')}
+          </span>
+          <StatusChip status={request.status} />
+        </>
+      }
+      movedTo={{ label: t('REQUEST_CARD.SEE'), onOpen: onSeeHistory }}
+      fresh={!pending && waiting.answered.includes(request.id)}
+      quiet={!pending}
+      footer={
+        pending ? (
+          <>
+            {!first && <Deadline at={request.expires_at} />}
+            {request.can_answer && (
+              <AnswerBar
+                acceptLabel={
+                  first
+                    ? t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
+                    : t('SESSION_CHANGES.WEEKLY.APPROVE')
+                }
+                onAccept={() => act('approve')}
+                onDecline={(reason) => act('decline', reason)}
+                sending={sending}
+                error={error}
+              />
+            )}
+            {request.can_withdraw && (
+              <WithdrawButton
+                sending={withdraw.isPending}
+                onClick={() => act('withdraw')}
+              />
+            )}
+          </>
+        ) : (
+          request.status === 'approved' && <OpenSessions />
+        )
+      }
+    >
+      <p>
+        <bdi>{request.package.grade_subject?.full_course_name}</bdi>
+      </p>
+      {!(first && !request.mine) && <p className="rq__strong">{times}</p>}
+      {request.previous_pattern.length > 0 && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.WEEKLY.INSTEAD_OF', {
+            times: weeklyPatternLabel(
+              request.previous_pattern,
+              locale,
+              minutes,
+            ),
           })}
         </p>
-        {request.note && (
-          <blockquote className="request-card__note" dir="auto">
-            <FormatQuoteRounded aria-hidden="true" />
-            {request.note}
-          </blockquote>
-        )}
-        {request.status === 'approved' && (
-          <p className="request-card__result">
-            {t('SESSION_CHANGES.WEEKLY.BOOKED', {
-              count: request.booked_session_ids.length,
-            })}
-            {request.conflicts_count > 0 &&
-              ` ${t('SESSION_CHANGES.WEEKLY.CONFLICTS', { count: request.conflicts_count })}`}
-          </p>
-        )}
-        {request.status === 'declined' && request.decline_reason && (
-          <p className="request-card__result" dir="auto">
-            {t('SESSION_CHANGES.REQUESTS.REASON', {
-              reason: request.decline_reason,
-            })}
-          </p>
-        )}
-        {first &&
-          (request.status === 'declined' || request.status === 'expired') && (
-            <p className="request-card__result">
-              {t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}
-            </p>
-          )}
-        {pending && !first && (
-          <p className="request-card__deadline">
-            <TimerOutlined />
-            {t('TRIAL_OFFERS.ANSWER_BY', {
-              time: formatSlot(request.expires_at, locale),
-            })}
-          </p>
-        )}
-        {pending && request.can_answer && (
-          <p className="request-card__hint">
-            {first
-              ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT', {
-                  when: firstShort ? formatSlot(firstShort, locale) : '',
-                  deadline,
-                })
-              : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
-          </p>
-        )}
-        {pending && first && request.mine && (
-          <p className="request-card__hint">
-            {t('SESSION_CHANGES.FIRST_TIMES.WAITING', {
-              name: counterpart(request.package),
-              deadline,
-            })}
-          </p>
-        )}
-
-        {error && (
-          <Alert severity="error" className="request-card__error">
-            {error}
-          </Alert>
-        )}
-
-        {pending && declining && (
-          <TextField
-            size="small"
-            fullWidth
-            multiline
-            minRows={2}
-            label={t('TRIAL_OFFERS.REASON')}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            inputProps={{ maxLength: REASON_LENGTH, dir: 'auto' }}
-          />
-        )}
-      </div>
-
-      <div className="request-card__actions">
-        {pending && request.can_answer && !declining && (
-          <>
-            <Button
-              variant="contained"
-              startIcon={
-                answer.isPending ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : (
-                  <CheckRounded />
-                )
-              }
-              disabled={busy}
-              onClick={() => act('approve')}
-            >
-              {first
-                ? t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
-                : t('SESSION_CHANGES.WEEKLY.APPROVE')}
-            </Button>
-            <Button
-              variant="outlined"
-              color="inherit"
-              startIcon={<CloseRounded />}
-              disabled={busy}
-              onClick={() => setDeclining(true)}
-            >
-              {t('TRIAL_OFFERS.DECLINE')}
-            </Button>
-          </>
-        )}
-        {pending && declining && (
-          <>
-            <Button
-              variant="contained"
-              color="error"
-              disabled={busy}
-              onClick={() => act('decline')}
-            >
-              {t('TRIAL_OFFERS.DECLINE_CONFIRM')}
-            </Button>
-            <Button
-              variant="text"
-              disabled={busy}
-              onClick={() => setDeclining(false)}
-            >
-              {t('TRIAL_OFFERS.BACK')}
-            </Button>
-          </>
-        )}
-        {pending && request.can_withdraw && (
-          <Button
-            variant="outlined"
-            color="inherit"
-            startIcon={<UndoRounded />}
-            disabled={busy}
-            onClick={() => act('withdraw')}
-          >
-            {t('SESSION_CHANGES.REQUESTS.WITHDRAW')}
-          </Button>
-        )}
-        {request.status === 'approved' && (
-          <Button component={Link} to="/my_sessions" variant="outlined">
-            {t('TRIAL_OFFERS.OPEN_SESSIONS')}
-          </Button>
-        )}
-      </div>
-    </li>
+      )}
+      <p className="rq__muted">
+        {t('SESSION_CHANGES.WEEKLY.EFFECTIVE', {
+          date: new Date(
+            `${request.effective_from}T12:00:00`,
+          ).toLocaleDateString(locale, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          }),
+        })}
+      </p>
+      {request.note && (
+        <blockquote className="rq__note">
+          <FormatQuoteRounded aria-hidden="true" />
+          <bdi>{request.note}</bdi>
+        </blockquote>
+      )}
+      {request.status === 'approved' && (
+        <p>
+          {t('SESSION_CHANGES.WEEKLY.BOOKED', {
+            count: request.booked_session_ids.length,
+          })}
+          {request.conflicts_count > 0 &&
+            ` ${t('SESSION_CHANGES.WEEKLY.CONFLICTS', { count: request.conflicts_count })}`}
+        </p>
+      )}
+      {request.status === 'declined' && request.decline_reason && (
+        <p>
+          {t('SESSION_CHANGES.REQUESTS.REASON', {
+            reason: request.decline_reason,
+          })}
+        </p>
+      )}
+      {first && ['declined', 'expired'].includes(request.status) && (
+        <p>{t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}</p>
+      )}
+      {pending && request.can_answer && (
+        <p className="rq__muted">
+          {first
+            ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT', {
+                when: firstShort ? formatSlot(firstShort, locale) : '',
+                deadline,
+              })
+            : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
+        </p>
+      )}
+      {pending && first && request.mine && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.FIRST_TIMES.WAITING', {
+            name: counterpart(request.package),
+            deadline,
+          })}
+        </p>
+      )}
+      {error && request.can_withdraw && <Alert severity="error">{error}</Alert>}
+    </RequestCard>
   );
 };
 

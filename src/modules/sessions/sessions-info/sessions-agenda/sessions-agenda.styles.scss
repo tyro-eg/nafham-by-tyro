@@ -1,0 +1,520 @@
+@import '../../../../assets/styles/variables.scss';
+@import '../../../../assets/styles/mixins.scss';
+@import '../../session-tokens.scss';
+
+.agenda {
+  display: grid;
+  gap: $space-6;
+
+  &__week {
+    display: grid;
+    gap: $space-3;
+  }
+
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem $space-3;
+    margin: 0 0 $space-1;
+    font-size: $font-lg;
+    font-weight: 800;
+    color: $text-strong;
+  }
+
+  &__range,
+  &__count {
+    font-size: $font-sm;
+    font-weight: 500;
+    color: $text-muted;
+  }
+
+  &__count {
+    margin-inline-start: auto;
+  }
+
+  &__day {
+    display: grid;
+    grid-template-columns: 7.2rem minmax(0, 1fr);
+    gap: $space-4;
+
+    @include respond(phone) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $space-2;
+    }
+  }
+
+  // ---- The day ----
+  &__date {
+    position: sticky;
+    top: $space-4;
+    align-self: start;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: $font-xs;
+    font-weight: 600;
+    text-align: center;
+    color: $text-muted;
+
+    @include respond(phone) {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: $space-3;
+      font-size: $font-sm;
+    }
+  }
+
+  &__tile {
+    display: grid;
+    align-content: center;
+    width: 100%;
+    min-height: 7.6rem;
+    padding: 0.8rem 0.4rem;
+    border: 1px solid $border;
+    border-radius: 1.6rem;
+    background: $surface;
+    color: $text-body;
+    font-size: $font-xs;
+    line-height: 1.25;
+
+    strong {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: $text-strong;
+    }
+
+    @include respond(phone) {
+      grid-auto-flow: column;
+      align-items: baseline;
+      gap: 0.6rem;
+      width: auto;
+      min-height: 0;
+      padding: 0.4rem 1.2rem;
+      border-radius: $radius-pill;
+
+      strong {
+        font-size: $font-base;
+      }
+    }
+  }
+
+  &__day--today &__tile {
+    border-color: $brand-400;
+    background: $brand-400;
+
+    &,
+    strong {
+      color: $session-ink;
+    }
+  }
+
+  &__day--today &__when {
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  // ---- The day's sessions, one card ----
+  &__rows {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid $border;
+    border-radius: 1.8rem;
+    background: $surface;
+    box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+    transition: box-shadow $transition;
+
+    &:hover {
+      box-shadow: 0 8px 24px rgba(15, 27, 45, 0.09);
+    }
+  }
+
+  &--loading {
+    gap: $space-3;
+
+    .agenda__tile,
+    .agenda__rows {
+      min-height: 7.6rem;
+      border: 0;
+      background: $gray-200;
+      box-shadow: none;
+      animation: agenda-wait 1.2s ease-in-out infinite alternate;
+    }
+  }
+
+  // ---- A row: the time | the student | the course | what to do ----
+  .sessions-card {
+    --accent: #{$brand-400};
+    position: relative;
+    display: grid;
+    grid-template-columns: 8.4rem minmax(0, 1.7fr) minmax(0, 1fr) minmax(
+        20rem,
+        auto
+      );
+    align-items: center;
+    align-content: center;
+    gap: 0 $space-4;
+    padding: $space-4 $space-5;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+
+    & + .sessions-card {
+      margin: 0;
+      border-top: 1px solid $border;
+    }
+
+    // How it stands, at a glance
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 1.4rem;
+      inset-inline-start: 0;
+      width: 4px;
+      border-start-end-radius: 4px;
+      border-end-end-radius: 4px;
+      background: var(--accent);
+    }
+
+    &--phase-live {
+      --accent: #{$success-500};
+      background: $success-50;
+    }
+
+    &--phase-starting_soon {
+      background: $brand-50;
+    }
+
+    &--phase-completed {
+      --accent: #{$success-500};
+    }
+
+    &--phase-awaiting {
+      --accent: #{$warning-500};
+    }
+
+    &--phase-missed {
+      --accent: #{$danger-500};
+    }
+
+    &--phase-paused,
+    &--phase-cancelled {
+      --accent: #{$gray-300};
+    }
+
+    &--phase-cancelled {
+      .sessions-card__avatar {
+        filter: grayscale(1);
+        opacity: 0.6;
+      }
+
+      .sessions-card__name,
+      .sessions-card__subject-name,
+      .sessions-card__time-item:first-child {
+        color: $text-muted;
+      }
+
+      .sessions-card__time-item:first-child {
+        text-decoration: line-through;
+      }
+    }
+
+    @include respond(tab-land) {
+      grid-template-columns: 8rem minmax(0, 1fr) auto;
+    }
+
+    @include respond(phone) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: $space-4;
+    }
+
+    // The tile beside the day says it
+    &__date,
+    &__status--upcoming,
+    &__badge--private {
+      display: none;
+    }
+
+    &__main {
+      display: contents;
+    }
+
+    &__time {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      display: grid;
+      gap: 0.2rem;
+      margin: 0;
+
+      svg,
+      .sessions-card__time-item:nth-child(3) {
+        display: none;
+      }
+
+      .sessions-card__time-item {
+        white-space: nowrap;
+        font-size: $font-xs;
+
+        &:first-child {
+          font-size: 1.6rem;
+          font-weight: 800;
+          font-variant-numeric: tabular-nums;
+          color: $text-strong;
+        }
+      }
+
+      @include respond(phone) {
+        grid-row: 1;
+        display: flex;
+        align-items: baseline;
+        gap: $space-2;
+        margin-bottom: $space-3;
+      }
+    }
+
+    &__person {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      margin: 0;
+
+      @include respond(tab-land) {
+        grid-row: 1;
+      }
+
+      @include respond(phone) {
+        grid-column: 1;
+        grid-row: 2;
+      }
+    }
+
+    &__avatar {
+      width: 4.4rem;
+      height: 4.4rem;
+    }
+
+    &__initials {
+      font-size: 1.5rem;
+    }
+
+    // Long names wrap: a teacher tells students apart by the whole name
+    &__name {
+      overflow: visible;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: normal;
+    }
+
+    &__subject {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      display: grid;
+      margin: 0;
+      line-height: 1.4;
+
+      &-name {
+        font-size: $font-sm;
+        font-weight: 700;
+        color: $text-strong;
+      }
+
+      &-meta {
+        font-size: $font-xs;
+        font-weight: 500;
+        color: $text-muted;
+      }
+
+      // Under the name, past the picture
+      @include respond(tab-land) {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 $space-2;
+        margin: 0.4rem 0 0;
+        margin-inline-start: 5.6rem;
+      }
+
+      @include respond(phone) {
+        grid-column: 1;
+        grid-row: 3;
+      }
+    }
+
+    &__status--paused {
+      background: $gray-100;
+    }
+
+    // Only what is worth a chip: on now, missed, a free trial…
+    &__badges {
+      grid-column: 3;
+      grid-row: 3;
+      gap: 0.6rem;
+      margin: 0;
+
+      > * {
+        margin-top: 0.6rem;
+        padding: 0.2rem 0.9rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.6;
+        white-space: nowrap;
+
+        svg {
+          width: 1.4rem;
+          height: 1.4rem;
+          font-size: 1.4rem;
+        }
+      }
+
+      @include respond(tab-land) {
+        grid-column: 2;
+        margin-inline-start: 5.6rem;
+      }
+
+      @include respond(phone) {
+        grid-column: 1;
+        grid-row: 4;
+      }
+    }
+
+    &__hint,
+    &__proposal,
+    &__meeting-link {
+      grid-column: 2 / -1;
+      margin: $space-3 0 0;
+
+      @include respond(phone) {
+        grid-column: 1;
+      }
+    }
+
+    &__hint {
+      margin-top: 0.6rem;
+    }
+
+    // One slim line: who proposes, the times, where to answer
+    &__proposal {
+      align-items: center;
+      padding: 0.8rem 1.4rem;
+      border: 0;
+      border-radius: 1.2rem;
+
+      > svg {
+        margin: 0;
+        font-size: 2rem;
+      }
+
+      > div {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.2rem $space-3;
+      }
+
+      p,
+      a {
+        font-size: $font-sm;
+      }
+
+      &-link {
+        margin: 0;
+        margin-inline-start: auto;
+      }
+
+      @include respond(phone) {
+        align-items: flex-start;
+
+        &-link {
+          flex-basis: 100%;
+        }
+      }
+    }
+
+    &__actions {
+      grid-column: 4;
+      grid-row: 1 / 3;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+
+      .sessions-card__actions-button.MuiButton-root {
+        min-width: 0;
+        min-height: 3.6rem;
+        padding: 0.5rem 1.2rem;
+        border: 0;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: $text-body;
+        font-size: 1.3rem;
+        font-weight: 600;
+
+        &:hover {
+          background: $gray-100;
+          color: $text-strong;
+        }
+
+        // What the lesson is waiting for stands out
+        &.MuiButton-contained {
+          background: $brand-400;
+          color: $session-ink;
+        }
+
+        svg {
+          font-size: 1.7rem;
+        }
+      }
+
+      .sessions-card__status-wrapper-button.MuiButton-root {
+        padding: 0.6rem 2rem;
+        border-radius: $radius-pill;
+        background: $session-blue;
+        color: $session-ink;
+        font-weight: 700;
+
+        &.Mui-disabled {
+          background: $brand-100;
+          color: $gray-500;
+        }
+      }
+
+      @include respond(tab-land) {
+        grid-column: 3;
+      }
+
+      @include respond(phone) {
+        grid-column: 1;
+        grid-row: 20;
+        justify-content: flex-start;
+        margin-top: $space-3;
+
+        .MuiButton-root,
+        .sessions-card__status-wrapper {
+          width: auto;
+        }
+
+        .sessions-card__actions-button.MuiButton-root {
+          background: $gray-100;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &--loading * {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes agenda-wait {
+  to {
+    opacity: 0.45;
+  }
+}
