@@ -3851,24 +3851,12 @@
         "TEXT": "Past and coming, together."
       }
     },
-    "NEXT": {
-      "LABEL": "Your next session",
-      "DATE": "Date",
-      "TIME": "Time",
-      "COURSE": "Course",
-      "IN": "Starts in",
-      "DAYS": "days",
-      "HOURS": "hours",
-      "MINUTES": "min",
-      "OPENS": "Opens {{count}} minutes before the start",
-      "NOW": "Your session now",
-      "NO_LINK": "The meeting link isn't ready yet"
-    },
     "EMPTY": {
       "TITLE": "No sessions here",
       "TEXT": "When there are some, you will see them here.",
       "FILTERED": "Nothing matches the filters you picked."
-    }
+    },
+    "NEXT_NO_LINK": "The meeting link isn't ready yet"
   },
   "ASSISTANT_SOON": {
     "TEXT": "A helper that prepares your lessons with you. We're still getting it ready and will let you know when it opens.",

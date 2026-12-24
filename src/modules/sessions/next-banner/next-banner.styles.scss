@@ -1,0 +1,116 @@
+@import '../../../assets/styles/variables.scss';
+@import '../../../assets/styles/mixins.scss';
+
+// The same slim card as the "next week" reminder (next-week-banner)
+.next-banner {
+  --edge: #b5e3f6;
+  --soft: #e9f7fd;
+  --tile: #c9ecfa;
+  --ink: #0f6c8c;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.6rem;
+  background: linear-gradient(90deg, var(--soft) 0%, $surface 70%);
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+
+  html[dir='rtl'] & {
+    background: linear-gradient(270deg, var(--soft) 0%, $surface 70%);
+  }
+
+  // It can be opened, or it is on
+  &--ready {
+    --edge: #a9dcb5;
+    --soft: #e6f8ea;
+    --tile: #c8ecd0;
+    --ink: #1f7a37;
+  }
+
+  @include respond(phone) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: $space-2 $space-3;
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 1.2rem;
+    background-color: var(--tile);
+    color: var(--ink);
+
+    svg {
+      font-size: 2rem;
+    }
+  }
+
+  &__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-size: $font-sm;
+    line-height: 1.45;
+    color: $text-body;
+
+    strong {
+      color: $text-strong;
+    }
+  }
+
+  // The dot stays with the fact before it, so none starts a line
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+
+    > :not(:last-child)::after {
+      content: '·';
+      display: inline-block;
+      margin-inline: 0.6rem;
+    }
+
+    a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover bdi {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__join.MuiButton-root {
+    flex: none;
+    padding: 0.6rem 1.8rem;
+    border-radius: $radius-pill;
+    background: #24833b;
+    color: #fff;
+    font-weight: 700;
+
+    &:hover {
+      background: #1b6a2e;
+    }
+
+    @include respond(phone) {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+
+  &__message.MuiIconButton-root {
+    flex: none;
+    color: $text-muted;
+
+    @include respond(phone) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+}
