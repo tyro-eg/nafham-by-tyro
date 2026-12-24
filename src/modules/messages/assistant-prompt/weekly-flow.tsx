@@ -161,7 +161,6 @@ const WeeklyFlow: FC<PackageFlowProps> = (props) => {
 
 /** The steps: rows to swap, from when, send */
 const SwapForm: FC<PackageFlowProps & { current: WeeklyEntry[] }> = ({
-  data,
   pkg,
   current,
   locale,
@@ -189,11 +188,8 @@ const SwapForm: FC<PackageFlowProps & { current: WeeklyEntry[] }> = ({
     if (ready) sendRef.current?.scrollIntoView({ block: 'nearest' });
   }, [ready]);
 
-  // The other side, who answers the proposal
-  const otherName =
-    data.viewer_role === 'tutor'
-      ? pkg.student?.first_name
-      : pkg.tutor?.first_name;
+  // The tutor answers the proposal
+  const otherName = pkg.tutor?.first_name;
   const named = (key: string, plain: string) =>
     otherName
       ? t(`SESSION_CHANGES.CHAT.PROMPT.${key}`, { name: otherName })
