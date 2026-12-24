@@ -44,6 +44,7 @@ import { SessionType } from '../../../../../assets/types';
 import {
   canJoin,
   minutesSinceStart,
+  missedLabel,
   returnDay,
   sessionPhase,
   useNow,
@@ -268,7 +269,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
           {phase === 'missed' && (
             <span className="sessions-card__status sessions-card__status--missed">
               <Cancel aria-hidden="true" />
-              {t('MYSESSIONS.MAIN.CARD.MISSED')}
+              {missedLabel(session, currentUser?.id, t)}
             </span>
           )}
 
@@ -310,13 +311,21 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
             {t('MYSESSIONS.MAIN.CARD.JOIN_HINT')}
           </p>
         )}
+        {phase === 'missed' && !session.missed_by && (
+          <p className="sessions-card__hint">
+            {t('MYSESSIONS.MAIN.CARD.MISSED_UNKNOWN')}
+          </p>
+        )}
         {phase === 'cancelled' && session.cancelled_by && (
           <p className="sessions-card__hint">
-            {t(
-              `SESSION_CHANGES.CANCELLED_BY.${session.cancelled_by.toUpperCase()}`,
-            )}
+            {session.cancellation_reason === 'tutor_no_show'
+              ? t('SESSION_CHANGES.CANCELLED_BY.TUTOR_NO_SHOW')
+              : t(
+                  `SESSION_CHANGES.CANCELLED_BY.${session.cancelled_by.toUpperCase()}`,
+                )}
             {session.cancellation_reason &&
               session.cancelled_by !== 'admin' &&
+              session.cancellation_reason !== 'tutor_no_show' &&
               ` · ${t(
                 `SESSION_CHANGES.REASONS.${session.cancellation_reason.toUpperCase()}`,
                 {

@@ -4,6 +4,7 @@
  * waiting for confirmation, or finished.
  */
 import { useEffect, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { SessionType } from '../../assets/types';
 import { snackActions } from '../../assets/utils/toaster';
 
@@ -19,8 +20,6 @@ export type SessionPhase =
 
 /** Tutors can open the meeting this long before the start (the host link window) */
 export const TUTOR_EARLY_MINUTES = 15;
-/** After this, a session nobody closed is treated as missed (the server does the same) */
-export const AWAITING_HOURS = 72;
 
 /** The day a paused lesson's student is back, as "Tue 5 Jan" */
 export const returnDay = (isoDay: string, language: string): string =>
@@ -34,24 +33,36 @@ const minutesUntil = (iso: string, now: Date) =>
 
 export const sessionPhase = (session: SessionType, now: Date): SessionPhase => {
   const status = session.status as string;
+  if (session.missed_by) return 'missed';
   if (status === 'canceled' || status === 'cancelled') {
     return session.paused ? 'paused' : 'cancelled';
   }
   if (status === 'completed') return 'completed';
   if (status === 'missed') return 'missed';
 
-  const end = new Date(session.end_time);
-  const over = end <= now;
-  const stale = now.getTime() - end.getTime() > AWAITING_HOURS * 3_600_000;
+  // Over but not closed: it may have been taught, so it waits for the server
+  // or the back office to say, however long ago it was; never missed here
+  const over = new Date(session.end_time) <= now;
+  if (over) return 'awaiting';
   if (status === 'open') {
-    if (!over && !session.awaiting_confirmation) return 'live';
-    return stale ? 'missed' : 'awaiting';
+    return session.awaiting_confirmation ? 'awaiting' : 'live';
   }
-  // scheduled: the server decides missed/completed after the end, never the app
-  if (over) return stale ? 'missed' : 'awaiting';
   return minutesUntil(session.start_time, now) <= TUTOR_EARLY_MINUTES
     ? 'starting_soon'
     : 'upcoming';
+};
+
+/** "Missed by Omar", "Missed by you", or "Session missed" when nobody knows */
+export const missedLabel = (
+  session: SessionType,
+  viewerId: number | undefined,
+  t: TFunction,
+): string => {
+  const who = session.missed_by && session[session.missed_by];
+  if (!who) return t('MYSESSIONS.MAIN.CARD.MISSED');
+  return who.id === viewerId
+    ? t('MYSESSIONS.MAIN.CARD.MISSED_BY_YOU')
+    : t('MYSESSIONS.MAIN.CARD.MISSED_BY', { name: who.first_name });
 };
 
 /**

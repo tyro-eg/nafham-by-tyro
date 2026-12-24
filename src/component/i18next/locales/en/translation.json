@@ -846,6 +846,9 @@
         "GOTO": "Join session",
         "COMPLETED": "Session Completed",
         "MISSED": "Session Missed",
+        "MISSED_BY": "Missed by {{name}}",
+        "MISSED_BY_YOU": "Missed by you",
+        "MISSED_UNKNOWN": "We don't have a record of who missed it.",
         "PAUSED_BACK": "Paused, back {{date}}",
         "CANCELLED": "Session Cancelled",
         "DOWNLOAD": "Download",
@@ -3269,7 +3272,8 @@
       "STUDENT": "Cancelled by the family",
       "TUTOR": "Cancelled by the instructor",
       "ADMIN": "Cancelled by Nafham Support",
-      "SYSTEM": "Cancelled by a change to the schedule"
+      "SYSTEM": "Cancelled by a change to the schedule",
+      "TUTOR_NO_SHOW": "The instructor didn't attend"
     },
     "CANCEL": {
       "TEXT": "The hours go back to the course and the other side is told right away.",
@@ -3839,7 +3843,7 @@
       },
       "MISSED": {
         "TITLE": "Missed sessions",
-        "TEXT": "Booked, but they didn't take place."
+        "TEXT": "Booked, but the student or you didn't attend."
       },
       "CANCELLED": {
         "TITLE": "Cancelled sessions",
