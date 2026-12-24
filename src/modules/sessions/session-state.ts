@@ -4,6 +4,7 @@
  * waiting for confirmation, or finished.
  */
 import { useEffect, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { SessionType } from '../../assets/types';
 import { snackActions } from '../../assets/utils/toaster';
 
@@ -34,6 +35,7 @@ const minutesUntil = (iso: string, now: Date) =>
 
 export const sessionPhase = (session: SessionType, now: Date): SessionPhase => {
   const status = session.status as string;
+  if (session.missed_by) return 'missed';
   if (status === 'canceled' || status === 'cancelled') {
     return session.paused ? 'paused' : 'cancelled';
   }
@@ -52,6 +54,19 @@ export const sessionPhase = (session: SessionType, now: Date): SessionPhase => {
   return minutesUntil(session.start_time, now) <= TUTOR_EARLY_MINUTES
     ? 'starting_soon'
     : 'upcoming';
+};
+
+/** "Missed by Omar", "Missed by you", or "Session missed" when nobody knows */
+export const missedLabel = (
+  session: SessionType,
+  viewerId: number | undefined,
+  t: TFunction,
+): string => {
+  const who = session.missed_by && session[session.missed_by];
+  if (!who) return t('MYSESSIONS.MAIN.CARD.MISSED');
+  return who.id === viewerId
+    ? t('MYSESSIONS.MAIN.CARD.MISSED_BY_YOU')
+    : t('MYSESSIONS.MAIN.CARD.MISSED_BY', { name: who.first_name });
 };
 
 /**

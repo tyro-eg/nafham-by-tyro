@@ -10,7 +10,9 @@ import { useInfiniteSessions } from '../../../../hooks/useSessions';
 import type { EventInput } from '@fullcalendar/core';
 import { SessionType } from '../../../../assets/types';
 import type { SessionFilters } from '../../../../lib/queryKeys';
-import { returnDay } from '../../session-state';
+import { selectCurrentUser } from '../../../../redux/user/user.selectors';
+import { useAppSelector } from '../../../../redux/store';
+import { missedLabel, returnDay } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
 import './sessions-calendar-container.styles.scss';
@@ -61,6 +63,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
   onlyStatuses,
 }) => {
   const { t, i18n } = useTranslation();
+  const viewerId = useAppSelector(selectCurrentUser)?.id;
   const calendarRef = useRef<FullCalendar>(null);
   const [selectedSession, setSelectedSession] = useState<SessionType | null>(
     null,
@@ -109,7 +112,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
       : sessions;
     return visible.map((session) => {
       // Colour: the child's on a parent's calendar, else the status
-      const status = session.status as string;
+      const status = session.missed_by ? 'missed' : (session.status as string);
       const childColor =
         colorByStudent && session.student
           ? colorByStudent[session.student.id]
@@ -143,13 +146,15 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
           own ? 'session-calendar-event--own' : `session-status-${status}`,
         ],
         extendedProps: {
-          status: session.status,
+          status,
           off: own && NOT_HELD.includes(status),
           statusLabel: session.paused
             ? t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
                 date: returnDay(session.paused.returns_on, i18n.language),
               })
-            : getStatusLabel(session.status as string),
+            : session.missed_by
+              ? missedLabel(session, viewerId, t)
+              : getStatusLabel(status),
           statusTitle: t('SESSION_CALENDAR_MODAL.STATUS'),
           tutor: tutorName,
           student: studentName,
@@ -160,7 +165,15 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         },
       };
     });
-  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent, ownLessons]);
+  }, [
+    sessions,
+    t,
+    i18n.language,
+    onlyStatuses,
+    colorByStudent,
+    ownLessons,
+    viewerId,
+  ]);
 
   /**
    * Handle event click - open popover with session details

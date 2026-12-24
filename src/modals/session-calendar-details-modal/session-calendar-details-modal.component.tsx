@@ -19,6 +19,7 @@ import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import {
   canJoin,
+  missedLabel,
   returnDay,
   useNow,
 } from '../../modules/sessions/session-state';
@@ -96,7 +97,9 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
     t('SESSION_CALENDAR_MODAL.NOT_AVAILABLE');
 
   // Get status color
-  const statusColor = getStatusColor(session.status);
+  const statusColor = getStatusColor(
+    session.missed_by ? 'missed' : session.status,
+  );
 
   // Check if session link exists
   const hasSessionLink =
@@ -249,7 +252,9 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
               ? t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
                   date: returnDay(session.paused.returns_on, i18n.language),
                 })
-              : getStatusLabel(session.status)}
+              : session.missed_by
+                ? missedLabel(session, currentUser?.id, t)
+                : getStatusLabel(session.status)}
           </Typography>
         </Box>
 

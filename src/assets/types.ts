@@ -367,6 +367,11 @@ export type SessionType = {
   cancelled_by?: 'student' | 'tutor' | 'admin' | 'system' | null;
   cancellation_reason?: string | null;
   cancellation_note?: string | null;
+  /**
+   * Who didn't turn up; null when it wasn't missed or nobody knows yet.
+   * "tutor" is told to that tutor only: their no-show is kept as cancelled
+   */
+  missed_by?: 'student' | 'tutor' | null;
   /** Off the calendar because its course is paused, not cancelled */
   paused?: PausedDates | null;
   /** How many times it was moved, and its first time when it was */
