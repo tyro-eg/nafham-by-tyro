@@ -46,6 +46,13 @@ export interface MySalaryLine {
    * cancel time is on record, negative when it was cancelled after the start
    */
   cancel_notice_hours?: number | null;
+  /** A group lesson: paid at the group rate, which raises don't change */
+  group?: boolean;
+  /**
+   * Paid below the current rate of its course: the hours were bought before
+   * a raise. Missing from an older backend.
+   */
+  on_old_rate?: boolean;
   flags: string[];
 }
 
@@ -62,14 +69,6 @@ export interface MySalaryResponse {
     /** A rate above any tutor's (imported placeholder): not paid until fixed */
     rate_looks_wrong?: number;
   };
-  groups: {
-    grade_subject_id: number;
-    course: string | null;
-    rate: number | null;
-    sessions: number;
-    hours: number;
-    amount: number;
-  }[];
   lines: MySalaryLine[];
   /** Sessions still booked later this month, at their rate */
   upcoming: { sessions: number; amount: number };
@@ -98,19 +97,9 @@ export interface SalaryDeduction {
   createdAt: string;
 }
 
-export interface SalaryGroup {
-  key: string;
-  course: CourseParts;
-  sessions: number;
-  hours: number;
-  rate: number | null;
-  amount: number;
-}
-
 export interface SalaryReport {
   /** Paid sessions only, newest first */
   lines: MySalaryLine[];
-  groups: SalaryGroup[];
   hours: number;
   sessions: number;
   amount: number;
@@ -123,7 +112,7 @@ export interface SalaryReport {
   rateLooksWrongSessions: number;
   upcomingAmount: number;
   upcomingSessions: number;
-  /** Paid hours that have a rate, for the average */
+  /** Paid hours with a usable rate, for the average */
   pricedHours: number;
   /** Taken off the month by a manager, with the reason */
   deductions: SalaryDeduction[];
@@ -142,7 +131,6 @@ export const monthKey = (now: Date, offset: number): string => {
 
 export const EMPTY_REPORT: SalaryReport = {
   lines: [],
-  groups: [],
   hours: 0,
   sessions: 0,
   amount: 0,
@@ -157,6 +145,29 @@ export const EMPTY_REPORT: SalaryReport = {
   paid: null,
 };
 
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * The hours paid for a lesson, not rounded: the backend rounds each line to
+ * two decimals, so three 50-minute lessons would add up to 2.49.
+ */
+export const paidHours = (line: MySalaryLine): number =>
+  (new Date(line.end_time).getTime() - new Date(line.start_time).getTime()) /
+  HOUR;
+
+export type RateProblem = 'NO_RATE' | 'WRONG_RATE';
+
+/**
+ * Why a lesson adds nothing to the salary yet: no rate (or a rate of 0), or
+ * an imported placeholder far above any tutor's. The key of its wording.
+ */
+export const rateProblem = (
+  line: Pick<MySalaryLine, 'rate' | 'flags'>,
+): RateProblem | null => {
+  if (!line.rate || line.flags.includes('unpriced')) return 'NO_RATE';
+  return line.flags.includes('rate_looks_wrong') ? 'WRONG_RATE' : null;
+};
+
 /** The page's view of GET /my_salary: only what the tutor is paid for */
 export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
   if (!data) return EMPTY_REPORT;
@@ -168,14 +179,6 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     );
   return {
     lines,
-    groups: data.groups.map((group) => ({
-      key: `${group.grade_subject_id}|${group.rate}`,
-      course: splitCourse(group.course),
-      sessions: group.sessions,
-      hours: group.hours,
-      rate: group.rate,
-      amount: group.amount,
-    })),
     hours: data.totals.hours,
     sessions: data.totals.sessions,
     amount: data.totals.amount,
@@ -184,8 +187,8 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     upcomingAmount: data.upcoming.amount,
     upcomingSessions: data.upcoming.sessions,
     pricedHours: lines
-      .filter((line) => line.rate !== null)
-      .reduce((acc, line) => acc + line.hours, 0),
+      .filter((line) => !rateProblem(line))
+      .reduce((acc, line) => acc + paidHours(line), 0),
     deductions: (data.pay?.deductions ?? []).map((deduction) => ({
       id: deduction.id,
       amount: deduction.amount,
@@ -221,12 +224,10 @@ export const lateCancelChip = (
     'status' | 'tutor_paid_fraction' | 'cancel_notice_hours'
   >,
 ): { key: string; hours: number | null } | null => {
-  const share = line.tutor_paid_fraction ?? 0;
-  if (line.status !== 'cancelled' || share <= 0) return null;
+  if (line.status !== 'cancelled' || !line.tutor_paid_fraction) return null;
   const hours = lateCancelNotice(line.cancel_notice_hours);
-  const paid = share < 1 ? 'HALF' : 'FULL';
   return {
-    key: `MY_SALARY.LATE_CANCEL_${paid}${hours === null ? '_PLAIN' : ''}`,
+    key: `MY_SALARY.LATE_CANCEL_FULL${hours === null ? '_PLAIN' : ''}`,
     hours,
   };
 };

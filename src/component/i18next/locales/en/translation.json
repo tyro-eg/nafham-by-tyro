@@ -1676,30 +1676,27 @@
   },
   "MY_SALARY": {
     "TITLE": "My Salary",
-    "SUBTITLE": "Your earnings from completed sessions, free trials, sessions your students missed and sessions families cancelled at short notice, by curriculum, stage and subject.",
+    "SUBTITLE": "What you earned each month, student by student, and the rate you're paid for each course.",
     "MTD": "Month to date",
     "PREV_MONTH": "Previous month",
     "NEXT_MONTH": "Next month",
     "STATS": {
       "EARNED_MTD": "Earned this month so far",
       "EARNED_MONTH": "Earned this month",
-      "SESSIONS": "Paid sessions",
-      "HOURS": "Hours taught",
       "AVG_RATE": "Average rate per hour"
     },
     "PROJECTION_one": "{{count}} more session is booked this month, worth about {{amount}} once completed.",
     "PROJECTION_other": "{{count}} more sessions are booked this month, worth about {{amount}} once completed.",
     "BREAKDOWN": {
-      "TITLE": "Breakdown by course",
-      "HINT": "Completed sessions, free trials, sessions your students missed and late cancellations by the family"
+      "TITLE": "Breakdown by student"
     },
     "COLS": {
-      "CURRICULUM": "Curriculum",
-      "STAGE": "Stage",
-      "SUBJECT": "Subject",
+      "STUDENT": "Student",
+      "WHAT_FOR": "What for",
       "SESSIONS": "Sessions",
       "HOURS": "Hours",
-      "RATE": "Rate",
+      "TRIALS": "Free trials",
+      "RATE": "Rate per hour",
       "AMOUNT": "Amount"
     },
     "PER_HOUR": "{{amount}}/h",
@@ -1719,7 +1716,6 @@
     },
     "LOAD_ERROR": "Something went wrong loading this.",
     "RETRY": "Try again",
-    "TOTAL": "Total",
     "NO_RATE": "No rate set",
     "UNPRICED_one": "{{count}} session has no hourly rate for its course yet, so it isn't included in the total.",
     "UNPRICED_other": "{{count}} sessions have no hourly rate for their course yet, so they aren't included in the total.",
@@ -1734,13 +1730,58 @@
     "STUDENT_MISSED": "Student missed",
     "TRIAL_STUDENT_MISSED": "Free trial · student missed",
     "FREE_TRIAL": "Free trial",
-    "LATE_CANCEL_HALF": "Paid half: the family cancelled {{hours}} h before",
     "LATE_CANCEL_FULL": "Paid: the family cancelled {{hours}} h before",
-    "LATE_CANCEL_HALF_PLAIN": "Paid half: the family cancelled late",
     "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
-    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled at short notice (in full under 4 hours before, half from 4 to 12 hours before; a free trial only under 4 hours before), for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ."
+    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled 4 hours before or less, for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
+    "TABS": {
+      "SALARY": "Salary",
+      "RATES": "My rates"
+    },
+    "RECEIPT": {
+      "SESSIONS": "Sessions",
+      "TRIALS": "Free trials"
+    },
+    "HOURS": "{{hours}} h",
+    "VIEW": {
+      "LABEL": "Show",
+      "STUDENTS": "Per student",
+      "SESSIONS": "Every session"
+    },
+    "SEARCH": "Search by student or course",
+    "NOT_FOUND": "No student or course matches your search.",
+    "TRIALS_CELL": "{{count}} ({{hours}} h)",
+    "TRIAL_ONLY": "Free trial only",
+    "WRONG_RATE": "Rate looks wrong",
+    "SEVERAL_RATES_one": "{{count}} rate",
+    "SEVERAL_RATES_other": "{{count}} rates",
+    "STUDENTS_TOTAL_one": "{{count}} student",
+    "STUDENTS_TOTAL_other": "{{count}} students",
+    "RATES": {
+      "TITLE": "My rates",
+      "HINT": "Per hour, for each course you teach",
+      "EMPTY": "No rates are set for you yet.",
+      "COURSE": "Course",
+      "OLD": "Old rate",
+      "CURRENT": "Current rate",
+      "FROM": "Applies from",
+      "APPLIES_TO": "Applies to",
+      "GROUP": "Group lessons",
+      "PER_GROUP": "{{amount}} per group",
+      "PER_STUDENT": "{{amount}} per student",
+      "UPCOMING": "Goes up to {{amount}} on {{date}}: {{who}}",
+      "WHO": {
+        "renewals_and_new_packages": "New students and renewals",
+        "all_sessions_from_effective_date": "All students",
+        "new_packages_only": "New students only"
+      },
+      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used. Those students are marked \"Old rate\" on the Salary tab."
+    },
+    "OLD_RATE": "Old rate",
+    "GROUP_LESSONS": "Group lessons",
+    "ON_OLD_RATE_one": "{{count}} student on an old rate",
+    "ON_OLD_RATE_other": "{{count}} students on an old rate"
   },
   "CALENDAR_PAGE": {
     "TITLE": "Calendar",

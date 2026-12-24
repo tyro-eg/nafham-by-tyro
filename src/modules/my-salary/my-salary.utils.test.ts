@@ -46,16 +46,6 @@ const response = (lines: MySalaryLine[]): MySalaryResponse => ({
     amount: 300,
     unpriced: 0,
   },
-  groups: [
-    {
-      grade_subject_id: 3,
-      course: 'IGCSE - Year 10 - Mathematics',
-      rate: 200,
-      sessions: 2,
-      hours: 1.5,
-      amount: 300,
-    },
-  ],
   lines,
   upcoming: { sessions: 2, amount: 400 },
 });
@@ -122,7 +112,6 @@ describe('toSalaryReport', () => {
       2, 1.5, 300,
     ]);
     expect([report.upcomingSessions, report.upcomingAmount]).toEqual([2, 400]);
-    expect(report.groups[0].course.subject).toBe('Mathematics');
   });
 
   it('averages only over hours that have a rate', () => {
@@ -171,11 +160,11 @@ describe('sessions left out of the total', () => {
 
 describe('the late-cancel chip', () => {
   const cancelled = (overrides: Partial<MySalaryLine>) =>
-    line({ status: 'cancelled', tutor_paid_fraction: 0.5, ...overrides });
+    line({ status: 'cancelled', tutor_paid_fraction: 1, ...overrides });
 
   it('names the hours of notice when they are known', () => {
     expect(lateCancelChip(cancelled({ cancel_notice_hours: 3.5 }))).toEqual({
-      key: 'MY_SALARY.LATE_CANCEL_HALF',
+      key: 'MY_SALARY.LATE_CANCEL_FULL',
       hours: 3.5,
     });
     expect(
@@ -189,7 +178,7 @@ describe('the late-cancel chip', () => {
     for (const missing of [null, undefined]) {
       expect(
         lateCancelChip(cancelled({ cancel_notice_hours: missing })),
-      ).toEqual({ key: 'MY_SALARY.LATE_CANCEL_HALF_PLAIN', hours: null });
+      ).toEqual({ key: 'MY_SALARY.LATE_CANCEL_FULL_PLAIN', hours: null });
     }
   });
 
@@ -221,12 +210,7 @@ describe('the late-cancel chip', () => {
   });
 
   it('has every sentence in both languages; the plain ones name no hours', () => {
-    for (const key of [
-      'LATE_CANCEL_HALF',
-      'LATE_CANCEL_FULL',
-      'LATE_CANCEL_HALF_PLAIN',
-      'LATE_CANCEL_FULL_PLAIN',
-    ] as const) {
+    for (const key of ['LATE_CANCEL_FULL', 'LATE_CANCEL_FULL_PLAIN'] as const) {
       for (const texts of [en.MY_SALARY, ar.MY_SALARY]) {
         expect(texts[key]).toBeTruthy();
         expect(texts[key].includes('{{hours}}')).toBe(!key.endsWith('_PLAIN'));
