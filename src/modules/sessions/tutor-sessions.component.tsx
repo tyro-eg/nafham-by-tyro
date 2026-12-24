@@ -10,6 +10,7 @@ import {
 
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionFilters } from '../../lib/queryKeys';
+import { studentColors } from '../../lib/student-colors';
 import { useMyStudents } from '../../hooks/useMyStudents';
 import DateFilter from '../../component/date-filter/date-filter.component';
 import {
@@ -43,7 +44,7 @@ const TutorSessions: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const [params, setParams] = useSearchParams();
-  const { people, packages, summary } = useMyStudents();
+  const { people, packages, summary, isLoading } = useMyStudents();
 
   const status = readStatus(params.get('status'));
   const view = params.get('view') === 'calendar' ? 'calendar' : 'list';
@@ -94,6 +95,11 @@ const TutorSessions: FC = () => {
           p.parentName ? [[p.id, p.parentName] as const] : [],
         ),
       ),
+    [people],
+  );
+
+  const colors = useMemo(
+    () => studentColors(people.map((p) => p.id)),
     [people],
   );
 
@@ -215,11 +221,15 @@ const TutorSessions: FC = () => {
           />
         ) : (
           <div className="ss-calendar">
-            <SessionsCalendarContainer
-              filters={filters}
-              enableWeekView
-              ownLessons
-            />
+            {/* Once the students are in, so no lesson changes colour */}
+            {!isLoading && (
+              <SessionsCalendarContainer
+                filters={filters}
+                enableWeekView
+                ownLessons
+                colorByStudent={colors}
+              />
+            )}
           </div>
         )}
       </div>

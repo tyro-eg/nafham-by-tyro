@@ -221,12 +221,12 @@
       .session-status-canceled
     ):not(.session-status-cancelled):not(.session-status-missed):not(
       .session-status-open
-    ):not(.session-status-scheduled),
+    ):not(.session-status-scheduled):not(.session-calendar-event--own),
   .fc-event.session-calendar-event:not(.session-status-completed):not(
       .session-status-canceled
     ):not(.session-status-cancelled):not(.session-status-missed):not(
       .session-status-open
-    ):not(.session-status-scheduled) {
+    ):not(.session-status-scheduled):not(.session-calendar-event--own) {
     background-color: #3ac5f1 !important;
     border-color: #3ac5f1 !important;
   }
@@ -266,7 +266,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #ffffff !important;
+  color: #ffffff;
   width: 100%;
   height: 100%;
   border-radius: $radius-sm;
@@ -297,5 +297,21 @@
     font-size: 1.2rem;
     opacity: 0.9;
     color: #ffffff !important;
+  }
+
+  // Cancelled or missed: the student's colour (inline), on a pale ground
+  &--off {
+    background: color-mix(in srgb, currentColor 10%, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, #fff);
+
+    .session-event__time,
+    .session-event__title,
+    .session-event__status {
+      color: inherit !important;
+    }
+
+    .session-event__time {
+      text-decoration: line-through;
+    }
   }
 }
