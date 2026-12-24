@@ -73,9 +73,12 @@ const AssistantPrompt: FC<AssistantPromptProps> = ({ channelId }) => {
       )
     : undefined;
   const pkg = data?.package ?? null;
+  // Pausing and weekly times are the family's; an older card may still open
+  // one of them for the tutor
   const packageMissing =
     request.flow !== 'change' &&
     (!pkg ||
+      data?.viewer_role === 'tutor' ||
       (request.params.package_id && request.params.package_id !== pkg.id));
   const nothing = (
     <Alert severity="info" className="assistant-prompt__alert">
