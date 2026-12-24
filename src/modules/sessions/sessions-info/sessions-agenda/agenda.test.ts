@@ -58,6 +58,20 @@ describe('agendaWeeks', () => {
     ]);
   });
 
+  it('runs a past week backward even with a session still to come', () => {
+    expect(shape([at(12, 28, 10), at(12, 17, 10), at(12, 15, 10)])).toEqual([
+      [1, 1, [[4, [2810]]]],
+      [
+        -1,
+        2,
+        [
+          [-7, [1710]],
+          [-9, [1510]],
+        ],
+      ],
+    ]);
+  });
+
   it('is empty without sessions', () => {
     expect(agendaWeeks([], now)).toEqual([]);
   });

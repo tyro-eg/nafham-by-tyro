@@ -11,27 +11,32 @@ import {
 import { useRtlClass } from '../../assets/utils/utils';
 import type { SessionFilters } from '../../lib/queryKeys';
 import { useMyStudents } from '../../hooks/useMyStudents';
-import LineTabs from '../../component/line-tabs/line-tabs.component';
+import DateFilter from '../../component/date-filter/date-filter.component';
+import {
+  rangeMoments,
+  readRange,
+  type DateRange,
+} from '../../component/date-filter/date-range';
+import { useSessionCounts } from '../../hooks/useSessions';
 import PeopleFilter from '../../component/people-filter/people-filter.component';
 import { readPick, writePick } from '../../component/people-filter/people';
 import { formatHours } from '../dashboard/dashboard.utils';
-import {
-  coursesTaught,
-  readStatus,
-  TUTOR_STATUSES,
-} from './tutor-sessions.utils';
+import { coursesTaught, readStatus } from './tutor-sessions.utils';
 
 import SessionsList from './sessions-info/sessions-list/sessions-list.component';
 import SessionsCalendarContainer from './sessions-info/sessions-calendar-container/sessions-calendar-container.component';
-import NextUp from './next-up/next-up.component';
+import NextTicket from './next-ticket/next-ticket.component';
+import StatusTabs from './status-tabs/status-tabs.component';
+import { STATUS_ICONS } from './status-tabs/status-icons';
 
 import './dashboard-shell.styles.scss';
 import './index.styles.scss';
 import './tutor-sessions.styles.scss';
 
 /**
- * A tutor's sessions: tabs from what is coming to what is done, filters by
- * student, parent and course, as a list by day or a calendar. Everything
+ * A tutor's sessions: the next one as a ticket, a header per status with its
+ * count, filters by student, parent, course and date, as a list by day or a
+ * calendar (which has its own months, so no date filter). Everything
  * picked is in the address, so a student's page and the dashboard can open
  * it ready filtered (/my_sessions?student=12&status=completed) and Back
  * returns to the same view.
@@ -49,12 +54,17 @@ const TutorSessions: FC = () => {
   const course =
     courses.find((c) => String(c.id) === params.get('course')) ?? null;
 
-  const set = (key: string, value?: string) => {
+  const set = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
+    Object.entries(values).forEach(([key, value]) => {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    });
     setParams(next, { replace: true });
   };
+  const { from, to } = readRange(params);
+  const dates: DateRange =
+    view === 'list' ? { from, to } : { from: undefined, to: undefined };
 
   const filters = useMemo<SessionFilters>(
     () => ({
@@ -62,13 +72,20 @@ const TutorSessions: FC = () => {
       student_id: pick.studentId,
       family_id: pick.familyId,
       grade_subject_id: course?.id,
+      ...rangeMoments({ from: dates.from, to: dates.to }),
     }),
-    [status, pick.studentId, pick.familyId, course?.id],
+    [status, pick.studentId, pick.familyId, course?.id, dates.from, dates.to],
   );
-  const filtered = !!pick.studentId || !!pick.familyId || !!course;
+  const counts = useSessionCounts(filters).data;
+  const filtered =
+    !!pick.studentId ||
+    !!pick.familyId ||
+    !!course ||
+    !!dates.from ||
+    !!dates.to;
   const clear = () => {
     const next = writePick(params, {});
-    next.delete('course');
+    ['course', 'from', 'to'].forEach((key) => next.delete(key));
     setParams(next, { replace: true });
   };
 
@@ -82,13 +99,17 @@ const TutorSessions: FC = () => {
     [people],
   );
 
-  // The totals are everyone's, so they hide while the list is narrowed
-  const totals = filtered ? undefined : summary?.totals;
-  const countOf = (key: (typeof TUTOR_STATUSES)[number]) =>
-    key === 'completed' || key === 'missed' || key === 'cancelled'
-      ? totals?.[key]
-      : undefined;
-
+  const StatusIcon = STATUS_ICONS[status];
+  const clearButton = filtered && (
+    <Button
+      size="small"
+      className="ts-filters__clear"
+      startIcon={<FilterAltOffRounded />}
+      onClick={clear}
+    >
+      {t('PEOPLE_FILTER.CLEAR')}
+    </Button>
+  );
   const viewSwitch = (
     <div className="ss-view" role="group" aria-label={t('TUTOR_SESSIONS.VIEW')}>
       {(['list', 'calendar'] as const).map((key) => (
@@ -97,7 +118,7 @@ const TutorSessions: FC = () => {
           type="button"
           aria-pressed={view === key}
           className={`ss-view__btn${view === key ? ' ss-view__btn--on' : ''}`}
-          onClick={() => set('view', key === 'calendar' ? key : undefined)}
+          onClick={() => set({ view: key === 'calendar' ? key : undefined })}
         >
           {key === 'list' ? (
             <ViewAgendaRounded aria-hidden="true" />
@@ -131,66 +152,71 @@ const TutorSessions: FC = () => {
       </header>
 
       <div className="sessions__container container dashboard-page__body">
-        <div className="ts-bar">
-          <LineTabs
-            label={t('MYSESSIONS.FILTERS.SESSIONSTATE')}
-            value={status}
-            onChange={(key) =>
-              set('status', key === 'upcoming' ? undefined : key)
-            }
-            tabs={TUTOR_STATUSES.map((key) => ({
-              key,
-              label: t(`TUTOR_SESSIONS.STATUS.${key.toUpperCase()}`),
-              count: countOf(key),
-            }))}
-            end={viewSwitch}
-          />
+        <NextTicket parentNames={parentNames} />
 
-          <div className="ts-filters">
-            <PeopleFilter
-              people={people}
-              value={pick}
-              onChange={(next) =>
-                setParams(writePick(params, next), { replace: true })
-              }
-            />
-            <Autocomplete
-              className="people-filter__field ts-filters__course"
-              size="small"
-              value={course}
-              options={courses}
-              onChange={(_, value) =>
-                set('course', value ? String(value.id) : undefined)
-              }
-              getOptionLabel={(option) => option.name}
-              getOptionKey={(option) => option.id}
-              isOptionEqualToValue={(a, b) => a.id === b.id}
-              noOptionsText={t('MYSESSIONS.FILTERS.NO_COURSES_FOUND')}
-              renderInput={(field) => (
-                <TextField {...field} label={t('MYSESSIONS.FILTERS.COURSE')} />
-              )}
-            />
-            {filtered && (
-              <Button
-                size="small"
-                className="ts-filters__clear"
-                startIcon={<FilterAltOffRounded />}
-                onClick={clear}
-              >
-                {t('PEOPLE_FILTER.CLEAR')}
-              </Button>
+        <StatusTabs
+          value={status}
+          counts={counts}
+          onChange={(key) =>
+            set({ status: key === 'upcoming' ? undefined : key })
+          }
+        />
+
+        <div className="ts-filters">
+          <PeopleFilter
+            people={people}
+            value={pick}
+            onChange={(next) =>
+              setParams(writePick(params, next), { replace: true })
+            }
+          />
+          <Autocomplete
+            className="people-filter__field ts-filters__course"
+            size="small"
+            value={course}
+            options={courses}
+            onChange={(_, value) =>
+              set({ course: value ? String(value.id) : undefined })
+            }
+            getOptionLabel={(option) => option.name}
+            getOptionKey={(option) => option.id}
+            isOptionEqualToValue={(a, b) => a.id === b.id}
+            noOptionsText={t('MYSESSIONS.FILTERS.NO_COURSES_FOUND')}
+            renderInput={(field) => (
+              <TextField {...field} label={t('MYSESSIONS.FILTERS.COURSE')} />
             )}
-          </div>
+          />
+          {view === 'list' && (
+            <DateFilter
+              value={dates}
+              onChange={(next) => set({ from: next.from, to: next.to })}
+            />
+          )}
+          {clearButton}
         </div>
 
+        <header className={`ts-head status-tone--${status}`}>
+          <span className="ts-head__icon" aria-hidden="true">
+            <StatusIcon />
+          </span>
+          <div>
+            <h2>{t(`TUTOR_SESSIONS.HEAD.${status.toUpperCase()}.TITLE`)}</h2>
+            <p>{t(`TUTOR_SESSIONS.HEAD.${status.toUpperCase()}.TEXT`)}</p>
+          </div>
+          {viewSwitch}
+        </header>
+
         {view === 'list' ? (
-          <>
-            {status === 'upcoming' && (
-              // Further away it would only repeat the first row
-              <NextUp filters={filters} withinHours={24} />
-            )}
-            <SessionsList filters={filters} agenda parentNames={parentNames} />
-          </>
+          <SessionsList
+            filters={filters}
+            agenda
+            parentNames={parentNames}
+            empty={{
+              title: t('TUTOR_SESSIONS.EMPTY.TITLE'),
+              text: t(`TUTOR_SESSIONS.EMPTY.${filtered ? 'FILTERED' : 'TEXT'}`),
+              action: clearButton,
+            }}
+          />
         ) : (
           <div className="ss-calendar">
             <SessionsCalendarContainer

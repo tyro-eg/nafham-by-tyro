@@ -1,4 +1,8 @@
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useInfiniteQuery,
+} from '@tanstack/react-query';
 import { get } from '../assets/utils/api';
 import { queryKeys, SessionFilters } from '../lib/queryKeys';
 import { SessionType } from '../assets/types';
@@ -8,7 +12,15 @@ export const LIVE_REFRESH_MS = 30_000;
 
 /** The filters as the server takes them: only the ones that are set */
 export const sessionParams = (filters: SessionFilters = {}) => {
-  const { status, tutor_id, student_id, family_id, grade_subject_id } = filters;
+  const {
+    status,
+    tutor_id,
+    student_id,
+    family_id,
+    grade_subject_id,
+    starts_from,
+    starts_before,
+  } = filters;
   return Object.fromEntries(
     Object.entries({
       status: status === 'all' ? undefined : status,
@@ -16,6 +28,8 @@ export const sessionParams = (filters: SessionFilters = {}) => {
       student_id,
       family_id,
       grade_subject_id,
+      starts_from,
+      starts_before,
     }).filter(([, value]) => !!value),
   );
 };
@@ -84,6 +98,31 @@ export function useInfiniteSessions(
       return hasMore ? currentPage + 1 : undefined;
     },
     initialPageParam: 1,
+    refetchInterval: LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  });
+}
+
+/** How many sessions each tab of a tutor's list holds */
+export interface SessionCounts {
+  upcoming: number;
+  completed: number;
+  missed: number;
+  cancelled: number;
+  all: number;
+}
+
+/** The counts under the list's own filters, whatever its status */
+export function useSessionCounts(filters: SessionFilters) {
+  const params = sessionParams({ ...filters, status: undefined });
+  return useQuery({
+    queryKey: [...queryKeys.sessions.all, 'counts', params] as const,
+    queryFn: async () => {
+      const response = await get(`/sessions/counts`, { params });
+      return response.data.data as SessionCounts;
+    },
+    // The old numbers stay until the new ones are in, instead of blinking
+    placeholderData: keepPreviousData,
     refetchInterval: LIVE_REFRESH_MS,
     refetchIntervalInBackground: false,
   });

@@ -450,14 +450,13 @@
         padding: 0.5rem 1.2rem;
         border: 0;
         border-radius: $radius-pill;
-        background: transparent;
-        color: $text-body;
+        background: $gray-100;
+        color: $navy-800;
         font-size: 1.3rem;
         font-weight: 600;
 
         &:hover {
-          background: $gray-100;
-          color: $text-strong;
+          background: $gray-200;
         }
 
         // What the lesson is waiting for stands out
@@ -471,16 +470,39 @@
         }
       }
 
+      // Blue moves it, red calls it off, green opens it
+      .sessions-card__actions-button--move.MuiButton-root {
+        background: #e4f6fd;
+        color: #0f6c8c;
+
+        &:hover {
+          background: #c9ecfa;
+        }
+      }
+
+      .sessions-card__actions-button--cancel.MuiButton-root {
+        background: #ffebe9;
+        color: #b3352b;
+
+        &:hover {
+          background: #ffd6d2;
+        }
+      }
+
       .sessions-card__status-wrapper-button.MuiButton-root {
         padding: 0.6rem 2rem;
         border-radius: $radius-pill;
-        background: $session-blue;
-        color: $session-ink;
+        background: #24833b;
+        color: #fff;
         font-weight: 700;
 
+        &:hover {
+          background: #1b6a2e;
+        }
+
         &.Mui-disabled {
-          background: $brand-100;
-          color: $gray-500;
+          background: #dcefe0;
+          color: #4d7a59;
         }
       }
 
@@ -497,10 +519,6 @@
         .MuiButton-root,
         .sessions-card__status-wrapper {
           width: auto;
-        }
-
-        .sessions-card__actions-button.MuiButton-root {
-          background: $gray-100;
         }
       }
     }

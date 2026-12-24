@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { CalendarToday } from '@mui/icons-material';
@@ -22,6 +22,8 @@ interface SessionsListProps {
   grouped?: boolean;
   /** A tutor's list: by week and day, in columns */
   agenda?: boolean;
+  /** Instead of the families' words when there is nothing to list */
+  empty?: { title: string; text: string; action?: ReactNode };
   /** With agenda: each student's parent, by the student's id */
   parentNames?: Map<number, string>;
 }
@@ -43,6 +45,7 @@ const SessionsList: FC<SessionsListProps> = ({
   filters,
   grouped = false,
   agenda = false,
+  empty,
   parentNames,
 }) => {
   const { t, i18n } = useTranslation();
@@ -191,11 +194,12 @@ const SessionsList: FC<SessionsListProps> = ({
             <CalendarToday />
           </span>
           <p className="dashboard-empty__title">
-            {t('MYSESSIONS.NO_SESSIONS_TITLE')}
+            {empty?.title ?? t('MYSESSIONS.NO_SESSIONS_TITLE')}
           </p>
           <p className="dashboard-empty__text">
-            {t('MYSESSIONS.NO_SESSIONS_SUBTITLE')}
+            {empty?.text ?? t('MYSESSIONS.NO_SESSIONS_SUBTITLE')}
           </p>
+          {empty?.action}
         </div>
       )}
     </div>

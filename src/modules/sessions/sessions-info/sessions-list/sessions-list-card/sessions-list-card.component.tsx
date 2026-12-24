@@ -623,7 +623,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
         {/* Moving by proposal and cancelling: what the backend allows this viewer */}
         {session.can_propose_move && !proposal && (
           <Button
-            className="sessions-card__actions-button"
+            className="sessions-card__actions-button sessions-card__actions-button--move"
             variant="outlined"
             color="secondary"
             startIcon={<EventRepeatRounded />}
@@ -634,7 +634,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
         )}
         {session.can_cancel && (
           <Button
-            className="sessions-card__actions-button"
+            className="sessions-card__actions-button sessions-card__actions-button--cancel"
             variant="text"
             color="inherit"
             startIcon={<EventBusyRounded />}

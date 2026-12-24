@@ -3828,7 +3828,47 @@
       "ALL": "All"
     },
     "COUNT_one": "{{count}} session",
-    "COUNT_other": "{{count}} sessions"
+    "COUNT_other": "{{count}} sessions",
+    "HEAD": {
+      "UPCOMING": {
+        "TITLE": "Upcoming sessions",
+        "TEXT": "What you teach next, soonest first."
+      },
+      "COMPLETED": {
+        "TITLE": "Completed sessions",
+        "TEXT": "What you taught, latest first."
+      },
+      "MISSED": {
+        "TITLE": "Missed sessions",
+        "TEXT": "Booked, but they didn't take place."
+      },
+      "CANCELLED": {
+        "TITLE": "Cancelled sessions",
+        "TEXT": "Called off before they started."
+      },
+      "ALL": {
+        "TITLE": "All sessions",
+        "TEXT": "Past and coming, together."
+      }
+    },
+    "NEXT": {
+      "LABEL": "Your next session",
+      "DATE": "Date",
+      "TIME": "Time",
+      "COURSE": "Course",
+      "IN": "Starts in",
+      "DAYS": "days",
+      "HOURS": "hours",
+      "MINUTES": "min",
+      "OPENS": "Opens {{count}} minutes before the start",
+      "NOW": "Your session now",
+      "NO_LINK": "The meeting link isn't ready yet"
+    },
+    "EMPTY": {
+      "TITLE": "No sessions here",
+      "TEXT": "When there are some, you will see them here.",
+      "FILTERED": "Nothing matches the filters you picked."
+    }
   },
   "ASSISTANT_SOON": {
     "TEXT": "A helper that prepares your lessons with you. We're still getting it ready and will let you know when it opens.",
@@ -3884,5 +3924,21 @@
     "WEEKLY_DECLINED": "You declined these weekly times: {{times}}.",
     "WITHDRAWN": "You took this request back.",
     "MOVE_TAKEN": "That time is no longer free, so this request closed. The session stays on {{when}}."
+  },
+  "DATE_FILTER": {
+    "ANY": "Any date",
+    "FROM": "From",
+    "TO": "To",
+    "SINCE": "From {{date}}",
+    "UNTIL": "Until {{date}}",
+    "DONE": "Done",
+    "PRESETS": {
+      "TODAY": "Today",
+      "THIS_WEEK": "This week",
+      "NEXT_WEEK": "Next week",
+      "LAST_WEEK": "Last week",
+      "THIS_MONTH": "This month",
+      "LAST_MONTH": "Last month"
+    }
   }
 }

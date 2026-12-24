@@ -24,8 +24,8 @@ export interface AgendaWeek<T> {
 
 /**
  * Sessions by week, then day. The server's order of weeks is kept (soonest
- * first, or latest first once over); days run forward, or backward when
- * every session is over. Within a day it is always clock order.
+ * first, or latest first once over); a week's days run forward, or backward
+ * when all of it is over. Within a day it is always clock order.
  */
 export const agendaWeeks = <T extends { start_time: string }>(
   sessions: T[],
@@ -51,9 +51,11 @@ export const agendaWeeks = <T extends { start_time: string }>(
     week.count += 1;
   });
 
-  const over = sessions.every((s) => new Date(s.start_time) < now);
   const time = (session: T) => new Date(session.start_time).getTime();
   weeks.forEach((week) => {
+    const over = week.days.every((day) =>
+      day.sessions.every((s) => new Date(s.start_time) < now),
+    );
     week.days.sort((a, b) => (a.offset - b.offset) * (over ? -1 : 1));
     week.days.forEach((day) => day.sessions.sort((a, b) => time(a) - time(b)));
   });

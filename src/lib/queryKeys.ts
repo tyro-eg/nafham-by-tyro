@@ -25,6 +25,9 @@ export interface SessionFilters {
   /** Every child of one family (a tutor filtering by parent) */
   family_id?: number;
   grade_subject_id?: number;
+  /** Moments (ISO): from this one, and before that one */
+  starts_from?: string;
+  starts_before?: string;
   pageNumber?: number;
   pageSize?: number;
 }

@@ -1,4 +1,4 @@
-import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import './line-tabs.styles.scss';
@@ -19,8 +19,6 @@ interface LineTabsProps<K extends string> {
   value: K;
   onChange: (key: K) => void;
   label: string;
-  /** At the end of the row, e.g. a list or calendar switch */
-  end?: ReactNode;
 }
 
 /** Tabs on a line, with a marker that slides to the chosen one */
@@ -29,7 +27,6 @@ const LineTabs = <K extends string>({
   value,
   onChange,
   label,
-  end,
 }: LineTabsProps<K>) => {
   const { i18n } = useTranslation();
   const row = useRef<HTMLDivElement>(null);
@@ -93,7 +90,6 @@ const LineTabs = <K extends string>({
           style={{ left: marker.left, width: marker.width }}
         />
       </div>
-      {end && <div className="line-tabs__end">{end}</div>}
     </div>
   );
 };
