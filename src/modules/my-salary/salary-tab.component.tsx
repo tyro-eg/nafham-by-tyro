@@ -4,18 +4,17 @@ import { InputAdornment, Skeleton, TextField } from '@mui/material';
 import {
   InfoOutlined,
   PaymentsRounded,
-  RemoveCircleOutlineRounded,
   SearchRounded,
-  TaskAltRounded,
 } from '@mui/icons-material';
 
 import { useMySalary } from '../../hooks/useMySalary';
-import { formatHours } from '../dashboard/dashboard.utils';
 import LoadError from './load-error.component';
+import PayCard from './pay-card.component';
+import Receipt from './receipt.component';
 import SessionList from './session-list.component';
 import StudentTable from './student-table.component';
-import { parseSalaryDate, paySummary, toSalaryReport } from './my-salary.utils';
-import { byStudent, matches, splitTotals, onOldRate } from './students.utils';
+import { toSalaryReport } from './my-salary.utils';
+import { byStudent, matches, onOldRate } from './students.utils';
 
 interface SalaryTabProps {
   /** "2026-11" */
@@ -42,7 +41,6 @@ const SalaryTab: FC<SalaryTabProps> = ({
   const loading = query.isLoading;
   const report = useMemo(() => toSalaryReport(query.data), [query.data]);
   const students = useMemo(() => byStudent(report.lines), [report.lines]);
-  const split = useMemo(() => splitTotals(report.lines), [report.lines]);
   const oldRates = onOldRate(students);
   const shownStudents = students.filter((student) =>
     matches(search, student.name, ...student.courses),
@@ -52,13 +50,6 @@ const SalaryTab: FC<SalaryTabProps> = ({
   );
   const nothingFound =
     (view === 'students' ? shownStudents : shownLines).length === 0;
-
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
 
   // Failed with nothing to show: say so instead of an empty month
   if (query.isError && !query.data) {
@@ -72,53 +63,13 @@ const SalaryTab: FC<SalaryTabProps> = ({
 
   return (
     <>
-      <section className="sal-receipt" aria-busy={loading}>
-        <div className="sal-receipt__total">
-          <span>
-            {t(
-              isCurrentMonth
-                ? 'MY_SALARY.STATS.EARNED_MTD'
-                : 'MY_SALARY.STATS.EARNED_MONTH',
-            )}
-          </span>
-          {loading ? (
-            <Skeleton width={160} height={52} />
-          ) : (
-            <strong>{egp(report.amount)}</strong>
-          )}
-        </div>
-        {!loading && (
-          <dl className="sal-receipt__parts">
-            <div>
-              <dt>{t('MY_SALARY.RECEIPT.SESSIONS')}</dt>
-              <dd>{egp(split.amount)}</dd>
-              <dd className="muted">
-                {t('MY_SALARY.SESSIONS.HINT', { count: split.sessions })} ·{' '}
-                {t('MY_SALARY.HOURS', { hours: formatHours(split.hours) })}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('MY_SALARY.RECEIPT.TRIALS')}</dt>
-              <dd>{egp(split.trialAmount)}</dd>
-              <dd className="muted">
-                {t('MY_SALARY.SESSIONS.HINT', { count: split.trials })} ·{' '}
-                {t('MY_SALARY.HOURS', { hours: formatHours(split.trialHours) })}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('MY_SALARY.STATS.AVG_RATE')}</dt>
-              <dd>
-                {report.pricedHours
-                  ? egp(report.amount / report.pricedHours, 0)
-                  : '–'}
-              </dd>
-              <dd className="muted">
-                {t('MY_SALARY.STUDENTS_TOTAL', { count: students.length })}
-              </dd>
-            </div>
-          </dl>
-        )}
-      </section>
+      <Receipt
+        report={report}
+        students={students.length}
+        isCurrentMonth={isCurrentMonth}
+        loading={loading}
+        egp={egp}
+      />
 
       {isCurrentMonth && report.upcomingSessions > 0 && !loading && (
         <div className="sal-projection">
@@ -132,64 +83,13 @@ const SalaryTab: FC<SalaryTabProps> = ({
         </div>
       )}
 
-      {/* ---------- Deductions and payment (set by managers) ---------- */}
       {!loading && (report.deductions.length > 0 || report.paid) && (
-        <section className="sal-card sal-pay">
-          <header className="sal-card__header">
-            <h2>{t('MY_SALARY.PAY.TITLE')}</h2>
-            <span className="sal-card__hint">{t('MY_SALARY.PAY.HINT')}</span>
-          </header>
-          {report.paid && (
-            <p className="sal-pay__paid">
-              <TaskAltRounded aria-hidden="true" />
-              {t('MY_SALARY.PAY.PAID', {
-                date: parseSalaryDate(report.paid.paidOn).toLocaleDateString(
-                  locale,
-                  {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  },
-                ),
-                amount: egp(report.paid.amount),
-              })}
-            </p>
-          )}
-          {report.deductions.length > 0 && (
-            <ul className="sal-pay__list">
-              {report.deductions.map((deduction) => (
-                <li key={deduction.id} className="sal-pay__item">
-                  <RemoveCircleOutlineRounded aria-hidden="true" />
-                  {/* The date follows the reason's language and side */}
-                  <div className="sal-pay__body" dir="auto">
-                    <span className="sal-pay__note">{deduction.note}</span>
-                    <span className="sal-pay__date">
-                      {t('MY_SALARY.PAY.ADDED_ON', {
-                        date: formatDate(deduction.createdAt),
-                      })}
-                    </span>
-                  </div>
-                  <span className="sal-pay__amount">
-                    −{egp(deduction.amount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {paySummary(report, isCurrentMonth).map((line) => (
-            <p key={line.key} className="sal-pay__summary">
-              {t(
-                line.key,
-                Object.fromEntries(
-                  Object.entries(line.values).map(([name, value]) => [
-                    name,
-                    egp(value),
-                  ]),
-                ),
-              )}
-            </p>
-          ))}
-        </section>
+        <PayCard
+          report={report}
+          isCurrentMonth={isCurrentMonth}
+          locale={locale}
+          egp={egp}
+        />
       )}
 
       <section className="sal-card">

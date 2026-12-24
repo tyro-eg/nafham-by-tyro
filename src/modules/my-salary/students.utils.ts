@@ -1,4 +1,10 @@
-import { splitCourse, type MySalaryLine } from './my-salary.utils';
+import {
+  paidHours,
+  rateProblem,
+  splitCourse,
+  type MySalaryLine,
+  type RateProblem,
+} from './my-salary.utils';
 
 /** A student's lessons on one course at one rate */
 export interface StudentRate {
@@ -6,8 +12,8 @@ export interface StudentRate {
   course: string;
   /** Per hour; null when no rate is set */
   rate: number | null;
-  /** The rate is an imported placeholder: nothing is paid until it's fixed */
-  looksWrong: boolean;
+  /** Why the lessons add nothing to the salary yet; null when they do */
+  problem: RateProblem | null;
   group: boolean;
   /** Below the current rate of the course */
   old: boolean;
@@ -16,46 +22,31 @@ export interface StudentRate {
   amount: number;
 }
 
-/** A line of the "Per student" table */
-export interface SalaryStudent {
-  id: number;
-  name: string;
-  courses: string[];
-  /** Lessons, free trials apart; most earned first, empty for a trial only */
-  rates: StudentRate[];
-  sessions: number;
-  hours: number;
-  trials: number;
-  trialHours: number;
-  /** Everything the student brought in, free trials included */
-  amount: number;
-}
-
-/** Lessons and free trials apart; together they are the month's total */
+/** Lessons and free trials apart, and both together */
 export interface SalarySplit {
   sessions: number;
   hours: number;
-  amount: number;
+  sessionAmount: number;
   trials: number;
   trialHours: number;
   trialAmount: number;
+  amount: number;
 }
 
-const HOUR = 60 * 60 * 1000;
-
-/**
- * The hours paid for a lesson, not rounded: the backend rounds each line to
- * two decimals, so three 50-minute lessons would add up to 2.49.
- */
-export const paidHours = (line: MySalaryLine): number =>
-  (new Date(line.end_time).getTime() - new Date(line.start_time).getTime()) /
-  HOUR;
+/** A line of the "Per student" table */
+export interface SalaryStudent extends SalarySplit {
+  id: number;
+  name: string;
+  courses: string[];
+  /** Lessons only, course by course, the highest rate first */
+  rates: StudentRate[];
+}
 
 const isTrial = (line: MySalaryLine) => line.session_type === 'trial';
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 /** Added up in piastres, so the parts always come to the whole */
-const money = (lines: MySalaryLine[]) =>
-  sum(lines.map((line) => Math.round(line.amount * 100))) / 100;
+const money = (parts: { amount: number }[]) =>
+  sum(parts.map((part) => Math.round(part.amount * 100))) / 100;
 const hoursOf = (lines: MySalaryLine[]) => sum(lines.map(paidHours));
 
 export const splitTotals = (lines: MySalaryLine[]): SalarySplit => {
@@ -64,20 +55,37 @@ export const splitTotals = (lines: MySalaryLine[]): SalarySplit => {
   return {
     sessions: lessons.length,
     hours: hoursOf(lessons),
-    amount: money(lessons),
+    sessionAmount: money(lessons),
     trials: trials.length,
     trialHours: hoursOf(trials),
     trialAmount: money(trials),
+    amount: money(lines),
   };
 };
 
-const groupBy = <T>(items: T[], keyOf: (item: T) => string): T[][] => {
+/** The totals of the students shown: the table's last line */
+export const studentTotals = (
+  students: SalaryStudent[],
+): Omit<SalarySplit, 'sessionAmount' | 'trialAmount'> => ({
+  sessions: sum(students.map((s) => s.sessions)),
+  hours: sum(students.map((s) => s.hours)),
+  trials: sum(students.map((s) => s.trials)),
+  trialHours: sum(students.map((s) => s.trialHours)),
+  amount: money(students),
+});
+
+const groupBy = <T>(
+  items: T[],
+  keyOf: (item: T) => string,
+): [string, T[]][] => {
   const groups = new Map<string, T[]>();
   items.forEach((item) => {
     const key = keyOf(item);
-    groups.set(key, [...(groups.get(key) ?? []), item]);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
   });
-  return [...groups.values()];
+  return [...groups];
 };
 
 /** "IGCSE - Year 10 - Physics" as the statement writes it: subject first */
@@ -86,49 +94,45 @@ export const whatFor = (course?: string | null): string => {
   return [subject, stage, curriculum].filter(Boolean).join(' · ');
 };
 
+/** The rate for sorting; a missing or broken one comes last */
+const usable = ({ rate, problem }: StudentRate) =>
+  problem || rate === null ? -1 : rate;
+
 const ratesOf = (lessons: MySalaryLine[]): StudentRate[] =>
   groupBy(lessons, (line) =>
     [line.grade_subject_id, line.rate, !!line.group, !!line.on_old_rate].join(
       '|',
     ),
   )
-    .map((lines) => ({
-      key: [
-        lines[0].grade_subject_id,
-        lines[0].rate,
-        !!lines[0].group,
-        !!lines[0].on_old_rate,
-      ].join('|'),
+    .map(([key, lines]) => ({
+      key,
       course: whatFor(lines[0].course),
       rate: lines[0].rate,
-      looksWrong: lines[0].flags.includes('rate_looks_wrong'),
+      problem: rateProblem(lines[0]),
       group: !!lines[0].group,
       old: !!lines[0].on_old_rate,
       sessions: lines.length,
       hours: hoursOf(lines),
       amount: money(lines),
     }))
-    .sort((a, b) => b.amount - a.amount);
+    .sort(
+      (a, b) =>
+        a.course.localeCompare(b.course) ||
+        Number(a.group) - Number(b.group) ||
+        usable(b) - usable(a),
+    );
 
 /** The month's paid lessons, a line per student */
 export const byStudent = (lines: MySalaryLine[]): SalaryStudent[] =>
-  groupBy(lines, (line) => String(line.student_id)).map((own) => {
-    const lessons = own.filter((line) => !isTrial(line));
-    const split = splitTotals(own);
-    return {
-      id: own[0].student_id,
-      name: own[0].student_name || '',
-      courses: [...new Set(own.map((line) => whatFor(line.course)))].filter(
-        Boolean,
-      ),
-      rates: ratesOf(lessons),
-      sessions: split.sessions,
-      hours: split.hours,
-      trials: split.trials,
-      trialHours: split.trialHours,
-      amount: money(own),
-    };
-  });
+  groupBy(lines, (line) => String(line.student_id)).map(([, own]) => ({
+    ...splitTotals(own),
+    id: own[0].student_id,
+    name: own[0].student_name || '',
+    courses: [...new Set(own.map((line) => whatFor(line.course)))].filter(
+      Boolean,
+    ),
+    rates: ratesOf(own.filter((line) => !isTrial(line))),
+  }));
 
 export type StudentSort =
   | 'name'
@@ -138,9 +142,9 @@ export type StudentSort =
   | 'rate'
   | 'amount';
 
-/** The rate a student is sorted by: their highest, -1 without one */
+/** The rate a student is sorted by: their highest usable one, else -1 */
 const topRate = (student: SalaryStudent) =>
-  Math.max(-1, ...student.rates.map((part) => part.rate ?? -1));
+  Math.max(-1, ...student.rates.map(usable));
 
 export const sortStudents = (
   students: SalaryStudent[],

@@ -1,11 +1,12 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Tooltip } from '@mui/material';
+import { Tooltip } from '@mui/material';
 
 import { formatHours } from '../dashboard/dashboard.utils';
 import OldRate from './old-rate.component';
 import {
   lateCancelChip,
+  rateProblem,
   sessionKindChip,
   type MySalaryLine,
 } from './my-salary.utils';
@@ -48,6 +49,7 @@ const SessionList: FC<SessionListProps> = ({ lines, locale, egp }) => {
         const lateCancel = lateCancelChip(line);
         // Free trial / student missed (or both)
         const kindChip = sessionKindChip(line);
+        const problem = rateProblem(line);
         return (
           <li key={line.session_id} className="sal-line">
             <span className="sal-line__date">
@@ -55,7 +57,9 @@ const SessionList: FC<SessionListProps> = ({ lines, locale, egp }) => {
               <span>{formatTime(line.start_time)}</span>
             </span>
             <span className="sal-line__who">
-              <Avatar alt={name}>{initialsOf(name)}</Avatar>
+              <span className="sal-line__initials" aria-hidden="true">
+                {initialsOf(name)}
+              </span>
               <span>
                 <strong>{name}</strong>
                 <span dir="auto">{line.course}</span>
@@ -84,13 +88,13 @@ const SessionList: FC<SessionListProps> = ({ lines, locale, egp }) => {
               <span>
                 {t('MY_SALARY.LINE_CALC', {
                   hours: formatHours(line.hours),
-                  rate: line.rate === null ? '?' : egp(line.rate),
+                  rate: problem || !line.rate ? '?' : egp(line.rate),
                 })}
               </span>
             </span>
             <strong className="sal-line__amount">
-              {line.rate === null ? (
-                <Tooltip title={t('MY_SALARY.NO_RATE')}>
+              {problem ? (
+                <Tooltip title={t(`MY_SALARY.${problem}`)}>
                   <span>–</span>
                 </Tooltip>
               ) : (

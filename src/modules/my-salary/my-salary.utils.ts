@@ -112,7 +112,7 @@ export interface SalaryReport {
   rateLooksWrongSessions: number;
   upcomingAmount: number;
   upcomingSessions: number;
-  /** Paid hours that have a rate, for the average */
+  /** Paid hours with a usable rate, for the average */
   pricedHours: number;
   /** Taken off the month by a manager, with the reason */
   deductions: SalaryDeduction[];
@@ -145,6 +145,29 @@ export const EMPTY_REPORT: SalaryReport = {
   paid: null,
 };
 
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * The hours paid for a lesson, not rounded: the backend rounds each line to
+ * two decimals, so three 50-minute lessons would add up to 2.49.
+ */
+export const paidHours = (line: MySalaryLine): number =>
+  (new Date(line.end_time).getTime() - new Date(line.start_time).getTime()) /
+  HOUR;
+
+export type RateProblem = 'NO_RATE' | 'WRONG_RATE';
+
+/**
+ * Why a lesson adds nothing to the salary yet: no rate (or a rate of 0), or
+ * an imported placeholder far above any tutor's. The key of its wording.
+ */
+export const rateProblem = (
+  line: Pick<MySalaryLine, 'rate' | 'flags'>,
+): RateProblem | null => {
+  if (!line.rate || line.flags.includes('unpriced')) return 'NO_RATE';
+  return line.flags.includes('rate_looks_wrong') ? 'WRONG_RATE' : null;
+};
+
 /** The page's view of GET /my_salary: only what the tutor is paid for */
 export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
   if (!data) return EMPTY_REPORT;
@@ -164,8 +187,8 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     upcomingAmount: data.upcoming.amount,
     upcomingSessions: data.upcoming.sessions,
     pricedHours: lines
-      .filter((line) => line.rate !== null)
-      .reduce((acc, line) => acc + line.hours, 0),
+      .filter((line) => !rateProblem(line))
+      .reduce((acc, line) => acc + paidHours(line), 0),
     deductions: (data.pay?.deductions ?? []).map((deduction) => ({
       id: deduction.id,
       amount: deduction.amount,

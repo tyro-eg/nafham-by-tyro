@@ -10,6 +10,7 @@ import { formatHours } from '../dashboard/dashboard.utils';
 import OldRate from './old-rate.component';
 import {
   sortStudents,
+  studentTotals,
   type SalaryStudent,
   type StudentRate,
   type StudentSort,
@@ -19,8 +20,6 @@ interface StudentTableProps {
   students: SalaryStudent[];
   egp: (value: number) => string;
 }
-
-const total = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 /** The month, a line per student; one with several rates opens into them */
 const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
@@ -33,6 +32,7 @@ const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
     () => sortStudents(students, sort.by, sort.down),
     [students, sort],
   );
+  const totals = studentTotals(students);
   const label = (column: string) => t(`MY_SALARY.COLS.${column}`);
 
   const head = (by: StudentSort, column: string, numeric = true) => {
@@ -61,14 +61,14 @@ const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
 
   const rateCell = (part: StudentRate) => (
     <td data-label={label('RATE')} className="num">
-      {part.rate === null || part.looksWrong ? (
-        <span className="sal-missing">
-          {t(part.looksWrong ? 'MY_SALARY.WRONG_RATE' : 'MY_SALARY.NO_RATE')}
-        </span>
+      {part.problem ? (
+        <span className="sal-missing">{t(`MY_SALARY.${part.problem}`)}</span>
       ) : (
         <span className="sal-rate">
           {part.old && <OldRate />}
-          <span>{t('MY_SALARY.PER_HOUR', { amount: egp(part.rate) })}</span>
+          <span>
+            {t('MY_SALARY.PER_HOUR', { amount: egp(part.rate ?? 0) })}
+          </span>
         </span>
       )}
     </td>
@@ -176,20 +176,11 @@ const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
             <td colSpan={2}>
               {t('MY_SALARY.STUDENTS_TOTAL', { count: students.length })}
             </td>
-            <td className="num">{total(students.map((s) => s.sessions))}</td>
-            <td className="num">
-              {formatHours(total(students.map((s) => s.hours)))}
-            </td>
-            {trialsCell({
-              trials: total(students.map((s) => s.trials)),
-              trialHours: total(students.map((s) => s.trialHours)),
-            })}
+            <td className="num">{totals.sessions}</td>
+            <td className="num">{formatHours(totals.hours)}</td>
+            {trialsCell(totals)}
             <td />
-            <td className="num">
-              {egp(
-                total(students.map((s) => Math.round(s.amount * 100))) / 100,
-              )}
-            </td>
+            <td className="num">{egp(totals.amount)}</td>
           </tr>
         </tfoot>
       </table>

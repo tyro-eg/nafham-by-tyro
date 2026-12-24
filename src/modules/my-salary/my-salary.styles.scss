@@ -271,11 +271,16 @@ $sal-radius: 2rem;
   }
 
   .wrap {
+    min-width: 17rem;
     white-space: normal;
   }
 
-  // The row's own heading: who or what it is about
+  // The row's own heading: who or what it is about. A long name takes a
+  // second line rather than pushing the amount out of view.
   tbody th {
+    min-width: 13rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
     font-size: inherit;
     letter-spacing: 0;
     text-transform: none;
@@ -605,9 +610,13 @@ $sal-radius: 2rem;
     gap: $space-3;
     min-width: 0;
 
-    .MuiAvatar-root {
+    .sal-line__initials {
+      display: grid;
+      flex: none;
+      place-items: center;
       width: 3.6rem;
       height: 3.6rem;
+      border-radius: 50%;
       font-size: 1.3rem;
       font-weight: 700;
       color: $brand-700;

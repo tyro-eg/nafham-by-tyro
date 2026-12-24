@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../../component/i18next/locales/en/translation.json';
 import ar from '../../component/i18next/locales/ar/translation.json';
-import type { MySalaryLine } from './my-salary.utils';
+import { paidHours, rateProblem, type MySalaryLine } from './my-salary.utils';
 import { raisePercent } from './rates.utils';
 import {
   byStudent,
   matches,
   onOldRate,
-  paidHours,
   sortStudents,
   splitTotals,
+  studentTotals,
   whatFor,
 } from './students.utils';
 
@@ -52,8 +52,29 @@ describe('the breakdown by student', () => {
     expect(
       mariam.rates.map((r) => [r.old, r.rate, r.sessions, r.amount]),
     ).toEqual([
-      [true, 200, 2, 400],
       [false, 250, 1, 250],
+      [true, 200, 2, 400],
+    ]);
+  });
+
+  it('keeps a course together, its current rate first, a broken one last', () => {
+    const biology = {
+      grade_subject_id: 4,
+      course: 'IGCSE - Year 10 - Biology',
+    };
+    const [mariam] = byStudent([
+      line({ amount: 900 }),
+      line({ rate: 50000, amount: 0, flags: ['rate_looks_wrong'], ...biology }),
+      line({ rate: 100, ...biology }),
+      line({ rate: 150, ...biology }),
+      line({ rate: 250 }),
+    ]);
+    expect(mariam.rates.map((r) => [r.course.slice(0, 7), r.rate])).toEqual([
+      ['Biology', 150],
+      ['Biology', 100],
+      ['Biology', 50000],
+      ['Physics', 250],
+      ['Physics', 200],
     ]);
   });
 
@@ -85,9 +106,9 @@ describe('the breakdown by student', () => {
         flags: ['rate_looks_wrong'],
       }),
     ]);
-    expect(mariam.rates.map((r) => [r.rate, r.looksWrong])).toEqual([
-      [null, false],
-      [50000, true],
+    expect(mariam.rates.map((r) => [r.rate, r.problem])).toEqual([
+      [null, 'NO_RATE'],
+      [50000, 'WRONG_RATE'],
     ]);
   });
 
@@ -101,7 +122,9 @@ describe('the breakdown by student', () => {
     );
     const split = splitTotals(lines);
     const cents = (value: number) => Math.round(value * 100);
-    expect(cents(split.amount) + cents(split.trialAmount)).toBe(90 * 7953);
+    expect(cents(split.sessionAmount) + cents(split.trialAmount)).toBe(
+      90 * 7953,
+    );
     expect(byStudent(lines).reduce((sum, s) => sum + cents(s.amount), 0)).toBe(
       90 * 7953,
     );
@@ -116,6 +139,66 @@ describe('the breakdown by student', () => {
     ]);
     expect(onOldRate(students)).toBe(1);
   });
+});
+
+it('adds up whatever the month looks like', () => {
+  // A small repeatable random: the same months on every run
+  let seed = 20261224;
+  const below = (n: number) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % n;
+  };
+  const cents = (value: number) => Math.round(value * 100);
+  for (let month = 0; month < 200; month += 1) {
+    const lines = Array.from({ length: below(80) }, () => {
+      const minutes = [30, 45, 50, 60, 95][below(5)];
+      const rate = [null, 0, 200, 250.5, 333.33, 50000][below(6)];
+      const flags =
+        rate === 50000 ? ['rate_looks_wrong'] : rate ? [] : ['unpriced'];
+      const start = Date.UTC(2026, 11, 1 + below(28), below(24));
+      return line({
+        start_time: new Date(start).toISOString(),
+        end_time: new Date(start + minutes * 60000).toISOString(),
+        student_id: below(12),
+        student_name: below(9) ? `Student ${below(12)}` : null,
+        grade_subject_id: below(4),
+        course: below(9) ? `IGCSE - Year ${below(4)} - Physics` : null,
+        session_type: below(7) ? 'regular' : 'trial',
+        rate,
+        flags,
+        amount: flags.length
+          ? 0
+          : Math.round(((rate ?? 0) * minutes) / 0.6) / 100,
+        group: !below(5),
+        on_old_rate: !below(3),
+      });
+    });
+    const amount = lines.reduce((sum, l) => sum + cents(l.amount), 0);
+    const split = splitTotals(lines);
+    const students = byStudent(lines);
+    const totals = studentTotals(students);
+    expect(cents(split.amount)).toBe(amount);
+    expect(cents(split.sessionAmount) + cents(split.trialAmount)).toBe(amount);
+    expect(cents(totals.amount)).toBe(amount);
+    expect(totals.sessions + totals.trials).toBe(lines.length);
+    expect(totals.hours).toBeCloseTo(split.hours, 6);
+    students.forEach((student) => {
+      const { rates } = student;
+      expect(rates.reduce((sum, r) => sum + cents(r.amount), 0)).toBe(
+        cents(student.sessionAmount),
+      );
+      expect(rates.reduce((sum, r) => sum + r.sessions, 0)).toBe(
+        student.sessions,
+      );
+      expect(new Set(rates.map((r) => r.key)).size).toBe(rates.length);
+      rates.forEach((r) => expect(!r.problem).toBe(r.amount > 0));
+    });
+  }
+});
+
+it('calls a rate of 0 no rate', () => {
+  expect(rateProblem({ rate: 0, flags: [] })).toBe('NO_RATE');
+  expect(rateProblem({ rate: 200, flags: ['booked_twice'] })).toBeNull();
 });
 
 describe('hours', () => {
