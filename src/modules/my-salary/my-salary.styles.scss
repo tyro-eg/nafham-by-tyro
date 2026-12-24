@@ -455,7 +455,7 @@ $sal-radius: 2rem;
   margin-bottom: $space-3;
 }
 
-// ---------- Old rate, new rate ----------
+// ---------- Old rate, raises ----------
 .sal-rate {
   display: inline-flex;
   align-items: center;
@@ -464,7 +464,7 @@ $sal-radius: 2rem;
   white-space: nowrap;
 }
 
-.sal-tier,
+.sal-old,
 .sal-up {
   flex: none;
   padding: 0.1rem 0.8rem;
@@ -474,26 +474,14 @@ $sal-radius: 2rem;
   white-space: nowrap;
 }
 
-.sal-tier--new,
 .sal-up {
   background-color: #eafaf0;
   color: #24733a;
 }
 
-.sal-tier--old {
+.sal-old {
   background-color: #fff6e0;
   color: #8a5a00;
-}
-
-.sal-tier--group {
-  background-color: #f2efff;
-  color: #5b45c2;
-}
-
-.sal-tier--none {
-  padding: 0;
-  font-weight: 400;
-  color: $text-muted;
 }
 
 .sal-upcoming {

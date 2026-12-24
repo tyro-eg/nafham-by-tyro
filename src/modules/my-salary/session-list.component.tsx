@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Tooltip } from '@mui/material';
 
 import { formatHours } from '../dashboard/dashboard.utils';
-import RateTier from './rate-tier.component';
+import OldRate from './old-rate.component';
 import {
   lateCancelChip,
   sessionKindChip,
@@ -80,7 +80,7 @@ const SessionList: FC<SessionListProps> = ({ lines, locale, egp }) => {
               </span>
             </span>
             <span className="sal-line__calc">
-              <RateTier tier={line.rate_tier} group={line.group} />
+              {line.on_old_rate && <OldRate />}
               <span>
                 {t('MY_SALARY.LINE_CALC', {
                   hours: formatHours(line.hours),

@@ -1730,13 +1730,11 @@
     "STUDENT_MISSED": "Student missed",
     "TRIAL_STUDENT_MISSED": "Free trial · student missed",
     "FREE_TRIAL": "Free trial",
-    "LATE_CANCEL_HALF": "Paid half: the family cancelled {{hours}} h before",
     "LATE_CANCEL_FULL": "Paid: the family cancelled {{hours}} h before",
-    "LATE_CANCEL_HALF_PLAIN": "Paid half: the family cancelled late",
     "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
-    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled at short notice (in full under 4 hours before, half from 4 to 12 hours before; a free trial only under 4 hours before), for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
+    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled 4 hours before or less, for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
     "TABS": {
       "SALARY": "Salary",
       "RATES": "My rates"
@@ -1760,23 +1758,13 @@
     "SEVERAL_RATES_other": "{{count}} rates",
     "STUDENTS_TOTAL_one": "{{count}} student",
     "STUDENTS_TOTAL_other": "{{count}} students",
-    "TIER": {
-      "OLD": "Old rate",
-      "NEW": "New rate",
-      "GROUP": "Group rate",
-      "NONE": "No raise yet",
-      "ON_NEW_one": "{{count}} student on the new rate",
-      "ON_NEW_other": "{{count}} students on the new rate",
-      "ON_OLD_one": "{{count}} on the old rate",
-      "ON_OLD_other": "{{count}} on the old rate"
-    },
     "RATES": {
       "TITLE": "My rates",
       "HINT": "Per hour, for each course you teach",
       "EMPTY": "No rates are set for you yet.",
       "COURSE": "Course",
       "OLD": "Old rate",
-      "NEW": "New rate",
+      "CURRENT": "Current rate",
       "FROM": "Applies from",
       "APPLIES_TO": "Applies to",
       "GROUP": "Group lessons",
@@ -1788,8 +1776,12 @@
         "all_sessions_from_effective_date": "All students",
         "new_packages_only": "New students only"
       },
-      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used. Breakdown by student shows which rate each one is on."
-    }
+      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used. Those students are marked \"Old rate\" on the Salary tab."
+    },
+    "OLD_RATE": "Old rate",
+    "GROUP_LESSONS": "Group lessons",
+    "ON_OLD_RATE_one": "{{count}} student on an old rate",
+    "ON_OLD_RATE_other": "{{count}} students on an old rate"
   },
   "CALENDAR_PAGE": {
     "TITLE": "Calendar",

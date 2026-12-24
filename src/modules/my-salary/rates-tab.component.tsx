@@ -13,7 +13,7 @@ interface RatesTabProps {
   egp: (value: number) => string;
 }
 
-/** What each course pays an hour: the old rate, the new one, and since when */
+/** What each course pays an hour: the current rate, the one before, and since when */
 const RatesTab: FC<RatesTabProps> = ({ locale, egp }) => {
   const { t } = useTranslation();
   const query = useMyRates();
@@ -27,7 +27,7 @@ const RatesTab: FC<RatesTabProps> = ({ locale, egp }) => {
     });
   const hasGroup = rates.some((rate) => rate.group_rate !== null);
 
-  const newRate = (rate: MyRate) => {
+  const currentRate = (rate: MyRate) => {
     if (rate.rate === null) return '–';
     return (
       <span className="sal-rate">
@@ -67,7 +67,7 @@ const RatesTab: FC<RatesTabProps> = ({ locale, egp }) => {
               <tr>
                 <th>{label('COURSE')}</th>
                 <th className="num">{label('OLD')}</th>
-                <th className="num">{label('NEW')}</th>
+                <th className="num">{label('CURRENT')}</th>
                 <th>{label('FROM')}</th>
                 <th>{label('APPLIES_TO')}</th>
                 {hasGroup && <th className="num">{label('GROUP')}</th>}
@@ -104,15 +104,14 @@ const RatesTab: FC<RatesTabProps> = ({ locale, egp }) => {
                   >
                     {rate.old_rate === null ? '–' : egp(rate.old_rate)}
                   </td>
-                  <td data-label={label('NEW')} className="num">
-                    {newRate(rate)}
+                  <td data-label={label('CURRENT')} className="num">
+                    {currentRate(rate)}
                   </td>
-                  <td data-label={label('FROM')}>
-                    {rate.raised_on ? (
-                      day(rate.raised_on)
-                    ) : (
-                      <span className="muted">{t('MY_SALARY.TIER.NONE')}</span>
-                    )}
+                  <td
+                    data-label={label('FROM')}
+                    className={rate.raised_on ? undefined : 'none'}
+                  >
+                    {rate.raised_on ? day(rate.raised_on) : '–'}
                   </td>
                   <td
                     data-label={label('APPLIES_TO')}

@@ -1,8 +1,4 @@
-import {
-  splitCourse,
-  type MySalaryLine,
-  type RateTier,
-} from './my-salary.utils';
+import { splitCourse, type MySalaryLine } from './my-salary.utils';
 
 /** A student's lessons on one course at one rate */
 export interface StudentRate {
@@ -13,8 +9,8 @@ export interface StudentRate {
   /** The rate is an imported placeholder: nothing is paid until it's fixed */
   looksWrong: boolean;
   group: boolean;
-  /** undefined when the backend doesn't say */
-  tier?: RateTier | null;
+  /** Below the current rate of the course */
+  old: boolean;
   sessions: number;
   hours: number;
   amount: number;
@@ -51,14 +47,9 @@ const HOUR = 60 * 60 * 1000;
  * The hours paid for a lesson, not rounded: the backend rounds each line to
  * two decimals, so three 50-minute lessons would add up to 2.49.
  */
-export const paidHours = (line: MySalaryLine): number => {
-  const hours =
-    (new Date(line.end_time).getTime() - new Date(line.start_time).getTime()) /
-    HOUR;
-  return line.status === 'cancelled'
-    ? hours * (line.tutor_paid_fraction ?? 1)
-    : hours;
-};
+export const paidHours = (line: MySalaryLine): number =>
+  (new Date(line.end_time).getTime() - new Date(line.start_time).getTime()) /
+  HOUR;
 
 const isTrial = (line: MySalaryLine) => line.session_type === 'trial';
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -97,20 +88,22 @@ export const whatFor = (course?: string | null): string => {
 
 const ratesOf = (lessons: MySalaryLine[]): StudentRate[] =>
   groupBy(lessons, (line) =>
-    [line.grade_subject_id, line.rate, !!line.group, line.rate_tier].join('|'),
+    [line.grade_subject_id, line.rate, !!line.group, !!line.on_old_rate].join(
+      '|',
+    ),
   )
     .map((lines) => ({
       key: [
         lines[0].grade_subject_id,
         lines[0].rate,
         !!lines[0].group,
-        lines[0].rate_tier,
+        !!lines[0].on_old_rate,
       ].join('|'),
       course: whatFor(lines[0].course),
       rate: lines[0].rate,
       looksWrong: lines[0].flags.includes('rate_looks_wrong'),
       group: !!lines[0].group,
-      tier: lines[0].rate_tier,
+      old: !!lines[0].on_old_rate,
       sessions: lines.length,
       hours: hoursOf(lines),
       amount: money(lines),
@@ -176,11 +169,6 @@ export const matches = (
   );
 };
 
-/** How many students had lessons at the old rate, and at the new one */
-export const tierCounts = (
-  students: SalaryStudent[],
-): Record<RateTier, number> => {
-  const at = (tier: RateTier) =>
-    students.filter((s) => s.rates.some((part) => part.tier === tier)).length;
-  return { old: at('old'), new: at('new') };
-};
+/** How many students had lessons at an old rate */
+export const onOldRate = (students: SalaryStudent[]): number =>
+  students.filter((s) => s.rates.some((part) => part.old)).length;

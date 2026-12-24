@@ -7,7 +7,7 @@ import {
 } from '@mui/icons-material';
 
 import { formatHours } from '../dashboard/dashboard.utils';
-import RateTier from './rate-tier.component';
+import OldRate from './old-rate.component';
 import {
   sortStudents,
   type SalaryStudent,
@@ -67,7 +67,7 @@ const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
         </span>
       ) : (
         <span className="sal-rate">
-          <RateTier tier={part.tier} group={part.group} explain />
+          {part.old && <OldRate />}
           <span>{t('MY_SALARY.PER_HOUR', { amount: egp(part.rate) })}</span>
         </span>
       )}
@@ -152,6 +152,7 @@ const StudentTable: FC<StudentTableProps> = ({ students, egp }) => {
                       <td className="blank" />
                       <td data-label={label('WHAT_FOR')} className="wrap">
                         <bdi>{part.course || '–'}</bdi>
+                        {part.group && ` · ${t('MY_SALARY.GROUP_LESSONS')}`}
                       </td>
                       <td data-label={label('SESSIONS')} className="num">
                         {part.sessions}

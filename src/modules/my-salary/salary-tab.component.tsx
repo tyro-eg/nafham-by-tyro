@@ -15,7 +15,7 @@ import LoadError from './load-error.component';
 import SessionList from './session-list.component';
 import StudentTable from './student-table.component';
 import { parseSalaryDate, paySummary, toSalaryReport } from './my-salary.utils';
-import { byStudent, matches, splitTotals, tierCounts } from './students.utils';
+import { byStudent, matches, splitTotals, onOldRate } from './students.utils';
 
 interface SalaryTabProps {
   /** "2026-11" */
@@ -43,7 +43,7 @@ const SalaryTab: FC<SalaryTabProps> = ({
   const report = useMemo(() => toSalaryReport(query.data), [query.data]);
   const students = useMemo(() => byStudent(report.lines), [report.lines]);
   const split = useMemo(() => splitTotals(report.lines), [report.lines]);
-  const tiers = tierCounts(students);
+  const oldRates = onOldRate(students);
   const shownStudents = students.filter((student) =>
     matches(search, student.name, ...student.courses),
   );
@@ -202,10 +202,9 @@ const SalaryTab: FC<SalaryTabProps> = ({
                   : 'MY_SALARY.SESSIONS.TITLE',
               )}
             </h2>
-            {tiers.old + tiers.new > 0 && (
+            {oldRates > 0 && (
               <span className="sal-card__hint">
-                {t('MY_SALARY.TIER.ON_NEW', { count: tiers.new })} ·{' '}
-                {t('MY_SALARY.TIER.ON_OLD', { count: tiers.old })}
+                {t('MY_SALARY.ON_OLD_RATE', { count: oldRates })}
               </span>
             )}
           </div>

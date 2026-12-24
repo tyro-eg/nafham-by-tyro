@@ -23,8 +23,6 @@ export const splitCourse = (fullCourseName?: string | null): CourseParts => {
 /** Rates and amounts from GET /my_salary are in EGP */
 export const SALARY_CURRENCY = 'EGP';
 
-export type RateTier = 'old' | 'new';
-
 export interface MySalaryLine {
   session_id: number;
   start_time: string;
@@ -51,10 +49,10 @@ export interface MySalaryLine {
   /** A group lesson: paid at the group rate, which raises don't change */
   group?: boolean;
   /**
-   * Paid at the rate before or after the last raise on the course; null when
-   * there is no old and new to tell apart, missing from an older backend
+   * Paid below the current rate of its course: the hours were bought before
+   * a raise. Missing from an older backend.
    */
-  rate_tier?: RateTier | null;
+  on_old_rate?: boolean;
   flags: string[];
 }
 
@@ -203,12 +201,10 @@ export const lateCancelChip = (
     'status' | 'tutor_paid_fraction' | 'cancel_notice_hours'
   >,
 ): { key: string; hours: number | null } | null => {
-  const share = line.tutor_paid_fraction ?? 0;
-  if (line.status !== 'cancelled' || share <= 0) return null;
+  if (line.status !== 'cancelled' || !line.tutor_paid_fraction) return null;
   const hours = lateCancelNotice(line.cancel_notice_hours);
-  const paid = share < 1 ? 'HALF' : 'FULL';
   return {
-    key: `MY_SALARY.LATE_CANCEL_${paid}${hours === null ? '_PLAIN' : ''}`,
+    key: `MY_SALARY.LATE_CANCEL_FULL${hours === null ? '_PLAIN' : ''}`,
     hours,
   };
 };

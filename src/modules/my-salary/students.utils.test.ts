@@ -7,10 +7,10 @@ import { raisePercent } from './rates.utils';
 import {
   byStudent,
   matches,
+  onOldRate,
   paidHours,
   sortStudents,
   splitTotals,
-  tierCounts,
   whatFor,
 } from './students.utils';
 
@@ -30,7 +30,7 @@ const line = (over: Partial<MySalaryLine> = {}): MySalaryLine => ({
   amount: 200,
   paid: true,
   group: false,
-  rate_tier: 'old',
+  on_old_rate: false,
   flags: [],
   ...over,
 });
@@ -39,9 +39,9 @@ const omar = { student_id: 5, student_name: 'Omar Ali' };
 describe('the breakdown by student', () => {
   it('has a line per student, with the lessons at each rate under it', () => {
     const [mariam] = byStudent([
-      line(),
-      line(),
-      line({ rate: 250, amount: 250, rate_tier: 'new' }),
+      line({ on_old_rate: true }),
+      line({ on_old_rate: true }),
+      line({ rate: 250, amount: 250 }),
     ]);
     expect(mariam).toMatchObject({
       name: 'Mariam Fouad',
@@ -50,10 +50,10 @@ describe('the breakdown by student', () => {
       amount: 650,
     });
     expect(
-      mariam.rates.map((r) => [r.tier, r.rate, r.sessions, r.amount]),
+      mariam.rates.map((r) => [r.old, r.rate, r.sessions, r.amount]),
     ).toEqual([
-      ['old', 200, 2, 400],
-      ['new', 250, 1, 250],
+      [true, 200, 2, 400],
+      [false, 250, 1, 250],
     ]);
   });
 
@@ -62,18 +62,15 @@ describe('the breakdown by student', () => {
   });
 
   it('keeps a group lesson apart from a private one at the same rate', () => {
-    const [mariam] = byStudent([
-      line({ rate_tier: null }),
-      line({ rate_tier: null, group: true }),
-    ]);
+    const [mariam] = byStudent([line(), line({ group: true })]);
     expect(mariam.rates.map((r) => r.group)).toEqual([false, true]);
   });
 
   it('counts free trials in the amount but not in the lessons', () => {
     const [mariam, trialOnly] = byStudent([
       line(),
-      line({ session_type: 'trial', rate_tier: null, amount: 100 }),
-      line({ ...omar, session_type: 'trial', rate_tier: null, amount: 100 }),
+      line({ session_type: 'trial', amount: 100 }),
+      line({ ...omar, session_type: 'trial', amount: 100 }),
     ]);
     expect(mariam).toMatchObject({ sessions: 1, trials: 1, amount: 300 });
     expect(trialOnly).toMatchObject({ sessions: 0, rates: [], amount: 100 });
@@ -81,11 +78,10 @@ describe('the breakdown by student', () => {
 
   it('says when a rate is missing or looks wrong', () => {
     const [mariam] = byStudent([
-      line({ rate: null, amount: 0, rate_tier: null, flags: ['unpriced'] }),
+      line({ rate: null, amount: 0, flags: ['unpriced'] }),
       line({
         rate: 50000,
         amount: 0,
-        rate_tier: null,
         flags: ['rate_looks_wrong'],
       }),
     ]);
@@ -111,14 +107,14 @@ describe('the breakdown by student', () => {
     );
   });
 
-  it('counts students on each rate, one on both in each', () => {
+  it('counts students with any lesson at an old rate', () => {
     const students = byStudent([
-      line(),
-      line({ rate: 250, rate_tier: 'new' }),
-      line({ ...omar, rate_tier: 'new' }),
-      line({ student_id: 6, rate_tier: null }),
+      line({ on_old_rate: true }),
+      line({ rate: 250 }),
+      line(omar),
+      line({ student_id: 6, on_old_rate: undefined }),
     ]);
-    expect(tierCounts(students)).toEqual({ old: 1, new: 2 });
+    expect(onOldRate(students)).toBe(1);
   });
 });
 
@@ -128,10 +124,10 @@ describe('hours', () => {
     expect(splitTotals([fifty, fifty, fifty]).hours).toBeCloseTo(2.5, 10);
   });
 
-  it('count only the paid share of a late cancellation', () => {
+  it('count a late cancellation in full', () => {
     expect(
-      paidHours(line({ status: 'cancelled', tutor_paid_fraction: 0.5 })),
-    ).toBe(0.5);
+      paidHours(line({ status: 'cancelled', tutor_paid_fraction: 1 })),
+    ).toBe(1);
   });
 });
 
