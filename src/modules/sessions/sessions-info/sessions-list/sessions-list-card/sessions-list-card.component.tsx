@@ -311,7 +311,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
             {t('MYSESSIONS.MAIN.CARD.JOIN_HINT')}
           </p>
         )}
-        {session.status === 'missed' && session.missed_by === null && (
+        {phase === 'missed' && !session.missed_by && (
           <p className="sessions-card__hint">
             {t('MYSESSIONS.MAIN.CARD.MISSED_UNKNOWN')}
           </p>

@@ -848,7 +848,7 @@
         "MISSED": "Session Missed",
         "MISSED_BY": "Missed by {{name}}",
         "MISSED_BY_YOU": "Missed by you",
-        "MISSED_UNKNOWN": "Who missed it isn't confirmed yet.",
+        "MISSED_UNKNOWN": "We don't have a record of who missed it.",
         "PAUSED_BACK": "Paused, back {{date}}",
         "CANCELLED": "Session Cancelled",
         "DOWNLOAD": "Download",
@@ -3843,7 +3843,7 @@
       },
       "MISSED": {
         "TITLE": "Missed sessions",
-        "TEXT": "Booked, but the student or you didn't attend. Each one says who."
+        "TEXT": "Booked, but the student or you didn't attend."
       },
       "CANCELLED": {
         "TITLE": "Cancelled sessions",
