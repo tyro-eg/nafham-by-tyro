@@ -5,6 +5,7 @@ import AfterAuth from '../guarded-route/after-auth.component';
 import Loader from './Loader';
 import { CurrentUser } from '../../assets/types';
 import { getHomePath } from '../../assets/utils/home-path';
+import { ASSISTANT_COMING_SOON } from '../../lib/features';
 
 const Home = lazy(() => import('../../modules/home/index'));
 const CalendarPage = lazy(
@@ -53,6 +54,18 @@ const HomeworkDetail = lazy(
 );
 const Packages = lazy(() => import('../../modules/packages/index.component'));
 const Assistant = lazy(() => import('../../modules/assistant/index.component'));
+const AssistantComingSoon = lazy(
+  () => import('../../modules/assistant/coming-soon.component'),
+);
+const StudentPage = lazy(
+  () => import('../../modules/my-students/student-page/index.component'),
+);
+const TeachingPreferences = lazy(
+  () => import('../../modules/availability/teaching-preferences.component'),
+);
+const MyProfile = lazy(
+  () => import('../../modules/my-profile/index.component'),
+);
 const Terms = lazy(() => import('../../modules/terms/index.component'));
 const DeleteAccount = lazy(
   () => import('../../modules/delete-account/index.component'),
@@ -92,6 +105,7 @@ interface RoutesProps {
 
 const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
   const isParent = currentUser?.type === 'Parent';
+  const isTutor = currentUser?.type === 'Tutor';
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
@@ -199,7 +213,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
         <Route
           path="/calendar"
           element={
-            <GuardedRoute element={<CalendarPage />} auth={!!currentUser} />
+            // A tutor's calendar is a view of My Sessions, with its filters
+            isTutor ? (
+              <Navigate to="/my_sessions?view=calendar" replace />
+            ) : (
+              <GuardedRoute element={<CalendarPage />} auth={!!currentUser} />
+            )
           }
         />
         <Route
@@ -209,6 +228,12 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
               element={<AvailabilityPage />}
               auth={!!currentUser && currentUser.type === 'Tutor'}
             />
+          }
+        />
+        <Route
+          path="/availability/preferences"
+          element={
+            <GuardedRoute element={<TeachingPreferences />} auth={isTutor} />
           }
         />
         <Route
@@ -230,10 +255,20 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
           }
         />
         <Route
+          path="/my_students/:id"
+          element={<GuardedRoute element={<StudentPage />} auth={isTutor} />}
+        />
+        <Route
+          path="/my_profile"
+          element={<GuardedRoute element={<MyProfile />} auth={isTutor} />}
+        />
+        <Route
           path="/assistant"
           element={
             <GuardedRoute
-              element={<Assistant />}
+              element={
+                ASSISTANT_COMING_SOON ? <AssistantComingSoon /> : <Assistant />
+              }
               auth={!!currentUser && currentUser.type === 'Tutor'}
             />
           }
@@ -281,9 +316,17 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
             <GuardedRoute element={<RequestsPage />} auth={!!currentUser} />
           }
         />
+        {/* A tutor's courses are on each student's page since 24 Dec 2026;
+            e-mails and chat notices still link here */}
         <Route
           path="/my_packages"
-          element={<GuardedRoute element={<Packages />} auth={!!currentUser} />}
+          element={
+            isTutor ? (
+              <Navigate to="/my_students" replace />
+            ) : (
+              <GuardedRoute element={<Packages />} auth={!!currentUser} />
+            )
+          }
         />
         <Route
           path="/messages"

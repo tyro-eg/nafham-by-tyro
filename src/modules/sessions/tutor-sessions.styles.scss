@@ -1,0 +1,116 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// A tutor's sessions: the status headers, the filters, the list
+.ts {
+  .dashboard-header__subtitle {
+    min-height: 2.2rem;
+  }
+
+  .ss-view {
+    margin: 0;
+    flex: none;
+    border: 1px solid $border;
+    background: $surface;
+
+    &__btn--on {
+      background: $brand-50;
+      box-shadow: none;
+    }
+
+    @include respond(phone) {
+      // The icons say it; the names stay for screen readers
+      &__btn {
+        font-size: 0;
+      }
+    }
+  }
+}
+
+.ts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  padding: $space-3;
+  border: 1px solid $border;
+  border-radius: 1.8rem;
+  background: $surface;
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+
+  &__course {
+    flex: 1 1 20rem;
+  }
+
+  // Two by two on a phone
+  @include respond(phone) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .people-filter {
+      display: contents;
+    }
+  }
+
+  &__clear.MuiButton-root {
+    flex: none;
+  }
+}
+
+// What the list below holds, in the status's colour
+.ts-head {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-2;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.2rem;
+    background: var(--soft);
+    color: var(--ink);
+  }
+
+  > div:not(.ss-view) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: $text-strong;
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+}
+
+.sessions-card__name a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sessions-card__parent {
+  margin: 0;
+  font-size: $font-xs;
+  color: $text-muted;
+}
+
+.rtl .sessions-card__name,
+.rtl .sessions-card__parent {
+  text-align: right;
+}

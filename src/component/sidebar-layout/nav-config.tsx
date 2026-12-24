@@ -2,19 +2,21 @@ import {
   AccountCircleRounded,
   AddShoppingCartRounded,
   AssignmentRounded,
-  AutoAwesomeRounded,
   CardGiftcardRounded,
   ChatBubbleRounded,
   DashboardRounded,
+  EditCalendarRounded,
   EventNoteRounded,
   FamilyRestroomRounded,
   GroupsRounded,
   Inventory2Rounded,
+  MoveToInboxRounded,
   PaymentsRounded,
   PeopleAltRounded,
   SettingsRounded,
 } from '@mui/icons-material';
 
+import { ASSISTANT_COMING_SOON } from '../../lib/features';
 import { NavPage, NavSection, withPages } from './nav-sections';
 
 export type Section = NavSection<JSX.Element>;
@@ -38,7 +40,6 @@ export interface NavInput {
   /** Translate, as react-i18next's t */
   t: (key: string, options?: Record<string, unknown>) => string;
   role: 'Tutor' | 'Parent' | 'Student';
-  userId: number | string;
   /** A student whose parent pays (no payments, no buying) */
   familyChild: boolean;
   /** Messages only show once chat is set up */
@@ -58,12 +59,11 @@ export interface NavConfig {
 
 /**
  * What a signed-in person's menu holds (20 Dec 2026: 12–15 links before,
- * now 6–7 sections). Pure, so each role's menu is tested.
+ * now 6–9 sections). Pure, so each role's menu is tested.
  */
 export const buildNav = ({
   t,
   role,
-  userId,
   familyChild,
   chat,
   unread,
@@ -115,27 +115,35 @@ export const buildNav = ({
       : [],
   };
 
+  // A tutor's menu, by how often a page is opened: teaching first, then,
+  // under a line, what is theirs (24 Dec 2026)
   if (isTutor) {
+    const settings = {
+      to: '/account_settings',
+      label: t('HEADER.USER.SETTINGS'),
+    };
     return {
       sections: withPages([
         home,
         {
-          key: 'schedule',
-          label: t('NAVIGATION.SECTION.SCHEDULE'),
+          key: 'sessions',
+          label: t('NAVIGATION.SESSIONS'),
           icon: <EventNoteRounded />,
-          pages: [
-            { to: '/my_sessions', label: t('NAVIGATION.SECTION.SESSIONS') },
-            { to: '/calendar', label: t('NAVIGATION.CALENDAR') },
-            { to: '/availability', label: t('NAVIGATION.AVAILABILITY') },
-            requests,
-          ],
+          pages: [{ to: '/my_sessions', label: t('NAVIGATION.SESSIONS') }],
         },
         {
           key: 'students',
-          label: t('NAVIGATION.SECTION.STUDENTS'),
+          label: t('NAVIGATION.MY_STUDENTS'),
           icon: <GroupsRounded />,
+          pages: [{ to: '/my_students', label: t('NAVIGATION.MY_STUDENTS') }],
+        },
+        {
+          key: 'requests',
+          label: t('NAVIGATION.REQUESTS'),
+          icon: <MoveToInboxRounded />,
+          opensWaiting: true,
           pages: [
-            { to: '/my_students', label: t('NAVIGATION.SECTION.STUDENTS') },
+            { ...requests, label: t('NAVIGATION.TUTOR.SCHEDULE_REQUESTS') },
             {
               to: '/trial_requests',
               label: t('NAVIGATION.TRIAL_REQUESTS'),
@@ -144,40 +152,54 @@ export const buildNav = ({
                 count: trialsWaiting,
               }),
             },
-            { to: '/my_packages', label: t('NAVIGATION.SECTION.COURSES') },
-          ],
-        },
-        schoolwork,
-        {
-          key: 'assistant',
-          label: t('NAVIGATION.SECTION.ASSISTANT'),
-          icon: <AutoAwesomeRounded />,
-          pages: [
-            { to: '/assistant', label: t('NAVIGATION.SECTION.ASSISTANT') },
           ],
         },
         messages,
+        {
+          ...schoolwork,
+          pages: [
+            ...schoolwork.pages,
+            {
+              to: '/assistant',
+              label: t('NAVIGATION.SECTION.ASSISTANT'),
+              tag: ASSISTANT_COMING_SOON
+                ? t('NAVIGATION.TUTOR.COMING_SOON')
+                : undefined,
+            },
+          ],
+        },
+        {
+          key: 'availability',
+          label: t('NAVIGATION.AVAILABILITY'),
+          icon: <EditCalendarRounded />,
+          startsGroup: true,
+          pages: [
+            { to: '/availability', label: t('NAVIGATION.TUTOR.OPEN_TIMES') },
+            {
+              to: '/availability/preferences',
+              label: t('NAVIGATION.TUTOR.PREFERENCES'),
+            },
+          ],
+        },
         {
           key: 'salary',
           label: t('NAVIGATION.MY_SALARY'),
           icon: <PaymentsRounded />,
           pages: [{ to: '/my_salary', label: t('NAVIGATION.MY_SALARY') }],
         },
+        {
+          key: 'profile',
+          label: t('HEADER.USER.PROFILE'),
+          icon: <AccountCircleRounded />,
+          pages: [
+            { to: '/my_profile', label: t('HEADER.USER.PROFILE') },
+            settings,
+          ],
+        },
       ]),
       // Tutors don't buy courses
       starts: [],
-      accountLinks: [
-        {
-          to: `/profile/${userId}`,
-          icon: <AccountCircleRounded />,
-          label: t('HEADER.USER.PROFILE'),
-        },
-        {
-          to: '/account_settings',
-          icon: <SettingsRounded />,
-          label: t('HEADER.USER.SETTINGS'),
-        },
-      ],
+      accountLinks: [{ ...settings, icon: <SettingsRounded /> }],
     };
   }
 

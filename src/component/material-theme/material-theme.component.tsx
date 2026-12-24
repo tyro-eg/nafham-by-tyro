@@ -136,6 +136,20 @@ const MaterialTheme: React.FC<MaterialThemeProps> = ({ children }) => {
                 },
               },
               text: { '&:hover': { backgroundColor: tokens.brand50 } },
+              // MUI's own icon margins are left/right: in Arabic the icon
+              // touched the text
+              startIcon: {
+                marginLeft: 0,
+                marginRight: 0,
+                marginInlineStart: '-0.4rem',
+                marginInlineEnd: '0.8rem',
+              },
+              endIcon: {
+                marginLeft: 0,
+                marginRight: 0,
+                marginInlineStart: '0.8rem',
+                marginInlineEnd: '-0.4rem',
+              },
             },
           },
           MuiIconButton: {

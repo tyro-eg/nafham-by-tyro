@@ -17,7 +17,6 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { useChildStats } from '../../hooks/useFamily';
 import { useMyInstructors } from '../../hooks/useInstructors';
 import { useGradeSubjects } from '../../hooks/useGradeSubjects';
-import { useSessionSummary } from '../../hooks/useSessions';
 import { useRtlClass } from '../../assets/utils/utils';
 import type { GradeSubject, Instructor } from '../../assets/types';
 import ChildTabs from '../family/child-tabs.component';
@@ -26,6 +25,7 @@ import TrialRequestsCard from '../trial/trial-requests-card.component';
 import SessionsList from './sessions-info/sessions-list/sessions-list.component';
 import SessionsCalendarContainer from './sessions-info/sessions-calendar-container/sessions-calendar-container.component';
 import NextUp from './next-up/next-up.component';
+import TutorSessions from './tutor-sessions.component';
 
 import './dashboard-shell.styles.scss';
 import './index.styles.scss';
@@ -42,14 +42,13 @@ type Status = (typeof STATUSES)[number];
 /**
  * The sessions page: the numbers beside the title, the live or next lesson
  * large, one toolbar (status pills, tutor, course, list or calendar), then
- * the lessons as a timeline grouped by day.
+ * the lessons as a timeline grouped by day. A tutor has their own page.
  */
-const Sessions: FC = () => {
+const FamilySessions: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
-  const isTutor = currentUser?.type === 'Tutor';
 
   // A dashboard tile can open the page on one status: /my_sessions?status=completed
   const [searchParams] = useSearchParams();
@@ -61,13 +60,9 @@ const Sessions: FC = () => {
   const [course, setCourse] = useState<GradeSubject | null>(null);
   const [view, setView] = useState<'list' | 'calendar'>('list');
 
-  // A parent sees the chosen child's counts; a student their own. A tutor's
-  // profile has no session totals, so theirs come from the summary (catchup:
-  // My Sessions showed a tutor 0 completed and 0 cancelled)
+  // A parent sees the chosen child's counts; a student their own
   const childStats = useChildStats(isParent);
-  const tutorSummary = useSessionSummary(isTutor);
   const stats = useMemo(() => {
-    const totals = isTutor ? tutorSummary.data?.totals : undefined;
     const source = isParent ? childStats.data : currentUser;
     return [
       {
@@ -90,7 +85,7 @@ const Sessions: FC = () => {
         key: 'completed',
         icon: <CheckCircleOutlined />,
         tone: 'mint',
-        value: totals?.completed ?? source?.completed_sessions_count ?? 0,
+        value: source?.completed_sessions_count ?? 0,
         label: t('MYSESSIONS.OVERVIEW.COMPLETED'),
         status: 'completed' as Status,
       },
@@ -98,7 +93,7 @@ const Sessions: FC = () => {
         key: 'cancelled',
         icon: <CancelOutlined />,
         tone: 'neutral',
-        value: totals?.cancelled ?? source?.cancelled_sessions_count ?? 0,
+        value: source?.cancelled_sessions_count ?? 0,
         label: t('MYSESSIONS.OVERVIEW.CANCELLED'),
         status: 'cancelled' as Status,
       },
@@ -111,13 +106,11 @@ const Sessions: FC = () => {
       status?: Status;
       to?: string;
     }[];
-  }, [currentUser, childStats.data, isParent, isTutor, tutorSummary.data, t]);
+  }, [currentUser, childStats.data, isParent, t]);
 
-  const statsLoading = isTutor
-    ? tutorSummary.isLoading
-    : isParent && childStats.isLoading;
+  const statsLoading = isParent && childStats.isLoading;
 
-  const instructorsQuery = useMyInstructors({}, { enabled: !isTutor });
+  const instructorsQuery = useMyInstructors({});
   const coursesQuery = useGradeSubjects();
 
   const filters = useMemo<SessionFilters>(
@@ -137,12 +130,9 @@ const Sessions: FC = () => {
             <h1 className="dashboard-header__title">
               {t('NAVIGATION.SESSIONS')}
             </h1>
-            {/* Written for families: a tutor needs no "with its tutor" */}
-            {!isTutor && (
-              <p className="dashboard-header__subtitle">
-                {t('MYSESSIONS.SUBTITLE')}
-              </p>
-            )}
+            <p className="dashboard-header__subtitle">
+              {t('MYSESSIONS.SUBTITLE')}
+            </p>
           </div>
           <ul className="ss-stats" aria-label={t('MYSESSIONS.OVERVIEW.TITLE')}>
             {stats.map((stat) => {
@@ -191,7 +181,7 @@ const Sessions: FC = () => {
         {isParent && <ChildTabs />}
 
         {/* Free trials still waiting for an instructor to confirm */}
-        {!isTutor && <TrialRequestsCard showStudent={isParent} />}
+        <TrialRequestsCard showStudent={isParent} />
 
         <NextUp filters={filters} />
 
@@ -218,26 +208,24 @@ const Sessions: FC = () => {
           </div>
 
           <div className="ss-toolbar__fields">
-            {!isTutor && (
-              <Autocomplete
-                className="ss-toolbar__field"
-                size="small"
-                value={tutor}
-                onChange={(_, value) => setTutor(value)}
-                options={instructorsQuery.data?.data ?? []}
-                getOptionLabel={(option) =>
-                  `${option.first_name} ${option.last_name}`.trim()
-                }
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                noOptionsText={t('MYSESSIONS.FILTERS.NO_INSTRUCTORS_FOUND')}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label={t('MYSESSIONS.FILTERS.INSTRUCTOR')}
-                  />
-                )}
-              />
-            )}
+            <Autocomplete
+              className="ss-toolbar__field"
+              size="small"
+              value={tutor}
+              onChange={(_, value) => setTutor(value)}
+              options={instructorsQuery.data?.data ?? []}
+              getOptionLabel={(option) =>
+                `${option.first_name} ${option.last_name}`.trim()
+              }
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              noOptionsText={t('MYSESSIONS.FILTERS.NO_INSTRUCTORS_FOUND')}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={t('MYSESSIONS.FILTERS.INSTRUCTOR')}
+                />
+              )}
+            />
             <Autocomplete
               className="ss-toolbar__field"
               size="small"
@@ -287,6 +275,11 @@ const Sessions: FC = () => {
       </div>
     </section>
   );
+};
+
+const Sessions: FC = () => {
+  const currentUser = useAppSelector(selectCurrentUser);
+  return currentUser?.type === 'Tutor' ? <TutorSessions /> : <FamilySessions />;
 };
 
 export default Sessions;

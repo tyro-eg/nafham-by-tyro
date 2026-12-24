@@ -27,6 +27,30 @@ $avatar-size: 3.2rem;
   }
 }
 
+// The chat takes the height the notices above it leave, so the page itself
+// never scrolls
+.side-layout__main:has(> .messages) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+
+  @include respond(tab-land) {
+    height: calc(100vh - 6.4rem); // below the small-screen top bar
+    height: calc(100dvh - 6.4rem);
+  }
+
+  > .messages {
+    flex: 1 1 0;
+  }
+
+  // Little room on a phone: only a notice with a button stays
+  @include respond(tab-port) {
+    .top-notice:not(:has(.top-notice__action)) {
+      display: none;
+    }
+  }
+}
+
 .messages {
   display: flex;
   height: calc(100vh - 2rem);

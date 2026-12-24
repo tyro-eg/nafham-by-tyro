@@ -295,6 +295,21 @@ $topbar-height: 6.4rem;
       @include focus-ring;
     }
 
+    // The first item of the menu's second group
+    &--group {
+      position: relative;
+      margin-top: $space-4;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline: $space-2;
+        top: calc(#{$space-2} * -1 - 0.2rem);
+        height: 1px;
+        background-color: $border;
+      }
+    }
+
     &--active,
     &--active:hover {
       background-color: $brand-50;
@@ -665,6 +680,17 @@ html[dir='rtl'] .side-layout__popup-item--out svg {
     @include respond(phone) {
       padding-inline: $space-3;
     }
+  }
+
+  // "Coming soon"
+  &__tag {
+    padding: 0.2rem 0.8rem;
+    border-radius: $radius-pill;
+    background-color: #f2efff;
+    color: #6a52d6;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.5;
   }
 
   &__badge {

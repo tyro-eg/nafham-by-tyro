@@ -6,10 +6,9 @@ import {
   ArrowForwardRounded,
   AutoAwesomeRounded,
   CalendarMonthRounded,
-  EditCalendarRounded,
   EmojiEventsRounded,
   GroupsRounded,
-  RateReviewRounded,
+  InboxRounded,
   SchoolRounded,
   StarRounded,
   TrendingUpRounded,
@@ -25,14 +24,16 @@ import {
   useLiveSessionToast,
   useNow,
 } from '../sessions/session-state';
-import { useSessionHistory, useSessionSummary } from '../../hooks/useSessions';
-import { useAllPackages } from '../../hooks/usePackages';
+import { useMyStudents } from '../../hooks/useMyStudents';
+import { useSessionHistory } from '../../hooks/useSessions';
+import { useTrialFeedbackDue } from '../../hooks/useTrialFeedback';
+import { useFeedbackRounds } from '../../hooks/useLessonFeedback';
 import { useInstructor } from '../../hooks/useInstructors';
+import { ASSISTANT_COMING_SOON } from '../../lib/features';
 import { targetProgress } from '../user/edit-profile/edit-profile.utils';
 import { useRtlClass } from '../../assets/utils/utils';
 import RatingSummary from '../../component/rating-summary/rating-summary.component';
 import type { SessionType } from '../../assets/types';
-import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
 import {
   formatHours,
@@ -40,13 +41,18 @@ import {
   upcomingSessions,
   weeklyHours,
 } from './dashboard.utils';
-import { buildStudents } from '../my-students/my-students.utils';
+import {
+  initialsOf,
+  studentName as nameOf,
+} from '../my-students/my-students.utils';
+import TutorWaiting from './tutor-waiting.component';
 import { TrialFeedbackDueList } from '../trial-feedback/trial-feedback-cards.component';
 import { ProgressReportsDueList } from '../lesson-feedback/lesson-feedback-cards.component';
 
 import './dashboard.styles.scss';
 import './tutor-dashboard.styles.scss';
 import { hoursLeft as packageHoursLeft } from '../../lib/package-hours';
+import { timeUntil } from '../../lib/time-until';
 
 interface SectionProps {
   title: string;
@@ -96,10 +102,12 @@ const TutorDashboard: FC = () => {
 
   const sessionsQuery = useSessionHistory();
   // Totals added up by the server, not from every session in the browser
-  const summaryQuery = useSessionSummary();
-  const summary = summaryQuery.data;
-  const totalsLoading = summaryQuery.isLoading;
-  const packagesQuery = useAllPackages();
+  const {
+    students,
+    packages,
+    summary,
+    isLoading: totalsLoading,
+  } = useMyStudents();
   const profileQuery = useInstructor(currentUser?.id || 0, !!currentUser);
 
   // Ticks every 30 s so the countdown and the Join button move on their own
@@ -111,10 +119,6 @@ const TutorDashboard: FC = () => {
     () => sessionsQuery.data?.data || [],
     [sessionsQuery.data],
   );
-  const packages = useMemo(
-    () => packagesQuery.data?.data || [],
-    [packagesQuery.data],
-  );
   const profile = profileQuery.data;
 
   const upcoming = useMemo(
@@ -123,11 +127,6 @@ const TutorDashboard: FC = () => {
   );
   const today = upcoming.filter((s) => isSameDay(new Date(s.start_time), now));
   const weeks = useMemo(() => weeklyHours(summary), [summary]);
-  const students = useMemo(
-    () => buildStudents(packages, summary?.students || []),
-    [packages, summary],
-  );
-
   const hoursThisMonth = summary?.totals.hours_this_month || 0;
   const completedCount = summary?.totals.completed || 0;
   const missed = summary?.totals.missed || 0;
@@ -180,15 +179,10 @@ const TutorDashboard: FC = () => {
     });
 
   const startsIn = (iso: string) => {
-    const diffMs = new Date(iso).getTime() - now.getTime();
-    if (diffMs <= 0) return t('DASHBOARD.NEXT.LIVE_NOW');
-    const minutes = Math.round(diffMs / 60000);
-    if (minutes < 60) {
-      return t('DASHBOARD.NEXT.IN_MINUTES', { count: Math.max(1, minutes) });
-    }
-    const hours = Math.round(minutes / 60);
-    if (hours < 24) return t('DASHBOARD.NEXT.IN_HOURS', { count: hours });
-    return t('DASHBOARD.NEXT.IN_DAYS', { count: Math.round(hours / 24) });
+    const start = new Date(iso);
+    if (start <= now) return t('DASHBOARD.NEXT.LIVE_NOW');
+    const { unit, count } = timeUntil(start, now);
+    return t(`DASHBOARD.NEXT.IN_${unit}`, { count: Math.max(1, count) });
   };
 
   const heroMessage = (() => {
@@ -204,6 +198,8 @@ const TutorDashboard: FC = () => {
       : t('TUTOR_DASHBOARD.HERO.NEXT', details);
   })();
 
+  const trialsDue = useTrialFeedbackDue().data?.length ?? 0;
+  const reportsDue = useFeedbackRounds('due').data?.length ?? 0;
   const rating = Number(profile?.average_rating) || 0;
   // The server's count is the one the target uses (see the profile's
   // teaching preferences); the page's own count covers older servers
@@ -226,7 +222,7 @@ const TutorDashboard: FC = () => {
       icon: <CalendarMonthRounded />,
       value: String(upcoming.length),
       label: t('TUTOR_DASHBOARD.STATS.UPCOMING'),
-      to: '/my_sessions?status=scheduled',
+      to: '/my_sessions',
     },
     {
       key: 'taught',
@@ -265,7 +261,7 @@ const TutorDashboard: FC = () => {
       label: t('TUTOR_DASHBOARD.STATS.RATING', {
         count: Number(profile?.number_of_reviews) || 0,
       }),
-      to: `/profile/${currentUser?.id ?? ''}`,
+      to: '/my_profile',
     },
   ];
 
@@ -275,20 +271,13 @@ const TutorDashboard: FC = () => {
         {/* ---------- Welcome ---------- */}
         <section className="sd-hero">
           <div className="sd-hero__content">
-            <div className="sd-hero__identity">
-              <Avatar
-                src={currentUser?.avatar || profile?.avatar}
-                alt={currentUser?.first_name}
-                className="sd-hero__avatar"
-              >
-                {`${currentUser?.first_name?.[0] || ''}${
-                  currentUser?.last_name?.[0] || ''
-                }`.toUpperCase()}
-              </Avatar>
-              <span className="sd-hero__eyebrow">
-                {t('TUTOR_DASHBOARD.HERO.EYEBROW')}
-              </span>
-            </div>
+            <span className="sd-hero__eyebrow">
+              {now.toLocaleDateString(locale, {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
+            </span>
             <h1 className="sd-hero__title">
               {t('DASHBOARD.HERO.WELCOME', {
                 name: currentUser?.first_name || '',
@@ -302,11 +291,11 @@ const TutorDashboard: FC = () => {
             <div className="sd-hero__actions">
               <Button
                 component={Link}
-                to="/availability"
+                to="/my_sessions"
                 className="sd-hero__primary"
-                startIcon={<EditCalendarRounded />}
+                startIcon={<CalendarMonthRounded />}
               >
-                {t('TUTOR_DASHBOARD.HERO.AVAILABILITY')}
+                {t('NAVIGATION.SESSIONS')}
               </Button>
               <Button
                 component={Link}
@@ -317,47 +306,7 @@ const TutorDashboard: FC = () => {
               </Button>
             </div>
           </div>
-          <img src={heroArt} alt="" className="sd-hero__art" />
         </section>
-
-        {/* ---------- Highlights ---------- */}
-        <div className="sd-stats">
-          {stats.map((stat) => (
-            <Link
-              key={stat.key}
-              to={stat.to}
-              className={`sd-stat sd-stat--${stat.tone} sd-stat--link`}
-            >
-              <span className="sd-stat__icon" aria-hidden="true">
-                {stat.icon}
-              </span>
-              {loading ? (
-                <Skeleton width={56} height={44} />
-              ) : (
-                <span className="sd-stat__value">{stat.value}</span>
-              )}
-              <span className="sd-stat__label">{stat.label}</span>
-              {stat.progress && !loading && (
-                <>
-                  <span
-                    className="sd-stat__track"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={stat.progress.width}
-                    aria-label={stat.progress.text}
-                  >
-                    <span
-                      className="sd-stat__bar"
-                      style={{ width: `${stat.progress.width}%` }}
-                    />
-                  </span>
-                  <span className="sd-stat__note">{stat.progress.text}</span>
-                </>
-              )}
-            </Link>
-          ))}
-        </div>
 
         <div className="sd-grid td-grid">
           <div className="sd-col">
@@ -410,7 +359,7 @@ const TutorDashboard: FC = () => {
                       )}
                       {startsIn(nextSession.start_time)}
                     </span>
-                    {nextSession.plan_status && (
+                    {nextSession.plan_status && !ASSISTANT_COMING_SOON && (
                       <Link
                         className="sd-next__plan"
                         to={`/assistant?student=${nextSession.student.id}&course=${nextSession.grade_subject.id}&tab=plan`}
@@ -491,8 +440,50 @@ const TutorDashboard: FC = () => {
               )}
             </Section>
 
+            {/* ---------- Highlights ---------- */}
+            <div className="sd-stats td-third">
+              {stats.map((stat) => (
+                <Link
+                  key={stat.key}
+                  to={stat.to}
+                  className={`sd-stat sd-stat--${stat.tone} sd-stat--link`}
+                >
+                  <span className="sd-stat__icon" aria-hidden="true">
+                    {stat.icon}
+                  </span>
+                  {loading ? (
+                    <Skeleton width={56} height={44} />
+                  ) : (
+                    <span className="sd-stat__value">{stat.value}</span>
+                  )}
+                  <span className="sd-stat__label">{stat.label}</span>
+                  {stat.progress && !loading && (
+                    <>
+                      <span
+                        className="sd-stat__track"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={stat.progress.width}
+                        aria-label={stat.progress.text}
+                      >
+                        <span
+                          className="sd-stat__bar"
+                          style={{ width: `${stat.progress.width}%` }}
+                        />
+                      </span>
+                      <span className="sd-stat__note">
+                        {stat.progress.text}
+                      </span>
+                    </>
+                  )}
+                </Link>
+              ))}
+            </div>
+
             {/* ---------- Teaching activity ---------- */}
             <Section
+              className="td-fourth"
               title={t('TUTOR_DASHBOARD.ACTIVITY.TITLE')}
               icon={<TrendingUpRounded />}
             >
@@ -608,8 +599,8 @@ const TutorDashboard: FC = () => {
                       <span>{t('TUTOR_DASHBOARD.PACKAGES.LEFT')}</span>
                     </div>
                   </div>
-                  <Link className="td-packages__link" to="/my_packages">
-                    {t('TUTOR_DASHBOARD.PACKAGES.VIEW')}
+                  <Link className="td-packages__link" to="/my_students">
+                    {t('NAVIGATION.MY_STUDENTS')}
                     <ArrowForwardRounded className="sd-flip" />
                   </Link>
                 </div>
@@ -618,32 +609,39 @@ const TutorDashboard: FC = () => {
           </div>
 
           <aside className="sd-col sd-col--side">
-            {/* ---------- Free trials waiting for the tutor's feedback ---------- */}
-            <TrialFeedbackDueList
-              wrap={(list) => (
-                <Section
-                  title={t('TRIAL_FEEDBACK.DUE.TITLE')}
-                  icon={<RateReviewRounded />}
-                >
-                  {list}
-                </Section>
-              )}
-            />
-
-            {/* ---------- Progress reports every few lessons ---------- */}
-            <ProgressReportsDueList
-              wrap={(content) => (
-                <Section
-                  title={t('LESSON_FEEDBACK.DUE.TITLE')}
-                  icon={<TrendingUpRounded />}
-                >
-                  {content}
-                </Section>
-              )}
-            />
+            {/* ---------- Waiting for the tutor ---------- */}
+            <Section
+              className="td-first"
+              title={t('TUTOR_DASHBOARD.WAITING.TITLE')}
+              icon={<InboxRounded />}
+            >
+              <TutorWaiting hasMore={!!trialsDue || !!reportsDue}>
+                <TrialFeedbackDueList
+                  wrap={(list) => (
+                    <>
+                      <h3 className="sd-subheading">
+                        {t('TRIAL_FEEDBACK.DUE.TITLE')}
+                      </h3>
+                      {list}
+                    </>
+                  )}
+                />
+                <ProgressReportsDueList
+                  wrap={(list) => (
+                    <>
+                      <h3 className="sd-subheading">
+                        {t('LESSON_FEEDBACK.DUE.TITLE')}
+                      </h3>
+                      {list}
+                    </>
+                  )}
+                />
+              </TutorWaiting>
+            </Section>
 
             {/* ---------- Students needing attention ---------- */}
             <Section
+              className="td-second"
               title={t('TUTOR_DASHBOARD.ATTENTION.TITLE')}
               icon={<WarningAmberRounded />}
               action={{
@@ -658,36 +656,39 @@ const TutorDashboard: FC = () => {
                   {attention.map((s) => {
                     const low = s.hoursRemaining <= 1;
                     return (
-                      <li key={s.id} className="td-attention__item">
-                        <Avatar
-                          src={s.avatar}
-                          alt={s.firstName}
-                          className="td-attention__avatar"
+                      <li key={s.id}>
+                        <Link
+                          to={`/my_students/${s.id}`}
+                          className="td-attention__item"
                         >
-                          {`${s.firstName?.[0] || ''}${
-                            s.lastName?.[0] || ''
-                          }`.toUpperCase()}
-                        </Avatar>
-                        <div className="td-attention__text">
-                          <span className="td-attention__name">
-                            {s.firstName} {s.lastName}
-                          </span>
-                          <span
-                            className={`td-attention__reason td-attention__reason--${
-                              low ? 'low' : 'idle'
-                            }`}
+                          <Avatar
+                            src={s.avatar}
+                            alt={s.firstName}
+                            className="td-attention__avatar"
                           >
-                            {low
-                              ? t('TUTOR_DASHBOARD.ATTENTION.LOW', {
-                                  hours: formatHours(s.hoursRemaining),
-                                  count: s.hoursRemaining,
-                                })
-                              : t('TUTOR_DASHBOARD.ATTENTION.IDLE', {
-                                  hours: formatHours(s.hoursRemaining),
-                                  count: s.hoursRemaining,
-                                })}
-                          </span>
-                        </div>
+                            {initialsOf(s)}
+                          </Avatar>
+                          <div className="td-attention__text">
+                            <span className="td-attention__name">
+                              {nameOf(s)}
+                            </span>
+                            <span
+                              className={`td-attention__reason td-attention__reason--${
+                                low ? 'low' : 'idle'
+                              }`}
+                            >
+                              {low
+                                ? t('TUTOR_DASHBOARD.ATTENTION.LOW', {
+                                    hours: formatHours(s.hoursRemaining),
+                                    count: s.hoursRemaining,
+                                  })
+                                : t('TUTOR_DASHBOARD.ATTENTION.IDLE', {
+                                    hours: formatHours(s.hoursRemaining),
+                                    count: s.hoursRemaining,
+                                  })}
+                            </span>
+                          </div>
+                        </Link>
                       </li>
                     );
                   })}
@@ -697,10 +698,11 @@ const TutorDashboard: FC = () => {
 
             {/* ---------- Latest reviews ---------- */}
             <Section
+              className="td-fourth"
               title={t('TUTOR_DASHBOARD.REVIEWS.TITLE')}
               icon={<StarRounded />}
               action={{
-                to: `/profile/${currentUser?.id}`,
+                to: '/my_profile',
                 label: t('DASHBOARD.VIEW_ALL'),
               }}
             >

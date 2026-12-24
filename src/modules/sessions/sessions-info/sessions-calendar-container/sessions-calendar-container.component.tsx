@@ -9,25 +9,29 @@ import type { EventClickArg } from '@fullcalendar/core';
 import { useInfiniteSessions } from '../../../../hooks/useSessions';
 import type { EventInput } from '@fullcalendar/core';
 import { SessionType } from '../../../../assets/types';
+import type { SessionFilters } from '../../../../lib/queryKeys';
 import { returnDay } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
 import './sessions-calendar-container.styles.scss';
 
 interface SessionsCalendarContainerProps {
-  filters?: {
-    status?: string;
-    tutor_id?: number;
-  };
+  filters?: SessionFilters;
   /** Adds a Month/Week switcher (used by the Calendar page) */
   enableWeekView?: boolean;
   /** Only show sessions with these statuses (client-side) */
   onlyStatuses?: string[];
   /**
-   * A parent's calendar: one colour per child (student id → colour) instead
-   * of the status colours; the status stays as the event's label
+   * One colour per student (student id → colour) instead of the status
+   * colours, for a parent's children or a tutor's students; the status
+   * stays as the event's label
    */
   colorByStudent?: Record<number, string>;
+  /**
+   * A tutor's own calendar: every lesson is theirs, so only the student is
+   * named, and one that didn't take place is pale in the student's colour
+   */
+  ownLessons?: boolean;
 }
 
 /**
@@ -46,10 +50,14 @@ const getStatusColor = (status: string): string => {
   return '#3ac5f1'; // default blue
 };
 
+/** Lessons that didn't take place */
+const NOT_HELD = ['cancelled', 'canceled', 'missed'];
+
 const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
   filters,
   enableWeekView = false,
   colorByStudent,
+  ownLessons = false,
   onlyStatuses,
 }) => {
   const { t, i18n } = useTranslation();
@@ -115,9 +123,12 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
       const studentName = session.student
         ? `${session.student.first_name} ${session.student.last_name}`
         : 'N/A';
-      const title = childColor
-        ? `${session.student?.first_name} · ${tutorName}`
-        : `${tutorName} - ${studentName}`;
+      const title = ownLessons
+        ? studentName
+        : childColor
+          ? `${session.student?.first_name} · ${tutorName}`
+          : `${tutorName} - ${studentName}`;
+      const own = ownLessons && !!childColor;
 
       return {
         id: session.id.toString(),
@@ -129,10 +140,11 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         textColor: '#ffffff',
         classNames: [
           `session-calendar-event`,
-          `session-status-${session.status}`,
+          own ? 'session-calendar-event--own' : `session-status-${status}`,
         ],
         extendedProps: {
           status: session.status,
+          off: own && NOT_HELD.includes(status),
           statusLabel: session.paused
             ? t('MYSESSIONS.MAIN.CARD.PAUSED_BACK', {
                 date: returnDay(session.paused.returns_on, i18n.language),
@@ -148,7 +160,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
         },
       };
     });
-  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent]);
+  }, [sessions, t, i18n.language, onlyStatuses, colorByStudent, ownLessons]);
 
   /**
    * Handle event click - open popover with session details
@@ -268,6 +280,7 @@ interface EventInfo {
     title: string;
     extendedProps: {
       status: string;
+      off?: boolean;
       statusLabel?: string;
       statusTitle?: string;
       tutor: string;
@@ -285,6 +298,7 @@ const renderEventContent = (eventInfo: EventInfo) => {
   const { event } = eventInfo;
   const {
     status,
+    off,
     statusLabel,
     statusTitle,
     tutor,
@@ -299,11 +313,8 @@ const renderEventContent = (eventInfo: EventInfo) => {
 
   return (
     <div
-      className="session-event"
-      style={{
-        backgroundColor: bgColor,
-        color: '#ffffff',
-      }}
+      className={`session-event${off ? ' session-event--off' : ''}`}
+      style={off ? { color: bgColor } : { backgroundColor: bgColor }}
       title={`${tutor} - ${student}\n${gradeSubject}\n${statusTitle || 'Status'}: ${label}`}
     >
       <div className="session-event__time" dir="auto">

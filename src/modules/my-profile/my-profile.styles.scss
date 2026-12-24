@@ -1,0 +1,455 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+@mixin mp-card {
+  border-radius: 2rem;
+  background-color: $surface;
+  box-shadow:
+    0 2px 6px rgba(15, 27, 45, 0.04),
+    0 12px 32px rgba(15, 27, 45, 0.05);
+}
+
+.my-profile {
+  min-height: 60vh;
+  padding: $space-5 0 $space-8;
+  background-color: $surface-alt;
+
+  .container.mp-container {
+    display: grid;
+    gap: $space-5;
+    margin-bottom: 0;
+  }
+}
+
+.mp-hero {
+  @include mp-card;
+  overflow: hidden;
+
+  &__cover {
+    height: 11rem;
+    background:
+      url('../../assets/images/newLanding/group1.webp') center / cover,
+      linear-gradient(90deg, #01caff 0%, #0081fe 60%, #0036ff 100%);
+
+    @include respond(phone) {
+      height: 8rem;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: $space-3 $space-4;
+    padding: 0 $space-5 $space-4;
+
+    @include respond(phone) {
+      padding-inline: $space-4;
+    }
+  }
+
+  &__picture {
+    position: relative;
+    flex: none;
+    margin-top: -5.6rem;
+  }
+
+  &__avatar.MuiAvatar-root {
+    width: 12rem;
+    height: 12rem;
+    border: 4px solid $surface;
+    background-color: $brand-100;
+    color: #14779a;
+    font-size: 3.8rem;
+    font-weight: 700;
+    box-shadow: $shadow-md;
+
+    @include respond(phone) {
+      width: 9.6rem;
+      height: 9.6rem;
+      font-size: 3rem;
+    }
+  }
+
+  &__camera.MuiIconButton-root {
+    position: absolute;
+    bottom: 0.4rem;
+    inset-inline-end: 0;
+    width: 3.6rem;
+    height: 3.6rem;
+    border: 2px solid $surface;
+    background-color: $navy-800;
+    color: #fff;
+
+    &:hover {
+      background-color: $navy-900;
+    }
+  }
+
+  &__text {
+    flex: 1 1 20rem;
+    min-width: 0;
+    padding-top: $space-3;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 2.8rem;
+    line-height: 1.2;
+    color: $text-strong;
+  }
+
+  &__subjects {
+    margin: 0.4rem 0 0;
+    font-size: $font-sm;
+    color: $text-body;
+  }
+
+  &__preview.MuiButton-root {
+    border-radius: $radius-pill;
+
+    @include respond(phone) {
+      width: 100%;
+    }
+  }
+}
+
+.mp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid $border;
+
+  @include respond(phone) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding: $space-4 $space-2;
+
+    & + div {
+      border-inline-start: 1px solid $border;
+
+      @include respond(phone) {
+        &:nth-child(odd) {
+          border-inline-start: 0;
+        }
+      }
+    }
+  }
+
+  dt {
+    font-size: $font-xs;
+    font-weight: 600;
+    color: $text-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: $text-strong;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---------- What is still missing ----------
+.mp-steps {
+  @include mp-card;
+  padding: $space-4 $space-5;
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-2;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-muted;
+
+    h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: $text-strong;
+    }
+  }
+
+  &__track {
+    display: block;
+    height: 0.8rem;
+    margin: $space-3 0;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background-color: $gray-200;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: $radius-pill;
+      background-color: $success-500;
+    }
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 4.4rem;
+    padding: 0.4rem $space-3;
+    border-radius: $radius-md;
+    background-color: $warning-50;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-strong;
+
+    > span {
+      flex: 1;
+    }
+
+    svg {
+      font-size: 2rem;
+      color: $warning-500;
+    }
+
+    &.is-done {
+      background-color: $success-50;
+      color: $text-muted;
+
+      svg {
+        color: $success-500;
+      }
+    }
+  }
+}
+
+// ---------- The parts ----------
+.mp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40rem;
+  gap: $space-5;
+  align-items: start;
+
+  @media only screen and (max-width: 75em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mp-col {
+  display: grid;
+  gap: $space-5;
+  min-width: 0;
+}
+
+.mp-panel {
+  @include mp-card;
+  padding: $space-5;
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    min-height: 3.2rem;
+    margin-bottom: $space-3;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+    font-size: 1.9rem;
+    color: $text-strong;
+
+    span {
+      display: inline-flex;
+      color: $brand-400;
+    }
+
+    svg {
+      font-size: 2.2rem;
+    }
+  }
+}
+
+.mp-about {
+  margin: 0;
+  font-size: $font-base;
+  line-height: 1.7;
+  color: $text-body;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mp-empty {
+  margin: 0;
+  padding: $space-4;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+  font-size: $font-sm;
+  line-height: 1.6;
+  color: $text-muted;
+  text-align: center;
+}
+
+.mp-note {
+  margin: $space-3 0 0;
+  font-size: $font-xs;
+  color: $text-muted;
+}
+
+.mp-form {
+  display: grid;
+  gap: $space-3;
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+  }
+}
+
+.mp-subjects {
+  display: grid;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: $space-2;
+  }
+
+  strong {
+    font-size: $font-sm;
+    color: $text-strong;
+  }
+}
+
+.mp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  span {
+    padding: 0.4rem 1.1rem;
+    border-radius: $radius-pill;
+    background-color: $brand-50;
+    font-size: 1.3rem;
+    color: #14779a;
+  }
+}
+
+.mp-rating {
+  margin-bottom: $space-3;
+}
+
+.mp-reviews {
+  display: grid;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background-color: $gray-50;
+    font-size: $font-sm;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-2;
+      color: $text-strong;
+    }
+
+    > p {
+      margin: 0.6rem 0;
+      line-height: 1.6;
+      color: $text-body;
+      overflow-wrap: anywhere;
+    }
+
+    > span {
+      font-size: $font-xs;
+      color: $text-muted;
+    }
+  }
+}
+
+.mp-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: $radius-md;
+}
+
+.mp-links {
+  display: grid;
+  gap: $space-3;
+
+  a {
+    @include mp-card;
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-4;
+    font-size: $font-sm;
+    color: $text-body;
+    text-decoration: none;
+    transition: box-shadow $transition;
+
+    &:hover {
+      box-shadow: $shadow-lg;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  svg {
+    flex: none;
+    font-size: 2.6rem;
+    color: $brand-400;
+  }
+
+  strong {
+    display: block;
+    color: $text-strong;
+  }
+}
+
+.my-profile.rtl {
+  .mp-hero__name,
+  .mp-hero__subjects,
+  .mp-subjects strong {
+    text-align: right;
+  }
+}

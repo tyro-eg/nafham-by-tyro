@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Button } from '@mui/material';
 import {
@@ -10,7 +10,7 @@ import { format, parseISO } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 
-import { useSessions } from '../../../hooks/useSessions';
+import { useNextSession } from '../../../hooks/useNextSession';
 import {
   useCanMessage,
   useStartConversation,
@@ -19,16 +19,9 @@ import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
 import { SessionFilters } from '../../../lib/queryKeys';
 import { timeUntil } from '../../../lib/time-until';
-import {
-  canJoin,
-  minutesSinceStart,
-  sessionPhase,
-  useNow,
-} from '../session-state';
+import { canJoin, minutesSinceStart, sessionPhase } from '../session-state';
 
 import './next-up.styles.scss';
-
-const ACTIVE = ['live', 'starting_soon', 'upcoming'];
 
 /**
  * The lesson that matters right now, large at the top of the page: the live
@@ -37,27 +30,14 @@ const ACTIVE = ['live', 'starting_soon', 'upcoming'];
 const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
-  const now = useNow();
   const locale = i18n.language === 'ar' ? arSA : enUS;
 
-  // The API sorts sessions still to come first, nearest first
-  const { data } = useSessions(1, 10, {
+  const { session, now } = useNextSession({
     tutor_id: filters?.tutor_id,
+    student_id: filters?.student_id,
+    family_id: filters?.family_id,
     grade_subject_id: filters?.grade_subject_id,
   });
-
-  const session = useMemo(() => {
-    const active = (data?.data ?? []).filter((s) =>
-      ACTIVE.includes(sessionPhase(s, now)),
-    );
-    return (
-      active.find((s) => sessionPhase(s, now) === 'live') ??
-      [...active].sort(
-        (a, b) =>
-          new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
-      )[0]
-    );
-  }, [data, now]);
 
   const isInstructor = !!session && session.tutor?.id === currentUser?.id;
   const counterpart = isInstructor ? session?.student : session?.tutor;

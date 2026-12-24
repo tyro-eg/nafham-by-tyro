@@ -1,5 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -73,7 +73,11 @@ const Materials: FC = () => {
   );
   const canUpload = !isParent || typeof activeChild === 'number';
 
-  const [personId, setPersonId] = useState(ALL);
+  // A student's page links here with ?student=<id>
+  const [searchParams] = useSearchParams();
+  const [personId, setPersonId] = useState(
+    () => (asTutor && searchParams.get('student')) || ALL,
+  );
   const [direction, setDirection] = useState<Direction>('all');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Material | null>(null);

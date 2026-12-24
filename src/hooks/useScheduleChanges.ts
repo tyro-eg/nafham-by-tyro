@@ -75,6 +75,8 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.scheduleChanges.all });
+  // New weekly times cancel lessons, and with them the proposals to move them
+  queryClient.invalidateQueries({ queryKey: queryKeys.rescheduleRequests.all });
   refreshCounters(queryClient);
 };
 
@@ -224,7 +226,8 @@ export function useAnswerScheduleChange() {
             );
       return response.data.data as ScheduleChangeRequest;
     },
-    onSuccess: () => invalidate(queryClient),
+    // Refused: it may be closed already
+    onSettled: () => invalidate(queryClient),
   });
 }
 
@@ -238,7 +241,8 @@ export function useWithdrawScheduleChange() {
       );
       return response.data.data as ScheduleChangeRequest;
     },
-    onSuccess: () => invalidate(queryClient),
+    // Refused: it may be closed already
+    onSettled: () => invalidate(queryClient),
   });
 }
 

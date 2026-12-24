@@ -505,7 +505,8 @@ $tl-dot-phone: 2.6rem;
 
     @include respond(phone) {
       grid-column: 4;
-      grid-row: 6;
+      // Under an open proposal (row 6) and the meeting link (row 7)
+      grid-row: 8;
       justify-content: flex-start;
       margin-top: 1rem;
       padding: 0;

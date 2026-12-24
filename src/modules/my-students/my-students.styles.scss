@@ -48,6 +48,11 @@ $ms-radius: 2rem;
 
 // ---------- Header ----------
 .ms-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-3;
   margin-bottom: $space-5;
 
   &__title {
@@ -60,21 +65,6 @@ $ms-radius: 2rem;
     @include respond(phone) {
       font-size: 2.8rem;
     }
-  }
-
-  &__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 3.6rem;
-    height: 3.6rem;
-    padding: 0 1rem;
-    border-radius: $radius-pill;
-    background-color: $brand-50;
-    color: $brand-700;
-    font-size: $font-base;
-    font-weight: 700;
-    letter-spacing: 0;
   }
 
   &__subtitle {
@@ -179,6 +169,71 @@ $ms-radius: 2rem;
 
   .MuiOutlinedInput-root {
     border-radius: $radius-pill;
+    font-size: $font-sm;
+  }
+
+  .people-filter {
+    flex: 1 1 18rem;
+  }
+}
+
+.ms-found {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 3.2rem;
+  margin: 0 0 $space-3;
+  font-size: $font-sm;
+  font-weight: 600;
+  color: $text-muted;
+}
+
+// The page grouped by parent: an only child takes one cell, brothers and
+// sisters a row of their own
+.ms-families {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+  grid-auto-flow: dense;
+  gap: $space-6 $space-5;
+}
+
+.ms-family {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &--more {
+    grid-column: 1 / -1;
+  }
+
+  .ms-grid {
+    flex: 1;
+  }
+
+  &:not(&--more) .ms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0 0 $space-3;
+    font-size: 1.9rem;
+    color: $text-strong;
+
+    svg {
+      font-size: 2.2rem;
+      color: $brand-400;
+    }
+  }
+
+  &__count {
+    padding: 0.1rem 0.9rem;
+    border-radius: $radius-pill;
+    background-color: $brand-100;
+    color: $brand-800;
+    font-size: $font-xs;
   }
 }
 
@@ -193,6 +248,10 @@ $ms-radius: 2rem;
   }
 
   &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
     flex: 1;
     padding: 0.7rem 1.6rem;
     border: 0;
@@ -204,6 +263,11 @@ $ms-radius: 2rem;
     color: $text-body;
     white-space: nowrap;
     cursor: pointer;
+
+    svg {
+      font-size: 1.8rem;
+    }
+
     transition:
       background-color $transition,
       color $transition;
@@ -240,9 +304,10 @@ $ms-radius: 2rem;
 }
 
 .ms-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-3;
   padding: $space-5;
   border-radius: $ms-radius;
   background-color: $surface;
@@ -293,16 +358,51 @@ $ms-radius: 2rem;
   }
 
   &__name {
+    margin: 0;
     font-size: $font-lg;
     font-weight: 700;
-    color: $text-strong;
+    line-height: 1.3;
     @include ellipsis;
   }
 
-  &__email {
+  // The name's link covers the whole card; the buttons sit above it
+  &__link {
+    color: $text-strong;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: $ms-radius;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__parent {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
     font-size: $font-sm;
     color: $text-muted;
-    @include ellipsis;
+
+    svg {
+      flex: none;
+      font-size: 1.6rem;
+      color: $brand-400;
+    }
+
+    span {
+      @include ellipsis;
+    }
   }
 
   &__status {
@@ -323,46 +423,45 @@ $ms-radius: 2rem;
     }
   }
 
-  // One row per course: maths in two curriculums is two rows
+  // The first courses as chips; the student's page has them all
   &__courses {
     display: flex;
-    flex-direction: column;
-    gap: $space-2;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   &__course {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem $space-2;
-    padding: 0.6rem 1.2rem;
-    border-radius: 1rem;
-    background-color: $brand-50;
-    color: $brand-700;
-    font-size: $font-sm;
-  }
-
-  &__paused {
-    padding: 0.1rem 0.8rem;
+    max-width: 100%;
+    padding: 0.4rem 1.1rem;
     border-radius: $radius-pill;
-    background-color: $gray-50;
-    color: $navy-800;
-    font-weight: 600;
+    background-color: $brand-50;
+    color: #14779a;
+    font-size: 1.3rem;
+    @include ellipsis;
+
+    &--more {
+      background-color: $gray-100;
+      color: $navy-800;
+      font-weight: 600;
+    }
+
+    &--paused {
+      background-color: #fff6e0;
+      color: #8a6400;
+      font-weight: 600;
+    }
   }
 
   &__hours {
     padding: $space-3;
     border-radius: 1.4rem;
     background-color: $gray-50;
-
-    &--none {
-      font-size: $font-sm;
-      color: $text-muted;
-    }
+    font-size: $font-sm;
+    // Cards in a row line up from here down
+    margin-top: auto;
   }
 
   &__hours-row {
@@ -394,87 +493,52 @@ $ms-radius: 2rem;
     background-color: $brand-400;
   }
 
-  // Each running private package's weekly times, or none yet
-  &__weekly {
-    display: grid;
-    gap: 0.4rem;
+  &__next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem $space-2;
+    margin: 0;
     font-size: $font-sm;
 
-    &-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: $text-muted;
-
-      svg {
-        font-size: 1.6rem;
-        color: $brand-400;
-      }
+    svg {
+      font-size: 1.7rem;
+      color: $brand-400;
     }
 
-    &-list {
-      display: grid;
-      gap: 0.2rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    strong {
+      margin-inline-start: auto;
       color: $text-strong;
-    }
-
-    &-course {
-      color: $text-muted;
-    }
-
-    &-waiting {
-      font-weight: 600;
-      color: $brand-600;
-    }
-  }
-
-  &__facts {
-    display: flex;
-    flex-direction: column;
-    gap: $space-2;
-    margin: 0;
-
-    > div {
-      display: flex;
-      justify-content: space-between;
-      gap: $space-3;
-      font-size: $font-sm;
-    }
-
-    dt {
-      color: $text-muted;
-      white-space: nowrap;
-    }
-
-    dd {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      margin: 0;
-      font-weight: 600;
-      color: $text-strong;
-      text-align: end;
-
-      svg {
-        font-size: 1.6rem;
-        color: $brand-400;
-      }
     }
   }
 
   &__actions {
+    position: relative;
+    z-index: 1;
     display: flex;
+    align-items: center;
     gap: $space-2;
-    margin-top: auto;
-    padding-top: $space-2;
+
+    &:empty {
+      display: none;
+    }
 
     .MuiButton-root {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 1rem;
       border-radius: $radius-pill;
+      font-size: 1.3rem;
+      white-space: nowrap;
     }
+  }
+
+  &__chat.MuiIconButton-root {
+    flex: none;
+    width: 3.4rem;
+    height: 3.4rem;
+    border: 1px solid $border-strong;
+    color: $brand-800;
   }
 }
 
@@ -501,5 +565,14 @@ $ms-radius: 2rem;
   p {
     max-width: 44rem;
     color: $text-body;
+  }
+}
+
+// Names in English keep to the reading side in Arabic
+.rtl {
+  .ms-card__name,
+  .ms-card__parent span,
+  .st-row__text strong {
+    text-align: right;
   }
 }

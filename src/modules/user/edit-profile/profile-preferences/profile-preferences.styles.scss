@@ -13,26 +13,15 @@
     padding: $space-4;
   }
 
-  &__header {
-    h2 {
-      font-size: $font-lg;
-      font-weight: 700;
-      color: $text-strong;
-    }
-
-    p {
-      margin-top: $space-1;
-      font-size: $font-sm;
-      color: $text-muted;
-    }
-  }
-
   &__row {
     display: flex;
     flex-direction: column;
     gap: $space-3;
-    padding-top: $space-4;
-    border-top: 1px solid $border;
+
+    & + & {
+      padding-top: $space-4;
+      border-top: 1px solid $border;
+    }
 
     &--toggle {
       flex-direction: row;

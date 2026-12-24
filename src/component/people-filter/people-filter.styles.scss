@@ -1,0 +1,67 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+.people-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-3;
+  flex: 2 1 36rem;
+  min-width: 0;
+
+  &__field {
+    flex: 1 1 17rem;
+    min-width: 0;
+
+    .MuiOutlinedInput-root {
+      border-radius: $radius-pill;
+      font-size: $font-sm;
+    }
+
+    .MuiInputLabel-root:not(.MuiInputLabel-shrink) {
+      font-size: $font-sm;
+    }
+  }
+
+  &__parent {
+    display: flex;
+    flex-direction: column;
+    font-size: $font-sm;
+  }
+
+  &__children {
+    color: $text-muted;
+    font-size: $font-xs;
+  }
+}
+
+// MUI places the label and the arrow left and right by hand
+.rtl .people-filter__field {
+  .MuiInputLabel-root {
+    right: 0;
+    left: auto;
+    transform-origin: top right;
+    transform: translate(-1.4rem, 0.9rem) scale(1);
+  }
+
+  .MuiInputLabel-root.MuiInputLabel-shrink {
+    transform: translate(-1.4rem, -0.9rem) scale(0.75);
+  }
+
+  .MuiAutocomplete-inputRoot.MuiOutlinedInput-root {
+    padding-inline: 0.6rem 3.9rem;
+  }
+
+  .MuiAutocomplete-hasClearIcon .MuiAutocomplete-inputRoot,
+  &.MuiAutocomplete-hasClearIcon .MuiAutocomplete-inputRoot {
+    padding-inline-end: 6.5rem;
+  }
+
+  .MuiOutlinedInput-notchedOutline {
+    text-align: right;
+  }
+
+  .MuiAutocomplete-endAdornment {
+    right: auto;
+    left: 0.9rem;
+  }
+}

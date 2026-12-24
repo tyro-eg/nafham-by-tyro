@@ -57,6 +57,8 @@ interface PackageListCardProps {
    */
   renewal?: 'renew' | 'ask_parent';
   onRenew?: (pkg: Package) => void;
+  /** On the student's own page their name is already the title */
+  hidePerson?: boolean;
 }
 
 const LOCALES = { ar: arSA, en: enUS };
@@ -94,6 +96,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
   color,
   renewal,
   onRenew,
+  hidePerson = false,
 }) => {
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
@@ -219,45 +222,47 @@ const PackageListCard: FC<PackageListCardProps> = ({
         </div>
       </header>
 
-      <div className="pk-card__person">
-        {person?.type === 'Tutor' ? (
-          <Link to={`/profile/${person.id}`} className="pk-card__avatar-link">
+      {!hidePerson && (
+        <div className="pk-card__person">
+          {person?.type === 'Tutor' ? (
+            <Link to={`/profile/${person.id}`} className="pk-card__avatar-link">
+              <Avatar
+                src={person.avatar ?? undefined}
+                alt={personName}
+                className="pk-card__avatar"
+              >
+                {personName[0]}
+              </Avatar>
+            </Link>
+          ) : (
             <Avatar
-              src={person.avatar ?? undefined}
+              src={person?.avatar ?? undefined}
               alt={personName}
               className="pk-card__avatar"
             >
               {personName[0]}
             </Avatar>
-          </Link>
-        ) : (
-          <Avatar
-            src={person?.avatar ?? undefined}
-            alt={personName}
-            className="pk-card__avatar"
-          >
-            {personName[0]}
-          </Avatar>
-        )}
-        <div className="pk-card__who">
-          <span className="pk-card__name">
-            {personName || t('MYPACKAGES.CARD.NOT_AVAILABLE')}
-          </span>
-          <span className="pk-card__meta">
-            {person?.type === 'Tutor' && !!person.average_rating && (
-              <span className="pk-card__rating">
-                <Star /> {Number(person.average_rating).toFixed(1)}
-              </span>
-            )}
-            {currentUser?.type === 'Parent' &&
-              packageData.student?.first_name && (
-                <span className="pk-card__for">
-                  {t('FAMILY.FOR', { name: packageData.student.first_name })}
+          )}
+          <div className="pk-card__who">
+            <span className="pk-card__name">
+              {personName || t('MYPACKAGES.CARD.NOT_AVAILABLE')}
+            </span>
+            <span className="pk-card__meta">
+              {person?.type === 'Tutor' && !!person.average_rating && (
+                <span className="pk-card__rating">
+                  <Star /> {Number(person.average_rating).toFixed(1)}
                 </span>
               )}
-          </span>
+              {currentUser?.type === 'Parent' &&
+                packageData.student?.first_name && (
+                  <span className="pk-card__for">
+                    {t('FAMILY.FOR', { name: packageData.student.first_name })}
+                  </span>
+                )}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         className="pk-card__bar"
@@ -496,8 +501,9 @@ const PackageListCard: FC<PackageListCardProps> = ({
 
 /**
  * The family pauses the package (or ends a pause early, or calls one off
- * before it starts); either side proposes new weekly times. A pause or an
- * open proposal shows as a strip with where it stands.
+ * before it starts) and proposes new weekly times; the tutor answers them on
+ * Requests and never starts a change (24 Dec 2026). A pause or an open
+ * proposal shows as a strip with where it stands.
  */
 const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   packageData,
@@ -716,7 +722,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
           </Button>
         )}
-        {!canSet && !change && !freeze && !noRoom && (
+        {family && !canSet && !change && !freeze && !noRoom && (
           <Button
             size="small"
             variant="outlined"

@@ -1,0 +1,123 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// Looks like the pill fields beside it
+.date-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1 1 17rem;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0 0.9rem 0 1.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.23);
+  border-radius: $radius-pill;
+  background: $surface;
+  color: $text-body;
+  font: inherit;
+  font-size: $font-sm;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color $transition,
+    background-color $transition;
+
+  html[dir='rtl'] & {
+    padding: 0 1.4rem 0 0.9rem;
+  }
+
+  span {
+    @include ellipsis;
+    flex: 1;
+  }
+
+  svg {
+    flex: none;
+    font-size: 2rem;
+    color: $text-muted;
+
+    &:last-child {
+      font-size: 2.4rem;
+    }
+  }
+
+  &:hover {
+    border-color: $text-strong;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &.is-on {
+    border-color: $brand-400;
+    background: $brand-50;
+    color: $text-strong;
+    font-weight: 600;
+
+    svg {
+      color: $brand-800;
+    }
+  }
+
+  &__panel.MuiPaper-root {
+    display: grid;
+    gap: $space-4;
+    width: 34rem;
+    max-width: calc(100vw - 3.2rem);
+    margin-top: 0.6rem;
+    padding: $space-4;
+    border-radius: 1.8rem;
+    box-shadow: 0 12px 36px rgba(15, 27, 45, 0.16);
+  }
+
+  &__presets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-2;
+  }
+
+  &__preset {
+    padding: 0.9rem 1.2rem;
+    border: 1px solid $border;
+    border-radius: 1.2rem;
+    background: $surface;
+    color: $text-strong;
+    font: inherit;
+    font-size: $font-sm;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color $transition,
+      background-color $transition;
+
+    &:hover {
+      border-color: $brand-400;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &.is-on {
+      border-color: $brand-400;
+      background: $brand-400;
+      color: $navy-950;
+    }
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-3;
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+    }
+  }
+}

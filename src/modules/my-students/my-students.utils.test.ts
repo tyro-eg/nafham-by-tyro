@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Package } from '../../assets/types';
 import type { SessionSummary } from '../../hooks/useSessions';
-import { buildStudents, studentWeekly } from './my-students.utils';
+import {
+  buildStudents,
+  groupByParent,
+  studentWeekly,
+} from './my-students.utils';
 import {
   studentInsights,
   subjectBreakdown,
@@ -213,6 +217,42 @@ describe('totals from the server summary', () => {
       'Math · IGCSE OL · G10',
       'Math · American · G9',
       'Physics',
+    ]);
+  });
+
+  it('grouped by parent: brothers and sisters together, no parent last', () => {
+    const row = (id: number, over = {}) => ({
+      id,
+      first_name: `S${id}`,
+      last_name: '',
+      courses: [],
+      completed: 0,
+      hours: 0,
+      next_session_at: null,
+      last_session_at: null,
+      last_course: null,
+      ...over,
+    });
+    const students = buildStudents(
+      [],
+      [
+        row(1),
+        row(2, { family_id: 7, parent_name: 'Hazem' }),
+        row(3, { family_id: 8, parent_name: 'Aya' }),
+        row(4, { family_id: 7, parent_name: 'Hazem' }),
+        // A family whose parent has no account yet
+        row(5, { family_id: 9, parent_name: null }),
+      ],
+    );
+    expect(
+      groupByParent(students).map((f) => [
+        f.parentName,
+        f.students.map((s) => s.id),
+      ]),
+    ).toEqual([
+      ['Hazem', [2, 4]],
+      ['Aya', [3]],
+      ['', [1, 5]],
     ]);
   });
 });

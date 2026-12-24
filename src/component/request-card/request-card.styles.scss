@@ -1,0 +1,523 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+$rq-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+.rq-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: rq-in 240ms ease-out;
+}
+
+.rq-empty {
+  display: grid;
+  justify-items: center;
+  gap: $space-3;
+  padding: $space-7 $space-5;
+  border-radius: 1.8rem;
+  background-color: $surface;
+  color: $text-body;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+  animation: rq-in 320ms ease-out;
+
+  > svg {
+    width: 5.6rem;
+    height: 5.6rem;
+    padding: 1.4rem;
+    border-radius: 1.8rem;
+    background-color: $brand-50;
+    color: $brand-700;
+  }
+
+  p {
+    max-width: 52rem;
+    margin: 0;
+  }
+}
+
+// A row that can fold away: its gap folds with it
+.rq-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 320ms $rq-ease,
+    opacity 240ms ease;
+
+  &__in {
+    min-height: 0;
+    padding-bottom: $space-4;
+  }
+
+  &.is-leaving {
+    grid-template-rows: 0fr;
+    opacity: 0;
+
+    .rq-slot__in {
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+.rq-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms $rq-ease,
+    opacity 200ms ease,
+    visibility 0s 280ms;
+
+  > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 280ms $rq-ease,
+      opacity 280ms ease;
+
+    // Clipped only while it moves, so focus rings and labels show whole
+    > div {
+      overflow: visible;
+      animation: rq-clip 280ms;
+    }
+  }
+}
+
+.rq {
+  border: 1px solid $border;
+  border-radius: 1.8rem;
+  background-color: $surface;
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 200ms ease;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(15, 27, 45, 0.08);
+  }
+
+  &--quiet {
+    box-shadow: none;
+  }
+
+  &--accepted {
+    border-color: rgba($success-500, 0.35);
+    background-color: $success-50;
+  }
+
+  &--declined,
+  &--withdrawn {
+    background-color: $gray-50;
+  }
+
+  &--lost {
+    border-color: rgba($warning-500, 0.35);
+    background-color: $warning-50;
+  }
+
+  // Just answered, now in the answered list
+  &--fresh {
+    animation: rq-fresh 2.4s ease-out;
+  }
+
+  &__open {
+    display: grid;
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+    gap: $space-4;
+    padding: $space-4 $space-5;
+
+    @include respond(phone) {
+      grid-template-columns: 5.6rem minmax(0, 1fr);
+      gap: $space-3;
+      padding: $space-4;
+    }
+  }
+
+  &__tile {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    align-self: start;
+    min-height: 6.8rem;
+    padding: 0.6rem 0.4rem;
+    border-radius: 1.4rem;
+    background-color: $brand-50;
+    color: $brand-800;
+    font-size: $font-xs;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+
+    strong {
+      font-size: 2.2rem;
+      line-height: 1.15;
+      color: $text-strong;
+    }
+
+    svg {
+      font-size: 2.8rem;
+    }
+
+    &--sun {
+      background-color: #fff6e0;
+      color: #8a6400;
+    }
+
+    @include respond(phone) {
+      min-height: 5.6rem;
+    }
+  }
+
+  &__body {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+    font-size: $font-sm;
+    color: $text-body;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem $space-2;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-lg;
+    font-weight: 700;
+    line-height: 1.35;
+    color: $text-strong;
+  }
+
+  &__chip {
+    @include badge($gray-100, $text-body);
+    padding: 0.2rem 1rem;
+    font-size: $font-xs;
+
+    svg {
+      font-size: 1.6rem;
+    }
+
+    &--good {
+      background-color: $success-50;
+      color: #1d7a4f;
+    }
+
+    &--warn {
+      background-color: $warning-50;
+      color: #8a5d00;
+    }
+  }
+
+  &__strong {
+    font-weight: 600;
+    color: $text-strong;
+  }
+
+  &__muted {
+    color: $text-muted;
+  }
+
+  &__note {
+    display: flex;
+    gap: $space-2;
+    margin: 0;
+    padding: $space-2 $space-3;
+    border-radius: $radius-md;
+    background-color: $surface-alt;
+    white-space: pre-line;
+
+    svg {
+      flex-shrink: 0;
+      font-size: 1.8rem;
+      color: $text-muted;
+    }
+  }
+
+  &__files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: $space-1;
+      padding: $space-1 $space-2;
+      border-radius: $radius-sm;
+      background-color: $surface-alt;
+      color: $brand-800;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    svg {
+      font-size: 1.6rem;
+    }
+  }
+
+  // The times to pick from
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    padding: 0.4rem 0;
+  }
+
+  &__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.4rem 0.7rem 1rem;
+    border: 1.5px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-body;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      color 0.18s;
+
+    html[dir='rtl'] & {
+      padding: 0.7rem 1rem 0.7rem 1.4rem;
+    }
+
+    svg {
+      font-size: 1.8rem;
+      color: $gray-300;
+      transition: color 0.18s;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: $brand-400;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &.is-on {
+      border-color: $brand-400;
+      background: $brand-50;
+      color: $brand-800;
+
+      svg {
+        color: $brand-700;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    // Shown to whoever proposed them: nothing to pick
+    &--plain {
+      padding: 0.7rem 1.4rem !important;
+      cursor: default;
+    }
+  }
+
+  &__footer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3 $space-4;
+    padding-top: $space-3;
+    border-top: 1px solid $border;
+  }
+
+  &__deadline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-body;
+
+    svg {
+      font-size: 1.8rem;
+      color: $brand-700;
+    }
+
+    &--late,
+    &--late svg {
+      color: $color-danger;
+    }
+  }
+
+  // ---- The result, in the card's place ----
+  &__done {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-4 $space-5;
+    font-weight: 600;
+    color: $text-strong;
+
+    p {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .MuiButton-root {
+      flex: none;
+    }
+
+    @include respond(phone) {
+      flex-wrap: wrap;
+      padding: $space-4;
+
+      .MuiButton-root {
+        margin-inline-start: 4.6rem;
+      }
+
+      p {
+        flex: 1 0 calc(100% - 6rem);
+      }
+    }
+  }
+
+  &__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background-color: $gray-600;
+    color: #fff;
+
+    svg {
+      font-size: 2.2rem;
+    }
+  }
+
+  &--accepted &__mark {
+    background-color: $success-500;
+    animation: rq-pop 420ms 120ms ease-out backwards;
+  }
+
+  &--lost &__mark {
+    background-color: $warning-500;
+  }
+}
+
+.rq-flip {
+  html[dir='rtl'] & {
+    transform: scaleX(-1);
+  }
+}
+
+.rq-answer {
+  flex: 1 1 32rem;
+  min-width: 0;
+
+  .MuiButton-root {
+    border-radius: $radius-pill;
+  }
+
+  // The field draws its own ring
+  textarea:focus-visible {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  .MuiAlert-root {
+    margin-bottom: $space-3;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $space-2;
+
+    @include respond(phone) {
+      > .MuiButton-root {
+        flex: 1;
+      }
+    }
+  }
+
+  &__decline {
+    display: grid;
+    gap: $space-3;
+    // Room for the field's label on its border
+    padding-top: 0.8rem;
+  }
+}
+
+@keyframes rq-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+
+@keyframes rq-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+@keyframes rq-pop {
+  0% {
+    transform: scale(0);
+  }
+
+  65% {
+    transform: scale(1.18);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rq-fresh {
+  0%,
+  40% {
+    border-color: $brand-400;
+    background-color: $brand-50;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-list,
+  .rq-empty,
+  .rq-slot,
+  .rq-fold,
+  .rq-fold > div,
+  .rq,
+  .rq__mark {
+    animation: none !important;
+    transition: none !important;
+  }
+}

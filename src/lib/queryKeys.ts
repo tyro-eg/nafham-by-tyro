@@ -18,9 +18,16 @@ export interface PaginationParams {
 }
 
 export interface SessionFilters {
+  /** A session status, or "upcoming": booked or on now, and not over */
   status?: string;
   tutor_id?: number;
+  student_id?: number;
+  /** Every child of one family (a tutor filtering by parent) */
+  family_id?: number;
   grade_subject_id?: number;
+  /** Moments (ISO): from this one, and before that one */
+  starts_from?: string;
+  starts_before?: string;
   pageNumber?: number;
   pageSize?: number;
 }

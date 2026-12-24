@@ -38,6 +38,7 @@ import {
 import { useAppSelector } from '../../../../../redux/store';
 import { useFamily } from '../../../../../hooks/useFamily';
 import { childColor } from '../../../../../lib/family-child';
+import { ASSISTANT_COMING_SOON } from '../../../../../lib/features';
 import { timeUntil } from '../../../../../lib/time-until';
 import { SessionType } from '../../../../../assets/types';
 import {
@@ -58,6 +59,8 @@ import './sessions-list-card.styles.scss';
 
 interface SessionListCardProps {
   session: SessionType;
+  /** Whose child the student is, on the tutor's own list */
+  parentName?: string;
 }
 
 // Soft background and ink pairs for initials, picked by name so a person
@@ -95,7 +98,10 @@ const PersonAvatar: React.FC<{
   );
 };
 
-const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
+const SessionListCard: React.FC<SessionListCardProps> = ({
+  session,
+  parentName,
+}) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const currentUser = useAppSelector(selectCurrentUser);
@@ -442,11 +448,20 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
             )}
             <div className="sessions-card__person-info">
               {isInstructorAndNotGroup() && (
-                <p className="sessions-card__name">
-                  {session.student?.first_name
-                    ? `${session.student?.first_name} ${session.student?.last_name ?? ''}`
-                    : ''}
-                </p>
+                <>
+                  <p className="sessions-card__name" dir="auto">
+                    {session.student?.first_name && (
+                      <Link to={`/my_students/${session.student.id}`}>
+                        {`${session.student.first_name} ${session.student.last_name ?? ''}`}
+                      </Link>
+                    )}
+                  </p>
+                  {parentName && (
+                    <p className="sessions-card__parent" dir="auto">
+                      {t('MY_STUDENTS.CARD.PARENT', { name: parentName })}
+                    </p>
+                  )}
+                </>
               )}
               {notInstructorOrIsGroup() && (
                 <p className="sessions-card__name">
@@ -502,6 +517,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
           )}
         {/* The AI Teaching Assistant: the plan before, the note after */}
         {isInstructor &&
+          !ASSISTANT_COMING_SOON &&
           (session.plan_status ||
             session.note_status ||
             session.recording_status) && (
@@ -607,7 +623,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
         {/* Moving by proposal and cancelling: what the backend allows this viewer */}
         {session.can_propose_move && !proposal && (
           <Button
-            className="sessions-card__actions-button"
+            className="sessions-card__actions-button sessions-card__actions-button--move"
             variant="outlined"
             color="secondary"
             startIcon={<EventRepeatRounded />}
@@ -618,7 +634,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({ session }) => {
         )}
         {session.can_cancel && (
           <Button
-            className="sessions-card__actions-button"
+            className="sessions-card__actions-button sessions-card__actions-button--cancel"
             variant="text"
             color="inherit"
             startIcon={<EventBusyRounded />}

@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { CalendarToday } from '@mui/icons-material';
@@ -9,6 +9,9 @@ import { useAppSelector } from '../../../../redux/store';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import { counterpartName, useLiveSessionToast } from '../../session-state';
 
+import SessionsAgenda, {
+  AgendaSkeleton,
+} from '../sessions-agenda/sessions-agenda.component';
 import SessionListCard from './sessions-list-card/sessions-list-card.component';
 
 import './sessions-list.styles.scss';
@@ -17,6 +20,12 @@ interface SessionsListProps {
   filters?: SessionFilters;
   /** Headed by day (today, tomorrow, the date), the date tile dropped */
   grouped?: boolean;
+  /** A tutor's list: by week and day, in columns */
+  agenda?: boolean;
+  /** Instead of the families' words when there is nothing to list */
+  empty?: { title: string; text: string; action?: ReactNode };
+  /** With agenda: each student's parent, by the student's id */
+  parentNames?: Map<number, string>;
 }
 
 const dayKey = (iso: string) => {
@@ -32,7 +41,13 @@ const dayKey = (iso: string) => {
  *
  * @param filters - Session filters (status, tutor_id)
  */
-const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
+const SessionsList: FC<SessionsListProps> = ({
+  filters,
+  grouped = false,
+  agenda = false,
+  empty,
+  parentNames,
+}) => {
   const { t, i18n } = useTranslation();
 
   const {
@@ -111,6 +126,10 @@ const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
     );
   }
 
+  if (isLoading && agenda) {
+    return <AgendaSkeleton label={t('MYSESSIONS.LOADING_SESSIONS')} />;
+  }
+
   if (isLoading) {
     return (
       <div className="sessions-list-container">
@@ -136,7 +155,12 @@ const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
             </div>
           }
         >
-          {grouped ? (
+          {agenda ? (
+            <SessionsAgenda
+              sessions={sessions.filter((session) => session?.id)}
+              parentNames={parentNames}
+            />
+          ) : grouped ? (
             <div className="sessions-list sessions-list--grouped">
               {groups.map(([key, group]) => (
                 <section key={key} className="sessions-day">
@@ -170,11 +194,12 @@ const SessionsList: FC<SessionsListProps> = ({ filters, grouped = false }) => {
             <CalendarToday />
           </span>
           <p className="dashboard-empty__title">
-            {t('MYSESSIONS.NO_SESSIONS_TITLE')}
+            {empty?.title ?? t('MYSESSIONS.NO_SESSIONS_TITLE')}
           </p>
           <p className="dashboard-empty__text">
-            {t('MYSESSIONS.NO_SESSIONS_SUBTITLE')}
+            {empty?.text ?? t('MYSESSIONS.NO_SESSIONS_SUBTITLE')}
           </p>
+          {empty?.action}
         </div>
       )}
     </div>

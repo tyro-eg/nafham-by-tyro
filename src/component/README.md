@@ -268,25 +268,21 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
 ### ✅ Completed Refactorings
 
 1. **Carousel RTL Support**:
-
    - Refactored to use `useRtlClass()` hook instead of direct `i18n.dir()` access
    - Added `useMemo` for settings optimization
    - Now consistent with app-wide RTL pattern
 
 2. **AppCard Button Classes**:
-
    - Removed redundant `buttonType()` function
    - Directly compute `buttonClasses` using `cn()` utility
    - Cleaner, more readable code
 
 3. **Layout Footer Logic**:
-
    - Replaced multiple hardcoded conditionals with `ROUTES_WITHOUT_FOOTER` constant
    - More maintainable - add new routes to array instead of chaining conditions
    - Improved readability with `showFooter` boolean
 
 4. **LanguageSelector Improvements**:
-
    - Removed nested Box components (cleaner JSX)
    - Simplified conditional rendering to early returns
    - Moved DOM manipulation to useEffect for proper lifecycle management
@@ -294,18 +290,15 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
    - Improved documentation
 
 5. **InstructorCard RTL Consistency**:
-
    - Updated from deprecated `rtlClass()` function to `useRtlClass()` hook
    - Removed function call overhead in JSX (now uses variable)
    - Consistent with app-wide RTL pattern
 
 6. **Login Component RTL Consistency**:
-
    - Updated from deprecated `rtlClass()` function to `useRtlClass()` hook
    - Consistent with app-wide RTL pattern
 
 7. **MaterialTheme Stability & Performance**:
-
    - Replaced unstable `unstable_createMuiStrictModeTheme` with stable `createTheme`
    - Added `useMemo` to prevent theme recreation on every render
    - Added proper TypeScript interface
@@ -313,7 +306,6 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
    - Cleaner variable names (`isRtl` instead of conditional checks)
 
 8. **ReadMore Component Optimization**:
-
    - Replaced `document.createElement` with `DOMParser` (more modern, safer)
    - Removed problematic `useEffect` with missing dependencies
    - Added `useMemo` for text extraction and display text computation
@@ -331,18 +323,15 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
 ### Issues to Address
 
 1. **Network Detector HOC** ✅ **DELETED**:
-
    - Was not imported or used anywhere
    - Had problematic patterns (DOM manipulation, external fetch)
    - **Action Taken**: Deleted both component and styles files, removed empty directories
 
 2. **Routes Configuration**:
-
    - Commented out course routes - should be cleaned up or implemented
    - Consider moving route configuration to separate file for better organization
 
 3. **GuardedRoute Limitations**:
-
    - Only supports boolean auth check
    - No support for role-based permissions (though works with inline conditions)
    - Could be extended to accept `roles` prop and `requiredRole` for cleaner API
@@ -357,7 +346,6 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
    - Place reusable UI components in `/component`
    - Feature-specific components go in `/modules/[feature]`
 2. **Lazy Loading**:
-
    - All route components use `React.lazy()` for code splitting
    - Always wrap with `<Suspense>` and provide fallback
 
@@ -365,7 +353,6 @@ import GuardedRoute from '@/component/guarded-route/guarded-route.component';
    - All components have TypeScript interfaces
    - Props are explicitly typed
 4. **RTL Support**:
-
    - Use `useRtlClass()` hook for directional styling
    - Carousel automatically handles RTL layouts
 

@@ -235,7 +235,8 @@ export function useWithdrawMove() {
       );
       return response.data.data as RescheduleRequest;
     },
-    onSuccess: () => invalidateSessions(queryClient),
+    // Refused: it may be closed already
+    onSettled: () => invalidateSessions(queryClient),
   });
 }
 

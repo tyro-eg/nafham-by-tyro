@@ -1,0 +1,127 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// A slim card lined up with the page, not a bar across the window
+.top-notice {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin: $space-4 $space-5 0;
+  padding: 1rem 1rem 1rem 1.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.6rem;
+  background: linear-gradient(90deg, var(--soft) 0%, $surface 70%);
+  box-shadow: 0 2px 10px rgba(15, 27, 45, 0.05);
+  animation: top-notice-in 260ms ease-out;
+
+  // Two of them sit close together
+  & + & {
+    margin-top: $space-2;
+  }
+
+  html[dir='rtl'] & {
+    padding: 1rem 1.2rem 1rem 1rem;
+    background: linear-gradient(270deg, var(--soft) 0%, $surface 70%);
+  }
+
+  &--amber {
+    --edge: #fbe3a8;
+    --soft: #fff8e6;
+    --tile: #ffe9b5;
+    --ink: #8a6400;
+  }
+
+  &--red {
+    --edge: #f7c1b9;
+    --soft: #fff0ee;
+    --tile: #ffd9d3;
+    --ink: #b8443a;
+  }
+
+  &--green {
+    --edge: #a9dcb5;
+    --soft: #dff6e5;
+    --tile: #c8ecd0;
+    --ink: #1f7a37;
+  }
+
+  @include respond(tab-port) {
+    margin-inline: $space-4;
+  }
+
+  @include respond(phone) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: $space-2 $space-3;
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 1.2rem;
+    background-color: var(--tile);
+    color: var(--ink);
+
+    svg {
+      font-size: 2rem;
+    }
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-sm;
+    line-height: 1.45;
+    color: $text-body;
+
+    strong {
+      color: $text-strong;
+    }
+
+    a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__action.MuiButton-root {
+    flex: none;
+    border-radius: $radius-pill;
+
+    @include respond(phone) {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+
+  &__hide.MuiIconButton-root {
+    flex: none;
+    color: $text-muted;
+
+    @include respond(phone) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes top-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}

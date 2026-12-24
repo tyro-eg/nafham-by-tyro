@@ -1,0 +1,369 @@
+@import '../../../assets/styles/variables.scss';
+@import '../../../assets/styles/mixins.scss';
+
+// One student's page; the cards and stat tiles come from My Students
+.st-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-4;
+
+  .people-filter {
+    flex: 0 1 52rem;
+
+    .MuiOutlinedInput-root {
+      background-color: $surface;
+    }
+
+    @include respond(phone) {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+.rtl .st-flip {
+  transform: scaleX(-1);
+}
+
+.st-back.MuiButton-root {
+  color: $text-body;
+  font-weight: 600;
+}
+
+.st-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4 $space-5;
+  margin-bottom: $space-4;
+  padding: $space-5;
+  border-radius: 2rem;
+  background-color: $surface;
+  box-shadow:
+    0 2px 6px rgba(15, 27, 45, 0.04),
+    0 12px 32px rgba(15, 27, 45, 0.05);
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__who {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    flex: 1 1 36rem;
+    min-width: 0;
+
+    @include respond(phone) {
+      flex-basis: 100%;
+      align-items: flex-start;
+      gap: $space-3;
+    }
+  }
+
+  &__avatar.MuiAvatar-root {
+    flex: none;
+    width: 8rem;
+    height: 8rem;
+    font-size: 2.8rem;
+    font-weight: 700;
+
+    @include respond(phone) {
+      width: 5.6rem;
+      height: 5.6rem;
+      font-size: 2rem;
+    }
+  }
+
+  &__text {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-3;
+    margin: 0;
+    font-size: 2.6rem;
+    line-height: 1.25;
+    color: $text-strong;
+
+    @include respond(phone) {
+      font-size: 2.1rem;
+    }
+  }
+
+  &__parent,
+  &__rate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem $space-2;
+    margin: 0;
+    font-size: $font-sm;
+    color: $text-body;
+
+    svg {
+      font-size: 1.8rem;
+      color: $brand-400;
+    }
+  }
+
+  &__rate-item {
+    padding: 0.2rem 1rem;
+    border-radius: $radius-pill;
+    background-color: $gray-50;
+    font-size: $font-xs;
+
+    strong {
+      color: $text-strong;
+    }
+  }
+
+  &__siblings {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    color: $text-muted;
+
+    a {
+      padding: 0.1rem 1rem;
+      border-radius: $radius-pill;
+      background-color: $brand-50;
+      color: $brand-800;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        background-color: $brand-100;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+    }
+
+    @include respond(phone) {
+      width: 100%;
+
+      .MuiButton-root {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}
+
+.ms-stat__value.st-fact {
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+.st-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38rem;
+  gap: $space-5;
+  align-items: start;
+
+  @media only screen and (max-width: 80em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.st-col {
+  display: grid;
+  gap: $space-5;
+  min-width: 0;
+}
+
+.st-panel {
+  padding: $space-5;
+  border-radius: 2rem;
+  background-color: $surface;
+  box-shadow:
+    0 2px 6px rgba(15, 27, 45, 0.04),
+    0 12px 32px rgba(15, 27, 45, 0.05);
+
+  @include respond(phone) {
+    padding: $space-4;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-bottom: $space-3;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+    font-size: 1.9rem;
+    color: $text-strong;
+
+    span {
+      display: inline-flex;
+      color: $brand-400;
+    }
+
+    svg {
+      font-size: 2.2rem;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $brand-800;
+    text-decoration: none;
+
+    svg {
+      font-size: 1.7rem;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.st-courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr));
+  gap: $space-4;
+}
+
+.st-past.MuiButton-root {
+  margin-block: $space-3;
+}
+
+.st-sub {
+  margin: $space-3 0 $space-2;
+  font-size: $font-sm;
+  font-weight: 700;
+  color: $text-muted;
+}
+
+.st-empty {
+  margin: 0;
+  padding: $space-3;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $font-sm;
+  text-align: center;
+}
+
+.st-rows {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-row {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  background-color: $gray-50;
+  color: inherit;
+  text-decoration: none;
+
+  &:is(a):hover {
+    background-color: $brand-50;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &__date {
+    display: grid;
+    justify-items: center;
+    flex: none;
+    min-width: 4.4rem;
+    padding: 0.4rem;
+    border-radius: 1rem;
+    background-color: $surface;
+    color: $brand-800;
+    font-size: 1.1rem;
+    font-weight: 600;
+
+    strong {
+      font-size: 1.7rem;
+      line-height: 1.1;
+      color: $text-strong;
+    }
+  }
+
+  &__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-size: $font-xs;
+    color: $text-muted;
+
+    strong {
+      font-size: $font-sm;
+      color: $text-strong;
+      @include ellipsis;
+    }
+  }
+}
+
+.st-chip {
+  flex: none;
+  padding: 0.3rem 1rem;
+  border-radius: $radius-pill;
+  background-color: $gray-100;
+  color: $navy-800;
+  font-size: $font-xs;
+  font-weight: 700;
+
+  &--mint {
+    background-color: #eafaf0;
+    color: #2f7d38;
+  }
+
+  &--sun {
+    background-color: #fff6e0;
+    color: #8a6400;
+  }
+
+  &--coral {
+    background-color: #fff0ee;
+    color: #b8443a;
+  }
+
+  &--lilac {
+    background-color: #f2efff;
+    color: #6a52d6;
+  }
+
+  &--sky {
+    background-color: #e8f8fe;
+    color: #14779a;
+  }
+}

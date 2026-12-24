@@ -199,7 +199,7 @@ const MainHeader: FC<HeaderProps> = ({ openFreeTrail }) => {
                       <div className="profile-popover__links">
                         <Link
                           onClick={() => setProfileAnchorEl(null)}
-                          to={`/profile/${currentUser?.id}`}
+                          to="/my_profile"
                           className="item"
                         >
                           <PersonOutline className="item__icon" />

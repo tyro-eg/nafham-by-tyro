@@ -30,6 +30,9 @@ const SectionTabs: FC<SectionTabsProps> = ({ section, current }) => {
               }`}
             >
               {page.label}
+              {page.tag && (
+                <span className="section-tabs__tag">{page.tag}</span>
+              )}
               <NavBadge
                 className="section-tabs__badge"
                 count={page.badge ?? 0}
