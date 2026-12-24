@@ -12,7 +12,7 @@ import { SessionType } from '../../../../assets/types';
 import type { SessionFilters } from '../../../../lib/queryKeys';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import { useAppSelector } from '../../../../redux/store';
-import { missedLabel, returnDay } from '../../session-state';
+import { missedLabel, returnDay, sessionPhase } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
 import './sessions-calendar-container.styles.scss';
@@ -110,6 +110,7 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
     const visible = onlyStatuses
       ? sessions.filter((s) => onlyStatuses.includes(s.status))
       : sessions;
+    const now = new Date();
     return visible.map((session) => {
       // Colour: the child's on a parent's calendar, else the status
       const status = session.missed_by ? 'missed' : (session.status as string);
@@ -154,7 +155,9 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
               })
             : session.missed_by
               ? missedLabel(session, viewerId, t)
-              : getStatusLabel(status),
+              : sessionPhase(session, now) === 'awaiting'
+                ? t('MYSESSIONS.MAIN.CARD.AWAITING')
+                : getStatusLabel(status),
           statusTitle: t('SESSION_CALENDAR_MODAL.STATUS'),
           tutor: tutorName,
           student: studentName,

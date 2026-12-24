@@ -20,6 +20,7 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import {
   canJoin,
   missedLabel,
+  sessionPhase,
   returnDay,
   useNow,
 } from '../../modules/sessions/session-state';
@@ -254,7 +255,9 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
                 })
               : session.missed_by
                 ? missedLabel(session, currentUser?.id, t)
-                : getStatusLabel(session.status)}
+                : sessionPhase(session, now) === 'awaiting'
+                  ? t('MYSESSIONS.MAIN.CARD.AWAITING')
+                  : getStatusLabel(session.status)}
           </Typography>
         </Box>
 

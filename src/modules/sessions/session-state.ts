@@ -20,8 +20,6 @@ export type SessionPhase =
 
 /** Tutors can open the meeting this long before the start (the host link window) */
 export const TUTOR_EARLY_MINUTES = 15;
-/** After this, a session nobody closed is treated as missed (the server does the same) */
-export const AWAITING_HOURS = 72;
 
 /** The day a paused lesson's student is back, as "Tue 5 Jan" */
 export const returnDay = (isoDay: string, language: string): string =>
@@ -42,15 +40,13 @@ export const sessionPhase = (session: SessionType, now: Date): SessionPhase => {
   if (status === 'completed') return 'completed';
   if (status === 'missed') return 'missed';
 
-  const end = new Date(session.end_time);
-  const over = end <= now;
-  const stale = now.getTime() - end.getTime() > AWAITING_HOURS * 3_600_000;
+  // Over but not closed: it may have been taught, so it waits for the server
+  // or the back office to say, however long ago it was; never missed here
+  const over = new Date(session.end_time) <= now;
+  if (over) return 'awaiting';
   if (status === 'open') {
-    if (!over && !session.awaiting_confirmation) return 'live';
-    return stale ? 'missed' : 'awaiting';
+    return session.awaiting_confirmation ? 'awaiting' : 'live';
   }
-  // scheduled: the server decides missed/completed after the end, never the app
-  if (over) return stale ? 'missed' : 'awaiting';
   return minutesUntil(session.start_time, now) <= TUTOR_EARLY_MINUTES
     ? 'starting_soon'
     : 'upcoming';

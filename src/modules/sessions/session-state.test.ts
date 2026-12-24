@@ -27,6 +27,34 @@ describe('a lesson the pause took off the calendar', () => {
   });
 });
 
+describe('a lesson that is over and nobody closed', () => {
+  it('waits for confirmation however old it is, never "missed"', () => {
+    const over = (daysAgo: number, status: string) =>
+      ({
+        ...cancelled,
+        status,
+        start_time: new Date(+now - daysAgo * 864e5 - 36e5).toISOString(),
+        end_time: new Date(+now - daysAgo * 864e5).toISOString(),
+      }) as SessionType;
+    for (const status of ['open', 'scheduled']) {
+      for (const days of [0, 1, 4, 400]) {
+        expect(sessionPhase(over(days, status), now)).toBe('awaiting');
+      }
+    }
+    expect(sessionPhase(over(400, 'missed'), now)).toBe('missed');
+  });
+
+  it('is live until its end', () => {
+    const live = {
+      ...cancelled,
+      status: 'open',
+      start_time: '2026-12-24T09:30:00Z',
+      end_time: '2026-12-24T10:30:00Z',
+    } as SessionType;
+    expect(sessionPhase(live, now)).toBe('live');
+  });
+});
+
 describe('who missed a lesson', () => {
   const t = ((key: string, values?: { name: string }) =>
     [key.split('.').pop(), values?.name]
