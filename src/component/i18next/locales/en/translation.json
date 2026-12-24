@@ -3534,8 +3534,7 @@
     "LAST_TITLE": "Last reminder: next week starts tomorrow and isn't open yet",
     "TEXT": "Add your free times for {{from}} – {{to}} so students can book you. Lessons already booked are kept.",
     "OPEN": "Open my calendar",
-    "LABEL": "Reminder: next week",
-    "HIDE": "Hide this reminder"
+    "LABEL": "Reminder: next week"
   },
   "AUTH_TOAST": {
     "SIGNED_IN": "Signed in successfully",
@@ -3928,5 +3927,8 @@
       "THIS_MONTH": "This month",
       "LAST_MONTH": "Last month"
     }
+  },
+  "TOP_NOTICE": {
+    "HIDE": "Hide this reminder"
   }
 }

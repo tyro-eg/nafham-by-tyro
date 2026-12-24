@@ -52,6 +52,7 @@ import { ProgressReportsDueList } from '../lesson-feedback/lesson-feedback-cards
 import './dashboard.styles.scss';
 import './tutor-dashboard.styles.scss';
 import { hoursLeft as packageHoursLeft } from '../../lib/package-hours';
+import { timeUntil } from '../../lib/time-until';
 
 interface SectionProps {
   title: string;
@@ -178,15 +179,10 @@ const TutorDashboard: FC = () => {
     });
 
   const startsIn = (iso: string) => {
-    const diffMs = new Date(iso).getTime() - now.getTime();
-    if (diffMs <= 0) return t('DASHBOARD.NEXT.LIVE_NOW');
-    const minutes = Math.round(diffMs / 60000);
-    if (minutes < 60) {
-      return t('DASHBOARD.NEXT.IN_MINUTES', { count: Math.max(1, minutes) });
-    }
-    const hours = Math.round(minutes / 60);
-    if (hours < 24) return t('DASHBOARD.NEXT.IN_HOURS', { count: hours });
-    return t('DASHBOARD.NEXT.IN_DAYS', { count: Math.round(hours / 24) });
+    const start = new Date(iso);
+    if (start <= now) return t('DASHBOARD.NEXT.LIVE_NOW');
+    const { unit, count } = timeUntil(start, now);
+    return t(`DASHBOARD.NEXT.IN_${unit}`, { count: Math.max(1, count) });
   };
 
   const heroMessage = (() => {

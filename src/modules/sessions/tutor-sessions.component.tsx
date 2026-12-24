@@ -25,7 +25,6 @@ import { coursesTaught, readStatus } from './tutor-sessions.utils';
 
 import SessionsList from './sessions-info/sessions-list/sessions-list.component';
 import SessionsCalendarContainer from './sessions-info/sessions-calendar-container/sessions-calendar-container.component';
-import NextBanner from './next-banner/next-banner.component';
 import StatusTabs from './status-tabs/status-tabs.component';
 import { STATUS_ICONS } from './status-tabs/status-icons';
 
@@ -34,10 +33,9 @@ import './index.styles.scss';
 import './tutor-sessions.styles.scss';
 
 /**
- * A tutor's sessions: the next one in a banner, a header per status with its
- * count, filters by student, parent, course and date, as a list by day or a
- * calendar (which has its own months, so no date filter). Everything
- * picked is in the address, so a student's page and the dashboard can open
+ * A tutor's sessions: a header per status with its count, filters by
+ * student, parent, course and date, as a list by day or a calendar (which
+ * has its own months, so no date filter). Everything picked is in the address, so a student's page and the dashboard can open
  * it ready filtered (/my_sessions?student=12&status=completed) and Back
  * returns to the same view.
  */
@@ -152,8 +150,6 @@ const TutorSessions: FC = () => {
       </header>
 
       <div className="sessions__container container dashboard-page__body">
-        <NextBanner />
-
         <StatusTabs
           value={status}
           counts={counts}

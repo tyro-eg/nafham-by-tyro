@@ -34,6 +34,7 @@ import NewCourseMenu from './new-course-menu.component';
 import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
+import NextSessionBanner from '../next-session-banner/next-session-banner.component';
 import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
 const SIDEBAR_KEY = 'nafham.sidebar';
@@ -269,6 +270,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
 
       <main className="side-layout__main">
         <StaffBanner />
+        <NextSessionBanner />
         <NextWeekBanner />
         {active && showsTabs(active) && (
           <SectionTabs section={active.section} current={active.page} />
