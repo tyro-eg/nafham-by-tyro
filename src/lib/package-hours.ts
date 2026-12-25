@@ -24,6 +24,7 @@ type WithHours = {
     scheduled?: number | null;
     unscheduled?: number | null;
     charged?: number | null;
+    held?: number | null;
     refunded?: number | null;
   } | null;
   /** Some answers (renewal options) carry the booked hours on their own */
@@ -41,6 +42,10 @@ export const hoursBooked = (pkg: WithHours): number =>
 
 export const hoursLeft = (pkg: WithHours): number =>
   round(hoursFree(pkg) + hoursBooked(pkg));
+
+/** Charged for good: without the hours on hold until the team decides */
+export const hoursCharged = (pkg: WithHours): number =>
+  Math.max(0, round(num(pkg.hours?.charged) - num(pkg.hours?.held)));
 
 /** Hours bought on the package (top-ups included), for "x of y" and rings */
 export const hoursBought = (pkg: WithHours): number =>

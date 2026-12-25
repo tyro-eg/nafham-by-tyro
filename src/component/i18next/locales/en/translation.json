@@ -1014,6 +1014,7 @@
         "FREE": "free to book",
         "MOVED_OUT": "moved to another tutor",
         "CHARGED": "charged for late changes",
+        "HELD": "on hold until our team decides",
         "REFUNDED": "refunded"
       },
       "WEEKLY_TIMES": {
@@ -1734,7 +1735,7 @@
     "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
-    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and sessions the family cancelled 4 hours before or less, for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
+    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and late family cancellations our team decides to pay, for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
     "TABS": {
       "SALARY": "Salary",
       "RATES": "My rates"
@@ -3318,6 +3319,7 @@
     },
     "CANCEL": {
       "TEXT": "The hours go back to the course and the other side is told right away.",
+      "TEXT_ON_HOLD": "The other side is told right away.",
       "TEXT_TRIAL": "The trial is cancelled and the instructor is told right away.",
       "WHY": "Why?",
       "NOTE": "A word for the other side (optional)",
@@ -3326,14 +3328,13 @@
       "ERROR": "We couldn't cancel this session. Please try again."
     },
     "POLICY": {
-      "FAMILY_CHARGE_CANCEL": "This is {{notice}} hours before the session. Under our cancellation policy, cancelling now takes {{percent}}% of the session ({{hours}} h) from the course.",
-      "FAMILY_CHARGE_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now takes {{percent}}% of the session ({{hours}} h) from the course, once the new time is accepted.",
       "FAMILY_FREE_CANCEL": "More than 12 hours before the session: cancelling is free.",
       "FAMILY_FREE_MOVE": "More than 12 hours before the session: moving it is free.",
-      "FAMILY_RULES": "Free 12 hours or more before the session · half the session from 4 to 12 hours · the whole session under 4 hours.",
-      "TUTOR_COMPENSATION_CANCEL": "This is {{notice}} hours before the session. Under our cancellation policy, cancelling now gives the student {{hours}} h free.",
-      "TUTOR_COMPENSATION_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now gives the student {{hours}} h free, once the new time is accepted.",
-      "TUTOR_RULES": "Changes 12 hours or more ahead: the session is rebooked · 4 to 12 hours: 30 free minutes for the student · under 4 hours: a free hour. A session you cancel is not paid."
+      "FAMILY_RULES": "Free 12 hours or more before the session. After that, our team decides about the hours.",
+      "TEAM_DECIDES_FAMILY": "If you cancel, the session's hours stay on hold until our team decides about them. We'll tell you in the chat.",
+      "TEAM_DECIDES_TUTOR": "If you cancel, our team decides about the session's hours and tells you in the chat. A session you cancel is not paid.",
+      "TEAM_DECIDES_FAMILY_MOVE": "The session starts in less than 12 hours. If it moves, some of your hours may stay on hold until our team decides what the late change costs. We'll tell you in the chat.",
+      "TEAM_DECIDES_TUTOR_MOVE": "The session starts in less than 12 hours. If it moves, our team decides whether the student gets free time. We'll tell you in the chat."
     },
     "MOVE": {
       "BUTTON": "Move",

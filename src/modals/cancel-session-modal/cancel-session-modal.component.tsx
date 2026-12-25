@@ -25,9 +25,9 @@ const NOTE_LENGTH = 500;
 
 /**
  * The family or the tutor cancels a scheduled lesson: a reason from their
- * list, an optional note. The hours go back to the package and the other
- * side is told in the chat and by email. A late cancellation follows the
- * cancellation policy, shown before confirming (PolicyNotice).
+ * list, an optional note. The other side is told in the
+ * chat and by email. The hours go back to the package, or stay on hold until
+ * the team decides, which is said before confirming (PolicyNotice).
  */
 const CancelSessionModal: FC<CancelSessionModalProps> = ({
   session,
@@ -66,7 +66,9 @@ const CancelSessionModal: FC<CancelSessionModalProps> = ({
             {t(
               session.session_type === 'trial'
                 ? 'SESSION_CHANGES.CANCEL.TEXT_TRIAL'
-                : 'SESSION_CHANGES.CANCEL.TEXT',
+                : session.change_terms?.team_decides
+                  ? 'SESSION_CHANGES.CANCEL.TEXT_ON_HOLD'
+                  : 'SESSION_CHANGES.CANCEL.TEXT',
             )}
           </p>
         </div>
