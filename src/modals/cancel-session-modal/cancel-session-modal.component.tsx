@@ -67,7 +67,7 @@ const CancelSessionModal: FC<CancelSessionModalProps> = ({
               session.session_type === 'trial'
                 ? 'SESSION_CHANGES.CANCEL.TEXT_TRIAL'
                 : session.change_terms?.team_decides
-                  ? 'SESSION_CHANGES.CANCEL.TEXT_LONG'
+                  ? 'SESSION_CHANGES.CANCEL.TEXT_ON_HOLD'
                   : 'SESSION_CHANGES.CANCEL.TEXT',
             )}
           </p>

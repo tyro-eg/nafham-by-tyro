@@ -404,7 +404,7 @@ export type SessionType = {
     percent: number;
     charge: boolean;
     compensation: boolean;
-    /** Over 2 hours: the team decides about its hours when it is cancelled, or moved late */
+    /** Changing it now waits for the team; one over 2 hours is still free to move early */
     team_decides?: boolean;
   } | null;
   /** What the policy booked for this lesson: charges (negative hours) or free time */
