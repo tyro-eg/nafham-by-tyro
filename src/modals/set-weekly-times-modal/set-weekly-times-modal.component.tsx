@@ -32,7 +32,7 @@ interface SetWeeklyTimesModalProps {
 }
 
 /**
- * A package with no weekly times yet: the family picks 1 to 3 of the
+ * A package with no weekly times yet: the family picks 1 to 5 of the
  * tutor's open weekly times (any day, shown in the browser's time zone),
  * none running into another, as when buying. They go to the tutor to
  * accept and are kept for the student meanwhile.
@@ -44,12 +44,16 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
-  const openings = usePackageWeeklyOpenings(packageData.id);
   const send = useSetFirstTimes();
   const [count, setCount] = useState(1);
   const [picked, setPicked] = useState<TutorOpening[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  // Once sent, the course has a request waiting and gives no openings
+  const openings = usePackageWeeklyOpenings(
+    packageData.id,
+    !sent && !send.isPending,
+  );
   const tutorName = packageData.tutor?.first_name ?? '';
   const list = useMemo(() => openings.data ?? [], [openings.data]);
 

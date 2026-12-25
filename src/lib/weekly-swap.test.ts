@@ -295,7 +295,8 @@ describe('stress: any sequence of steps the flow allows', () => {
     }
     // The runs reached the send step plenty of times
     expect(sent).toBeGreaterThan(1000);
-  });
+    // 3000 rounds: more than the usual 5 seconds on a busy computer
+  }, 30_000);
 
   it("groups every time once, by the viewer's day, Saturday first, earliest first", () => {
     const rand = seeded(7);

@@ -100,5 +100,6 @@ export const usualTimesLabel = (
     : times;
 };
 
-/** How many weekly times the family may pick for a package: 1 to 3 */
-export const WEEKLY_COUNTS = [1, 2, 3] as const;
+/** How many weekly times the family may pick for a course, as the
+ * server allows (Purchases::PickedTimes::MAX, 5 since 26 Dec 2026) */
+export const WEEKLY_COUNTS = [1, 2, 3, 4, 5] as const;

@@ -174,6 +174,10 @@ const PackageListCard: FC<PackageListCardProps> = ({
   const usualTimes = packageData.usual_times ?? [];
   const firstTimesPending =
     packageData.pending_schedule_change?.kind === 'first_times';
+  // Asked of the tutor, nothing booked yet (else a first lesson is booked
+  // and only waits for the tutor to confirm it)
+  const firstTimesAsked = !!packageData.pending_schedule_change?.asked;
+  const timesWithSupport = !!packageData.weekly_times_with_support;
   const weeklyTimes = usualTimesLabel(
     usualTimes,
     `${i18n.language}-u-nu-latn`,
@@ -350,9 +354,15 @@ const PackageListCard: FC<PackageListCardProps> = ({
                   ? t(
                       isTutor
                         ? 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_YOU'
-                        : 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_TUTOR',
+                        : firstTimesAsked
+                          ? 'MYPACKAGES.CARD.WEEKLY_TIMES.ASKED_TUTOR'
+                          : 'MYPACKAGES.CARD.WEEKLY_TIMES.WAITING_TUTOR',
                     )
-                  : t('MYPACKAGES.CARD.WEEKLY_TIMES.NONE')}
+                  : t(
+                      timesWithSupport
+                        ? 'MYPACKAGES.CARD.WEEKLY_TIMES.WITH_SUPPORT'
+                        : 'MYPACKAGES.CARD.WEEKLY_TIMES.NONE',
+                    )}
               </span>
             )}
           </div>
@@ -680,10 +690,12 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             <strong>
               {change.kind === 'first_times'
                 ? t(
-                    isTutor
-                      ? 'SESSION_CHANGES.FIRST_TIMES.STRIP_TUTOR'
-                      : 'SESSION_CHANGES.FIRST_TIMES.STRIP',
+                    `SESSION_CHANGES.FIRST_TIMES.${change.asked ? 'ASKED_STRIP' : 'STRIP'}${isTutor ? '_TUTOR' : ''}`,
                     {
+                      name:
+                        (isTutor
+                          ? packageData.student?.first_name
+                          : packageData.tutor?.first_name) ?? '',
                       times: weeklyPatternLabel(
                         change.pattern,
                         locale,
@@ -728,17 +740,23 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
           </Button>
         )}
-        {family && !canSet && !change && !freeze && !noRoom && (
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={<EventRepeatRounded />}
-            onClick={() => setModal('weekly')}
-          >
-            {t('SESSION_CHANGES.WEEKLY.BUTTON')}
-          </Button>
-        )}
+        {/* Nor while Nafham Support is finding other times with them */}
+        {family &&
+          !canSet &&
+          !change &&
+          !freeze &&
+          !noRoom &&
+          !packageData.weekly_times_with_support && (
+            <Button
+              size="small"
+              variant="outlined"
+              color="inherit"
+              startIcon={<EventRepeatRounded />}
+              onClick={() => setModal('weekly')}
+            >
+              {t('SESSION_CHANGES.WEEKLY.BUTTON')}
+            </Button>
+          )}
       </div>
 
       <Dialog

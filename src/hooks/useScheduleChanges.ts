@@ -58,6 +58,9 @@ export interface ScheduleChangeRequest {
   responded_at?: string | null;
   booked_session_ids: number[];
   cancelled_session_ids: number[];
+  /** First times nothing is booked on yet: waiting for the tutor's yes,
+   * or our team's, with no deadline */
+  asked?: boolean;
   /** First times: when the lessons start that the tutor still has to confirm */
   short_notice_starts?: string[];
   conflicts_count: number;

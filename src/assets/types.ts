@@ -152,6 +152,9 @@ export type Package = {
   } | null;
   /** The viewer (student or parent) may set the first weekly times */
   can_set_weekly_times?: boolean;
+  /** The tutor said no to the times the family picked: our team is finding
+   * others with them */
+  weekly_times_with_support?: boolean;
   /** An open proposal to change the weekly times */
   pending_schedule_change?: {
     id: number;
@@ -165,6 +168,8 @@ export type Package = {
       duration_minutes: number;
     }[];
     effective_from: string;
+    /** First times nothing is booked on yet: they wait for a yes */
+    asked?: boolean;
     /** First times: until when the tutor can confirm the short-notice lessons */
     expires_at: string;
     /** First times: lessons within 48 hours the tutor still has to confirm */

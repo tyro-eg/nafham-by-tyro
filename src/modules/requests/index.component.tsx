@@ -554,7 +554,11 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // A new student's first weekly times, picked when the family bought
   const first = request.kind === 'first_times';
-  // First times are booked at once (7 Dec 2026): only a first lesson within
+  // Asked of the tutor, nothing booked yet and no deadline (26 Dec 2026)
+  const asked = first && !!request.asked;
+  // Turned down before anything was booked: our team finds other times
+  const turnedDown = first && request.booked_session_ids.length === 0;
+  // Times our team changed are booked already: only a first lesson within
   // 48 hours waits for the tutor, until expires_at
   const firstShort = request.short_notice_starts?.[0];
   const deadline = formatSlot(request.expires_at, locale);
@@ -596,9 +600,12 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
 
   const title = first
     ? request.mine
-      ? t('SESSION_CHANGES.FIRST_TIMES.YOU_SENT', {
-          name: counterpart(request.package),
-        })
+      ? t(
+          request.booked_session_ids.length > 0
+            ? 'SESSION_CHANGES.FIRST_TIMES.YOU_SENT'
+            : 'SESSION_CHANGES.FIRST_TIMES.YOU_ASKED',
+          { name: counterpart(request.package) },
+        )
       : t('SESSION_CHANGES.FIRST_TIMES.ASKS', {
           name:
             request.package.student?.first_name ||
@@ -644,7 +651,7 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
             {request.can_answer && (
               <AnswerBar
                 acceptLabel={
-                  first
+                  first && !asked
                     ? t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
                     : t('SESSION_CHANGES.WEEKLY.APPROVE')
                 }
@@ -681,17 +688,19 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
           })}
         </p>
       )}
-      <p className="rq__muted">
-        {t('SESSION_CHANGES.WEEKLY.EFFECTIVE', {
-          date: new Date(
-            `${request.effective_from}T12:00:00`,
-          ).toLocaleDateString(locale, {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-          }),
-        })}
-      </p>
+      {!first && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.WEEKLY.EFFECTIVE', {
+            date: new Date(
+              `${request.effective_from}T12:00:00`,
+            ).toLocaleDateString(locale, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+            }),
+          })}
+        </p>
+      )}
       {request.note && (
         <blockquote className="rq__note">
           <FormatQuoteRounded aria-hidden="true" />
@@ -715,24 +724,38 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
         </p>
       )}
       {first && ['declined', 'expired'].includes(request.status) && (
-        <p>{t('SESSION_CHANGES.FIRST_TIMES.DECLINED')}</p>
+        <p>
+          {t(
+            !turnedDown
+              ? 'SESSION_CHANGES.FIRST_TIMES.DECLINED'
+              : request.mine
+                ? 'SESSION_CHANGES.FIRST_TIMES.TURNED_DOWN'
+                : 'SESSION_CHANGES.FIRST_TIMES.TURNED_DOWN_TUTOR',
+          )}
+        </p>
       )}
       {pending && request.can_answer && (
         <p className="rq__muted">
-          {first
-            ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT', {
-                when: firstShort ? formatSlot(firstShort, locale) : '',
-                deadline,
+          {asked
+            ? t('SESSION_CHANGES.FIRST_TIMES.ASKED_HINT', {
+                name: request.package.student?.first_name ?? '',
               })
-            : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
+            : first
+              ? t('SESSION_CHANGES.FIRST_TIMES.APPROVE_HINT', {
+                  when: firstShort ? formatSlot(firstShort, locale) : '',
+                  deadline,
+                })
+              : t('SESSION_CHANGES.WEEKLY.APPROVE_HINT')}
         </p>
       )}
       {pending && first && request.mine && (
         <p className="rq__muted">
-          {t('SESSION_CHANGES.FIRST_TIMES.WAITING', {
-            name: counterpart(request.package),
-            deadline,
-          })}
+          {t(
+            asked
+              ? 'SESSION_CHANGES.FIRST_TIMES.ASKED_WAITING'
+              : 'SESSION_CHANGES.FIRST_TIMES.WAITING',
+            { name: counterpart(request.package), deadline },
+          )}
         </p>
       )}
       {error && request.can_withdraw && <Alert severity="error">{error}</Alert>}

@@ -28,7 +28,7 @@ export const WINDOW_HOURS: Record<
   evening: { start: 17, end: 23 },
 };
 
-export const LESSONS_PER_WEEK = [1, 2, 3] as const;
+export const LESSONS_PER_WEEK = [1, 2, 3, 4, 5] as const;
 
 export interface WeeklySchedule {
   days: ScheduleDay[];
