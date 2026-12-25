@@ -39,6 +39,7 @@ import { subjectName } from '../../../dashboard/dashboard.utils';
 import type { Package } from '../../../../assets/types';
 import {
   hoursAccounted,
+  hoursCharged,
   hoursLeft as hoursLeftOf,
   hoursLeftShare,
 } from '../../../../lib/package-hours';
@@ -304,10 +305,15 @@ const PackageListCard: FC<PackageListCardProps> = ({
           <strong>{hours.unscheduled}</strong>{' '}
           {t('MYPACKAGES.CARD.LEGEND.FREE')}
         </li>
-        {(hours.charged ?? 0) > 0 && (
+        {hoursCharged(packageData) > 0 && (
           <li className="pk-card__legend-item">
-            <strong>{hours.charged}</strong>{' '}
+            <strong>{hoursCharged(packageData)}</strong>{' '}
             {t('MYPACKAGES.CARD.LEGEND.CHARGED')}
+          </li>
+        )}
+        {(hours.held ?? 0) > 0 && (
+          <li className="pk-card__legend-item">
+            <strong>{hours.held}</strong> {t('MYPACKAGES.CARD.LEGEND.HELD')}
           </li>
         )}
         {(hours.refunded ?? 0) > 0 && (

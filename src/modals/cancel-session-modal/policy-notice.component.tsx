@@ -19,12 +19,25 @@ const hoursText = (hours: number) =>
  * The cancellation policy, as it applies if the viewer confirms now (the
  * backend works it out: session.change_terms). The family sees what share of
  * the lesson would be taken from the package; the tutor sees the free time
- * the student would get. Shown before they confirm.
+ * the student would get. Shown before they confirm. Cancelling a session over
+ * 2 hours follows no rule by itself: the team decides about its hours.
  */
 const PolicyNotice: FC<PolicyNoticeProps> = ({ session, change }) => {
   const { t } = useTranslation();
   const terms = session.change_terms;
   if (!terms || session.session_type === 'trial') return null;
+
+  if (change === 'cancel' && terms.team_decides) {
+    return (
+      <Alert severity="warning" className="policy-notice">
+        {t(
+          terms.side === 'family'
+            ? 'SESSION_CHANGES.POLICY.TEAM_DECIDES_FAMILY'
+            : 'SESSION_CHANGES.POLICY.TEAM_DECIDES_TUTOR',
+        )}
+      </Alert>
+    );
+  }
 
   const values = {
     notice: hoursText(terms.notice_hours),

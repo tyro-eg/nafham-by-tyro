@@ -206,6 +206,8 @@ export type PackageHours = {
   unscheduled: number;
   /** Hours the cancellation policy took for late changes by the family */
   charged?: number;
+  /** The part of charged only on hold, until the team decides about a cancelled long session */
+  held?: number;
   /** Hours approved refunds took off */
   refunded?: number;
   /** Hours added or taken outside a sale (may be negative) */
@@ -402,6 +404,8 @@ export type SessionType = {
     percent: number;
     charge: boolean;
     compensation: boolean;
+    /** Over 2 hours: cancelling holds the hours until the team decides (a move still follows the policy) */
+    team_decides?: boolean;
   } | null;
   /** What the policy booked for this lesson: charges (negative hours) or free time */
   policy_adjustments?: { category: string; hours: number; at: string }[];

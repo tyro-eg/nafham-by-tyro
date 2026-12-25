@@ -1014,6 +1014,7 @@
         "FREE": "free to book",
         "MOVED_OUT": "moved to another tutor",
         "CHARGED": "charged for late changes",
+        "HELD": "on hold until our team decides",
         "REFUNDED": "refunded"
       },
       "WEEKLY_TIMES": {
@@ -3318,6 +3319,7 @@
     },
     "CANCEL": {
       "TEXT": "The hours go back to the course and the other side is told right away.",
+      "TEXT_LONG": "The other side is told right away.",
       "TEXT_TRIAL": "The trial is cancelled and the instructor is told right away.",
       "WHY": "Why?",
       "NOTE": "A word for the other side (optional)",
@@ -3333,6 +3335,8 @@
       "FAMILY_RULES": "Free 12 hours or more before the session · half the session from 4 to 12 hours · the whole session under 4 hours.",
       "TUTOR_COMPENSATION_CANCEL": "This is {{notice}} hours before the session. Under our cancellation policy, cancelling now gives the student {{hours}} h free.",
       "TUTOR_COMPENSATION_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now gives the student {{hours}} h free, once the new time is accepted.",
+      "TEAM_DECIDES_FAMILY": "This session is over 2 hours. If you cancel, its hours stay on hold until our team decides about them. We'll tell you in the chat.",
+      "TEAM_DECIDES_TUTOR": "This session is over 2 hours. If you cancel, our team decides about its hours and tells you in the chat. A session you cancel is not paid.",
       "TUTOR_RULES": "Changes 12 hours or more ahead: the session is rebooked · 4 to 12 hours: 30 free minutes for the student · under 4 hours: a free hour. A session you cancel is not paid."
     },
     "MOVE": {

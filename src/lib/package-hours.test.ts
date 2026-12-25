@@ -3,6 +3,7 @@ import {
   hoursAccounted,
   hoursBooked,
   hoursBought,
+  hoursCharged,
   hoursFree,
   hoursLeft,
   hoursLeftShare,
@@ -79,5 +80,11 @@ describe('package hours: one rule on every page', () => {
       }),
     };
     expect(hoursAccounted(pkg)).toBe(24);
+  });
+
+  it('hours on hold are not charged for good', () => {
+    expect(hoursCharged({ hours: hours({ charged: 7, held: 6 }) })).toBe(1);
+    expect(hoursCharged({ hours: hours({ charged: 2 }) })).toBe(2);
+    expect(hoursCharged({})).toBe(0);
   });
 });
