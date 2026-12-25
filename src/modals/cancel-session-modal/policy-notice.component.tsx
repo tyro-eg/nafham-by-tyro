@@ -27,13 +27,17 @@ const PolicyNotice: FC<PolicyNoticeProps> = ({ session, change }) => {
   const terms = session.change_terms;
   if (!terms || session.session_type === 'trial') return null;
 
-  if (change === 'cancel' && terms.team_decides) {
+  // A long session: cancelling it at any notice, or moving it late, is for the
+  // team to decide about; a move well ahead is free as usual
+  const late = terms.charge || terms.compensation;
+  if (terms.team_decides && (change === 'cancel' || late)) {
+    const suffix = change === 'move' ? '_MOVE' : '';
     return (
       <Alert severity="warning" className="policy-notice">
         {t(
           terms.side === 'family'
-            ? 'SESSION_CHANGES.POLICY.TEAM_DECIDES_FAMILY'
-            : 'SESSION_CHANGES.POLICY.TEAM_DECIDES_TUTOR',
+            ? `SESSION_CHANGES.POLICY.TEAM_DECIDES_FAMILY${suffix}`
+            : `SESSION_CHANGES.POLICY.TEAM_DECIDES_TUTOR${suffix}`,
         )}
       </Alert>
     );

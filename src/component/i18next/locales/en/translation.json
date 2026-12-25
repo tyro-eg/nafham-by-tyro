@@ -3337,6 +3337,8 @@
       "TUTOR_COMPENSATION_MOVE": "This is {{notice}} hours before the session. Under our cancellation policy, moving it now gives the student {{hours}} h free, once the new time is accepted.",
       "TEAM_DECIDES_FAMILY": "This session is over 2 hours. If you cancel, its hours stay on hold until our team decides about them. We'll tell you in the chat.",
       "TEAM_DECIDES_TUTOR": "This session is over 2 hours. If you cancel, our team decides about its hours and tells you in the chat. A session you cancel is not paid.",
+      "TEAM_DECIDES_FAMILY_MOVE": "This session is over 2 hours and starts in less than 12 hours. If it moves, some of your hours may stay on hold until our team decides what the late change costs. We'll tell you in the chat.",
+      "TEAM_DECIDES_TUTOR_MOVE": "This session is over 2 hours and starts in less than 12 hours. If it moves, our team decides whether the student gets free time. We'll tell you in the chat.",
       "TUTOR_RULES": "Changes 12 hours or more ahead: the session is rebooked · 4 to 12 hours: 30 free minutes for the student · under 4 hours: a free hour. A session you cancel is not paid."
     },
     "MOVE": {
