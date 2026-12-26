@@ -19,7 +19,7 @@ export type Swaps = Record<number, WeeklyEntry>;
  * Since 20 Dec 2026 a change may also name as many as the course has now, so
  * a swap, which keeps the count, is never refused for it.
  */
-export const MAX_SWAP_TIMES = 3;
+export const MAX_SWAP_TIMES = 5;
 
 /** An opening, marked when the student has another lesson then */
 export type SwapOpening = WeeklyEntry & { student_busy?: string | null };

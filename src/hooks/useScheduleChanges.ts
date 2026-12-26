@@ -5,7 +5,6 @@ import { refreshCounters } from '../lib/refresh-counters';
 import type { Package } from '../assets/types';
 import type { WeeklyEntry } from './useFreezes';
 import { weeklyEntryDate } from '../lib/usual-times';
-import { MAX_SWAP_TIMES } from '../lib/weekly-swap';
 import type { TutorOpening } from '../modules/buy/pick-times';
 import type {
   ChangeHeaders,
@@ -20,9 +19,6 @@ import type {
  * future lessons are rebooked on the new pattern (ScheduleChangeRequest,
  * ScheduleChanges::*). Hooks stay silent; components surface errors.
  */
-/** ScheduleChangeRequest::MAX_ENTRIES, kept in one place */
-export const MAX_WEEKLY_ENTRIES = MAX_SWAP_TIMES;
-
 /** A weekly time the tutor is open for (GET /tutors/:id/weekly_openings) */
 export interface WeeklyOpening extends WeeklyEntry {
   open_weeks: number;
@@ -58,6 +54,9 @@ export interface ScheduleChangeRequest {
   responded_at?: string | null;
   booked_session_ids: number[];
   cancelled_session_ids: number[];
+  /** First times nothing is booked on yet: waiting for the tutor's yes,
+   * or our team's, with no deadline */
+  asked?: boolean;
   /** First times: when the lessons start that the tutor still has to confirm */
   short_notice_starts?: string[];
   conflicts_count: number;
@@ -84,6 +83,8 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
 export interface ChangeOpening extends WeeklyOpening {
   /** "Biology with Reem Ossama": the student's other lesson then, or null */
   student_busy: string | null;
+  /** The longest lesson that can start then, in minutes */
+  max_minutes?: number;
 }
 
 /**
@@ -137,7 +138,10 @@ export function useProposeScheduleChange() {
       );
       return response.data.data as ScheduleChangeRequest;
     },
-    onSuccess: () => invalidate(queryClient),
+    // The window says why it was refused, not the site's own error message
+    onError: () => undefined,
+    // Refused too: a time may have been taken since the list was read
+    onSettled: () => invalidate(queryClient),
   });
 }
 
@@ -182,7 +186,10 @@ export function useSetFirstTimes() {
       });
       return response.data.data as Package;
     },
-    onSuccess: () => invalidate(queryClient),
+    // The window says why it was refused, not the site's own error message
+    onError: () => undefined,
+    // Refused too: a time may have been taken since the list was read
+    onSettled: () => invalidate(queryClient),
   });
 }
 
@@ -264,19 +271,18 @@ export const weeklyEntryLabel = (
   return `${day} ${time}`;
 };
 
-/** "Mon 7:00 PM & Wed 7:00 PM (60 min)" */
+/** "Mon 7:00 PM · Wed 7:00 PM (60 min)"; different lengths each say theirs */
 export const weeklyPatternLabel = (
   pattern: WeeklyEntry[],
   locale: string,
   minutesLabel: (minutes: number) => string,
 ) => {
   if (!pattern.length) return '';
-  const times = pattern.map((entry) => weeklyEntryLabel(entry, locale));
-  const lengths = Array.from(new Set(pattern.map((e) => e.duration_minutes)));
-  const suffix = lengths.length === 1 ? ` (${minutesLabel(lengths[0])})` : '';
-  return `${times.join(' · ')}${suffix}`;
+  const length = (entry: WeeklyEntry) =>
+    ` (${minutesLabel(entry.duration_minutes)})`;
+  const same = new Set(pattern.map((e) => e.duration_minutes)).size === 1;
+  const times = pattern.map(
+    (entry) => `${weeklyEntryLabel(entry, locale)}${same ? '' : length(entry)}`,
+  );
+  return `${times.join(' · ')}${same ? length(pattern[0]) : ''}`;
 };
-
-/** Weekly hours of a pattern, as the backend counts them (each lesson rounded up) */
-export const weeklyHoursOf = (pattern: WeeklyEntry[]) =>
-  pattern.reduce((sum, e) => sum + Math.ceil(e.duration_minutes / 60), 0);

@@ -5,9 +5,11 @@ import {
   canPick,
   groupOpeningsByDay,
   isPicked,
+  openingKey,
   togglePick,
   type TutorOpening,
 } from '../../modules/buy/pick-times';
+import PickedLengths from './picked-lengths.component';
 
 /** The buy wizard's chips, or the "set weekly times" window's */
 type Look = 'wizard' | 'modal';
@@ -56,7 +58,8 @@ interface WeeklyTimesPickerProps {
 /**
  * A tutor's open weekly times grouped by day in the viewer's time zone, the
  * soonest day first. A tap picks or drops a time; a time that would run
- * into one already picked, or one past the count, is disabled. Used when
+ * into one already picked, or one past the count, is disabled. The picked
+ * times are listed under the days, each to make longer or shorter. Used when
  * buying a course and when setting a package's first weekly times.
  */
 const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
@@ -83,7 +86,7 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
       minute: '2-digit',
     });
 
-  return (
+  const list = (
     <div className={css.days}>
       {days.map((day) => {
         // Times taken for the same reason share one line under the day
@@ -109,16 +112,22 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
                 const taken = selected ? null : (takenText?.(opening) ?? null);
                 const blocked = !!taken || !canPick(picked, opening, required);
                 const time = timeOf(opening.next_start);
+                const someWeeks =
+                  (opening.open_weeks ?? 0) < (opening.published_weeks ?? 0);
+                const weeks = someWeeks
+                  ? t('SESSION_CHANGES.WEEKLY.OPEN_WEEKS', {
+                      open: opening.open_weeks,
+                      total: opening.published_weeks,
+                    })
+                  : undefined;
                 return (
                   <button
-                    key={`${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`}
+                    key={openingKey(opening)}
                     type="button"
                     className={`${css.time}${selected ? ' is-selected' : ''}${taken ? ' is-taken' : ''}`}
                     aria-pressed={selected}
                     disabled={blocked}
-                    title={
-                      taken ?? (blocked ? t('BUY.TIMES.BLOCKED') : undefined)
-                    }
+                    title={taken ?? (blocked ? t('BUY.TIMES.BLOCKED') : weeks)}
                     onClick={() =>
                       onChange(togglePick(picked, opening, required))
                     }
@@ -127,6 +136,11 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
                       <span className={css.timeLabel}>{time}</span>
                     ) : (
                       time
+                    )}
+                    {someWeeks && (
+                      <span className="weekly-modal__weeks" aria-label={weeks}>
+                        {opening.open_weeks}/{opening.published_weeks}
+                      </span>
                     )}
                   </button>
                 );
@@ -145,6 +159,18 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
         );
       })}
     </div>
+  );
+
+  return (
+    <>
+      {list}
+      <PickedLengths
+        openings={openings}
+        picked={picked}
+        onChange={onChange}
+        takenText={takenText}
+      />
+    </>
   );
 };
 

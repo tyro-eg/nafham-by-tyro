@@ -177,6 +177,9 @@ describe('picked weekly times', () => {
         lessons_per_week: 2,
       }),
     ).toBe(2);
+    const schedule = { days: [], windows: [], time_zone: 'UTC' };
+    expect(timesRequired({ ...schedule, lessons_per_week: 5 })).toBe(5);
+    expect(timesRequired({ ...schedule, lessons_per_week: 9 })).toBe(5);
   });
 });
 
@@ -218,7 +221,7 @@ describe('draftFrom', () => {
     });
   });
 
-  it('carries the trial feedback recommendation of 1 to 3 lessons a week', () => {
+  it('carries the lessons a week a link names, up to 5', () => {
     const { draft } = draftFrom(
       emptyDraft(),
       true,
@@ -226,7 +229,7 @@ describe('draftFrom', () => {
     );
     expect(draft.schedule.lessons_per_week).toBe(2);
     expect(draft.step).toBe('tutors');
-    for (const bad of ['0', '4', '1.5', 'x']) {
+    for (const bad of ['0', '6', '1.5', 'x']) {
       expect(
         draftFrom(emptyDraft(), true, params(`course=10&lessons=${bad}`)).draft
           .schedule.lessons_per_week,

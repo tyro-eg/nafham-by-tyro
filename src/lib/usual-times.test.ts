@@ -75,7 +75,7 @@ describe('usual weekly times (UTC entries)', () => {
     ).toBe('Sun 6:00 PM · Tue 6:00 PM (60 min)');
   });
 
-  it('leaves the length out when the lessons differ, and is empty for none', () => {
+  it('gives each its own length when the lessons differ, and is empty for none', () => {
     expect(
       usualTimesLabel(
         [entry(0, 600, 60), entry(1, 600, 90)],
@@ -83,7 +83,7 @@ describe('usual weekly times (UTC entries)', () => {
         minutes,
         'UTC',
       ),
-    ).toBe('Sun 10:00 AM · Mon 10:00 AM');
+    ).toBe('Sun 10:00 AM (60 min) · Mon 10:00 AM (90 min)');
     expect(usualTimesLabel([], 'en-US', minutes)).toBe('');
     expect(usualTimesLabel(undefined, 'en-US', minutes)).toBe('');
   });

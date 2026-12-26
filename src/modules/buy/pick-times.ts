@@ -4,7 +4,8 @@
  * weekly range: a weekly time as the backend keeps it (wday, minute of day
  * and length, in Cairo time) with its next start (ISO 8601). The page shows
  * them from `next_start` in the browser's time zone and sends back the
- * Cairo entries untouched, as the line's `pattern`.
+ * Cairo entries as the line's `pattern`: only their length can change, half
+ * an hour at a time, up to the opening's `max_minutes` (26 Dec 2026).
  */
 import type { WeeklyEntry } from '../../hooks/useFreezes';
 import { localParts } from '../../lib/usual-times';
@@ -15,7 +16,18 @@ export interface TutorOpening extends WeeklyEntry {
   /** The lesson the child already has at this time ("Biology with Reem
    * Ossama"): it can't be picked */
   student_busy?: string | null;
+  /** The longest lesson that can start then: how long the tutor stays open,
+   * the hours there are, and the child's next lesson */
+  max_minutes?: number;
+  /** When changing times: in how many of the weeks ahead the tutor is open then */
+  open_weeks?: number;
+  published_weeks?: number;
 }
+
+/** A lesson is half an hour at least, and grows by half hours */
+export const LENGTH_STEP = 30;
+/** The length a time is picked at first, and that needs no saying */
+export const USUAL_LENGTH = 60;
 
 const WEEK_MINUTES = 7 * 24 * 60;
 
@@ -26,9 +38,10 @@ export const toWeeklyEntry = (opening: WeeklyEntry): WeeklyEntry => ({
   duration_minutes: opening.duration_minutes,
 });
 
-/** The same weekly time, whatever its next start */
-export const openingKey = (opening: WeeklyEntry) =>
-  `${opening.wday}-${opening.minute_of_day}-${opening.duration_minutes}`;
+/** The same weekly start, whatever its length or next start */
+export const openingKey = (
+  opening: Pick<WeeklyEntry, 'wday' | 'minute_of_day'>,
+) => `${opening.wday}-${opening.minute_of_day}`;
 
 /** Two weekly times that would run into each other (the week wraps) */
 export const openingsOverlap = (a: WeeklyEntry, b: WeeklyEntry) => {
@@ -59,7 +72,7 @@ export const canPick = (
 };
 
 /** Tapping a time: off when picked, on when it fits, else nothing changes */
-export const togglePick = <T extends WeeklyEntry>(
+export const togglePick = <T extends TutorOpening>(
   picked: T[],
   opening: T,
   required: number,
@@ -67,10 +80,54 @@ export const togglePick = <T extends WeeklyEntry>(
   if (isPicked(picked, opening)) {
     return picked.filter((item) => openingKey(item) !== openingKey(opening));
   }
-  if (required === 1) return [opening];
+  // An hour, or less when only less fits
+  const added = {
+    ...opening,
+    duration_minutes: Math.min(opening.duration_minutes, longestOf(opening)),
+  };
+  if (required === 1) return [added];
   if (!canPick(picked, opening, required)) return picked;
-  return [...picked, opening];
+  return [...picked, added];
 };
+
+/** The longest lesson an opening takes (as offered, when the server says none) */
+export const longestOf = (opening: TutorOpening) =>
+  opening.max_minutes ?? opening.duration_minutes;
+
+/**
+ * The picked times with one of them made longer or shorter by `step`
+ * minutes; null when it can't be: under half an hour, longer than the
+ * opening takes, or into another picked time.
+ */
+export const changeLength = <T extends TutorOpening>(
+  picked: T[],
+  time: T,
+  step: number,
+  longest: number = longestOf(time),
+): T[] | null => {
+  const minutes = time.duration_minutes + step;
+  if (minutes < LENGTH_STEP || (step > 0 && minutes > longest)) return null;
+  const changed = { ...time, duration_minutes: minutes };
+  const key = openingKey(time);
+  const clash = picked.some(
+    (item) => openingKey(item) !== key && openingsOverlap(item, changed),
+  );
+  if (clash) return null;
+  return picked.map((item) => (openingKey(item) === key ? changed : item));
+};
+
+/** "30 min", "1.5 h" */
+export const lengthLabel = (
+  minutes: number,
+  t: (key: string, values: Record<string, number>) => string,
+) =>
+  minutes < 60
+    ? t('SESSION_CHANGES.SET_TIMES.LENGTH_MINUTES', { minutes })
+    : t('SESSION_CHANGES.SET_TIMES.LENGTH_HOURS', { count: minutes / 60 });
+
+/** Hours a week of these times: 1.5 for 90 minutes */
+export const weeklyHoursPicked = (picked: WeeklyEntry[]) =>
+  picked.reduce((sum, item) => sum + item.duration_minutes, 0) / 60;
 
 /** The line's `pattern`: Cairo entries, as received, in weekly order */
 export const toPattern = (picked: WeeklyEntry[]): WeeklyEntry[] =>
@@ -128,14 +185,43 @@ export const openingLabel = (
   return `${day} ${time}`;
 };
 
-/** "Sun 4:00 PM · Tue 4:00 PM", in weekly order from the next starts */
+/** "Sun 4:00 PM – 5:30 PM": with the end, when the length matters */
+export const openingRangeLabel = (
+  opening: TutorOpening,
+  locale: string,
+  timeZone?: string,
+) => {
+  const end = new Date(
+    Date.parse(opening.next_start) + opening.duration_minutes * 60_000,
+  );
+  const until = end.toLocaleTimeString(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  });
+  return `${openingLabel(opening, locale, timeZone)} – ${until}`;
+};
+
+/** The picked times in weekly order (Sunday first) in the viewer's time zone */
+export const inWeekOrder = <T extends TutorOpening>(
+  picked: T[],
+  timeZone?: string,
+): T[] =>
+  groupOpeningsByDay(picked, timeZone)
+    .sort((a, b) => a.weekday - b.weekday)
+    .flatMap((day) => day.openings);
+
+/** "Sun 4:00 PM · Tue 4:00 PM", in weekly order from the next starts; each
+ * with its end once any of them is not an hour */
 export const pickedTimesLabel = (
   picked: TutorOpening[],
   locale: string,
   timeZone?: string,
-) =>
-  groupOpeningsByDay(picked, timeZone)
-    .sort((a, b) => a.weekday - b.weekday)
-    .flatMap((day) => day.openings)
-    .map((opening) => openingLabel(opening, locale, timeZone))
+) => {
+  const label = picked.every((item) => item.duration_minutes === USUAL_LENGTH)
+    ? openingLabel
+    : openingRangeLabel;
+  return inWeekOrder(picked, timeZone)
+    .map((opening) => label(opening, locale, timeZone))
     .join(' · ');
+};

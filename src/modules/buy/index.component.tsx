@@ -59,7 +59,11 @@ import CourseStep from '../trial/steps/course-step.component';
 import WhenStep from './steps/when-step.component';
 import TutorsStep from './steps/tutors-step.component';
 import TimesStep from './steps/times-step.component';
-import { pickedTimesLabel, type TutorOpening } from './pick-times';
+import {
+  pickedTimesLabel,
+  weeklyHoursPicked,
+  type TutorOpening,
+} from './pick-times';
 import HoursStep from './steps/hours-step.component';
 import BasketStep from './steps/basket-step.component';
 
@@ -619,6 +623,11 @@ const BuyPage: FC = () => {
                 examBoardId={draft.examBoardId}
                 choice={draft.choice}
                 lessonsPerWeek={draft.schedule.lessons_per_week}
+                hoursPerWeek={
+                  draft.choice.kind === 'tutor' && draft.times?.length
+                    ? weeklyHoursPicked(draft.times)
+                    : undefined
+                }
                 hours={draft.hours}
                 onPick={setPickedHours}
                 onAdd={addLine}

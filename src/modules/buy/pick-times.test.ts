@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   canPick,
+  changeLength,
   groupOpeningsByDay,
   openingsOverlap,
   pickedTimesLabel,
   toPattern,
   togglePick,
+  weeklyHoursPicked,
   type TutorOpening,
 } from './pick-times';
 import { localParts } from '../../lib/usual-times';
@@ -130,5 +132,45 @@ describe('pickedTimesLabel', () => {
       'Sun 4:00 PM · Tue 4:00 PM',
     );
     expect(pickedTimesLabel([sun4], 'en-US', 'Asia/Dubai')).toBe('Sun 6:00 PM');
+  });
+});
+
+describe('changeLength', () => {
+  const long = { ...sun4, max_minutes: 120 };
+
+  it('goes up to what is open and down to half an hour', () => {
+    const ninety = changeLength([long, tue4], long, 30)!;
+    expect(ninety.map((time) => time.duration_minutes)).toEqual([90, 60]);
+    expect(weeklyHoursPicked(ninety)).toBe(2.5);
+    expect(changeLength([sun4], sun4, 30)).toBeNull();
+    // Open for less since it was picked
+    expect(changeLength(ninety, ninety[0], 30, 90)).toBeNull();
+    const thirty = changeLength([sun4], sun4, -30)!;
+    expect(changeLength(thirty, thirty[0], -30)).toBeNull();
+  });
+
+  it('does not run into another picked time', () => {
+    const sun5 = opening(0, 1020, '2026-12-06T17:00:00+02:00');
+    expect(changeLength([long, sun5], long, 30)).toBeNull();
+    expect(changeLength([long, sun6], long, 60)).not.toBeNull();
+  });
+
+  it('leaves a longer time the same pick, sent at its length', () => {
+    const ninety = changeLength([long], long, 30)!;
+    expect(toPattern(ninety)[0].duration_minutes).toBe(90);
+    expect(togglePick(ninety, long, 2)).toEqual([]);
+  });
+
+  it('is picked at an hour, or less when only less fits', () => {
+    expect(togglePick([], long, 1)[0].duration_minutes).toBe(60);
+    const short = { ...sun4, max_minutes: 30 };
+    expect(togglePick([], short, 1)[0].duration_minutes).toBe(30);
+  });
+
+  it('shows the end once a lesson is not an hour', () => {
+    const ninety = changeLength([long, tue4], long, 30)!;
+    expect(pickedTimesLabel(ninety, 'en-US', 'Africa/Cairo')).toBe(
+      'Sun 4:00 PM – 5:30 PM · Tue 4:00 PM – 5:00 PM',
+    );
   });
 });

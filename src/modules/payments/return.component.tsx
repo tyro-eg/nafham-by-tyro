@@ -26,8 +26,8 @@ import { subjectName } from '../dashboard/dashboard.utils';
 import { settleCheckout } from '../buy/buy.types';
 import { usualTimesList } from '../../lib/usual-times';
 import {
-  allTimesBooked,
   lineTimesWording,
+  timesNextSteps,
   type LineTimesWording,
 } from './return-lines';
 import { rememberReturnTo } from '../../lib/return-to';
@@ -269,8 +269,8 @@ const PaymentReturn: FC = () => {
     ? '/buy'
     : `/my_packages?renew=${packageId ?? ''}`;
 
-  // The weekly times as the backend reports them, booked or not
-  const timesBooked = allTimesBooked(data.lines);
+  // The weekly times as the backend reports them: booked, or asked for
+  const timesSteps = timesNextSteps(data.lines);
 
   const lineText = (line: PaymentLine) => {
     const values = {
@@ -279,7 +279,7 @@ const PaymentReturn: FC = () => {
       student: line.student_first_name,
       tutor: line.tutor_name ?? '',
     };
-    const wording = lineTimesWording(line, payment.timesGaveUp);
+    const wording = lineTimesWording(line);
     if (wording) {
       const keys = TIMES_LINES[wording];
       const times = usualTimesList(line.picked_times ?? [], locale);
@@ -314,9 +314,13 @@ const PaymentReturn: FC = () => {
         </ul>
         {newCourses && (
           <p className="pay-return__next">
-            {timesBooked
-              ? t('PAYMENTS.RETURN.NEXT_STEPS_TIMES')
-              : t('PAYMENTS.RETURN.NEXT_STEPS')}
+            {t(
+              timesSteps === 'booked'
+                ? 'PAYMENTS.RETURN.NEXT_STEPS_TIMES'
+                : timesSteps === 'pending'
+                  ? 'PAYMENTS.RETURN.NEXT_STEPS_ASKED'
+                  : 'PAYMENTS.RETURN.NEXT_STEPS',
+            )}
           </p>
         )}
       </div>

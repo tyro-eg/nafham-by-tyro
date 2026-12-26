@@ -84,7 +84,8 @@ export const usualTimesList = (
 
 /**
  * "Sun 6:00 PM · Tue 6:00 PM (60 min)": every weekly time in week order,
- * with the lesson length when they all share one. Empty for no times.
+ * with the lesson length once when they all share one, else each with its
+ * own. Empty for no times.
  */
 export const usualTimesLabel = (
   pattern: WeeklyEntry[] | null | undefined,
@@ -93,12 +94,17 @@ export const usualTimesLabel = (
   timeZone?: string,
 ) => {
   if (!pattern?.length) return '';
-  const times = usualTimesList(pattern, locale, timeZone);
-  const lengths = Array.from(new Set(pattern.map((e) => e.duration_minutes)));
-  return lengths.length === 1
-    ? `${times} (${minutesLabel(lengths[0])})`
-    : times;
+  const lengths = new Set(pattern.map((e) => e.duration_minutes));
+  if (lengths.size === 1)
+    return `${usualTimesList(pattern, locale, timeZone)} (${minutesLabel(pattern[0].duration_minutes)})`;
+  return sortUsualTimes(pattern, timeZone)
+    .map(
+      (e) =>
+        `${usualTimeLabel(e, locale, timeZone)} (${minutesLabel(e.duration_minutes)})`,
+    )
+    .join(' · ');
 };
 
-/** How many weekly times the family may pick for a package: 1 to 3 */
-export const WEEKLY_COUNTS = [1, 2, 3] as const;
+/** How many weekly times the family may pick for a course, as the
+ * server allows (Purchases::PickedTimes::MAX, 5 since 26 Dec 2026) */
+export const WEEKLY_COUNTS = [1, 2, 3, 4, 5] as const;

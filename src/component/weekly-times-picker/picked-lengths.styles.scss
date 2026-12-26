@@ -1,0 +1,76 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// The weekly times picked, each with minus and plus for its length
+.picked-lengths {
+  display: grid;
+  gap: $space-2;
+  margin-top: $space-3;
+
+  &__title {
+    margin: 0;
+    font-size: $font-sm;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1.5px solid $border;
+    border-radius: $radius-md;
+    background: $surface;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-2 $space-3;
+
+    & + & {
+      border-top: 1px solid $border;
+    }
+  }
+
+  &__time {
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-body;
+    text-wrap: balance;
+  }
+
+  &__stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    flex-shrink: 0;
+
+    .MuiIconButton-root {
+      border: 1.5px solid $border;
+      color: $text-strong;
+
+      &.Mui-disabled {
+        opacity: 0.4;
+      }
+    }
+  }
+
+  // Wide enough for the longest, so the buttons stay where they are
+  &__length {
+    min-width: 6rem;
+    text-align: center;
+    font-size: $font-sm;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__total {
+    margin: 0;
+    text-align: end;
+    font-size: $font-sm;
+    color: $text-muted;
+  }
+}

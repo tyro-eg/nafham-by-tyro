@@ -1,6 +1,7 @@
 import type { CheckoutLine } from '../../hooks/usePayments';
 import {
   emptySchedule,
+  LESSONS_PER_WEEK,
   scheduleIsEmpty,
   type WeeklySchedule,
 } from '../../lib/weekly-schedule';
@@ -462,7 +463,10 @@ export const offerSavingCents = (lines: BasketLine[]) =>
 
 /** How many weekly times the payer picks: one per lesson a week */
 export const timesRequired = (schedule: WeeklySchedule) =>
-  Math.min(Math.max(schedule.lessons_per_week ?? 1, 1), 3);
+  Math.min(
+    Math.max(schedule.lessons_per_week ?? 1, 1),
+    LESSONS_PER_WEEK.length,
+  );
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
@@ -527,7 +531,7 @@ export const draftFrom = (
   if (
     Number.isInteger(lessons) &&
     lessons >= 1 &&
-    lessons <= 3 &&
+    lessons <= LESSONS_PER_WEEK.length &&
     lessons !== draft.schedule.lessons_per_week
   ) {
     // One weekly time per lesson: times picked for another count are dropped

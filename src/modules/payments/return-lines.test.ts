@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Payment, PaymentLine } from '../../hooks/usePayments';
+import type { PaymentLine } from '../../hooks/usePayments';
 import {
-  allTimesBooked,
   lineTimesWording,
   paymentPollDelay,
   POLL_MS,
-  timesStillBooking,
+  timesNextSteps,
 } from './return-lines';
 
 const line = (over: Partial<PaymentLine> = {}): PaymentLine => ({
@@ -38,17 +37,8 @@ describe('lineTimesWording: what the backend says became of the times', () => {
     );
   });
 
-  it('says the times are being booked while pending', () => {
+  it('says the tutor was asked while pending, however long it takes', () => {
     expect(lineTimesWording(line({ times_status: 'pending' }))).toBe('pending');
-  });
-
-  it('hands still-pending times to support once the page gave up', () => {
-    expect(lineTimesWording(line({ times_status: 'pending' }), true)).toBe(
-      'support',
-    );
-    expect(lineTimesWording(line({ times_status: 'booked' }), true)).toBe(
-      'booked',
-    );
   });
 
   it('says nothing about times when none were picked', () => {
@@ -57,81 +47,28 @@ describe('lineTimesWording: what the backend says became of the times', () => {
   });
 });
 
-describe('allTimesBooked', () => {
-  it('only when every line with times was booked', () => {
+describe('timesNextSteps', () => {
+  it('booked, or asked for, only when every line with times is', () => {
+    const booked = line({ times_status: 'booked' });
+    const pending = line({ times_status: 'pending' });
+    const plain = line({ kind: 'top_up', times_status: null });
+    expect(timesNextSteps([booked, plain])).toBe('booked');
+    expect(timesNextSteps([pending, plain])).toBe('pending');
+    expect(timesNextSteps([booked, pending])).toBeNull();
     expect(
-      allTimesBooked([
-        line({ times_status: 'booked' }),
-        line({ kind: 'top_up', times_status: null }),
-      ]),
-    ).toBe(true);
+      timesNextSteps([pending, line({ times_status: 'not_booked' })]),
+    ).toBeNull();
     expect(
-      allTimesBooked([
-        line({ times_status: 'booked' }),
-        line({ times_status: 'not_booked' }),
-      ]),
-    ).toBe(false);
-    expect(allTimesBooked([line({ times_status: 'pending' })])).toBe(false);
-    expect(allTimesBooked([line()])).toBe(false);
-  });
-});
-
-type Polled = Pick<Payment, 'status' | 'final' | 'lines'>;
-const paid = (over: Partial<Polled> = {}): Polled => ({
-  status: 'fulfilled',
-  final: true,
-  lines: [line({ times_status: 'booked' })],
-  ...over,
-});
-
-describe('timesStillBooking', () => {
-  it('while a fulfilled payment has a line still pending', () => {
-    expect(
-      timesStillBooking(
-        paid({
-          lines: [
-            line({ times_status: 'booked' }),
-            line({ times_status: 'pending' }),
-          ],
-        }),
-      ),
-    ).toBe(true);
-    expect(timesStillBooking(paid())).toBe(false);
-    expect(timesStillBooking(undefined)).toBe(false);
-  });
-
-  it('never for a payment that took no money (its lines say pending too)', () => {
-    expect(
-      timesStillBooking(
-        paid({
-          status: 'cancelled',
-          lines: [line({ times_status: 'pending' })],
-        }),
-      ),
-    ).toBe(false);
+      timesNextSteps([line({ times_status: 'partly_booked' })]),
+    ).toBeNull();
+    expect(timesNextSteps([plain])).toBeNull();
   });
 });
 
 describe('paymentPollDelay', () => {
-  it('asks until the payment is final', () => {
-    expect(paymentPollDelay(undefined, false)).toBe(POLL_MS);
-    expect(
-      paymentPollDelay(paid({ status: 'paid', final: false }), false),
-    ).toBe(POLL_MS);
-  });
-
-  it('stops once final with every time settled', () => {
-    expect(paymentPollDelay(paid(), false)).toBe(false);
-    expect(paymentPollDelay(paid({ status: 'expired' }), false)).toBe(false);
-  });
-
-  it('keeps asking while a renewal is still booking its times', () => {
-    const booking = paid({ lines: [line({ times_status: 'pending' })] });
-    expect(paymentPollDelay(booking, false)).toBe(POLL_MS);
-  });
-
-  it('stops once the page gave up waiting for the times', () => {
-    const booking = paid({ lines: [line({ times_status: 'pending' })] });
-    expect(paymentPollDelay(booking, true)).toBe(false);
+  it('asks until the payment is final, not until the tutor answers', () => {
+    expect(paymentPollDelay(undefined)).toBe(POLL_MS);
+    expect(paymentPollDelay({ final: false })).toBe(POLL_MS);
+    expect(paymentPollDelay({ final: true })).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -10,18 +10,30 @@ import {
 import { Close, EventRepeatRounded } from '@mui/icons-material';
 
 import {
-  MAX_WEEKLY_ENTRIES,
   useProposeScheduleChange,
   useChangeOpenings,
-  weeklyEntryLabel,
-  weeklyHoursOf,
-  type WeeklyOpening,
 } from '../../hooks/useScheduleChanges';
 import type { WeeklyEntry } from '../../hooks/useFreezes';
-import { firstChangeDay, sameEntry } from '../../lib/weekly-swap';
+import { firstChangeDay } from '../../lib/weekly-swap';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
 import { localTimeZone } from '../../modules/trial/trial.types';
+import {
+  lengthLabel,
+  toPattern,
+  weeklyHoursPicked,
+  type TutorOpening,
+} from '../../modules/buy/pick-times';
+import WeekPlanner from '../../component/week-planner/week-planner.component';
+import LostTimes from '../../component/week-planner/lost-times.component';
+import { stillOpen } from '../../component/week-planner/week-planner.utils';
 import type { Package } from '../../assets/types';
+import {
+  changeProblem,
+  currentTimes,
+  mostTimes,
+  openingLength,
+  timesToPick,
+} from './change-times';
 
 import './schedule-change-modal.styles.scss';
 
@@ -30,60 +42,49 @@ interface ScheduleChangeModalProps {
   handleClose: () => void;
 }
 
-const DURATIONS = [30, 60, 90, 120];
 const NOTE_LENGTH = 500;
 
 /**
- * Propose new weekly times for a package: the lesson length, the weekly
- * times the tutor is open for every week, up to three of them, the first
- * day they apply, a note. The other side approves and the future lessons
- * move; the hours a week stay the same.
+ * Propose new weekly times for a package: the current ones, to drop, swap
+ * for others the tutor is open for every week, or make longer or shorter;
+ * the first day they apply, a note. The other side approves and the future
+ * lessons move; the hours a week stay the same.
  */
 const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   packageData,
   handleClose,
 }) => {
-  const { t, i18n } = useTranslation();
-  const locale = `${i18n.language}-u-nu-latn`;
+  const { t } = useTranslation();
   const propose = useProposeScheduleChange();
-  const [duration, setDuration] = useState(60);
-  const [picked, setPicked] = useState<WeeklyEntry[]>([]);
+  // As they were when the window opened: a refetch does not change the picks
+  const [current] = useState<WeeklyEntry[]>(packageData.usual_times ?? []);
+  const [chosen, setChosen] = useState<TutorOpening[]>(currentTimes(current));
   const [effectiveFrom, setEffectiveFrom] = useState(firstChangeDay());
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   // The package's own list: it leaves out what the proposal is refused for
-  const openings = useChangeOpenings(packageData.id, duration);
+  const openings = useChangeOpenings(packageData.id, openingLength(current));
+  const list = useMemo(
+    () => timesToPick(openings.data ?? [], current),
+    [openings.data, current],
+  );
+  // What was chosen, less what was taken since the list was first read
+  const picked = openings.data ? stillOpen(list, chosen) : chosen;
+  const lost = chosen.filter((time) => !picked.includes(time));
+  const max = mostTimes(current);
+  const problem = changeProblem(picked, current);
 
-  const byDay = useMemo(() => {
-    const map = new Map<number, WeeklyOpening[]>();
-    (openings.data ?? [])
-      .filter((item) => !item.student_busy)
-      .sort((a, b) => a.wday - b.wday || a.minute_of_day - b.minute_of_day)
-      .forEach((item) =>
-        map.set(item.wday, [...(map.get(item.wday) ?? []), item]),
-      );
-    return Array.from(map.entries());
-  }, [openings.data]);
-
-  const isPicked = (entry: WeeklyEntry) =>
-    picked.some((p) => sameEntry(p, entry));
-  const toggle = (entry: WeeklyEntry) => {
-    setError(null);
-    if (isPicked(entry)) setPicked(picked.filter((p) => !sameEntry(p, entry)));
-    else if (picked.length < MAX_WEEKLY_ENTRIES) setPicked([...picked, entry]);
-  };
-
-  const changeDuration = (value: number) => {
-    setDuration(value);
-    setPicked([]);
-  };
+  // A second press before the button is greyed
+  const sending = useRef(false);
 
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setError(null);
     try {
       await propose.mutateAsync({
         packageId: packageData.id,
-        pattern: picked,
+        pattern: toPattern(picked),
         effective_from: effectiveFrom,
         time_zone: localTimeZone(),
         note,
@@ -91,18 +92,13 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
       handleClose();
     } catch (err) {
       setError(changeErrorMessage(err, t('SESSION_CHANGES.WEEKLY.ERROR')));
+    } finally {
+      sending.current = false;
     }
   };
 
-  const dayName = (wday: number) =>
-    weeklyEntryLabel(
-      { wday, minute_of_day: 0, duration_minutes: 30 },
-      locale,
-      true,
-    ).split(' ')[0];
-
   return (
-    <div className="weekly-modal">
+    <div className="weekly-modal weekly-modal--wide">
       <header className="weekly-modal__header">
         <div className="weekly-modal__icon">
           <EventRepeatRounded />
@@ -127,30 +123,6 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         </IconButton>
       </header>
 
-      <p className="weekly-modal__label">
-        {t('SESSION_CHANGES.WEEKLY.LENGTH')}
-      </p>
-      <div className="weekly-modal__chips">
-        {DURATIONS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={`weekly-modal__chip${duration === value ? ' is-selected' : ''}`}
-            aria-pressed={duration === value}
-            onClick={() => changeDuration(value)}
-          >
-            {t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count: value })}
-          </button>
-        ))}
-      </div>
-
-      <p className="weekly-modal__label">
-        {t('SESSION_CHANGES.WEEKLY.TIMES', {
-          count: picked.length,
-          max: MAX_WEEKLY_ENTRIES,
-        })}
-      </p>
-
       {openings.isLoading && (
         <div className="weekly-modal__loading">
           <CircularProgress size={28} />
@@ -161,91 +133,63 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           {t('SESSION_CHANGES.WEEKLY.ERROR_LOADING')}
         </Alert>
       )}
-      {openings.data && byDay.length === 0 && (
+      {openings.isSuccess && openings.data.length === 0 && (
         <Alert severity="info">{t('SESSION_CHANGES.WEEKLY.NO_TIMES')}</Alert>
       )}
 
-      {byDay.length > 0 && (
-        <div className="weekly-modal__days">
-          {byDay.map(([wday, list]) => (
-            <div key={wday} className="weekly-modal__day">
-              <span className="weekly-modal__day-name">{dayName(wday)}</span>
-              <div className="weekly-modal__day-times">
-                {list.map((item) => {
-                  const selected = isPicked(item);
-                  const full = !selected && picked.length >= MAX_WEEKLY_ENTRIES;
-                  return (
-                    <button
-                      key={item.minute_of_day}
-                      type="button"
-                      className={`weekly-modal__time${selected ? ' is-selected' : ''}`}
-                      aria-pressed={selected}
-                      disabled={full}
-                      aria-label={`${weeklyEntryLabel(item, locale)} · ${t(
-                        'SESSION_CHANGES.WEEKLY.OPEN_WEEKS',
-                        { open: item.open_weeks, total: item.published_weeks },
-                      )}`}
-                      title={t('SESSION_CHANGES.WEEKLY.OPEN_WEEKS', {
-                        open: item.open_weeks,
-                        total: item.published_weeks,
-                      })}
-                      onClick={() => toggle(item)}
-                    >
-                      {weeklyEntryLabel(item, locale)
-                        .split(' ')
-                        .slice(1)
-                        .join(' ')}
-                      {item.open_weeks < item.published_weeks && (
-                        <span className="weekly-modal__weeks">
-                          {item.open_weeks}/{item.published_weeks}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
+      {openings.isSuccess && (
+        <WeekPlanner
+          openings={list}
+          picked={picked}
+          most={max}
+          onChange={(next) => {
+            setError(null);
+            setChosen(next);
+          }}
+        >
+          <LostTimes lost={lost} />
+          {problem === 'hours' && (
+            <Alert severity="info">
+              {t('SESSION_CHANGES.WEEKLY.SAME_HOURS', {
+                length: lengthLabel(weeklyHoursPicked(current) * 60, t),
+              })}
+            </Alert>
+          )}
+          <TextField
+            className="weekly-modal__from"
+            size="small"
+            type="date"
+            label={t('SESSION_CHANGES.WEEKLY.FROM')}
+            value={effectiveFrom}
+            onChange={(event) => setEffectiveFrom(event.target.value)}
+            inputProps={{ min: firstChangeDay() }}
+            InputLabelProps={{ shrink: true }}
+          />
+
+          <TextField
+            size="small"
+            fullWidth
+            multiline
+            minRows={2}
+            label={t('SESSION_CHANGES.WEEKLY.NOTE')}
+            value={note}
+            onChange={(event) =>
+              setNote(event.target.value.slice(0, NOTE_LENGTH))
+            }
+            inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
+          />
+        </WeekPlanner>
       )}
 
-      {picked.length > 0 && (
-        <p className="weekly-modal__hours">
-          {t('SESSION_CHANGES.WEEKLY.HOURS', { count: weeklyHoursOf(picked) })}
-        </p>
-      )}
-
-      <TextField
-        className="weekly-modal__from"
-        size="small"
-        type="date"
-        label={t('SESSION_CHANGES.WEEKLY.FROM')}
-        value={effectiveFrom}
-        onChange={(event) => setEffectiveFrom(event.target.value)}
-        inputProps={{ min: firstChangeDay() }}
-        InputLabelProps={{ shrink: true }}
-      />
-
-      <TextField
-        size="small"
-        fullWidth
-        multiline
-        minRows={2}
-        label={t('SESSION_CHANGES.WEEKLY.NOTE')}
-        value={note}
-        onChange={(event) => setNote(event.target.value.slice(0, NOTE_LENGTH))}
-        inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
-      />
-
-      {error && (
-        <Alert severity="error" className="weekly-modal__error">
-          {error}
-        </Alert>
-      )}
-
-      <footer className="weekly-modal__footer">
+      <footer className="weekly-modal__footer weekly-modal__footer--stay">
+        {error && lost.length === 0 && (
+          <Alert severity="error" className="weekly-modal__footer-error">
+            {error}
+          </Alert>
+        )}
         <Button
           variant="outlined"
+          size="large"
           onClick={handleClose}
           disabled={propose.isPending}
         >
@@ -253,8 +197,9 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         </Button>
         <Button
           variant="contained"
+          size="large"
           onClick={submit}
-          disabled={picked.length === 0 || !effectiveFrom || propose.isPending}
+          disabled={!!problem || !effectiveFrom || propose.isPending}
         >
           {t('SESSION_CHANGES.WEEKLY.SUBMIT')}
         </Button>

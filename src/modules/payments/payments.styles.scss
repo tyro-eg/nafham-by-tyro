@@ -504,6 +504,11 @@
     text-transform: none;
     box-shadow: 0 8px 20px rgba(23, 146, 186, 0.28);
 
+    // Setting the weekly times comes first
+    &--quiet {
+      box-shadow: none;
+    }
+
     .MuiButton-startIcon svg {
       font-size: 2rem;
     }

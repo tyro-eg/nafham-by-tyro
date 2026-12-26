@@ -8,6 +8,58 @@
   @include modal-shell;
   max-width: 60rem;
 
+  // With the week planner: the dialog's own width
+  &--wide {
+    max-width: none;
+  }
+
+  // Sent: what was asked for, and what happens next
+  &--sent {
+    display: grid;
+    justify-items: center;
+    gap: $space-3;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding-block: $space-7;
+    text-align: center;
+
+    p {
+      margin: 0;
+      font-size: $font-sm;
+      line-height: 1.6;
+      color: $text-body;
+    }
+
+    .MuiButton-root {
+      min-width: 20rem;
+      margin-top: $space-3;
+    }
+  }
+
+  &__sent-icon.MuiSvgIcon-root {
+    font-size: 6.4rem;
+    color: #2f9a3a;
+  }
+
+  &__sent-times {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 0.8rem 1.4rem;
+      border-radius: $radius-md;
+      background: $brand-50;
+      color: $brand-800;
+      font-size: $font-sm;
+      font-weight: 700;
+    }
+  }
+
   &__header {
     @include modal-header;
   }
@@ -37,14 +89,6 @@
     display: flex;
     justify-content: center;
     padding: $space-6;
-  }
-
-  &__label {
-    margin: $space-4 0 $space-2;
-    font-size: $font-sm;
-    font-weight: 600;
-    color: $text-strong;
-    text-align: start;
   }
 
   &__chips {
@@ -135,20 +179,38 @@
   }
 
   &__hours {
-    margin: $space-3 0 0;
-    font-size: $font-sm;
+    margin: 0;
+    font-size: $font-xs;
+    line-height: 1.6;
     color: $text-body;
-  }
-
-  &__from {
-    margin: $space-4 0 !important;
-  }
-
-  &__error {
-    margin-top: $space-4;
   }
 
   &__footer {
     @include modal-footer;
+
+    // Always in sight, however far the times scroll
+    &--stay {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      margin: $space-5 (-$space-6) (-$space-6);
+      padding: $space-3 $space-6;
+      border-top: 1px solid $border;
+      background: $surface;
+
+      @include respond(phone) {
+        margin: $space-5 -2rem (-$space-5);
+        padding: $space-3 2rem;
+
+        // The cross at the top closes it
+        .MuiButton-outlined {
+          display: none;
+        }
+      }
+    }
+
+    &-error {
+      flex-basis: 100%;
+    }
   }
 }
