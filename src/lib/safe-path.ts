@@ -1,8 +1,8 @@
 /**
  * Page and request addresses as they may be reported outside (analytics,
  * error tracking). A few of ours carry a secret:
- * - /activate/<token>: the activation link. For a teacher the token alone
- *   sets the password, and it lasts for days. The API calls behind the page
+ * - /activate/<token>: the activation link. The token alone sets the
+ *   password, and it lasts for days. The API calls behind the page
  *   (/activations/<token>) carry the same token.
  * - /impersonate?token=…: staff "open as", a session token in the query.
  * - /handoff#code=…: the mobile app's single-use sign-in code.
