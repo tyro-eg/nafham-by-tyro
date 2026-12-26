@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, InputLabel, TextField as MuiTextField } from '@mui/material';
-import { WhatsApp } from '@mui/icons-material';
 import LanguageSelector from '../../../component/i18next/LanguageSelector';
 import logo from '../../../assets/images/logo.png';
 import { get, post } from '../../../assets/utils/api';
@@ -14,34 +13,21 @@ import { clearAuthStorage } from '../../../lib/auth-storage';
 import { setActiveChildId } from '../../../lib/family-child';
 import { getHomePath } from '../../../assets/utils/home-path';
 import { useRtlClass } from '../../../assets/utils/utils';
-import {
-  RESEND_SECONDS,
-  activationFailure,
-  codeAskedAt,
-  forgetCodeAsked,
-  rememberCodeAsked,
-  resendWait,
-  type ActivationProblem,
-} from './activate.utils';
+import { activationFailure, type ActivationProblem } from './activate.utils';
 import '../signin/signin.styles.scss';
 import '../../../component/login/login.styles.scss';
 
 /**
- * Activate an account sales made (22 Nov 2026): the WhatsApp message brings
- * the family here (/activate/<token>). A one-time code goes to that phone on
- * WhatsApp; with the code and a password of their own the account is active
- * and they are signed in. Until then the account cannot sign in.
- *
- * Teachers made in Nafham System (23 Nov 2026) come here from an email
- * (channel "email"): the link proves the email, so there is no code, only
- * a password of their own.
+ * Activate an account Nafham made: the link in the email or WhatsApp message
+ * brings its owner here (/activate/<token>). They choose a password, the
+ * account is active and they are signed in. Until then it cannot sign in.
+ * The link is the proof, so nothing else is asked (26 Dec 2026; there was a
+ * WhatsApp code before).
  */
 type Info = {
   first_name: string;
-  phone: string;
+  email: string;
   state: 'pending' | 'active';
-  email: string | null;
-  channel?: 'whatsapp' | 'email';
 };
 
 const Activate: FC = () => {
@@ -63,19 +49,9 @@ const Activate: FC = () => {
   const [activated, setActivated] = useState<{ email: string | null } | null>(
     null,
   );
-  // A code asked for before a reload: the code step again, not "Send code"
-  const [step, setStep] = useState<'intro' | 'code'>(() =>
-    codeAskedAt(token) === null ? 'intro' : 'code',
-  );
-  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  // Where the code just went; unknown after a reload
-  const [sent, setSent] = useState<{ phone: string; minutes: number } | null>(
-    null,
-  );
-  const [wait, setWait] = useState(() => resendWait(codeAskedAt(token)));
 
   useEffect(() => {
     let stale = false;
@@ -98,56 +74,12 @@ const Activate: FC = () => {
     };
   }, [token, attempt]);
 
-  // A minute before another code can be asked for
-  useEffect(() => {
-    if (wait <= 0) return undefined;
-    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
-
   // The server says the account is active: the page offers sign in
-  const showActive = () => {
-    forgetCodeAsked(token);
+  const showActive = () =>
     setInfo((known) => (known ? { ...known, state: 'active' } : known));
-  };
-
-  const sendCode = async () => {
-    setBusy(true);
-    setProblem(null);
-    try {
-      const res = await post(
-        `/activations/${encodeURIComponent(token)}/code`,
-        {},
-      );
-      rememberCodeAsked(token);
-      setSent({
-        phone: res.data.data.sent_to,
-        minutes: res.data.data.expires_in_minutes,
-      });
-      setStep('code');
-      setWait(RESEND_SECONDS);
-    } catch (err) {
-      const failure = activationFailure(err, 'action');
-      if (failure.code === 'active') return showActive();
-      if (failure.code === 'too_soon') {
-        // A code is on its way or already there (asked from another tab):
-        // show where to type it
-        if (codeAskedAt(token) === null) rememberCodeAsked(token);
-        setStep('code');
-        setWait(resendWait(codeAskedAt(token)) || RESEND_SECONDS);
-      }
-      setProblem(failure.problem);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const byEmail = info?.channel === 'email';
 
   const activate = async () => {
     setProblem(null);
-    if (!byEmail && !/^\d{6}$/.test(code.replace(/\D/g, '')))
-      return setProblem({ key: 'ACTIVATE.CODE_FORMAT' });
     if (password.length < 6)
       return setProblem({ key: 'ACTIVATE.PASSWORD_SHORT' });
     if (password !== confirm)
@@ -156,7 +88,6 @@ const Activate: FC = () => {
     let email: string | null;
     try {
       const res = await post(`/activations/${encodeURIComponent(token)}`, {
-        code: byEmail ? undefined : code.replace(/\D/g, ''),
         password,
         password_confirmation: confirm,
       });
@@ -170,7 +101,6 @@ const Activate: FC = () => {
 
     // The account is active from here on, whatever happens next
     try {
-      forgetCodeAsked(token);
       // The link can be opened on a browser where someone else is signed in
       // (a parent's other account, or staff viewing as a customer). They
       // are not who this link is for: their session, the child they had
@@ -226,11 +156,7 @@ const Activate: FC = () => {
               </h1>
               {pending && (
                 <p className="sub-title">
-                  {byEmail
-                    ? t('ACTIVATE.SUBTITLE_EMAIL', {
-                        email: pending.email || '',
-                      })
-                    : t('ACTIVATE.SUBTITLE', { phone: pending.phone })}
+                  {t('ACTIVATE.SUBTITLE', { email: pending.email })}
                 </p>
               )}
             </div>
@@ -278,22 +204,7 @@ const Activate: FC = () => {
               </div>
             )}
 
-            {pending && !byEmail && step === 'intro' && (
-              <div className={`login-container__form ${rtlClass}`}>
-                <Button
-                  variant="contained"
-                  className="btn-custom-style"
-                  onClick={sendCode}
-                  disabled={busy}
-                  startIcon={<WhatsApp />}
-                  data-testid="button-send-code"
-                >
-                  {busy ? t('ACTIVATE.SENDING') : t('ACTIVATE.SEND_CODE')}
-                </Button>
-              </div>
-            )}
-
-            {pending && (byEmail || step === 'code') && (
+            {pending && (
               <form
                 className={`login-container__form ${rtlClass}`}
                 onSubmit={(e) => {
@@ -301,35 +212,6 @@ const Activate: FC = () => {
                   activate();
                 }}
               >
-                {!byEmail && (
-                  <p className="sub-title">
-                    {sent
-                      ? t('ACTIVATE.CODE_SENT', sent)
-                      : t('ACTIVATE.CODE_SENT_EARLIER', {
-                          phone: pending.phone,
-                        })}
-                  </p>
-                )}
-                {!byEmail && (
-                  <div className="auth-field">
-                    <InputLabel htmlFor="code">{t('ACTIVATE.CODE')}</InputLabel>
-                    <MuiTextField
-                      id="code"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      placeholder="123456"
-                      inputProps={{
-                        inputMode: 'numeric',
-                        autoComplete: 'one-time-code',
-                        maxLength: 7,
-                      }}
-                      variant="outlined"
-                      className="custom-input-style"
-                      fullWidth
-                      data-testid="input-activation-code"
-                    />
-                  </div>
-                )}
                 <div className="auth-field">
                   <InputLabel htmlFor="new-password">
                     {t('ACTIVATE.PASSWORD')}
@@ -369,24 +251,8 @@ const Activate: FC = () => {
                   disabled={busy}
                   data-testid="button-activate"
                 >
-                  {busy
-                    ? t('ACTIVATE.ACTIVATING')
-                    : byEmail
-                      ? t('ACTIVATE.SET_PASSWORD')
-                      : t('ACTIVATE.ACTIVATE')}
+                  {busy ? t('ACTIVATE.ACTIVATING') : t('ACTIVATE.SET_PASSWORD')}
                 </Button>
-                {!byEmail && (
-                  <Button
-                    variant="text"
-                    onClick={sendCode}
-                    disabled={busy || wait > 0}
-                    data-testid="button-new-code"
-                  >
-                    {wait > 0
-                      ? t('ACTIVATE.NEW_CODE_IN', { seconds: wait })
-                      : t('ACTIVATE.NEW_CODE')}
-                  </Button>
-                )}
               </form>
             )}
 
