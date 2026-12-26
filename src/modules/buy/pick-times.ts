@@ -19,6 +19,9 @@ export interface TutorOpening extends WeeklyEntry {
   /** The longest lesson that can start then: how long the tutor stays open,
    * the hours there are, and the child's next lesson */
   max_minutes?: number;
+  /** When changing times: in how many of the weeks ahead the tutor is open then */
+  open_weeks?: number;
+  published_weeks?: number;
 }
 
 /** A lesson is half an hour at least, and grows by half hours */
@@ -112,6 +115,15 @@ export const changeLength = <T extends TutorOpening>(
   if (clash) return null;
   return picked.map((item) => (openingKey(item) === key ? changed : item));
 };
+
+/** "30 min", "1.5 h" */
+export const lengthLabel = (
+  minutes: number,
+  t: (key: string, values: Record<string, number>) => string,
+) =>
+  minutes < 60
+    ? t('SESSION_CHANGES.SET_TIMES.LENGTH_MINUTES', { minutes })
+    : t('SESSION_CHANGES.SET_TIMES.LENGTH_HOURS', { count: minutes / 60 });
 
 /** Hours a week of these times: 1.5 for 90 minutes */
 export const weeklyHoursPicked = (picked: WeeklyEntry[]) =>

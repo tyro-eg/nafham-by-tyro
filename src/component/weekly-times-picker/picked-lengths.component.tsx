@@ -7,6 +7,7 @@ import {
   LENGTH_STEP,
   changeLength,
   inWeekOrder,
+  lengthLabel,
   longestOf,
   openingKey,
   openingRangeLabel,
@@ -39,11 +40,6 @@ const PickedLengths: FC<PickedLengthsProps> = ({
   const locale = `${i18n.language}-u-nu-latn`;
 
   if (picked.length === 0) return null;
-
-  const lengthOf = (minutes: number) =>
-    minutes < 60
-      ? t('SESSION_CHANGES.SET_TIMES.LENGTH_MINUTES', { minutes })
-      : t('SESSION_CHANGES.SET_TIMES.LENGTH_HOURS', { hours: minutes / 60 });
 
   /** The times after a press, or null when this one can't change so */
   const changed = (time: TutorOpening, step: number) => {
@@ -82,7 +78,7 @@ const PickedLengths: FC<PickedLengthsProps> = ({
                   <RemoveRounded fontSize="small" />
                 </IconButton>
                 <span className="picked-lengths__length" aria-live="polite">
-                  {lengthOf(time.duration_minutes)}
+                  {lengthLabel(time.duration_minutes, t)}
                 </span>
                 <span
                   title={
@@ -109,7 +105,7 @@ const PickedLengths: FC<PickedLengthsProps> = ({
       </ul>
       <p className="picked-lengths__total">
         {t('SESSION_CHANGES.SET_TIMES.TOTAL', {
-          length: lengthOf(weeklyHoursPicked(picked) * 60),
+          length: lengthLabel(weeklyHoursPicked(picked) * 60, t),
         })}
       </p>
     </section>

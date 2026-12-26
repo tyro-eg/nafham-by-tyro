@@ -5,7 +5,6 @@ import { refreshCounters } from '../lib/refresh-counters';
 import type { Package } from '../assets/types';
 import type { WeeklyEntry } from './useFreezes';
 import { weeklyEntryDate } from '../lib/usual-times';
-import { MAX_SWAP_TIMES } from '../lib/weekly-swap';
 import type { TutorOpening } from '../modules/buy/pick-times';
 import type {
   ChangeHeaders,
@@ -20,9 +19,6 @@ import type {
  * future lessons are rebooked on the new pattern (ScheduleChangeRequest,
  * ScheduleChanges::*). Hooks stay silent; components surface errors.
  */
-/** ScheduleChangeRequest::MAX_ENTRIES, kept in one place */
-export const MAX_WEEKLY_ENTRIES = MAX_SWAP_TIMES;
-
 /** A weekly time the tutor is open for (GET /tutors/:id/weekly_openings) */
 export interface WeeklyOpening extends WeeklyEntry {
   open_weeks: number;
@@ -87,6 +83,8 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
 export interface ChangeOpening extends WeeklyOpening {
   /** "Biology with Reem Ossama": the student's other lesson then, or null */
   student_busy: string | null;
+  /** The longest lesson that can start then, in minutes */
+  max_minutes?: number;
 }
 
 /**
@@ -282,7 +280,3 @@ export const weeklyPatternLabel = (
   );
   return `${times.join(' · ')}${same ? length(pattern[0]) : ''}`;
 };
-
-/** Weekly hours of a pattern, as the backend counts them (each lesson rounded up) */
-export const weeklyHoursOf = (pattern: WeeklyEntry[]) =>
-  pattern.reduce((sum, e) => sum + Math.ceil(e.duration_minutes / 60), 0);
