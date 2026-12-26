@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -24,6 +24,8 @@ import {
   type TutorOpening,
 } from '../../modules/buy/pick-times';
 import WeekPlanner from '../../component/week-planner/week-planner.component';
+import LostTimes from '../../component/week-planner/lost-times.component';
+import { stillOpen } from '../../component/week-planner/week-planner.utils';
 import type { Package } from '../../assets/types';
 import {
   changeProblem,
@@ -56,7 +58,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   const propose = useProposeScheduleChange();
   // As they were when the window opened: a refetch does not change the picks
   const [current] = useState<WeeklyEntry[]>(packageData.usual_times ?? []);
-  const [picked, setPicked] = useState<TutorOpening[]>(currentTimes(current));
+  const [chosen, setChosen] = useState<TutorOpening[]>(currentTimes(current));
   const [effectiveFrom, setEffectiveFrom] = useState(firstChangeDay());
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -66,10 +68,18 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
     () => timesToPick(openings.data ?? [], current),
     [openings.data, current],
   );
+  // What was chosen, less what was taken since the list was first read
+  const picked = openings.data ? stillOpen(list, chosen) : chosen;
+  const lost = chosen.filter((time) => !picked.includes(time));
   const max = mostTimes(current);
   const problem = changeProblem(picked, current);
 
+  // A second press before the button is greyed
+  const sending = useRef(false);
+
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setError(null);
     try {
       await propose.mutateAsync({
@@ -82,6 +92,8 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
       handleClose();
     } catch (err) {
       setError(changeErrorMessage(err, t('SESSION_CHANGES.WEEKLY.ERROR')));
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -132,9 +144,10 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           most={max}
           onChange={(next) => {
             setError(null);
-            setPicked(next);
+            setChosen(next);
           }}
         >
+          <LostTimes lost={lost} />
           {problem === 'hours' && (
             <Alert severity="info">
               {t('SESSION_CHANGES.WEEKLY.SAME_HOURS', {
@@ -169,7 +182,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
       )}
 
       <footer className="weekly-modal__footer weekly-modal__footer--stay">
-        {error && (
+        {error && lost.length === 0 && (
           <Alert severity="error" className="weekly-modal__footer-error">
             {error}
           </Alert>

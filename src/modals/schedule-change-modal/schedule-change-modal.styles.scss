@@ -91,14 +91,6 @@
     padding: $space-6;
   }
 
-  &__label {
-    margin: $space-4 0 $space-2;
-    font-size: $font-sm;
-    font-weight: 600;
-    color: $text-strong;
-    text-align: start;
-  }
-
   &__chips {
     display: flex;
     flex-wrap: wrap;

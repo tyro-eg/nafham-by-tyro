@@ -1,7 +1,5 @@
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton } from '@mui/material';
-import { AddRounded, RemoveRounded } from '@mui/icons-material';
 
 import {
   LENGTH_STEP,
@@ -13,7 +11,7 @@ import {
   type TutorOpening,
 } from '../../modules/buy/pick-times';
 
-import './picked-lengths.styles.scss';
+import Stepper from './stepper.component';
 
 interface LengthStepperProps {
   /** The picked time whose length this changes */
@@ -50,35 +48,22 @@ const LengthStepper: FC<LengthStepperProps> = ({
     const longer = { ...time, duration_minutes: time.duration_minutes + step };
     return takenText?.(longer) ? null : next;
   };
-  const shorter = changed(-LENGTH_STEP);
-  const longer = changed(LENGTH_STEP);
 
   return (
-    <span className="picked-lengths__stepper">
-      <IconButton
-        size="small"
-        aria-label={t('SESSION_CHANGES.SET_TIMES.SHORTER', { time: label })}
-        disabled={!shorter}
-        onClick={() => shorter && onChange(shorter)}
-      >
-        <RemoveRounded fontSize="small" />
-      </IconButton>
-      <span className="picked-lengths__length" aria-live="polite">
-        {lengthLabel(time.duration_minutes, t)}
-      </span>
-      <span
-        title={longer ? undefined : t('SESSION_CHANGES.SET_TIMES.NO_LONGER')}
-      >
-        <IconButton
-          size="small"
-          aria-label={t('SESSION_CHANGES.SET_TIMES.LONGER', { time: label })}
-          disabled={!longer}
-          onClick={() => longer && onChange(longer)}
-        >
-          <AddRounded fontSize="small" />
-        </IconButton>
-      </span>
-    </span>
+    <Stepper
+      shorter={{
+        label: t('SESSION_CHANGES.SET_TIMES.SHORTER', { time: label }),
+        next: changed(-LENGTH_STEP),
+      }}
+      longer={{
+        label: t('SESSION_CHANGES.SET_TIMES.LONGER', { time: label }),
+        next: changed(LENGTH_STEP),
+        why: t('SESSION_CHANGES.SET_TIMES.NO_LONGER'),
+      }}
+      onChange={onChange}
+    >
+      {lengthLabel(time.duration_minutes, t)}
+    </Stepper>
   );
 };
 

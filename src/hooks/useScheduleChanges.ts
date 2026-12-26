@@ -138,7 +138,10 @@ export function useProposeScheduleChange() {
       );
       return response.data.data as ScheduleChangeRequest;
     },
-    onSuccess: () => invalidate(queryClient),
+    // The window says why it was refused, not the site's own error message
+    onError: () => undefined,
+    // Refused too: a time may have been taken since the list was read
+    onSettled: () => invalidate(queryClient),
   });
 }
 
@@ -183,7 +186,10 @@ export function useSetFirstTimes() {
       });
       return response.data.data as Package;
     },
-    onSuccess: () => invalidate(queryClient),
+    // The window says why it was refused, not the site's own error message
+    onError: () => undefined,
+    // Refused too: a time may have been taken since the list was read
+    onSettled: () => invalidate(queryClient),
   });
 }
 

@@ -3,14 +3,19 @@ import { describe, expect, it } from 'vitest';
 import {
   commonLength,
   commonStart,
+  isClosest,
   isInside,
   lengthForAll,
+  moveAll,
   moveTo,
   pickForDays,
   plannerDays,
+  sharedLength,
+  sharedStart,
   spreadDays,
   startOf,
   startTimes,
+  stillOpen,
   tapTime,
   usualStart,
   weekdayOf,
@@ -114,6 +119,52 @@ describe('the week planner', () => {
     expect(usualStart([])).toBe(960);
   });
 
+  it('moves every day to one time, each at its own length', () => {
+    const open = [at(0, 14), at(0, 16), at(2, 16), at(2, 18), at(4, 15)];
+    const picked = [at(0, 14, 120, 90), at(2, 18), at(4, 15)];
+    expect(said(moveAll(open, picked, 16 * 60))).toEqual([
+      [0, 16, 90],
+      [2, 16, 60],
+      [4, 15, 60],
+    ]);
+  });
+
+  it('keeps both lessons of a day when all days move', () => {
+    const open = [at(0, 14), at(0, 16), at(0, 18), at(2, 16)];
+    const moved = moveAll(open, [at(0, 14), at(0, 18), at(2, 16)], 16 * 60);
+    expect(moved).toHaveLength(3);
+    expect(said(moved)).toContainEqual([0, 16, 60]);
+  });
+
+  it('knows whether the days share a time, and which got the closest', () => {
+    const open = [at(0, 16), at(0, 18), at(2, 17), at(2, 19)];
+    expect(sharedStart(open, [])).toBeNull();
+    expect(sharedStart(open, [at(0, 16), at(2, 17)])).toBe(16 * 60);
+    expect(isClosest(open, at(2, 17), 16 * 60)).toBe(true);
+    // Chosen by hand, or open then after all: not the closest
+    expect(isClosest(open, at(2, 19), 16 * 60)).toBe(false);
+    expect(isClosest(open, at(0, 18), 16 * 60)).toBe(false);
+    expect(sharedStart(open, [at(0, 16), at(2, 19)])).toBeNull();
+  });
+
+  it('knows whether the times share a length', () => {
+    const open = [at(0, 16), at(2, 16), at(3, 16, 60)];
+    const long = [at(0, 16, 120, 90), at(2, 16, 120, 90)];
+    expect(sharedLength(open, long)).toBe(90);
+    expect(sharedLength(open, [...long, at(3, 16)])).toBe(90);
+    expect(sharedLength(open, [long[0], at(2, 16)])).toBeNull();
+  });
+
+  it('drops the picks that were taken meanwhile', () => {
+    const open = [
+      at(0, 16),
+      { ...at(2, 16), student_busy: 'Physics' },
+      at(3, 16, 60),
+    ];
+    const picked = [at(0, 16), at(2, 16), at(3, 16, 120, 90), at(4, 16)];
+    expect(said(stillOpen(open, picked))).toEqual([[0, 16, 60]]);
+  });
+
   it('spreads the days over the week, only open ones', () => {
     const open = [0, 1, 2, 3, 4, 6].map((day) => at(day, 16));
     expect(spreadDays(open, 2)).toEqual([0, 3]);
@@ -158,9 +209,13 @@ describe('the week planner', () => {
       return Math.floor((state / 2147483648) * n);
     };
     for (let round = 0; round < 400; round += 1) {
-      const open = Array.from({ length: 50 }, () =>
-        at(roll(7), roll(48) / 2, 30 * (1 + roll(12))),
-      );
+      const starts = new Map<number, TutorOpening>();
+      for (let i = 0; i < 50; i += 1) {
+        const [day, half] = [roll(7), roll(48)];
+        const opening = at(day, half / 2, 30 * (1 + roll(12)));
+        starts.set(day * 48 + half, opening);
+      }
+      const open = [...starts.values()];
       const days = [0, 1, 2, 3, 4, 5, 6].filter(() => roll(2));
       let picked = pickForDays(open, days, roll(48) * 30, 30 * (1 + roll(12)));
       picked = lengthForAll(open, picked, 30 * (1 + roll(12)));
@@ -168,8 +223,12 @@ describe('the week planner', () => {
       const other =
         time && open.find((item) => weekdayOf(item) === weekdayOf(time));
       if (other) picked = moveTo(picked, time, other) ?? picked;
-      picked = tapTime(picked, open[roll(50)], 90, 5);
+      picked = tapTime(picked, open[roll(open.length)], 90, 5);
+      const count = picked.length;
+      picked = moveAll(open, picked, roll(48) * 30);
+      expect(picked).toHaveLength(count);
       expect(new Set(picked.map(weekdayOf)).size).toBe(picked.length);
+      expect(stillOpen(open, picked)).toEqual(picked);
       picked.forEach((item, i) => {
         expect(item.duration_minutes).toBeGreaterThanOrEqual(30);
         expect(item.duration_minutes).toBeLessThanOrEqual(item.max_minutes!);

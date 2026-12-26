@@ -3600,7 +3600,10 @@
       "QUICK_DAYS_other": "{{count}} days",
       "SAME": "Same for every day",
       "SAME_TIME": "Time for every day",
-      "DAYS_CLOSED": "Nothing open on {{days}}."
+      "DAYS_CLOSED": "Nothing open on {{days}}.",
+      "DIFFERENT": "Different times",
+      "MIXED": "Mixed",
+      "LOST": "Just taken, so no longer picked: {{times}}. Pick another time."
     }
   },
   "STAFF_VIEW": {

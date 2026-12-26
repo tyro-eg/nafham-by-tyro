@@ -32,6 +32,10 @@ export interface PlannerDay {
 export const weekdayOf = (time: TutorOpening) =>
   new Date(time.next_start).getDay();
 
+/** The opening a picked time was picked from */
+export const findOpening = (openings: TutorOpening[], time: TutorOpening) =>
+  openings.find((opening) => openingKey(opening) === openingKey(time));
+
 /** Minutes past midnight a weekly time starts at */
 export const startOf = (time: TutorOpening) => {
   const date = new Date(time.next_start);
@@ -146,7 +150,7 @@ const closest = (
       null,
     );
 
-/** One time for all these days, in place of what was picked on them */
+/** One time for these days, beside what is kept */
 export const pickForDays = (
   openings: TutorOpening[],
   weekdays: number[],
@@ -159,6 +163,89 @@ export const pickForDays = (
     return time ? [...picked, time] : picked;
   }, kept);
 
+/** The picked times of a day, the nearest to a start first */
+const nearestOn = (picked: TutorOpening[], weekday: number, start: number) => {
+  const gap = (time: TutorOpening) => Math.abs(startOf(time) - start);
+  return picked
+    .filter((time) => weekdayOf(time) === weekday)
+    .sort((a, b) => gap(a) - gap(b));
+};
+
+/** Every picked day moved to one time, each lesson keeping its length (of two
+ * on a day, the nearest moves and the other stays) */
+export const moveAll = (
+  openings: TutorOpening[],
+  picked: TutorOpening[],
+  start: number,
+): TutorOpening[] =>
+  [...new Set(picked.map(weekdayOf))].reduce((week, weekday) => {
+    const [nearest] = nearestOn(week, weekday, start);
+    const others = week.filter((time) => time !== nearest);
+    const length = nearest.duration_minutes;
+    const moved = closest(openings, weekday, start, length, others);
+    return moved ? [...others, moved] : week;
+  }, picked);
+
+/** Not at `start` because the tutor isn't open then: at the closest instead */
+export const isClosest = (
+  openings: TutorOpening[],
+  time: TutorOpening,
+  start: number,
+) => {
+  const best = closest(openings, weekdayOf(time), start, LENGTH_STEP, []);
+  return (
+    startOf(time) !== start &&
+    best !== null &&
+    startOf(best) !== start &&
+    openingKey(best) === openingKey(time)
+  );
+};
+
+/** The time every picked day is at, or as close to as it can be; null when
+ * they differ */
+export const sharedStart = (
+  openings: TutorOpening[],
+  picked: TutorOpening[],
+): number | null => {
+  const start = commonStart(picked);
+  if (start === null) return null;
+  const same = picked.every(
+    (time) => startOf(time) === start || isClosest(openings, time, start),
+  );
+  return same ? start : null;
+};
+
+/** The length every picked time has, or as near under it as it takes; null
+ * when they differ */
+export const sharedLength = (
+  openings: TutorOpening[],
+  picked: TutorOpening[],
+): number | null => {
+  const length = commonLength(picked);
+  const same = picked.every((time) => {
+    if (time.duration_minutes === length) return true;
+    const opening = findOpening(openings, time);
+    return (
+      time.duration_minutes < length &&
+      opening !== undefined &&
+      time.duration_minutes === longestOf(opening)
+    );
+  });
+  return same ? length : null;
+};
+
+/** The picks that can still be sent: open, free for the child, and for as
+ * long as picked. The open times are read again while the window is open */
+export const stillOpen = (openings: TutorOpening[], picked: TutorOpening[]) =>
+  picked.filter((time) => {
+    const opening = findOpening(openings, time);
+    return (
+      opening !== undefined &&
+      !opening.student_busy &&
+      time.duration_minutes <= longestOf(opening)
+    );
+  });
+
 /** Every picked time at this length, or as near under it as fits */
 export const lengthForAll = (
   openings: TutorOpening[],
@@ -166,8 +253,7 @@ export const lengthForAll = (
   minutes: number,
 ): TutorOpening[] =>
   picked.reduce<TutorOpening[]>((done, time, index) => {
-    const opening =
-      openings.find((item) => openingKey(item) === openingKey(time)) ?? time;
+    const opening = findOpening(openings, time) ?? time;
     const others = [...done, ...picked.slice(index + 1)];
     return [...done, fitted(opening, minutes, others) ?? time];
   }, []);
@@ -219,11 +305,7 @@ export const tapTime = (
   const key = openingKey(opening);
   if (picked.some((time) => openingKey(time) === key))
     return picked.filter((time) => openingKey(time) !== key);
-  const gap = (time: TutorOpening) =>
-    Math.abs(startOf(time) - startOf(opening));
-  const [nearest] = picked
-    .filter((time) => weekdayOf(time) === weekdayOf(opening))
-    .sort((a, b) => gap(a) - gap(b));
+  const [nearest] = nearestOn(picked, weekdayOf(opening), startOf(opening));
   if (nearest) return moveTo(picked, nearest, opening) ?? picked;
   if (picked.length >= most) return picked;
   const time = fitted(opening, minutes, picked);

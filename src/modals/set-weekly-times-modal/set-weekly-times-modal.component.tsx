@@ -1,4 +1,4 @@
-import { FC, useMemo, useState, type ReactNode } from 'react';
+import { FC, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, CircularProgress, IconButton } from '@mui/material';
 import {
@@ -22,6 +22,8 @@ import {
   type TutorOpening,
 } from '../../modules/buy/pick-times';
 import WeekPlanner from '../../component/week-planner/week-planner.component';
+import LostTimes from '../../component/week-planner/lost-times.component';
+import { stillOpen } from '../../component/week-planner/week-planner.utils';
 import type { Package } from '../../assets/types';
 
 import '../schedule-change-modal/schedule-change-modal.styles.scss';
@@ -47,7 +49,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const send = useSetFirstTimes();
-  const [picked, setPicked] = useState<TutorOpening[]>([]);
+  const [chosen, setChosen] = useState<TutorOpening[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   // Once sent, the course has a request waiting and gives no openings
@@ -57,17 +59,29 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
   );
   const tutorName = packageData.tutor?.first_name ?? '';
   const list = useMemo(() => openings.data ?? [], [openings.data]);
+  // What was chosen, less what was taken since the list was first read
+  const picked =
+    sent || !openings.data ? chosen : stillOpen(openings.data, chosen);
+  const lost = chosen.filter((time) => !picked.includes(time));
+
+  // A second press before the button is greyed
+  const sending = useRef(false);
 
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setError(null);
     try {
       await send.mutateAsync({
         packageId: packageData.id,
         pattern: toPattern(picked),
       });
+      setChosen(picked);
       setSent(true);
     } catch (err) {
       setError(changeErrorMessage(err, t('SESSION_CHANGES.SET_TIMES.ERROR')));
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -146,7 +160,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
           hoursLeft={packageData.remaining_hours ?? 0}
           onChange={(next) => {
             setError(null);
-            setPicked(next);
+            setChosen(next);
           }}
           takenText={(opening) =>
             opening.student_busy
@@ -156,6 +170,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
               : null
           }
         >
+          <LostTimes lost={lost} />
           <p className="weekly-modal__hours">
             {t('SESSION_CHANGES.SET_TIMES.AFTER', { name: tutorName })}{' '}
             {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}
@@ -166,7 +181,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
       {extra}
 
       <footer className="weekly-modal__footer weekly-modal__footer--stay">
-        {error && (
+        {error && lost.length === 0 && (
           <Alert severity="error" className="weekly-modal__footer-error">
             {error}
           </Alert>
