@@ -571,6 +571,8 @@ const canSetWeeklyTimes = (
   (viewer?.type === 'Parent' || viewer?.type === 'Student') &&
   !!pkg.can_set_weekly_times &&
   !pkg.pending_schedule_change &&
+  // Paused: the lessons come back by themselves, and the server refuses new times
+  !pkg.freeze &&
   !pkg.no_room;
 
 /**

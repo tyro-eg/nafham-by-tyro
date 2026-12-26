@@ -159,7 +159,11 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
           element={
             <GuardedRoute
               element={<PaymentsHistory />}
-              auth={isParent || currentUser?.type === 'Student'}
+              // A child in a family never pays: their parent has the payments
+              auth={
+                isParent ||
+                (currentUser?.type === 'Student' && !currentUser.family_id)
+              }
             />
           }
         />
