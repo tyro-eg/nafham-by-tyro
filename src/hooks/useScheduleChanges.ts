@@ -267,17 +267,20 @@ export const weeklyEntryLabel = (
   return `${day} ${time}`;
 };
 
-/** "Mon 7:00 PM & Wed 7:00 PM (60 min)" */
+/** "Mon 7:00 PM · Wed 7:00 PM (60 min)"; different lengths each say theirs */
 export const weeklyPatternLabel = (
   pattern: WeeklyEntry[],
   locale: string,
   minutesLabel: (minutes: number) => string,
 ) => {
   if (!pattern.length) return '';
-  const times = pattern.map((entry) => weeklyEntryLabel(entry, locale));
-  const lengths = Array.from(new Set(pattern.map((e) => e.duration_minutes)));
-  const suffix = lengths.length === 1 ? ` (${minutesLabel(lengths[0])})` : '';
-  return `${times.join(' · ')}${suffix}`;
+  const length = (entry: WeeklyEntry) =>
+    ` (${minutesLabel(entry.duration_minutes)})`;
+  const same = new Set(pattern.map((e) => e.duration_minutes)).size === 1;
+  const times = pattern.map(
+    (entry) => `${weeklyEntryLabel(entry, locale)}${same ? '' : length(entry)}`,
+  );
+  return `${times.join(' · ')}${same ? length(pattern[0]) : ''}`;
 };
 
 /** Weekly hours of a pattern, as the backend counts them (each lesson rounded up) */

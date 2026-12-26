@@ -3576,7 +3576,14 @@
       "ERROR": "We couldn't send your times. Please try again.",
       "SENT": "Request sent to {{name}}: {{times}}.",
       "SENT_TEXT": "Nothing is booked yet. The times are kept for you, and once {{name}} or our team accepts, every week is booked until the hours run out. We'll tell you either way.",
-      "DONE": "Done"
+      "DONE": "Done",
+      "LENGTHS": "How long is each lesson?",
+      "SHORTER": "Make {{time}} half an hour shorter",
+      "LONGER": "Make {{time}} half an hour longer",
+      "NO_LONGER": "It can't be longer: the tutor isn't free, another lesson starts, or the hours run out",
+      "LENGTH_MINUTES": "{{minutes}} min",
+      "LENGTH_HOURS": "{{hours}} h",
+      "TOTAL": "Total a week: {{length}}"
     }
   },
   "STAFF_VIEW": {

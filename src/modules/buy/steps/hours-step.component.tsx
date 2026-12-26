@@ -25,6 +25,8 @@ interface HoursStepProps {
   examBoardId?: number;
   choice: TutorChoice;
   lessonsPerWeek?: number;
+  /** Of the weekly times picked; an hour a lesson when none are */
+  hoursPerWeek?: number;
   hours?: number;
   onPick?: (hours: number | undefined) => void;
   onAdd: (
@@ -48,6 +50,7 @@ const HoursStep: FC<HoursStepProps> = ({
   examBoardId,
   choice,
   lessonsPerWeek,
+  hoursPerWeek = lessonsPerWeek,
   hours,
   onPick,
   onAdd,
@@ -104,7 +107,7 @@ const HoursStep: FC<HoursStepProps> = ({
   const chosen = options.find((option) => option.hours === picked) ?? null;
   const offerDay = (iso: string) => format(parseISO(iso), 'PP', { locale });
   const weeks =
-    chosen && lessonsPerWeek ? Math.ceil(chosen.hours / lessonsPerWeek) : null;
+    chosen && hoursPerWeek ? Math.ceil(chosen.hours / hoursPerWeek) : null;
 
   return (
     <div className="trial__step">

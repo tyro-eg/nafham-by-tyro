@@ -52,7 +52,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
   // Once sent, the course has a request waiting and gives no openings
   const openings = usePackageWeeklyOpenings(
     packageData.id,
-    !sent && !send.isPending,
+    send.isIdle || send.isError,
   );
   const tutorName = packageData.tutor?.first_name ?? '';
   const list = useMemo(() => openings.data ?? [], [openings.data]);
