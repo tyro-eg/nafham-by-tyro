@@ -180,10 +180,10 @@ const NoRoomNotice: FC<Props> = ({ packageData, summary, renewal }) => {
       </div>
 
       <Dialog
+        maxWidth="md"
+        fullWidth
         open={picking}
         onClose={() => setPicking(false)}
-        maxWidth="sm"
-        fullWidth
       >
         <SetWeeklyTimesModal
           packageData={packageData}

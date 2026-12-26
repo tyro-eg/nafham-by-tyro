@@ -194,6 +194,14 @@ const PackageListCard: FC<PackageListCardProps> = ({
       )
     : '';
 
+  // No weekly times yet: picking them comes first, so the button for it takes
+  // the place of Materials and Homework until they are sent (26 Dec 2026)
+  const canSet =
+    !exhausted &&
+    privateLessons &&
+    canSetWeeklyTimes(packageData, currentUser, isTutor);
+  const [setting, setSetting] = useState(false);
+
   return (
     <article
       className={`pk-card${exhausted ? ' pk-card--done' : ''}`}
@@ -335,7 +343,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
       </ul>
 
       {/* The weekly times the lessons repeat at, in the viewer's time zone */}
-      {privateLessons && (usualTimes.length > 0 || !exhausted) && (
+      {privateLessons && !canSet && (usualTimes.length > 0 || !exhausted) && (
         <div className="pk-card__weekly">
           <EventRepeatRounded aria-hidden="true" />
           <div className="pk-card__weekly-text">
@@ -369,8 +377,42 @@ const PackageListCard: FC<PackageListCardProps> = ({
         </div>
       )}
 
+      {canSet && (
+        <section className="pk-card__set">
+          <span className="pk-card__set-icon">
+            <EditCalendarRounded aria-hidden="true" />
+          </span>
+          <div className="pk-card__set-text">
+            <strong>{t('MYPACKAGES.CARD.WEEKLY_TIMES.NONE')}</strong>
+            <span>
+              {t('MYPACKAGES.CARD.WEEKLY_TIMES.SET_TEXT', { name: personName })}
+            </span>
+          </div>
+          <Button
+            fullWidth
+            size="large"
+            variant="contained"
+            className="pk-card__set-button"
+            onClick={() => setSetting(true)}
+          >
+            {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
+          </Button>
+        </section>
+      )}
+      <Dialog
+        maxWidth="md"
+        fullWidth
+        open={setting}
+        onClose={() => setSetting(false)}
+      >
+        <SetWeeklyTimesModal
+          packageData={packageData}
+          handleClose={() => setSetting(false)}
+        />
+      </Dialog>
+
       {/* The course's shared files and its homework */}
-      {packageData.grade_subject?.id && (
+      {!canSet && packageData.grade_subject?.id && (
         <div className="pk-card__tools">
           <Button
             variant="outlined"
@@ -492,8 +534,8 @@ const PackageListCard: FC<PackageListCardProps> = ({
             <Button
               fullWidth
               size="large"
-              variant="contained"
-              className="pk-card__renew"
+              variant={canSet ? 'outlined' : 'contained'}
+              className={`pk-card__renew${canSet ? ' pk-card__renew--quiet' : ''}`}
               startIcon={<AutorenewRounded />}
               onClick={() => onRenew?.(packageData)}
             >
@@ -516,6 +558,22 @@ const PackageListCard: FC<PackageListCardProps> = ({
 };
 
 /**
+ * No weekly times yet: the family picks the first ones (sent to the tutor),
+ * instead of proposing a change. Not after a hold the tutor filled the
+ * times of (no-room): that notice offers new times itself.
+ */
+const canSetWeeklyTimes = (
+  pkg: Package,
+  viewer: { type?: string } | null | undefined,
+  isTutor: boolean,
+) =>
+  !isTutor &&
+  (viewer?.type === 'Parent' || viewer?.type === 'Student') &&
+  !!pkg.can_set_weekly_times &&
+  !pkg.pending_schedule_change &&
+  !pkg.no_room;
+
+/**
  * The family pauses the package (or ends a pause early, or calls one off
  * before it starts) and proposes new weekly times; the tutor answers them on
  * Requests and never starts a change (24 Dec 2026). A pause or an open
@@ -528,7 +586,7 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   const { t, i18n } = useTranslation();
   const currentUser = useAppSelector(selectCurrentUser);
   const locale = `${i18n.language}-u-nu-latn`;
-  const [modal, setModal] = useState<'freeze' | 'weekly' | 'set' | null>(null);
+  const [modal, setModal] = useState<'freeze' | 'weekly' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const endFreeze = useEndFreeze();
   const cancelFreeze = useCancelFreeze();
@@ -542,18 +600,11 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   // A child with their own login does not pause; the parent does
   const family =
     currentUser?.type === 'Parent' || currentUser?.type === 'Student';
-  // No weekly times yet: the family picks the first ones (sent to the
-  // tutor), instead of proposing a change
   // The tutor filled the times after a hold (no-room): the notice above
   // offers picking new times with them, or says they are full, so neither
   // weekly-times button shows here
   const noRoom = !isTutor && !!packageData.no_room;
-  const canSet =
-    !isTutor &&
-    family &&
-    !!packageData.can_set_weekly_times &&
-    !change &&
-    !noRoom;
+  const canSet = canSetWeeklyTimes(packageData, currentUser, isTutor);
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
@@ -730,16 +781,6 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.FREEZE.BUTTON')}
           </Button>
         )}
-        {canSet && (
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<EditCalendarRounded />}
-            onClick={() => setModal('set')}
-          >
-            {t('SESSION_CHANGES.SET_TIMES.BUTTON')}
-          </Button>
-        )}
         {/* Nor while Nafham Support is finding other times with them */}
         {family &&
           !canSet &&
@@ -771,23 +812,12 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
         />
       </Dialog>
       <Dialog
+        maxWidth="md"
+        fullWidth
         open={modal === 'weekly'}
         onClose={() => setModal(null)}
-        maxWidth="sm"
-        fullWidth
       >
         <ScheduleChangeModal
-          packageData={packageData}
-          handleClose={() => setModal(null)}
-        />
-      </Dialog>
-      <Dialog
-        open={modal === 'set'}
-        onClose={() => setModal(null)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <SetWeeklyTimesModal
           packageData={packageData}
           handleClose={() => setModal(null)}
         />

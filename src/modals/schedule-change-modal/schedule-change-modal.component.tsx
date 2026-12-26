@@ -23,7 +23,7 @@ import {
   weeklyHoursPicked,
   type TutorOpening,
 } from '../../modules/buy/pick-times';
-import WeeklyTimesPicker from '../../component/weekly-times-picker/weekly-times-picker.component';
+import WeekPlanner from '../../component/week-planner/week-planner.component';
 import type { Package } from '../../assets/types';
 import {
   changeProblem,
@@ -86,7 +86,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   };
 
   return (
-    <div className="weekly-modal">
+    <div className="weekly-modal weekly-modal--wide">
       <header className="weekly-modal__header">
         <div className="weekly-modal__icon">
           <EventRepeatRounded />
@@ -111,10 +111,6 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         </IconButton>
       </header>
 
-      <p className="weekly-modal__label">
-        {t('SESSION_CHANGES.WEEKLY.TIMES', { count: picked.length, max })}
-      </p>
-
       {openings.isLoading && (
         <div className="weekly-modal__loading">
           <CircularProgress size={28} />
@@ -130,56 +126,57 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
       )}
 
       {openings.isSuccess && (
-        <WeeklyTimesPicker
-          look="modal"
+        <WeekPlanner
           openings={list}
           picked={picked}
-          required={max}
+          most={max}
           onChange={(next) => {
             setError(null);
             setPicked(next);
           }}
-        />
-      )}
-      {problem === 'hours' && (
-        <Alert severity="info" className="weekly-modal__error">
-          {t('SESSION_CHANGES.WEEKLY.SAME_HOURS', {
-            length: lengthLabel(weeklyHoursPicked(current) * 60, t),
-          })}
-        </Alert>
-      )}
+        >
+          {problem === 'hours' && (
+            <Alert severity="info">
+              {t('SESSION_CHANGES.WEEKLY.SAME_HOURS', {
+                length: lengthLabel(weeklyHoursPicked(current) * 60, t),
+              })}
+            </Alert>
+          )}
+          <TextField
+            className="weekly-modal__from"
+            size="small"
+            type="date"
+            label={t('SESSION_CHANGES.WEEKLY.FROM')}
+            value={effectiveFrom}
+            onChange={(event) => setEffectiveFrom(event.target.value)}
+            inputProps={{ min: firstChangeDay() }}
+            InputLabelProps={{ shrink: true }}
+          />
 
-      <TextField
-        className="weekly-modal__from"
-        size="small"
-        type="date"
-        label={t('SESSION_CHANGES.WEEKLY.FROM')}
-        value={effectiveFrom}
-        onChange={(event) => setEffectiveFrom(event.target.value)}
-        inputProps={{ min: firstChangeDay() }}
-        InputLabelProps={{ shrink: true }}
-      />
-
-      <TextField
-        size="small"
-        fullWidth
-        multiline
-        minRows={2}
-        label={t('SESSION_CHANGES.WEEKLY.NOTE')}
-        value={note}
-        onChange={(event) => setNote(event.target.value.slice(0, NOTE_LENGTH))}
-        inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
-      />
-
-      {error && (
-        <Alert severity="error" className="weekly-modal__error">
-          {error}
-        </Alert>
+          <TextField
+            size="small"
+            fullWidth
+            multiline
+            minRows={2}
+            label={t('SESSION_CHANGES.WEEKLY.NOTE')}
+            value={note}
+            onChange={(event) =>
+              setNote(event.target.value.slice(0, NOTE_LENGTH))
+            }
+            inputProps={{ maxLength: NOTE_LENGTH, dir: 'auto' }}
+          />
+        </WeekPlanner>
       )}
 
-      <footer className="weekly-modal__footer">
+      <footer className="weekly-modal__footer weekly-modal__footer--stay">
+        {error && (
+          <Alert severity="error" className="weekly-modal__footer-error">
+            {error}
+          </Alert>
+        )}
         <Button
           variant="outlined"
+          size="large"
           onClick={handleClose}
           disabled={propose.isPending}
         >
@@ -187,6 +184,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         </Button>
         <Button
           variant="contained"
+          size="large"
           onClick={submit}
           disabled={!!problem || !effectiveFrom || propose.isPending}
         >

@@ -413,6 +413,58 @@
     }
   }
 
+  // No weekly times yet: the next thing to do, so it stands out
+  &__set {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.4rem;
+    border: 1.5px solid $brand-600;
+    border-radius: 1.4rem;
+    background: $brand-50;
+
+    &-icon {
+      display: grid;
+      place-items: center;
+      width: 4.2rem;
+      height: 4.2rem;
+      border-radius: 1.2rem;
+      background: $surface;
+      color: $brand-700;
+
+      svg {
+        font-size: 2.4rem;
+      }
+    }
+
+    &-text {
+      display: grid;
+      gap: 0.2rem;
+      font-size: $font-sm;
+      line-height: 1.4;
+      color: $text-body;
+
+      strong {
+        color: $text-strong;
+      }
+    }
+
+    &-button.MuiButton-root {
+      grid-column: 1 / -1;
+      min-height: 4.8rem;
+      border-radius: 1.2rem;
+      background: $brand-700;
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-transform: none;
+
+      &:hover {
+        background: $brand-800;
+      }
+    }
+  }
+
   &__weekly {
     display: flex;
     gap: 0.8rem;
