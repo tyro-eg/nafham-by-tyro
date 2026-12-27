@@ -93,6 +93,7 @@ export const pathLabelOf = (path: string, template = ''): string => {
   if (PATH_LABELS[template]) return PATH_LABELS[template];
   if (path === '/requests') return 'SESSION_CHANGES.CHAT.ANSWER';
   if (path === '/my_packages') return 'SESSION_CHANGES.CHAT.PACKAGES';
+  if (path === '/payments') return 'SESSION_CHANGES.CHAT.PAYMENTS';
   return 'SESSION_CHANGES.CHAT.SESSIONS';
 };
 

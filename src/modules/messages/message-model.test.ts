@@ -160,6 +160,9 @@ describe('pathLabelOf', () => {
     expect(pathLabelOf('/my_packages', 'unknown')).toBe(
       'SESSION_CHANGES.CHAT.PACKAGES',
     );
+    expect(pathLabelOf('/payments', 'payment_link')).toBe(
+      'SESSION_CHANGES.CHAT.PAYMENTS',
+    );
     expect(pathLabelOf('/anything')).toBe('SESSION_CHANGES.CHAT.SESSIONS');
   });
 });

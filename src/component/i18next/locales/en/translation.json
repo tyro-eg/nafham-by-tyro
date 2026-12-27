@@ -3490,6 +3490,7 @@
       "ANSWER": "Answer in Requests",
       "SESSIONS": "Open My sessions",
       "PACKAGES": "Open My courses",
+      "PAYMENTS": "Open Payments",
       "CONFIRM": "Confirm: {{action}}",
       "ERROR": "That didn't go through. Please try again.",
       "OPTION_TAKEN": "That time was just taken. The times still open are below.",
