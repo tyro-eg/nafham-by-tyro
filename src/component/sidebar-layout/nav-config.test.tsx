@@ -26,10 +26,11 @@ const pages = (over: Partial<NavInput>, key: string) =>
     ?.pages.map((p) => p.to);
 
 describe('buildNav', () => {
-  it('a parent: six sections, the family home first', () => {
+  it('a parent: seven sections, the family home first', () => {
     expect(keys()).toEqual([
       'home',
       'sessions',
+      'requests',
       'schoolwork',
       'tutors',
       'courses',
@@ -39,19 +40,23 @@ describe('buildNav', () => {
     expect(pages({}, 'sessions')).toEqual([
       '/my_sessions',
       '/calendar',
-      '/requests',
       '/family/notes',
     ]);
+    expect(pages({}, 'requests')).toEqual(['/requests']);
     expect(pages({}, 'courses')).toEqual(['/my_packages', '/payments']);
     expect(nav().starts.map((s) => s.to)).toEqual(['/trial', '/buy']);
     expect(nav().accountLinks.map((l) => l.to)).toEqual(['/family/settings']);
   });
 
-  it('a student: the same shape, their own home and no notes page', () => {
+  it('a student: the same shape, with their requests under Sessions and no notes page', () => {
     const student = { role: 'Student' as const };
-    expect(keys(student)).toEqual(keys());
+    expect(keys(student)).toEqual(keys().filter((k) => k !== 'requests'));
     expect(pages(student, 'home')).toEqual(['/dashboard']);
-    expect(pages(student, 'sessions')).not.toContain('/family/notes');
+    expect(pages(student, 'sessions')).toEqual([
+      '/my_sessions',
+      '/calendar',
+      '/requests',
+    ]);
     expect(nav(student).accountLinks).toEqual([]);
   });
 
@@ -117,10 +122,11 @@ describe('buildNav', () => {
     expect(link({})).toBe('/requests');
     expect(link({ trialsWaiting: 1 })).toBe('/trial_requests');
     expect(link({ trialsWaiting: 1, requestsWaiting: 1 })).toBe('/requests');
-    // A family's Sessions keeps opening on the sessions
-    const sessions = nav({ requestsWaiting: 2 }).sections.find(
-      (s) => s.key === 'sessions',
-    )!;
+    // A student's Sessions keeps opening on the sessions
+    const sessions = nav({
+      role: 'Student',
+      requestsWaiting: 2,
+    }).sections.find((s) => s.key === 'sessions')!;
     expect(sectionLink(sessions)).toBe('/my_sessions');
   });
 

@@ -2130,7 +2130,9 @@
       "CANCEL": "Cancel request",
       "CANCEL_CONFIRM": "Yes, cancel it",
       "KEEP": "Keep it",
-      "CANCEL_ERROR": "We couldn't cancel the request. Please try again."
+      "CANCEL_ERROR": "We couldn't cancel the request. Please try again.",
+      "TEAM_FINDING": "Our team is finding your instructor",
+      "ASK_ONE": "Book a free trial"
     }
   },
   "AVAILABILITY": {
@@ -3257,6 +3259,8 @@
       "DECLINED": "Declined",
       "EXPIRED": "Expired",
       "TAKEN": "Taken by another instructor",
+      "CONFIRMING": "Being booked",
+      "TEAM_WITHDRAWN": "No longer open",
       "WITHDRAWN": "Cancelled by the family"
     },
     "DISPATCH": {
@@ -3274,6 +3278,7 @@
     "BACK": "Back",
     "OPEN_SESSIONS": "Open my sessions",
     "FILES": "Files from the family",
+    "TEAM_FILES": "Files for the trial",
     "ERROR": "We couldn't save your answer. Please try again.",
     "WAITING_COUNT_one": "{{count}} trial request waiting",
     "WAITING_COUNT_other": "{{count}} trial requests waiting"
@@ -3382,6 +3387,7 @@
     "REQUESTS": {
       "TITLE": "Requests",
       "SUBTITLE": "Proposals to move a session or change weekly times. Times are in your timezone ({{tz}}).",
+      "SUBTITLE_FAMILY": "Free trials, and proposals to move a session or change weekly times. Times are in your timezone ({{tz}}).",
       "TABS": {
         "INBOX": "Needs your answer",
         "SENT": "Sent",
@@ -3391,7 +3397,8 @@
       "EMPTY": {
         "INBOX": "Nothing to answer right now. We message you in the chat and by email when the other side proposes a change.",
         "SENT": "You have no open proposals. Move a session from My sessions, or change the weekly times from My courses.",
-        "HISTORY": "Answered proposals will show here."
+        "HISTORY": "Answered proposals will show here.",
+        "TRIALS": "No free trials right now."
       },
       "KIND": {
         "MOVE": "Move a session",
@@ -3969,6 +3976,7 @@
   "REQUEST_CARD": {
     "SEE": "See it",
     "TRIAL_ACCEPTED": "Accepted. {{name}}'s free trial is on your calendar: {{when}}.",
+    "TRIAL_CONFIRMING": "Thank you. We're booking {{name}}'s free trial: {{when}}. It's yours once it shows in My Sessions, usually within a minute.",
     "TRIAL_DECLINED": "You declined {{name}}'s free trial.",
     "MOVE_ACCEPTED": "Accepted. The session moved to {{when}}.",
     "MOVE_DECLINED": "Declined. The session stays on {{when}}.",
