@@ -32,7 +32,7 @@ import {
   type ScheduleChangeRequest,
 } from '../../hooks/useScheduleChanges';
 import { formatSlot, localTimeZone } from '../trial/trial.types';
-import { useTrialRequests } from '../../hooks/useTrial';
+import { isOpenTrial, useTrialRequests } from '../../hooks/useTrial';
 import LineTabs from '../../component/line-tabs/line-tabs.component';
 import RequestCard, {
   AnswerBar,
@@ -47,7 +47,7 @@ import { TrialRequestRow } from '../trial/trial-requests-card.component';
 import '../sessions/dashboard-shell.styles.scss';
 import '../trial/trial-requests-card.styles.scss';
 
-type View = 'inbox' | 'sent' | 'history';
+type View = 'inbox' | 'sent' | 'history' | 'trials';
 
 type Entry =
   | { kind: 'move'; row: Row<RescheduleRequest> }
@@ -101,31 +101,40 @@ const useHistory = (enabled: boolean) => {
  * to three times, or to change a package's weekly times. "Needs your
  * answer" lists what the other side proposed; "Sent" what this side did;
  * "History" what was answered. Emails and chat notices link here. A
- * family's free-trial requests are listed too: still waiting (for our team
- * or an instructor) or unmatched under Sent, the rest under History.
+ * family also has "Free trials": the ones they asked for and the ones our
+ * team is arranging, those still waiting first.
  */
 const RequestsPage: FC = () => {
   const { t } = useTranslation();
   const rtlClass = useRtlClass();
-  const [view, setView] = useState<View>('inbox');
+  const [chosen, setChosen] = useState<View | null>(null);
   const currentUser = useAppSelector(selectCurrentUser);
   const isFamily = !!currentUser && currentUser.type !== 'Tutor';
   const isParent = currentUser?.type === 'Parent';
   // A parent sees every child's, named
   const trials = useTrialRequests({ allChildren: isParent, enabled: isFamily });
-  const openTrials = (trials.data ?? []).filter((r) => r.actionable);
-  const trialList =
-    view === 'sent'
-      ? openTrials
-      : view === 'history'
-        ? (trials.data ?? []).filter((r) => !r.actionable)
-        : [];
+  const openTrials = (trials.data ?? []).filter(isOpenTrial);
+  const trialList = [
+    ...openTrials,
+    ...(trials.data ?? []).filter((request) => !isOpenTrial(request)),
+  ];
   const inbox = useBox('inbox');
   const sent = useBox('sent');
+  // Nothing to answer but a trial on its way: that is what they came to see
+  const view: View =
+    chosen ??
+    (!inbox.loading && inbox.waiting === 0 && openTrials.length > 0
+      ? 'trials'
+      : 'inbox');
   const history = useHistory(view === 'history');
   const box = view === 'sent' ? sent : inbox;
-  const { loading, failed } = view === 'history' ? history : box;
-  const list: Entry[] = [
+  const onTrials = view === 'trials';
+  const { loading, failed } = onTrials
+    ? { loading: trials.isLoading, failed: trials.isError }
+    : view === 'history'
+      ? history
+      : box;
+  const answers: Entry[] = [
     ...(view === 'history' ? history.moves : box.moves.rows).map((row) => ({
       kind: 'move' as const,
       row,
@@ -137,15 +146,16 @@ const RequestsPage: FC = () => {
   ];
   // The latest answer first, whichever kind and whoever asked
   if (view === 'history')
-    list.sort((a, b) => answeredAt(b.row.item) - answeredAt(a.row.item));
+    answers.sort((a, b) => answeredAt(b.row.item) - answeredAt(a.row.item));
+  const list = onTrials ? [] : answers;
   const empty =
-    !loading && !failed && list.length === 0 && trialList.length === 0;
+    !loading && !failed && (onTrials ? trialList : list).length === 0;
 
   const open = (next: View) => {
     [inbox, sent].forEach((each) =>
       next === 'history' ? each.openAnswered() : each.leaveAnswered(),
     );
-    setView(next);
+    setChosen(next);
   };
   const seeHistory = () => open('history');
 
@@ -158,7 +168,12 @@ const RequestsPage: FC = () => {
               {t('SESSION_CHANGES.REQUESTS.TITLE')}
             </h1>
             <p className="dashboard-header__subtitle">
-              {t('SESSION_CHANGES.REQUESTS.SUBTITLE', { tz: localTimeZone() })}
+              {t(
+                isFamily
+                  ? 'SESSION_CHANGES.REQUESTS.SUBTITLE_FAMILY'
+                  : 'SESSION_CHANGES.REQUESTS.SUBTITLE',
+                { tz: localTimeZone() },
+              )}
             </p>
           </div>
         </div>
@@ -176,10 +191,19 @@ const RequestsPage: FC = () => {
               count: inbox.waiting,
               urgent: true,
             },
+            ...(isFamily
+              ? [
+                  {
+                    key: 'trials' as const,
+                    label: t('TRIAL.REQUESTS.SECTION'),
+                    count: openTrials.length,
+                  },
+                ]
+              : []),
             {
               key: 'sent',
               label: t('SESSION_CHANGES.REQUESTS.TABS.SENT'),
-              count: sent.waiting + openTrials.length,
+              count: sent.waiting,
             },
             {
               key: 'history',
@@ -206,8 +230,16 @@ const RequestsPage: FC = () => {
           <div className="rq-empty">
             <InboxRounded aria-hidden="true" />
             <p>{t(`SESSION_CHANGES.REQUESTS.EMPTY.${view.toUpperCase()}`)}</p>
-            <Button component={Link} to="/my_sessions" variant="outlined">
-              {t('TRIAL_OFFERS.OPEN_SESSIONS')}
+            <Button
+              component={Link}
+              to={onTrials ? '/trial' : '/my_sessions'}
+              variant="outlined"
+            >
+              {t(
+                onTrials
+                  ? 'TRIAL.REQUESTS.ASK_ONE'
+                  : 'TRIAL_OFFERS.OPEN_SESSIONS',
+              )}
             </Button>
           </div>
         )}
@@ -233,16 +265,11 @@ const RequestsPage: FC = () => {
             )}
           </ul>
         )}
-        {trialList.length > 0 && (
+        {onTrials && trialList.length > 0 && (
           <section
             className="trial-reqs"
             aria-label={t('TRIAL.REQUESTS.SECTION')}
           >
-            <header className="trial-reqs__head">
-              <h2 className="trial-reqs__title">
-                {t('TRIAL.REQUESTS.SECTION')}
-              </h2>
-            </header>
             <ul className="trial-reqs__list">
               {trialList.map((request) => (
                 <TrialRequestRow

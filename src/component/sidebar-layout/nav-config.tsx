@@ -203,7 +203,8 @@ export const buildNav = ({
     };
   }
 
-  // Parents and students: the same shape
+  // Parents and students: the same shape, but a parent's requests (with the
+  // trials our team is arranging) have their own place in the menu
   return {
     sections: withPages([
       home,
@@ -214,11 +215,16 @@ export const buildNav = ({
         pages: [
           { to: '/my_sessions', label: t('NAVIGATION.SECTION.SESSIONS') },
           { to: '/calendar', label: t('NAVIGATION.CALENDAR') },
-          requests,
-          ...(isParent
-            ? [{ to: '/family/notes', label: t('NAVIGATION.SECTION.NOTES') }]
-            : []),
+          isParent
+            ? { to: '/family/notes', label: t('NAVIGATION.SECTION.NOTES') }
+            : requests,
         ],
+      },
+      {
+        key: 'requests',
+        label: t('NAVIGATION.REQUESTS'),
+        icon: <MoveToInboxRounded />,
+        pages: isParent ? [requests] : [],
       },
       schoolwork,
       {

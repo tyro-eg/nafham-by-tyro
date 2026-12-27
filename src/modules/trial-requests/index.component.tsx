@@ -15,6 +15,7 @@ import { useRtlClass } from '../../assets/utils/utils';
 import {
   useAcceptTrialOffer,
   useDeclineTrialOffer,
+  isBeingBooked,
   useTrialOffers,
   type TrialOffer,
   type TrialOfferTab,
@@ -36,7 +37,7 @@ import '../sessions/dashboard-shell.styles.scss';
 
 /**
  * A tutor's free-trial requests: families who asked for them, or for
- * whoever is free first. Each shows the student's first name and course,
+ * whoever is free first, and those our team sends for a family. Each shows the student's first name and course,
  * the time in the tutor's zone, whether it is on their calendar, the
  * family's note and files, and the deadline, with Accept and Decline. An
  * answered card says what happened, then folds away. Emails and the
@@ -167,14 +168,17 @@ const OfferCard: FC<OfferCardProps> = ({ row, waiting, onSeeAnswered }) => {
     setError(null);
     try {
       if (kind === 'accept') {
-        await accept.mutateAsync({ offer });
+        const taken = await accept.mutateAsync({ offer });
         waiting.settle(
           offer,
           'accepted',
-          t('REQUEST_CARD.TRIAL_ACCEPTED', {
-            name,
-            when: formatSlot(offer.start_time, locale),
-          }),
+          t(
+            `REQUEST_CARD.TRIAL_${isBeingBooked(taken) ? 'CONFIRMING' : 'ACCEPTED'}`,
+            {
+              name,
+              when: formatSlot(offer.start_time, locale),
+            },
+          ),
         );
       } else {
         await decline.mutateAsync({ offer, reason });
@@ -224,9 +228,13 @@ const OfferCard: FC<OfferCardProps> = ({ row, waiting, onSeeAnswered }) => {
           </span>
         ) : (
           <span
-            className={`rq__chip${offer.status === 'accepted' ? ' rq__chip--good' : ''}`}
+            className={`rq__chip${offer.status === 'accepted' && !isBeingBooked(offer) ? ' rq__chip--good' : ''}`}
           >
-            {t(`TRIAL_OFFERS.STATUS.${offer.status.toUpperCase()}`)}
+            {isBeingBooked(offer)
+              ? t('TRIAL_OFFERS.STATUS.CONFIRMING')
+              : offer.from_team && offer.status === 'withdrawn'
+                ? t('TRIAL_OFFERS.STATUS.TEAM_WITHDRAWN')
+                : t(`TRIAL_OFFERS.STATUS.${offer.status.toUpperCase()}`)}
           </span>
         )
       }
@@ -258,7 +266,8 @@ const OfferCard: FC<OfferCardProps> = ({ row, waiting, onSeeAnswered }) => {
             />
           </>
         ) : (
-          offer.status === 'accepted' && (
+          offer.status === 'accepted' &&
+          !isBeingBooked(offer) && (
             <Button component={Link} to="/my_sessions" size="small">
               {t('TRIAL_OFFERS.OPEN_SESSIONS')}
             </Button>
@@ -289,7 +298,13 @@ const OfferCard: FC<OfferCardProps> = ({ row, waiting, onSeeAnswered }) => {
       )}
       {!!offer.files?.length && (
         <div className="rq__files">
-          <span className="rq__muted">{t('TRIAL_OFFERS.FILES')}</span>
+          <span className="rq__muted">
+            {t(
+              offer.from_team
+                ? 'TRIAL_OFFERS.TEAM_FILES'
+                : 'TRIAL_OFFERS.FILES',
+            )}
+          </span>
           {offer.files.map((file) => (
             <a
               key={file.url}

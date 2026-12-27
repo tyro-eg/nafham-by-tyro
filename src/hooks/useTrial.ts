@@ -106,6 +106,7 @@ export interface TrialRequestPerson {
 /** A trial request as the family sees it (TrialRequestBlueprint) */
 export interface TrialRequest {
   id: number;
+  from_team?: false;
   slug: string;
   dispatch: TrialDispatch;
   status: TrialRequestStatus;
@@ -138,6 +139,24 @@ export interface TrialRequest {
   exception_approved?: boolean;
 }
 
+/**
+ * A trial our team is arranging from Nafham System: like the family's own
+ * request, but there is nothing for them to cancel or pick again
+ */
+export type TeamTrial = Omit<
+  TrialRequest,
+  'id' | 'from_team' | 'slug' | 'start_time' | 'end_time'
+> & {
+  id: string;
+  from_team: true;
+  slug: null;
+  /** Null while no time is settled */
+  start_time: string | null;
+  end_time: string | null;
+};
+
+export type FamilyTrial = TrialRequest | TeamTrial;
+
 export interface TrialRequestData {
   grade_subject_id: number;
   exam_board_id?: number;
@@ -167,7 +186,10 @@ export type TrialOfferStatus =
 
 /** A trial request as the tutor asked sees it (TrialOfferBlueprint) */
 export interface TrialOffer {
+  /** Below zero for a request our team sent (from_team) */
   id: number;
+  /** Our team is asking for the family, from Nafham System */
+  from_team?: boolean;
   status: TrialOfferStatus;
   /** The time was on the tutor's open slots when the request was sent */
   on_calendar: boolean;
@@ -408,12 +430,16 @@ const liveList = <T>(pending: (rows: T[]) => boolean) => ({
   refetchIntervalInBackground: false,
 });
 
+/** Still waiting for someone, or for the family to pick again */
+export const isOpenTrial = (request: FamilyTrial) =>
+  request.actionable || (!!request.from_team && request.status === 'pending');
+
 /** A parent's whole family at once, whatever child is picked */
 const allChildrenConfig = (allChildren: boolean) =>
   allChildren ? { headers: { 'X-Child-Id': ALL_CHILDREN } } : {};
 
 /**
- * The family's trial requests, newest first. `allChildren` reads every
+ * The family's trial requests and those our team is arranging, newest first. `allChildren` reads every
  * child of a parent (the family home); otherwise the picked child's.
  */
 export function useTrialRequests(
@@ -426,13 +452,14 @@ export function useTrialRequests(
     queryKey: trialKeys.requests(allChildren),
     queryFn: async () => {
       const response = await get('/trial_requests', {
-        params: { per_page: 20, page: 1 },
+        // team: also the trials our team is arranging for the family
+        params: { per_page: 20, page: 1, team: 1 },
         config: allChildrenConfig(allChildren),
       });
-      return (response.data.data || []) as TrialRequest[];
+      return (response.data.data || []) as FamilyTrial[];
     },
     enabled,
-    ...liveList<TrialRequest>((rows) =>
+    ...liveList<FamilyTrial>((rows) =>
       rows.some((r) => r.status === 'pending'),
     ),
   });
@@ -481,23 +508,42 @@ export function useTrialOffers(tab: TrialOfferTab, enabled = true) {
   });
 }
 
+/** When to look for a trial our team books after the answer (ms) */
+const BOOKED_SOON = [5_000, 20_000, 70_000];
+
 const useOfferAnswer = (
   answer: (offer: TrialOffer, reason?: string) => Promise<TrialOffer>,
 ) => {
   const queryClient = useQueryClient();
+  const refreshSessions = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
+  };
   return useMutation({
     mutationFn: ({ offer, reason }: { offer: TrialOffer; reason?: string }) =>
       answer(offer, reason),
+    onSuccess: (offer) => {
+      // Not booked at once: look again
+      if (isBeingBooked(offer))
+        BOOKED_SOON.forEach((ms) => setTimeout(refreshSessions, ms));
+    },
     onSettled: () => {
       // A failed acceptance also moves the offer to answered
       queryClient.invalidateQueries({ queryKey: [...trialKeys.all, 'offers'] });
-      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.calendar.all });
+      refreshSessions();
     },
     // The card shows the backend's reason inline
     onError: () => undefined,
   });
 };
+
+/** Our team's trial the tutor accepted, whose session is still being made: it isn't theirs for sure yet */
+export const isBeingBooked = (
+  offer: Pick<TrialOffer, 'from_team' | 'status' | 'request_status'>,
+) =>
+  !!offer.from_team &&
+  offer.status === 'accepted' &&
+  offer.request_status === 'pending';
 
 /** Accept a trial request: it becomes a session on the tutor's calendar */
 export function useAcceptTrialOffer() {
