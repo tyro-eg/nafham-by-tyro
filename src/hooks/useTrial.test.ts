@@ -1,33 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { trialRequestBody } from './useTrial';
+import { isBeingBooked, isOpenTrial, type FamilyTrial } from './useTrial';
 
-const base = {
-  grade_subject_id: 4,
-  start_time: '2026-12-12T15:00:00Z',
-  time_zone: 'Africa/Cairo',
-  dispatch: 'direct' as const,
-  tutor_id: 9,
-};
+const trial = (over: object) => over as FamilyTrial;
 
-describe('trialRequestBody', () => {
-  it('stays JSON when no files were added', () => {
-    expect(trialRequestBody({ ...base, files: [] })).toEqual({
-      trial_request: base,
-    });
+describe('isOpenTrial', () => {
+  it("keeps the family's own waiting requests and those our team is arranging", () => {
+    expect(isOpenTrial(trial({ status: 'pending', actionable: true }))).toBe(
+      true,
+    );
+    expect(isOpenTrial(trial({ status: 'unmatched', actionable: true }))).toBe(
+      true,
+    );
+    expect(
+      isOpenTrial(
+        trial({ status: 'pending', actionable: false, from_team: true }),
+      ),
+    ).toBe(true);
   });
 
-  it('is multipart with Rails keys when files were added', () => {
-    const file = new File(['%PDF-1.4'], 'worksheet.pdf', {
-      type: 'application/pdf',
-    });
-    const body = trialRequestBody({ ...base, note: undefined, files: [file] });
+  it('leaves out the ones that are settled', () => {
+    for (const status of ['booked', 'cancelled'])
+      for (const from_team of [true, false])
+        expect(
+          isOpenTrial(trial({ status, actionable: false, from_team })),
+        ).toBe(false);
+  });
+});
 
-    expect(body).toBeInstanceOf(FormData);
-    const form = body as FormData;
-    expect(form.get('trial_request[grade_subject_id]')).toBe('4');
-    expect(form.get('trial_request[tutor_id]')).toBe('9');
-    expect(form.has('trial_request[note]')).toBe(false);
-    const sent = form.getAll('trial_request[files][]') as File[];
-    expect(sent.map((f) => f.name)).toEqual(['worksheet.pdf']);
+describe('isBeingBooked', () => {
+  const said = (from_team: boolean, status: string, request_status: string) =>
+    isBeingBooked({ from_team, status, request_status } as Parameters<
+      typeof isBeingBooked
+    >[0]);
+
+  it("is our team's accepted trial with no lesson yet", () => {
+    expect(said(true, 'accepted', 'pending')).toBe(true);
+    expect(said(true, 'accepted', 'booked')).toBe(false);
+    expect(said(true, 'pending', 'pending')).toBe(false);
+    expect(said(false, 'accepted', 'pending')).toBe(false);
   });
 });

@@ -12,8 +12,9 @@ import {
 
 import {
   useCancelTrialRequest,
+  isOpenTrial,
   useTrialRequests,
-  type TrialRequest,
+  type FamilyTrial,
 } from '../../hooks/useTrial';
 import { bookingErrorMessage } from '../../hooks/useSessions';
 import { useAppSelector } from '../../redux/store';
@@ -43,7 +44,7 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const requests = useTrialRequests({ allChildren });
-  const open = (requests.data ?? []).filter((request) => request.actionable);
+  const open = (requests.data ?? []).filter(isOpenTrial);
 
   if (!open.length) return null;
 
@@ -71,10 +72,10 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
 /**
  * One trial request, whatever its status: waiting (for our team or an
  * instructor), unmatched, booked, refused by our team, or cancelled. Also
- * listed on the Requests page (Sent and History).
+ * listed on the Requests page (Free trials).
  */
 export const TrialRequestRow: FC<{
-  request: TrialRequest;
+  request: FamilyTrial;
   showStudent?: boolean;
 }> = ({ request, showStudent = false }) => {
   const { t, i18n } = useTranslation();
@@ -96,7 +97,9 @@ export const TrialRequestRow: FC<{
       ? t('TRIAL.REQUESTS.WITH_TUTOR', { name: request.tutor.first_name })
       : request.dispatch === 'direct' && request.tutor
         ? t('TRIAL.REQUESTS.ASKED_TUTOR', { name: request.tutor.first_name })
-        : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
+        : request.from_team
+          ? t('TRIAL.REQUESTS.TEAM_FINDING')
+          : t('TRIAL.REQUESTS.ASKED', { count: request.offers_count });
   const Icon = pending
     ? HourglassTopRounded
     : booked
@@ -106,6 +109,7 @@ export const TrialRequestRow: FC<{
         : BlockRounded;
 
   const doCancel = async () => {
+    if (request.from_team) return;
     setError(null);
     try {
       await cancel.mutateAsync(request);
@@ -118,6 +122,7 @@ export const TrialRequestRow: FC<{
   // Back to the wizard with the same course (and child) already chosen; an
   // extra trial our team approved keeps its approval
   const pickAgain = () => {
+    if (request.from_team) return;
     const childId = isParent ? request.student?.id : undefined;
     saveDraft(pickAgainDraft(request, childId));
   };
@@ -145,8 +150,12 @@ export const TrialRequestRow: FC<{
           {request.exam_board ? ` · ${request.exam_board.name}` : ''}
         </p>
         <p className="trial-req__meta">
-          {formatSlot(request.start_time, locale)}
-          {refused || request.status === 'cancelled' ? '' : ` · ${asked}`}
+          {[
+            request.start_time && formatSlot(request.start_time, locale),
+            !refused && request.status !== 'cancelled' && asked,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
         {!awaiting && pending && request.pending_until && (
           <p className="trial-req__deadline">
