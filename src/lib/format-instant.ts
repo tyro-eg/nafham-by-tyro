@@ -10,3 +10,11 @@ export const formatInstant = (instant: string | Date, locale: string) =>
     hour: 'numeric',
     minute: '2-digit',
   });
+
+/** A yyyy-mm-dd as the reader's calendar writes it, e.g. "Tue, 3 Nov" */
+export const formatDay = (day: string, locale: string) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });

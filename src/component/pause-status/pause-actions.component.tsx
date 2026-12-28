@@ -4,6 +4,7 @@ import { Button } from '@mui/material';
 
 import {
   childHeaders,
+  isCurrentPause,
   useCancelFreeze,
   useEndFreeze,
   type PackageFreeze,
@@ -40,10 +41,11 @@ const PauseActions: FC<PauseActionsProps> = ({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lent = pause.lent_times ?? [];
-  const sending = end.isPending || cancel.isPending;
+  // Also once done, until the list has read it again
+  const sending = [end, cancel].some((m) => m.isPending || m.isSuccess);
 
   if (viewer?.type !== 'Parent' && viewer?.type !== 'Student') return null;
-  if (pause.status !== 'scheduled' && pause.status !== 'active') return null;
+  if (!isCurrentPause(pause)) return null;
 
   const stop = async () => {
     setError(null);

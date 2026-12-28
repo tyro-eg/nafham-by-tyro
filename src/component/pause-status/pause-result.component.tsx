@@ -37,9 +37,10 @@ const PauseResult: FC<{ pause: PackageFreeze }> = ({ pause }) => {
               count: line.times.length + line.more,
               times: times.join(' · '),
             })}
-            {line.key === 'NOT_BACK' &&
+            {line.key !== 'BACK' &&
+              line.ahead &&
               !isTutor &&
-              ` ${t('SESSION_CHANGES.FREEZE.RESULT.NOT_BACK_HELP')}`}
+              ` ${t(`SESSION_CHANGES.FREEZE.RESULT.${line.key}_HELP`)}`}
           </p>
         );
       })}

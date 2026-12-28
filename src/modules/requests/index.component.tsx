@@ -15,6 +15,7 @@ import {
 
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
+import { formatDay } from '../../lib/format-instant';
 import { useRtlClass } from '../../assets/utils/utils';
 import {
   changeErrorMessage,
@@ -32,7 +33,11 @@ import {
   weeklyPatternLabel,
   type ScheduleChangeRequest,
 } from '../../hooks/useScheduleChanges';
-import { useFreezes, type PackageFreeze } from '../../hooks/useFreezes';
+import {
+  isCurrentPause,
+  useFreezes,
+  type PackageFreeze,
+} from '../../hooks/useFreezes';
 import PauseActions from '../../component/pause-status/pause-actions.component';
 import PauseResult from '../../component/pause-status/pause-result.component';
 import { formatSlot, localTimeZone } from '../trial/trial.types';
@@ -124,13 +129,7 @@ const RequestsPage: FC = () => {
     ...(trials.data ?? []).filter((request) => !isOpenTrial(request)),
   ];
   const pauses = useFreezes();
-  const isCurrent = ({ status }: PackageFreeze) =>
-    status === 'scheduled' || status === 'active';
-  const currentPauses = (pauses.data ?? []).filter(isCurrent);
-  const pauseList = [
-    ...currentPauses,
-    ...(pauses.data ?? []).filter((pause) => !isCurrent(pause)),
-  ];
+  const pauseList = pauses.data ?? [];
   const inbox = useBox('inbox');
   const sent = useBox('sent');
   // Nothing to answer but a trial on its way: that is what they came to see
@@ -224,7 +223,7 @@ const RequestsPage: FC = () => {
             {
               key: 'pauses',
               label: t('SESSION_CHANGES.REQUESTS.TABS.PAUSES'),
-              count: currentPauses.length,
+              count: pauseList.filter(isCurrentPause).length,
             },
             {
               key: 'history',
@@ -601,13 +600,8 @@ const PauseCard: FC<{ pause: PackageFreeze; showStudent: boolean }> = ({
   const locale = `${i18n.language}-u-nu-latn`;
   const counterpart = useCounterpart();
   const viewer = useAppSelector(selectCurrentUser);
-  const current = pause.status === 'scheduled' || pause.status === 'active';
-  const day = (iso: string) =>
-    new Date(`${iso}T12:00:00`).toLocaleDateString(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
+  const current = isCurrentPause(pause);
+  const day = (iso: string) => formatDay(iso, locale);
 
   return (
     <RequestCard

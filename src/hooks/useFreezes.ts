@@ -51,6 +51,8 @@ export interface PackageFreeze {
   /** What ending or calling it off booked again, and what it could not */
   rebooked_times?: string[];
   unbooked_times?: string[];
+  /** ... for want of hours, not of a free time */
+  unpaid_times?: string[];
   lent_times?: string[];
   unbooked_count: number;
   ended_at?: string | null;
@@ -76,6 +78,12 @@ export interface FreezeOptions {
   lessons: { id: number; start_time: string; end_time: string }[];
 }
 
+/** Ahead or running: it can still be called off or ended */
+export const isCurrentPause = ({ status }: Pick<PackageFreeze, 'status'>) =>
+  status === 'scheduled' || status === 'active';
+
+/** Also after a refusal: what is on screen was out of date (the component says
+ *  why, so the general error pop-up stays away) */
 const invalidate = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: queryKeys.packages.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all });
@@ -131,12 +139,11 @@ export function useCreateFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
-    // Said where it was asked, not in the general error pop-up too
-    onError: () => undefined,
+    onError: () => invalidate(queryClient),
   });
 }
 
-/** The pauses on the viewer's packages (both sides) */
+/** The pauses on the viewer's packages (both sides), the current ones first */
 export function useFreezes(enabled = true) {
   return useQuery({
     queryKey: queryKeys.freezes.list(),
@@ -175,8 +182,7 @@ export function useEndFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
-    // Said where it was asked, not in the general error pop-up too
-    onError: () => undefined,
+    onError: () => invalidate(queryClient),
   });
 }
 
@@ -196,7 +202,6 @@ export function useCancelFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
-    // Said where it was asked, not in the general error pop-up too
-    onError: () => undefined,
+    onError: () => invalidate(queryClient),
   });
 }

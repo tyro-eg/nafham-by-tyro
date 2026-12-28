@@ -11,6 +11,7 @@ import {
 import { FREEZE_REASONS } from '../../hooks/useFreezes';
 import { weeklyPatternLabel } from '../../hooks/useScheduleChanges';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
+import { formatDay } from '../../lib/format-instant';
 import { addDays, formatSlot } from '../../modules/trial/trial.types';
 import { quickWeeks } from './pause-days';
 import type { PauseFormState } from './usePauseForm';
@@ -34,6 +35,8 @@ const PauseForm: FC<{ form: PauseFormState }> = ({ form }) => {
     endsOn,
     days,
     lengthOk,
+    tooSoon,
+    datesOk,
     releases,
     reason,
     note,
@@ -66,9 +69,7 @@ const PauseForm: FC<{ form: PauseFormState }> = ({ form }) => {
           type="date"
           label={t('SESSION_CHANGES.FREEZE.FROM')}
           value={startsOn}
-          onChange={(event) => {
-            form.pickStart(event.target.value);
-          }}
+          onChange={(event) => form.pickStart(event.target.value)}
           inputProps={{ min: earliest }}
           InputLabelProps={{ shrink: true }}
         />
@@ -100,91 +101,98 @@ const PauseForm: FC<{ form: PauseFormState }> = ({ form }) => {
           ))}
         </div>
       )}
-      <p className={`pause-form__length${lengthOk ? '' : ' is-wrong'}`}>
-        {days > 0 &&
-          (lengthOk
-            ? t('SESSION_CHANGES.FREEZE.LENGTH', {
-                count: days,
-                // yyyy-mm-dd as the reader's calendar writes it
-                resume: new Date(
-                  `${addDays(endsOn, 1)}T00:00:00`,
-                ).toLocaleDateString(locale, {
-                  weekday: 'short',
-                  day: 'numeric',
-                  month: 'short',
-                }),
+      {startsOn && endsOn && (
+        <p className={`pause-form__length${datesOk ? '' : ' is-wrong'}`}>
+          {tooSoon
+            ? t('SESSION_CHANGES.FREEZE.TOO_SOON', {
+                day: formatDay(earliest, locale),
               })
-            : t('SESSION_CHANGES.FREEZE.LENGTH_WRONG', {
-                min: minDays,
-                max: maxDays,
-              }))}
-      </p>
+            : !lengthOk
+              ? t('SESSION_CHANGES.FREEZE.LENGTH_WRONG', {
+                  min: minDays,
+                  max: maxDays,
+                })
+              : // Over 14 days nothing is booked again, so nothing resumes
+                t(
+                  releases
+                    ? 'SESSION_CHANGES.FREEZE.LENGTH_UNTIL'
+                    : 'SESSION_CHANGES.FREEZE.LENGTH',
+                  {
+                    count: days,
+                    last: formatDay(endsOn, locale),
+                    resume: formatDay(addDays(endsOn, 1), locale),
+                  },
+                )}
+        </p>
+      )}
 
-      <div className="pause-form__preview">
-        {preview.isFetching && <CircularProgress size={16} />}
-        {preview.data && (
-          <>
-            <p className="pause-form__preview-title">
-              {t('SESSION_CHANGES.FREEZE.CANCELS', {
-                count: preview.data.lessons.length,
-              })}
-            </p>
-            {preview.data.lessons.length > 0 && (
-              <ul className="pause-form__lessons">
-                {preview.data.lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    {formatSlot(lesson.start_time, locale)}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {releases ? (
-              <Alert severity="warning" className="pause-form__release">
-                <p className="pause-form__release-text">
-                  {preview.data.weekly_pattern.length > 0
-                    ? t('SESSION_CHANGES.FREEZE.RELEASE_WARNING', {
-                        hold: holdMaxDays,
-                        times: weeklyPatternLabel(
-                          preview.data.weekly_pattern,
-                          locale,
-                          minutes,
-                        ),
-                      })
-                    : t('SESSION_CHANGES.FREEZE.RELEASE_WARNING_NO_TIMES', {
-                        hold: holdMaxDays,
-                      })}
-                </p>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      size="small"
-                      checked={releaseOk}
-                      onChange={(event) =>
-                        form.setReleaseOk(event.target.checked)
-                      }
-                    />
-                  }
-                  label={t('SESSION_CHANGES.FREEZE.RELEASE_CONFIRM')}
-                />
-              </Alert>
-            ) : preview.data.weekly_pattern.length > 0 ? (
-              <p className="pause-form__kept">
-                {t('SESSION_CHANGES.FREEZE.KEPT', {
-                  times: weeklyPatternLabel(
-                    preview.data.weekly_pattern,
-                    locale,
-                    minutes,
-                  ),
+      {datesOk && (
+        <div className="pause-form__preview">
+          {preview.isFetching && <CircularProgress size={16} />}
+          {preview.data && (
+            <>
+              <p className="pause-form__preview-title">
+                {t('SESSION_CHANGES.FREEZE.CANCELS', {
+                  count: preview.data.lessons.length,
                 })}
               </p>
-            ) : (
-              <p className="pause-form__kept">
-                {t('SESSION_CHANGES.FREEZE.NO_PATTERN')}
-              </p>
-            )}
-          </>
-        )}
-      </div>
+              {preview.data.lessons.length > 0 && (
+                <ul className="pause-form__lessons">
+                  {preview.data.lessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      {formatSlot(lesson.start_time, locale)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {releases ? (
+                <Alert severity="warning" className="pause-form__release">
+                  <p className="pause-form__release-text">
+                    {preview.data.weekly_pattern.length > 0
+                      ? t('SESSION_CHANGES.FREEZE.RELEASE_WARNING', {
+                          hold: holdMaxDays,
+                          times: weeklyPatternLabel(
+                            preview.data.weekly_pattern,
+                            locale,
+                            minutes,
+                          ),
+                        })
+                      : t('SESSION_CHANGES.FREEZE.RELEASE_WARNING_NO_TIMES', {
+                          hold: holdMaxDays,
+                        })}
+                  </p>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={releaseOk}
+                        onChange={(event) =>
+                          form.setReleaseOk(event.target.checked)
+                        }
+                      />
+                    }
+                    label={t('SESSION_CHANGES.FREEZE.RELEASE_CONFIRM')}
+                  />
+                </Alert>
+              ) : preview.data.weekly_pattern.length > 0 ? (
+                <p className="pause-form__kept">
+                  {t('SESSION_CHANGES.FREEZE.KEPT', {
+                    times: weeklyPatternLabel(
+                      preview.data.weekly_pattern,
+                      locale,
+                      minutes,
+                    ),
+                  })}
+                </p>
+              ) : (
+                <p className="pause-form__kept">
+                  {t('SESSION_CHANGES.FREEZE.NO_PATTERN')}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       <p className="pause-form__label">{t('SESSION_CHANGES.FREEZE.WHY')}</p>
       <div className="pause-form__chips" role="radiogroup">

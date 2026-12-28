@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -34,54 +34,49 @@ export const usePauseForm = ({
 }: PauseFormOptions) => {
   const { t } = useTranslation();
   const create = useCreateFreeze();
-  const [startsOn, setStartsOn] = useState('');
-  const [endsOn, setEndsOn] = useState('');
+  // Null until picked: the shortest pause from the earliest day
+  const [pickedStart, setStart] = useState<string | null>(null);
+  const [pickedEnd, setEnd] = useState<string | null>(null);
   const [reason, setReason] = useState<FreezeReason | null>(null);
   const [note, setNote] = useState('');
-  const [releaseOk, setReleaseOk] = useState(false);
+  // The dates the family ticked the box for: new dates ask again
+  const [releaseOkFor, setReleaseOkFor] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const limits = useFreezeOptions(packageId, {}, true, headers);
-  const preview = useFreezeOptions(
-    packageId,
-    { starts_on: startsOn, ends_on: endsOn },
-    !!startsOn && !!endsOn,
-    headers,
-  );
   const earliest = limits.data?.earliest_start ?? '';
   const minDays = limits.data?.min_days ?? 7;
   const maxDays = limits.data?.max_days ?? 28;
   // Longer than this releases the usual times (PackageFreeze::HOLD_MAX_DAYS)
   const holdMaxDays = limits.data?.hold_max_days ?? 14;
 
-  // Start at the earliest allowed day for the shortest pause
-  useEffect(() => {
-    if (earliest && !startsOn) {
-      setStartsOn(earliest);
-      setEndsOn(addDays(earliest, minDays - 1));
-    }
-  }, [earliest, minDays, startsOn]);
-
-  // New dates ask again
-  useEffect(() => setReleaseOk(false), [startsOn, endsOn]);
+  const startsOn = pickedStart ?? earliest;
+  const endsOn = pickedEnd ?? (startsOn ? addDays(startsOn, minDays - 1) : '');
 
   const days = dayCount(startsOn, endsOn);
   const lengthOk = days >= minDays && days <= maxDays;
+  const tooSoon = startsOn < earliest;
+  const datesOk = !!limits.data && lengthOk && !tooSoon;
   const releases = lengthOk && days > holdMaxDays;
-  const ready =
-    !!limits.data &&
-    !!reason &&
-    lengthOk &&
-    startsOn >= earliest &&
-    (!releases || releaseOk);
+  const range = `${startsOn} ${endsOn}`;
+  const releaseOk = releaseOkFor === range;
+  const ready = datesOk && !!reason && (!releases || releaseOk);
+
+  // Only for dates that can be paused: a year half typed asks nothing
+  const preview = useFreezeOptions(
+    packageId,
+    { starts_on: startsOn, ends_on: endsOn },
+    datesOk,
+    headers,
+  );
 
   /** A new first day keeps the length */
   const pickStart = (day: string) => {
-    setStartsOn(day);
-    if (day) setEndsOn(addDays(day, Math.max(days, minDays) - 1));
+    setStart(day);
+    if (day) setEnd(addDays(day, Math.max(days, minDays) - 1));
   };
   const pickLength = (length: number) =>
-    setEndsOn(addDays(startsOn || earliest, length - 1));
+    setEnd(addDays(startsOn || earliest, length - 1));
 
   const submit = async () => {
     if (!reason || !ready || create.isPending) return;
@@ -114,6 +109,8 @@ export const usePauseForm = ({
     endsOn,
     days,
     lengthOk,
+    tooSoon,
+    datesOk,
     releases,
     reason,
     note,
@@ -122,11 +119,11 @@ export const usePauseForm = ({
     ready,
     sending: create.isPending,
     pickStart,
-    pickEnd: setEndsOn,
+    pickEnd: setEnd,
     pickLength,
     setReason,
     setNote,
-    setReleaseOk,
+    setReleaseOk: (ok: boolean) => setReleaseOkFor(ok ? range : ''),
     submit,
   };
 };
