@@ -8,6 +8,7 @@ import {
   EventRepeatRounded,
   FormatQuoteRounded,
   InboxRounded,
+  PauseCircleOutlineRounded,
   TimerOutlined,
   UndoRounded,
 } from '@mui/icons-material';
@@ -31,6 +32,9 @@ import {
   weeklyPatternLabel,
   type ScheduleChangeRequest,
 } from '../../hooks/useScheduleChanges';
+import { useFreezes, type PackageFreeze } from '../../hooks/useFreezes';
+import PauseActions from '../../component/pause-status/pause-actions.component';
+import PauseResult from '../../component/pause-status/pause-result.component';
 import { formatSlot, localTimeZone } from '../trial/trial.types';
 import { isOpenTrial, useTrialRequests } from '../../hooks/useTrial';
 import LineTabs from '../../component/line-tabs/line-tabs.component';
@@ -47,7 +51,7 @@ import { TrialRequestRow } from '../trial/trial-requests-card.component';
 import '../sessions/dashboard-shell.styles.scss';
 import '../trial/trial-requests-card.styles.scss';
 
-type View = 'inbox' | 'sent' | 'history' | 'trials';
+type View = 'inbox' | 'sent' | 'history' | 'trials' | 'pauses';
 
 type Entry =
   | { kind: 'move'; row: Row<RescheduleRequest> }
@@ -102,7 +106,8 @@ const useHistory = (enabled: boolean) => {
  * answer" lists what the other side proposed; "Sent" what this side did;
  * "History" what was answered. Emails and chat notices link here. A
  * family also has "Free trials": the ones they asked for and the ones our
- * team is arranging, those still waiting first.
+ * team is arranging, those still waiting first. "Pauses" lists the courses
+ * paused, for both sides: a pause needs no answer, so it has a tab of its own.
  */
 const RequestsPage: FC = () => {
   const { t } = useTranslation();
@@ -118,6 +123,14 @@ const RequestsPage: FC = () => {
     ...openTrials,
     ...(trials.data ?? []).filter((request) => !isOpenTrial(request)),
   ];
+  const pauses = useFreezes();
+  const isCurrent = ({ status }: PackageFreeze) =>
+    status === 'scheduled' || status === 'active';
+  const currentPauses = (pauses.data ?? []).filter(isCurrent);
+  const pauseList = [
+    ...currentPauses,
+    ...(pauses.data ?? []).filter((pause) => !isCurrent(pause)),
+  ];
   const inbox = useBox('inbox');
   const sent = useBox('sent');
   // Nothing to answer but a trial on its way: that is what they came to see
@@ -129,11 +142,14 @@ const RequestsPage: FC = () => {
   const history = useHistory(view === 'history');
   const box = view === 'sent' ? sent : inbox;
   const onTrials = view === 'trials';
+  const onPauses = view === 'pauses';
   const { loading, failed } = onTrials
     ? { loading: trials.isLoading, failed: trials.isError }
-    : view === 'history'
-      ? history
-      : box;
+    : onPauses
+      ? { loading: pauses.isLoading, failed: pauses.isError }
+      : view === 'history'
+        ? history
+        : box;
   const answers: Entry[] = [
     ...(view === 'history' ? history.moves : box.moves.rows).map((row) => ({
       kind: 'move' as const,
@@ -147,9 +163,9 @@ const RequestsPage: FC = () => {
   // The latest answer first, whichever kind and whoever asked
   if (view === 'history')
     answers.sort((a, b) => answeredAt(b.row.item) - answeredAt(a.row.item));
-  const list = onTrials ? [] : answers;
-  const empty =
-    !loading && !failed && (onTrials ? trialList : list).length === 0;
+  const list = onTrials || onPauses ? [] : answers;
+  const shown = onTrials ? trialList : onPauses ? pauseList : list;
+  const empty = !loading && !failed && shown.length === 0;
 
   const open = (next: View) => {
     [inbox, sent].forEach((each) =>
@@ -204,6 +220,11 @@ const RequestsPage: FC = () => {
               key: 'sent',
               label: t('SESSION_CHANGES.REQUESTS.TABS.SENT'),
               count: sent.waiting,
+            },
+            {
+              key: 'pauses',
+              label: t('SESSION_CHANGES.REQUESTS.TABS.PAUSES'),
+              count: currentPauses.length,
             },
             {
               key: 'history',
@@ -263,6 +284,13 @@ const RequestsPage: FC = () => {
                 />
               ),
             )}
+          </ul>
+        )}
+        {!loading && onPauses && pauseList.length > 0 && (
+          <ul className="rq-list">
+            {pauseList.map((pause) => (
+              <PauseCard key={pause.id} pause={pause} showStudent={isParent} />
+            ))}
           </ul>
         )}
         {onTrials && trialList.length > 0 && (
@@ -560,6 +588,90 @@ const MoveCard: FC<CardProps<RescheduleRequest>> = ({
         </p>
       )}
       {error && request.can_withdraw && <Alert severity="error">{error}</Alert>}
+    </RequestCard>
+  );
+};
+
+/** A course paused, coming up, running or over, and what came back after it */
+const PauseCard: FC<{ pause: PackageFreeze; showStudent: boolean }> = ({
+  pause,
+  showStudent,
+}) => {
+  const { t, i18n } = useTranslation();
+  const locale = `${i18n.language}-u-nu-latn`;
+  const counterpart = useCounterpart();
+  const viewer = useAppSelector(selectCurrentUser);
+  const current = pause.status === 'scheduled' || pause.status === 'active';
+  const day = (iso: string) =>
+    new Date(`${iso}T12:00:00`).toLocaleDateString(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+
+  return (
+    <RequestCard
+      tone="sun"
+      tile={<PauseCircleOutlineRounded aria-hidden="true" />}
+      title={t('SESSION_CHANGES.REQUESTS.PAUSE.TITLE', {
+        name: counterpart(pause.package),
+      })}
+      chips={
+        <span
+          className={`rq__chip${pause.status === 'active' ? ' rq__chip--warn' : ''}`}
+        >
+          {t(
+            `SESSION_CHANGES.REQUESTS.PAUSE.STATUS.${pause.status.toUpperCase()}`,
+          )}
+        </span>
+      }
+      quiet={!current}
+      footer={
+        current && viewer?.type !== 'Tutor' ? (
+          <PauseActions pause={pause} studentId={pause.package.student?.id} />
+        ) : undefined
+      }
+    >
+      <p>
+        <bdi>{pause.package.grade_subject?.full_course_name}</bdi>
+        {showStudent && pause.package.student?.first_name && (
+          <>
+            {' · '}
+            {t('FAMILY.FOR', { name: pause.package.student.first_name })}
+          </>
+        )}
+      </p>
+      <p className="rq__strong">
+        {t('SESSION_CHANGES.REQUESTS.PAUSE.DATES', {
+          count: pause.days,
+          from: day(pause.starts_on),
+          to: day(pause.ends_on),
+        })}
+      </p>
+      {current && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.REQUESTS.PAUSE.BACK_ON', {
+            day: day(pause.resumes_on),
+          })}
+        </p>
+      )}
+      {/* Why is between the family and us: the tutor sees only their note */}
+      {pause.reason && viewer?.type !== 'Tutor' && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.REQUESTS.REASON', {
+            reason: t(
+              `SESSION_CHANGES.FREEZE.REASONS.${pause.reason.toUpperCase()}`,
+            ),
+          })}
+        </p>
+      )}
+      {pause.note && (
+        <blockquote className="rq__note">
+          <FormatQuoteRounded aria-hidden="true" />
+          <bdi>{pause.note}</bdi>
+        </blockquote>
+      )}
+      <PauseResult pause={pause} />
     </RequestCard>
   );
 };

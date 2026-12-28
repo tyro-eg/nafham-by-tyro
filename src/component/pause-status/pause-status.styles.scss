@@ -1,0 +1,31 @@
+@import '../../assets/styles/variables.scss';
+
+.pause-result {
+  margin: 0;
+}
+
+// On the course card's strip it reads like the strip's other lines
+.pk-card__strip .pause-result {
+  font-size: inherit;
+  color: inherit;
+}
+
+.pause-actions {
+  &__confirm {
+    display: grid;
+    gap: $space-2;
+    margin-top: $space-2;
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__error {
+    margin: $space-1 0 0;
+    font-size: $font-sm;
+    color: $danger-500;
+  }
+}

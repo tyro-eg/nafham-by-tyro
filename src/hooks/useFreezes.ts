@@ -48,6 +48,10 @@ export interface PackageFreeze {
   cancelled_session_ids: number[];
   held_times: WeeklyEntry[];
   rebooked_session_ids: number[];
+  /** What ending or calling it off booked again, and what it could not */
+  rebooked_times?: string[];
+  unbooked_times?: string[];
+  lent_times?: string[];
   unbooked_count: number;
   ended_at?: string | null;
   created_at: string;
@@ -127,6 +131,8 @@ export function useCreateFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
+    // Said where it was asked, not in the general error pop-up too
+    onError: () => undefined,
   });
 }
 
@@ -169,6 +175,8 @@ export function useEndFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
+    // Said where it was asked, not in the general error pop-up too
+    onError: () => undefined,
   });
 }
 
@@ -188,5 +196,7 @@ export function useCancelFreeze() {
       return response.data.data as PackageFreeze;
     },
     onSuccess: () => invalidate(queryClient),
+    // Said where it was asked, not in the general error pop-up too
+    onError: () => undefined,
   });
 }
