@@ -27,8 +27,10 @@ export const usePlannerLabels = () => {
       .map((part) => part.value)
       .join('')
       .trim();
+  const endOf = (time: TutorOpening) =>
+    Date.parse(time.next_start) + time.duration_minutes * 60_000;
   const rangeOf = (time: TutorOpening) =>
-    `${timeOf(time.next_start)} – ${timeOf(Date.parse(time.next_start) + time.duration_minutes * 60_000)}`;
+    `${timeOf(time.next_start)} – ${timeOf(endOf(time))}`;
 
-  return { dayName, timeOf, shortTime, rangeOf };
+  return { dayName, timeOf, shortTime, endOf, rangeOf };
 };

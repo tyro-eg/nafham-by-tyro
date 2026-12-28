@@ -2,7 +2,7 @@
  * Changing a package's weekly times by swapping them one at a time (chat,
  * 20 Dec 2026): each current time can be swapped for one of the tutor's
  * open times of the same length, so the new pattern always takes the same
- * hours a week as now (ScheduleChanges::Create refuses anything else).
+ * hours a week as now. Lengths and days change on the week planner.
  * Every entry is UTC { wday, minute_of_day, duration_minutes }, Sunday = 0.
  * The flow's state lives in swapReducer, so every step is tested here.
  */

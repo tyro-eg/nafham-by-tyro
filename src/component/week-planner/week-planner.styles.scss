@@ -90,6 +90,13 @@
     }
   }
 
+  &__length {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-weight: 700;
+  }
+
   &__quick {
     display: flex;
     flex-wrap: wrap;
@@ -217,9 +224,22 @@
     font: inherit;
     font-size: $font-sm;
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.2;
     cursor: pointer;
     transition: background-color 0.15s;
+
+    // When the lesson ends, under its start on a narrow day
+    small {
+      display: inline-block;
+      font-size: $font-xs;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    &.is-shorter small {
+      color: #8a5a00;
+      font-weight: 700;
+    }
 
     &:hover:not(:disabled):not(.is-selected) {
       background: $brand-100;
@@ -276,6 +296,10 @@
     font-size: $font-xs;
     line-height: 1.5;
     color: $text-body;
+
+    &-shorter {
+      color: #8a5a00;
+    }
   }
 
   &__side {
@@ -388,6 +412,16 @@
     color: #6b4a00;
     font-size: $font-xs;
     line-height: 1.4;
+  }
+
+  // Why a plus is greyed
+  &__stops {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0 1.6rem 1.2rem;
+    font-size: $font-xs;
+    line-height: 1.4;
+    color: $text-body;
   }
 
   &__remove.MuiIconButton-root {

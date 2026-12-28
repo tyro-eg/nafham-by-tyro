@@ -16,6 +16,7 @@ import {
   commonStart,
   findOpening,
   isClosest,
+  longerStops,
   startOf,
   weekdayOf,
   weeksOfHours,
@@ -68,6 +69,12 @@ const PlannerSummary: FC<PlannerSummaryProps> = ({
       : null;
   };
 
+  const stops = longerStops(openings, picked);
+  const daysOf = (times: TutorOpening[]) =>
+    [...new Set(times.map((time) => dayName(time.next_start, 'short')))].join(
+      ', ',
+    );
+
   const pickRow = (time: TutorOpening) => {
     const note = noteOf(time);
     return (
@@ -116,6 +123,17 @@ const PlannerSummary: FC<PlannerSummaryProps> = ({
           <ul className="week-planner__picks">
             {inWeekOrder(picked).map(pickRow)}
           </ul>
+          {stops.size > 0 && (
+            <div className="week-planner__stops">
+              {[...stops].map(([why, times]) => (
+                <span key={why}>
+                  {t(`SESSION_CHANGES.SET_TIMES.STOP_${why.toUpperCase()}`, {
+                    days: daysOf(times),
+                  })}
+                </span>
+              ))}
+            </div>
+          )}
           <footer className="week-planner__total">
             <strong>
               {t('SESSION_CHANGES.SET_TIMES.TOTAL', {

@@ -1,36 +1,39 @@
-import { FC, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { IconButton } from '@mui/material';
 import { AddRounded, RemoveRounded } from '@mui/icons-material';
 
-import type { TutorOpening } from '../../modules/buy/pick-times';
-
 import './picked-lengths.styles.scss';
 
-interface Step {
+interface Step<T> {
   label: string;
-  /** The times after the press; null greys the button */
-  next: TutorOpening[] | null;
+  /** What it is after the press; null greys the button */
+  next: T | null;
   /** Said on a greyed button */
   why?: string;
 }
 
-interface StepperProps {
-  shorter: Step;
-  longer: Step;
-  onChange: (picked: TutorOpening[]) => void;
+interface StepperProps<T> {
+  shorter: Step<T>;
+  longer: Step<T>;
+  onChange: (next: T) => void;
   /** The length, between the buttons */
   children: ReactNode;
 }
 
 /** Minus and plus for a lesson's length, or for every lesson's */
-const Stepper: FC<StepperProps> = ({ shorter, longer, onChange, children }) => {
-  const button = ({ label, next, why }: Step, icon: ReactNode) => (
-    <span title={next ? undefined : why}>
+const Stepper = <T,>({
+  shorter,
+  longer,
+  onChange,
+  children,
+}: StepperProps<T>) => {
+  const button = ({ label, next, why }: Step<T>, icon: ReactNode) => (
+    <span title={next === null ? why : undefined}>
       <IconButton
         size="small"
         aria-label={label}
-        disabled={!next}
-        onClick={() => next && onChange(next)}
+        disabled={next === null}
+        onClick={() => next !== null && onChange(next)}
       >
         {icon}
       </IconButton>

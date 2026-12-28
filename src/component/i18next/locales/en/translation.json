@@ -3487,11 +3487,10 @@
     "WEEKLY": {
       "BUTTON": "Change weekly times",
       "TITLE": "New weekly times",
-      "TEXT": "{{course}}: pick the weekly times the instructor is open for every week. Once the other side approves, the booked sessions move to them. Times in your timezone ({{tz}}).",
+      "TEXT": "{{course}}: change the days, the times or how long each lesson is, on times the instructor is open for every week. Once the other side approves, the booked sessions move to them. Times in your timezone ({{tz}}).",
       "ERROR_LOADING": "We couldn't load the instructor's weekly times. Please try again.",
       "NO_TIMES": "The instructor has no weekly time open in the coming weeks. Ask in the chat.",
       "OPEN_WEEKS": "Open {{open}} of the next {{total}} weeks",
-      "SAME_HOURS": "The new times need to add up to {{length}} a week, as they do now.",
       "FROM": "From",
       "NOTE": "A word for the other side (optional)",
       "SUBMIT": "Propose the new times",
@@ -3505,7 +3504,10 @@
       "CONFLICTS_other": "{{count}} weeks could not be booked; Nafham Support is on it.",
       "APPROVE": "Approve",
       "APPROVE_HINT": "Approving moves the booked sessions to the new times.",
-      "STRIP": "New weekly times proposed: {{times}}, from {{date}}"
+      "STRIP": "New weekly times proposed: {{times}}, from {{date}}",
+      "HOURS_FEWER": "{{next}} a week instead of {{now}}. No hours are lost: the ones you have last more weeks.",
+      "HOURS_MORE": "{{next}} a week instead of {{now}}. The hours you have run out sooner.",
+      "HOURS_CHANGE": "Hours a week: {{next}}, now {{now}}"
     },
     "FIRST_TIMES": {
       "KIND": "Weekly times",
@@ -3638,7 +3640,13 @@
       "DAYS_CLOSED": "Nothing open on {{days}}.",
       "DIFFERENT": "Different times",
       "MIXED": "Mixed",
-      "LOST": "Just taken, so no longer picked: {{times}}. Pick another time."
+      "LOST": "Just taken, so no longer picked: {{times}}. Pick another time.",
+      "LENGTH": "Lesson length",
+      "SHORTER_TIMES": "Times ending in orange give a shorter lesson than you chose: a longer one doesn't fit there.",
+      "STOP_TUTOR": "{{days}}: can't be longer, the tutor isn't free right after. For a longer lesson, pick another time.",
+      "STOP_STUDENT": "{{days}}: can't be longer, another lesson starts right after.",
+      "STOP_HOURS": "{{days}}: can't be longer, that is all the hours left.",
+      "STOP_LENGTH": "{{days}}: this is the longest a lesson can be."
     }
   },
   "STAFF_VIEW": {

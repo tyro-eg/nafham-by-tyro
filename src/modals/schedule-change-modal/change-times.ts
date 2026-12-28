@@ -1,9 +1,9 @@
 /**
  * Changing a course's weekly times with the picker used to set them (26 Dec
  * 2026): the current times are picked at first, each can be dropped, moved,
- * made longer or shorter, and the hours a week stay as they are
- * (ScheduleChanges::Create refuses anything else). Entries are UTC here, as
- * the package and the openings of a change give them.
+ * made longer or shorter, and days added (29 Dec 2026: the hours a week need
+ * not stay as they are). Entries are UTC here, as the package and the
+ * openings of a change give them.
  */
 import type { WeeklyEntry } from '../../hooks/useFreezes';
 import type { ChangeOpening } from '../../hooks/useScheduleChanges';
@@ -72,13 +72,19 @@ export const mostTimes = (current: WeeklyEntry[]) =>
 export const changeProblem = (
   picked: WeeklyEntry[],
   current: WeeklyEntry[],
-): 'empty' | 'same' | 'hours' | null => {
+): 'empty' | 'same' | null => {
   if (picked.length === 0) return 'empty';
   if (patternKey(picked) === patternKey(current)) return 'same';
-  if (
-    current.length > 0 &&
-    weeklyHoursPicked(picked) !== weeklyHoursPicked(current)
-  )
-    return 'hours';
   return null;
+};
+
+/** Whether the new times take more or fewer hours a week, or null for as many */
+export const hoursChange = (
+  picked: WeeklyEntry[],
+  current: WeeklyEntry[],
+): 'MORE' | 'FEWER' | null => {
+  const now = weeklyHoursPicked(current);
+  const next = weeklyHoursPicked(picked);
+  if (now === 0 || next === 0 || next === now) return null;
+  return next > now ? 'MORE' : 'FEWER';
 };

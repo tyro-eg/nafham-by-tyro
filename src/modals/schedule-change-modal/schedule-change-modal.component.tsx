@@ -30,6 +30,7 @@ import type { Package } from '../../assets/types';
 import {
   changeProblem,
   currentTimes,
+  hoursChange,
   mostTimes,
   openingLength,
   timesToPick,
@@ -46,9 +47,9 @@ const NOTE_LENGTH = 500;
 
 /**
  * Propose new weekly times for a package: the current ones, to drop, swap
- * for others the tutor is open for every week, or make longer or shorter;
- * the first day they apply, a note. The other side approves and the future
- * lessons move; the hours a week stay the same.
+ * for others the tutor is open for every week, or make longer or shorter,
+ * and days to add; the first day they apply, a note. The other side approves
+ * and the future lessons move, their hours spread over the new times.
  */
 const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   packageData,
@@ -73,6 +74,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   const lost = chosen.filter((time) => !picked.includes(time));
   const max = mostTimes(current);
   const problem = changeProblem(picked, current);
+  const hours = hoursChange(picked, current);
 
   // A second press before the button is greyed
   const sending = useRef(false);
@@ -148,10 +150,11 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           }}
         >
           <LostTimes lost={lost} />
-          {problem === 'hours' && (
+          {hours && (
             <Alert severity="info">
-              {t('SESSION_CHANGES.WEEKLY.SAME_HOURS', {
-                length: lengthLabel(weeklyHoursPicked(current) * 60, t),
+              {t(`SESSION_CHANGES.WEEKLY.HOURS_${hours}`, {
+                now: lengthLabel(weeklyHoursPicked(current) * 60, t),
+                next: lengthLabel(weeklyHoursPicked(picked) * 60, t),
               })}
             </Alert>
           )}

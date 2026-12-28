@@ -7,6 +7,8 @@ import {
   LENGTH_STEP,
   USUAL_LENGTH,
   groupOpeningsByDay,
+  inWeekOrder,
+  isPicked,
   longestOf,
   openingKey,
   openingsOverlap,
@@ -290,6 +292,84 @@ export const spreadDays = (openings: TutorOpening[], count: number) => {
     { length: count },
     (_, index) => open[Math.floor((index * open.length) / count)],
   );
+};
+
+/** How long the lesson of a tap on a time is meant to be: as the day's own,
+ * which moves there, or `minutes` for a day's first */
+const lengthAt = (
+  picked: TutorOpening[],
+  opening: TutorOpening,
+  minutes: number,
+) =>
+  nearestOn(picked, weekdayOf(opening), startOf(opening))[0]
+    ?.duration_minutes ?? minutes;
+
+/**
+ * The lesson a tap on a time books, at the length it gets (lengthAt, or less
+ * where less fits); null when none does. The week shows it, so each time says
+ * how long it is.
+ */
+export const lessonAt = (
+  picked: TutorOpening[],
+  opening: TutorOpening,
+  minutes: number,
+): TutorOpening | null => {
+  const [nearest] = nearestOn(picked, weekdayOf(opening), startOf(opening));
+  return fitted(
+    opening,
+    lengthAt(picked, opening, minutes),
+    picked.filter((time) => time !== nearest),
+  );
+};
+
+/** Open, but for less than the lesson a tap there is meant to book */
+export const isShorterThere = (
+  picked: TutorOpening[],
+  opening: TutorOpening,
+  minutes: number,
+) => {
+  if (isPicked(picked, opening)) return false;
+  const lesson = lessonAt(picked, opening, minutes);
+  return (
+    lesson !== null &&
+    lesson.duration_minutes < lengthAt(picked, opening, minutes)
+  );
+};
+
+/** What keeps a picked time from being half an hour longer, or null */
+export const longerStop = (
+  openings: TutorOpening[],
+  picked: TutorOpening[],
+  time: TutorOpening,
+): NonNullable<TutorOpening['limited_by']> | null => {
+  const opening = findOpening(openings, time) ?? time;
+  const longer = {
+    ...time,
+    duration_minutes: time.duration_minutes + LENGTH_STEP,
+  };
+  if (longer.duration_minutes > longestOf(opening))
+    return opening.limited_by ?? 'tutor';
+  const clash = picked.some(
+    (other) =>
+      openingKey(other) !== openingKey(time) && openingsOverlap(other, longer),
+  );
+  return clash ? 'student' : null;
+};
+
+/** The picked times that can't be longer, by what stops them, in week order */
+export const longerStops = (
+  openings: TutorOpening[],
+  picked: TutorOpening[],
+) => {
+  const stops = new Map<
+    NonNullable<TutorOpening['limited_by']>,
+    TutorOpening[]
+  >();
+  inWeekOrder(picked).forEach((time) => {
+    const why = longerStop(openings, picked, time);
+    if (why) stops.set(why, [...(stops.get(why) ?? []), time]);
+  });
+  return stops;
 };
 
 /**

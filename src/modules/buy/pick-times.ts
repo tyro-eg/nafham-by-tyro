@@ -19,6 +19,9 @@ export interface TutorOpening extends WeeklyEntry {
   /** The longest lesson that can start then: how long the tutor stays open,
    * the hours there are, and the child's next lesson */
   max_minutes?: number;
+  /** What stops it being longer: the tutor's open time, the student's next
+   * lesson, the hours left, or the longest a lesson can be */
+  limited_by?: 'tutor' | 'student' | 'hours' | 'length';
   /** When changing times: in how many of the weeks ahead the tutor is open then */
   open_weeks?: number;
   published_weeks?: number;
