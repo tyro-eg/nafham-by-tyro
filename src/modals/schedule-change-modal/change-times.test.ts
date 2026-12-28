@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   changeProblem,
   currentTimes,
+  hoursChange,
   mostTimes,
   openingLength,
   timesToPick,
@@ -64,13 +65,22 @@ describe('changing weekly times', () => {
     ]);
   });
 
-  it('keeps the hours a week, whatever the lengths', () => {
+  it('can go with any lengths and days, once something changes', () => {
     const now = [time(1, 14, 240), time(3, 14, 30)];
     expect(changeProblem([], now)).toBe('empty');
     expect(changeProblem([now[1], now[0]], now)).toBe('same');
-    expect(changeProblem([time(1, 14, 240)], now)).toBe('hours');
+    expect(changeProblem([time(1, 14, 240)], now)).toBeNull();
     expect(changeProblem([time(1, 14, 180), time(3, 14, 90)], now)).toBeNull();
     expect(changeProblem([time(1, 14)], [])).toBeNull();
+  });
+
+  it('says when the hours a week go up or down', () => {
+    const now = [time(1, 14, 120), time(3, 14)];
+    expect(hoursChange([time(1, 14, 60), time(3, 14)], now)).toBe('FEWER');
+    expect(hoursChange([...now, time(4, 14)], now)).toBe('MORE');
+    expect(hoursChange([time(1, 14, 180)], now)).toBeNull();
+    expect(hoursChange([], now)).toBeNull();
+    expect(hoursChange(now, [])).toBeNull();
   });
 
   it('allows five times, or as many as the course has', () => {

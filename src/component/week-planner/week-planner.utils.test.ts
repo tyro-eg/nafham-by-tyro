@@ -5,7 +5,11 @@ import {
   commonStart,
   isClosest,
   isInside,
+  isShorterThere,
   lengthForAll,
+  lessonAt,
+  longerStop,
+  longerStops,
   moveAll,
   moveTo,
   pickForDays,
@@ -22,6 +26,10 @@ import {
   weeksOfHours,
 } from './week-planner.utils';
 import {
+  changeLength,
+  isPicked,
+  longestOf,
+  openingKey,
   openingsOverlap,
   type TutorOpening,
 } from '../../modules/buy/pick-times';
@@ -235,6 +243,103 @@ describe('the week planner', () => {
         picked
           .slice(i + 1)
           .forEach((next) => expect(openingsOverlap(item, next)).toBe(false));
+      });
+    }
+  });
+
+  it('says which lesson a tap would book: its length is the one it gets', () => {
+    const open = [at(0, 15), at(0, 16, 60), at(2, 16, 60), at(2, 15, 30, 30)];
+    const length = (picked: TutorOpening[], index: number, minutes: number) =>
+      lessonAt(picked, open[index], minutes)?.duration_minutes;
+    expect(length([], 0, 60)).toBe(60);
+    expect(length([], 0, 120)).toBe(120);
+    expect(length([], 2, 120)).toBe(60);
+    expect(length([], 3, 60)).toBe(30);
+    // A picked day's lesson moves there at its own length
+    const [picked] = tapTime([], open[0], 90, 5);
+    expect(length([picked], 1, 30)).toBe(60);
+    [0, 1, 2, 3].forEach((index) => {
+      const after = tapTime([], open[index], 120, 5);
+      expect(after).toEqual([lessonAt([], open[index], 120)]);
+    });
+  });
+
+  it('says what keeps a lesson from being longer', () => {
+    const early = { ...at(0, 15, 60), limited_by: 'hours' as const };
+    const late = at(0, 16, 120);
+    expect(longerStop([early, late], [early], early)).toBe('hours');
+    expect(longerStop([at(1, 15, 60)], [at(1, 15, 60)], at(1, 15, 60))).toBe(
+      'tutor',
+    );
+    expect(longerStop([late], [late], late)).toBeNull();
+    const free = at(0, 15, 120);
+    expect(longerStop([free, late], [free, late], free)).toBe('student');
+  });
+
+  it('says when a time gives a shorter lesson, by the lesson that moves there', () => {
+    const [long, short] = [at(0, 14, 180, 120), at(0, 19, 180, 60)];
+    const open = [long, short, at(0, 12, 60), at(0, 20.5, 60), at(2, 16, 60)];
+    const picked = [long, short];
+    // 12:00 is nearest the two-hour lesson, 8:30 PM the one-hour one
+    expect(isShorterThere(picked, open[2], 60)).toBe(true);
+    expect(isShorterThere(picked, open[3], 120)).toBe(false);
+    expect(isShorterThere(picked, long, 180)).toBe(false);
+    expect(isShorterThere(picked, open[4], 120)).toBe(true);
+    expect(isShorterThere([], open[4], 60)).toBe(false);
+  });
+
+  it('groups the lessons that can not be longer by what stops them', () => {
+    const open = [
+      { ...at(3, 15, 60), limited_by: 'hours' as const },
+      at(0, 15, 60),
+      at(1, 15, 180),
+      { ...at(4, 15, 60), limited_by: 'hours' as const },
+    ];
+    const stops = longerStops(
+      open,
+      open.map((time) => ({ ...time, duration_minutes: 60 })),
+    );
+    expect([...stops.keys()].sort()).toEqual(['hours', 'tutor']);
+    expect(stops.get('hours')!.map(weekdayOf).sort()).toEqual([3, 4]);
+  });
+
+  it('shows on every time what a tap there books, whatever is picked', () => {
+    let state = 11;
+    const roll = (n: number) => {
+      state = (state * 1103515245 + 12345) % 2147483648;
+      return Math.floor((state / 2147483648) * n);
+    };
+    for (let round = 0; round < 300; round += 1) {
+      const starts = new Map<string, TutorOpening>();
+      for (let i = 0; i < 40; i += 1) {
+        const opening = at(roll(4), roll(47) / 2, 30 * (1 + roll(12)));
+        starts.set(openingKey(opening), opening);
+      }
+      const open = [...starts.values()];
+      const picked = open.reduce<TutorOpening[]>((week, opening) => {
+        const time = {
+          ...opening,
+          duration_minutes: 30 * (1 + roll(opening.max_minutes! / 30)),
+        };
+        const fits = !week.some((other) => openingsOverlap(other, time));
+        return week.length < 5 && fits ? [...week, time] : week;
+      }, []);
+      const wanted = 30 * (1 + roll(12));
+      open
+        .filter((opening) => !isPicked(picked, opening))
+        .forEach((opening) => {
+          const lesson = lessonAt(picked, opening, wanted);
+          const after = tapTime(picked, opening, wanted, 7);
+          if (lesson) expect(after).toContainEqual(lesson);
+          else expect(after).toEqual(picked);
+        });
+      // The plus is greyed exactly when a reason is given
+      picked.forEach((time) => {
+        const longest = longestOf(
+          open.find((item) => openingKey(item) === openingKey(time))!,
+        );
+        const longer = changeLength(picked, time, 30, longest);
+        expect(longerStop(open, picked, time) === null).toBe(longer !== null);
       });
     }
   });

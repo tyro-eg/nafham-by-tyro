@@ -85,6 +85,8 @@ export interface ChangeOpening extends WeeklyOpening {
   student_busy: string | null;
   /** The longest lesson that can start then, in minutes */
   max_minutes?: number;
+  /** What stops it being longer */
+  limited_by?: 'tutor' | 'student' | 'hours' | 'length';
 }
 
 /**

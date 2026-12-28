@@ -13,6 +13,8 @@ import {
   UndoRounded,
 } from '@mui/icons-material';
 
+import { hoursChange } from '../../modals/schedule-change-modal/change-times';
+import { lengthLabel, weeklyHoursPicked } from '../buy/pick-times';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { formatDay } from '../../lib/format-instant';
@@ -818,6 +820,17 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
               locale,
               minutes,
             ),
+          })}
+        </p>
+      )}
+      {!first && hoursChange(request.pattern, request.previous_pattern) && (
+        <p className="rq__muted">
+          {t('SESSION_CHANGES.WEEKLY.HOURS_CHANGE', {
+            now: lengthLabel(
+              weeklyHoursPicked(request.previous_pattern) * 60,
+              t,
+            ),
+            next: lengthLabel(weeklyHoursPicked(request.pattern) * 60, t),
           })}
         </p>
       )}
