@@ -24,11 +24,9 @@ import CourseFilesDialog, {
 import { usualTimesLabel } from '../../../../lib/usual-times';
 import { renewalHoldDays } from '../../../../lib/renewal-hold';
 import { formatInstant } from '../../../../lib/format-instant';
-import {
-  childHeaders,
-  useCancelFreeze,
-  useEndFreeze,
-} from '../../../../hooks/useFreezes';
+import type { PackageFreeze } from '../../../../hooks/useFreezes';
+import PauseActions from '../../../../component/pause-status/pause-actions.component';
+import PauseResult from '../../../../component/pause-status/pause-result.component';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import { parseISO, format } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
@@ -589,15 +587,8 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   const currentUser = useAppSelector(selectCurrentUser);
   const locale = `${i18n.language}-u-nu-latn`;
   const [modal, setModal] = useState<'freeze' | 'weekly' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const endFreeze = useEndFreeze();
-  const cancelFreeze = useCancelFreeze();
-  const asChild = childHeaders(currentUser?.type, packageData.student?.id);
+  const [stopped, setStopped] = useState<PackageFreeze | null>(null);
   const freeze = packageData.freeze;
-  // Times inside the pause given to another student meanwhile: they stay
-  // if the family comes back early, which is said before confirming
-  const lentTimes = freeze?.lent_times ?? [];
-  const [confirmEnd, setConfirmEnd] = useState(false);
   const change = packageData.pending_schedule_change;
   // A child with their own login does not pause; the parent does
   const family =
@@ -607,6 +598,14 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
   // weekly-times button shows here
   const noRoom = !isTutor && !!packageData.no_room;
   const canSet = canSetWeeklyTimes(packageData, currentUser, isTutor);
+  // Nor while Nafham Support is finding other times with them
+  const canChange =
+    family &&
+    !canSet &&
+    !change &&
+    !freeze &&
+    !noRoom &&
+    !packageData.weekly_times_with_support;
   const minutes = (count: number) =>
     t('MYSESSIONS.MAIN.CARD.MINUTES_COUNT', { count });
   // yyyy-mm-dd as the reader's calendar writes it, e.g. "Wed, Nov 11"
@@ -616,15 +615,6 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
       day: 'numeric',
       month: 'short',
     });
-
-  const run = async (action: () => Promise<unknown>) => {
-    setError(null);
-    try {
-      await action();
-    } catch {
-      setError(t('SESSION_CHANGES.FREEZE.ERROR'));
-    }
-  };
 
   // The usual weekly time (F2) is the card's Weekly times block above, which
   // also covers none yet and waiting for the tutor
@@ -655,82 +645,37 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
                 )}
               </span>
             )}
-            {!isTutor && family && (
-              <span className="pk-card__strip-actions">
-                {freeze.status === 'active' && !confirmEnd && (
-                  <Button
-                    size="small"
-                    variant="text"
-                    disabled={endFreeze.isPending}
-                    onClick={() =>
-                      lentTimes.length
-                        ? setConfirmEnd(true)
-                        : run(() =>
-                            endFreeze.mutateAsync({
-                              freezeId: freeze.id,
-                              headers: asChild,
-                            }),
-                          )
-                    }
-                  >
-                    {t('SESSION_CHANGES.FREEZE.END_EARLY')}
-                  </Button>
-                )}
-                {freeze.status === 'scheduled' && (
-                  <Button
-                    size="small"
-                    variant="text"
-                    disabled={cancelFreeze.isPending}
-                    onClick={() =>
-                      run(() =>
-                        cancelFreeze.mutateAsync({
-                          freezeId: freeze.id,
-                          headers: asChild,
-                        }),
-                      )
-                    }
-                  >
-                    {t('SESSION_CHANGES.FREEZE.CALL_OFF')}
-                  </Button>
-                )}
-              </span>
+            {!isTutor && (
+              <PauseActions
+                pause={freeze}
+                studentId={packageData.student?.id}
+                onStopped={setStopped}
+              />
             )}
-            {confirmEnd && freeze.status === 'active' && (
-              <div className="pk-card__strip-confirm" role="alert">
-                <span>
-                  {t('SESSION_CHANGES.FREEZE.END_EARLY_LENT', {
-                    count: lentTimes.length,
-                    times: lentTimes
-                      .map((time) => formatInstant(time, locale))
-                      .join(' · '),
-                  })}
-                </span>
-                <span className="pk-card__strip-actions">
-                  <Button
-                    size="small"
-                    variant="contained"
-                    disabled={endFreeze.isPending}
-                    onClick={() =>
-                      run(async () => {
-                        await endFreeze.mutateAsync({
-                          freezeId: freeze.id,
-                          headers: asChild,
-                        });
-                        setConfirmEnd(false);
-                      })
-                    }
-                  >
-                    {t('SESSION_CHANGES.FREEZE.END_EARLY_CONFIRM')}
-                  </Button>
-                  <Button
-                    size="small"
-                    variant="text"
-                    onClick={() => setConfirmEnd(false)}
-                  >
-                    {t('SESSION_CHANGES.FREEZE.END_EARLY_KEEP')}
-                  </Button>
-                </span>
-              </div>
+          </div>
+        </div>
+      )}
+
+      {/* Just called off or ended: what came back, and new times only for
+          what could not (27 Dec 2026) */}
+      {!freeze && stopped && (
+        <div className="pk-card__strip pk-card__strip--stopped" role="status">
+          <EventRepeatRounded aria-hidden="true" />
+          <div className="pk-card__strip-text">
+            <strong>
+              {t(
+                `SESSION_CHANGES.FREEZE.RESULT.TITLE_${stopped.status.toUpperCase()}`,
+              )}
+            </strong>
+            <PauseResult pause={stopped} />
+            {canChange && !!stopped.unbooked_times?.length && (
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => setModal('weekly')}
+              >
+                {t('SESSION_CHANGES.WEEKLY.BUTTON')}
+              </Button>
             )}
           </div>
         </div>
@@ -769,8 +714,6 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
         </div>
       )}
 
-      {error && <p className="pk-card__strip-error">{error}</p>}
-
       <div className="pk-card__change-buttons">
         {!isTutor && family && !freeze && (
           <Button
@@ -783,23 +726,17 @@ const PackageChanges: FC<{ packageData: Package; isTutor: boolean }> = ({
             {t('SESSION_CHANGES.FREEZE.BUTTON')}
           </Button>
         )}
-        {/* Nor while Nafham Support is finding other times with them */}
-        {family &&
-          !canSet &&
-          !change &&
-          !freeze &&
-          !noRoom &&
-          !packageData.weekly_times_with_support && (
-            <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
-              startIcon={<EventRepeatRounded />}
-              onClick={() => setModal('weekly')}
-            >
-              {t('SESSION_CHANGES.WEEKLY.BUTTON')}
-            </Button>
-          )}
+        {canChange && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            startIcon={<EventRepeatRounded />}
+            onClick={() => setModal('weekly')}
+          >
+            {t('SESSION_CHANGES.WEEKLY.BUTTON')}
+          </Button>
+        )}
       </div>
 
       <Dialog

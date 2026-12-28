@@ -3386,19 +3386,21 @@
     },
     "REQUESTS": {
       "TITLE": "Requests",
-      "SUBTITLE": "Proposals to move a session or change weekly times. Times are in your timezone ({{tz}}).",
-      "SUBTITLE_FAMILY": "Free trials, and proposals to move a session or change weekly times. Times are in your timezone ({{tz}}).",
+      "SUBTITLE": "Proposals to move a session or change weekly times, and pauses. Times are in your timezone ({{tz}}).",
+      "SUBTITLE_FAMILY": "Free trials, proposals to move a session or change weekly times, and pauses. Times are in your timezone ({{tz}}).",
       "TABS": {
         "INBOX": "Needs your answer",
         "SENT": "Sent",
-        "HISTORY": "History"
+        "HISTORY": "History",
+        "PAUSES": "Pauses"
       },
       "ERROR_LOADING": "We couldn't load the requests. Please try again.",
       "EMPTY": {
         "INBOX": "Nothing to answer right now. We message you in the chat and by email when the other side proposes a change.",
         "SENT": "You have no open proposals. Move a session from My sessions, or change the weekly times from My courses.",
         "HISTORY": "Answered proposals will show here.",
-        "TRIALS": "No free trials right now."
+        "TRIALS": "No free trials right now.",
+        "PAUSES": "No course has been paused."
       },
       "KIND": {
         "MOVE": "Move a session",
@@ -3409,7 +3411,19 @@
       "REASON": "Reason: {{reason}}",
       "WITHDRAW": "Withdraw",
       "WAITING_COUNT_one": "{{count}} request waiting",
-      "WAITING_COUNT_other": "{{count}} requests waiting"
+      "WAITING_COUNT_other": "{{count}} requests waiting",
+      "PAUSE": {
+        "TITLE": "Sessions with {{name}} paused",
+        "DATES_one": "{{from}} to {{to}} ({{count}} day)",
+        "DATES_other": "{{from}} to {{to}} ({{count}} days)",
+        "BACK_ON": "Back on {{day}}",
+        "STATUS": {
+          "SCHEDULED": "Coming up",
+          "ACTIVE": "On now",
+          "ENDED": "Over",
+          "CANCELLED": "Called off"
+        }
+      }
     },
     "FREEZE": {
       "BUTTON": "Pause sessions",
@@ -3420,6 +3434,9 @@
       "LENGTH_one": "{{count}} day · sessions resume on {{resume}}",
       "LENGTH_other": "{{count}} days · sessions resume on {{resume}}",
       "LENGTH_WRONG": "A pause lasts between {{min}} and {{max}} days",
+      "LENGTH_UNTIL_one": "{{count}} day, until {{last}}",
+      "LENGTH_UNTIL_other": "{{count}} days, until {{last}}",
+      "TOO_SOON": "The first day can be {{day}} at the earliest",
       "CANCELS_zero": "No booked session falls in these days.",
       "CANCELS_one": "{{count}} booked session is cancelled:",
       "CANCELS_other": "{{count}} booked sessions are cancelled:",
@@ -3450,7 +3467,22 @@
       "END_EARLY_LENT_other": "While you were away, these times were given to another student and stay theirs: {{times}}. Your sessions restart from the next free week, and Nafham Support will sort out those weeks with you.",
       "END_EARLY_CONFIRM": "Come back anyway",
       "END_EARLY_KEEP": "Keep the pause",
-      "CALL_OFF": "Call it off"
+      "CALL_OFF": "Call it off",
+      "RESULT": {
+        "TITLE_CANCELLED": "The pause is called off",
+        "TITLE_ENDED": "The pause is over",
+        "BACK_one": "{{count}} session is booked again at its usual time: {{times}}.",
+        "BACK_other": "{{count}} sessions are booked again at their usual times: {{times}}.",
+        "NOT_BACK_one": "{{count}} session could not be booked again: {{times}}.",
+        "NOT_BACK_other": "{{count}} sessions could not be booked again: {{times}}.",
+        "NOT_BACK_HELP": "Pick new weekly times, or Nafham Support will sort it out with you.",
+        "NO_HOURS_one": "There are not enough hours left to book {{count}} session again: {{times}}.",
+        "NO_HOURS_other": "There are not enough hours left to book {{count}} sessions again: {{times}}.",
+        "NO_HOURS_HELP": "Add hours to book them.",
+        "UNCHANGED": "No session had been cancelled for it, so nothing changes.",
+        "NEW_TIMES": "The usual times were released; pick new times with Nafham Support to come back.",
+        "MORE": "{{count}} more"
+      }
     },
     "WEEKLY": {
       "BUTTON": "Change weekly times",
@@ -3528,13 +3560,8 @@
         "NOTE": "A word for the other side (optional)",
         "SEND_MOVE": "Propose these times",
         "SEND_CANCEL": "Cancel the session",
-        "START": "From which day?",
-        "FROM_DAY": "From {{day}}",
-        "ANOTHER_DAY": "Another day",
-        "LENGTH": "For how long?",
         "WEEKS_one": "{{count}} week",
         "WEEKS_other": "{{count}} weeks",
-        "LONGER_PAUSE": "For a longer pause, use Pause sessions on My courses.",
         "SEND_PAUSE": "Pause the sessions",
         "FROM_WHEN": "From when?",
         "YOUR_TIMES": "Your weekly times with {{name}}",
