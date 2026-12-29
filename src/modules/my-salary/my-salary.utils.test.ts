@@ -123,6 +123,22 @@ describe('toSalaryReport', () => {
     );
     expect(report.pricedHours).toBe(1);
   });
+
+  it('leaves trials, paid once, out of the average per hour', () => {
+    const report = toSalaryReport(
+      response([
+        line({ hours: 1, amount: 200 }),
+        line({
+          session_id: 2,
+          session_type: 'trial',
+          per_trial: true,
+          rate: 50,
+          amount: 50,
+        }),
+      ]),
+    );
+    expect([report.pricedHours, report.pricedAmount]).toEqual([1, 200]);
+  });
 });
 
 describe('sessions left out of the total', () => {

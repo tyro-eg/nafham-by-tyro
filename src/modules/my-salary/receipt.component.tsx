@@ -64,7 +64,7 @@ const Receipt: FC<ReceiptProps> = ({
             <dt>{t('MY_SALARY.STATS.AVG_RATE')}</dt>
             <dd>
               {report.pricedHours
-                ? egp(report.amount / report.pricedHours, 0)
+                ? egp(report.pricedAmount / report.pricedHours, 0)
                 : '–'}
             </dd>
             <dd className="muted">

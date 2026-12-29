@@ -1731,6 +1731,7 @@
       "HINT_other": "{{count}} sessions"
     },
     "LINE_CALC": "{{hours}} h × {{rate}}",
+    "TRIAL_CALC": "{{rate}} per trial",
     "STUDENT_MISSED": "Student missed",
     "TRIAL_STUDENT_MISSED": "Free trial · student missed",
     "FREE_TRIAL": "Free trial",
@@ -1738,7 +1739,7 @@
     "LATE_CANCEL_FULL_PLAIN": "Paid: the family cancelled late",
     "EMPTY_MTD": "No paid sessions yet this month. Your earnings will appear here as sessions are completed.",
     "EMPTY_MONTH": "No paid sessions in this month.",
-    "NOTE": "You're paid for completed sessions, free trials, sessions your student missed and late family cancellations our team decides to pay, for their booked length at your hourly rate for each course. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
+    "NOTE": "You're paid for completed sessions, sessions your student missed and late family cancellations our team decides to pay, for their booked length at your hourly rate for each course. A free trial pays your trial rate, once for the whole trial. Other cancellations and sessions you missed aren't paid. Your final payout may differ.",
     "TABS": {
       "SALARY": "Salary",
       "RATES": "My rates"

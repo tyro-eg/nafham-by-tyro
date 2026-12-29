@@ -86,10 +86,15 @@ const SessionList: FC<SessionListProps> = ({ lines, locale, egp }) => {
             <span className="sal-line__calc">
               {line.on_old_rate && <OldRate />}
               <span>
-                {t('MY_SALARY.LINE_CALC', {
-                  hours: formatHours(line.hours),
-                  rate: problem || !line.rate ? '?' : egp(line.rate),
-                })}
+                {t(
+                  line.per_trial
+                    ? 'MY_SALARY.TRIAL_CALC'
+                    : 'MY_SALARY.LINE_CALC',
+                  {
+                    hours: formatHours(line.hours),
+                    rate: problem || !line.rate ? '?' : egp(line.rate),
+                  },
+                )}
               </span>
             </span>
             <strong className="sal-line__amount">

@@ -53,6 +53,8 @@ export interface MySalaryLine {
    * a raise. Missing from an older backend.
    */
   on_old_rate?: boolean;
+  /** A free trial: `rate` is for the whole trial. Missing from an older backend. */
+  per_trial?: boolean;
   flags: string[];
 }
 
@@ -112,8 +114,12 @@ export interface SalaryReport {
   rateLooksWrongSessions: number;
   upcomingAmount: number;
   upcomingSessions: number;
-  /** Paid hours with a usable rate, for the average */
+  /**
+   * Hours paid by the hour with a usable rate, and what they came to: for the
+   * average. A trial is paid once, so it is not in it.
+   */
   pricedHours: number;
+  pricedAmount: number;
   /** Taken off the month by a manager, with the reason */
   deductions: SalaryDeduction[];
   deducted: number;
@@ -139,6 +145,7 @@ export const EMPTY_REPORT: SalaryReport = {
   upcomingAmount: 0,
   upcomingSessions: 0,
   pricedHours: 0,
+  pricedAmount: 0,
   deductions: [],
   deducted: 0,
   toPay: null,
@@ -177,6 +184,7 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
       (a, b) =>
         new Date(b.start_time).getTime() - new Date(a.start_time).getTime(),
     );
+  const priced = lines.filter((line) => !line.per_trial && !rateProblem(line));
   return {
     lines,
     hours: data.totals.hours,
@@ -186,9 +194,8 @@ export const toSalaryReport = (data?: MySalaryResponse): SalaryReport => {
     rateLooksWrongSessions: data.totals.rate_looks_wrong ?? 0,
     upcomingAmount: data.upcoming.amount,
     upcomingSessions: data.upcoming.sessions,
-    pricedHours: lines
-      .filter((line) => !rateProblem(line))
-      .reduce((acc, line) => acc + paidHours(line), 0),
+    pricedHours: priced.reduce((acc, line) => acc + paidHours(line), 0),
+    pricedAmount: priced.reduce((acc, line) => acc + line.amount, 0),
     deductions: (data.pay?.deductions ?? []).map((deduction) => ({
       id: deduction.id,
       amount: deduction.amount,
