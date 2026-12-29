@@ -29,6 +29,19 @@
       "LOGOUT": "Logout"
     }
   },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "OPEN": "Notifications",
+    "OPEN_UNREAD": "Notifications, {{count}} unread",
+    "UNREAD": "Unread",
+    "READ_ALL": "Mark all as read",
+    "EMPTY": "No notifications yet",
+    "EMPTY_HINT": "Cancelled and moved lessons, weekly times, free trials and pauses will show here.",
+    "FAILED": "Your notifications could not be loaded.",
+    "RETRY": "Try again",
+    "MORE": "Show older",
+    "CLOSE": "Close"
+  },
   "NAVIGATION": {
     "HOME": "Home",
     "MY_INSTRUCTORS": "My Tutors",

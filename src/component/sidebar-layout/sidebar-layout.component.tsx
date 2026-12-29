@@ -34,6 +34,7 @@ import NewCourseMenu from './new-course-menu.component';
 import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
+import NotificationBell from '../notifications/notification-bell.component';
 import NextSessionBanner from '../next-session-banner/next-session-banner.component';
 import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
@@ -155,6 +156,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
         <Link to={homeLink} className="side-layout__logo">
           <img src={logo} alt="Nafham by Tyro" />
         </Link>
+        <NotificationBell />
         <Avatar
           src={currentUser.avatar}
           alt={currentUser.first_name}
@@ -175,6 +177,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
           <Link to={homeLink} className="side-layout__logo">
             <img src={logo} alt="Nafham by Tyro" />
           </Link>
+          <NotificationBell className="side-layout__bell" />
           <IconButton
             className="side-layout__close"
             onClick={() => setDrawerOpen(false)}

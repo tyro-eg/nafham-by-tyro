@@ -112,6 +112,10 @@ $topbar-height: 6.4rem;
       padding: 0;
     }
 
+    &--collapsed &__bell.MuiIconButton-root {
+      margin-inline-start: 0;
+    }
+
     &--collapsed &__logo img {
       height: 3.2rem;
     }
@@ -226,6 +230,15 @@ $topbar-height: 6.4rem;
 
     @include respond(tab-land) {
       height: 3.6rem;
+    }
+  }
+
+  // The top bar has its own on small screens
+  &__bell.MuiIconButton-root {
+    margin-inline-start: auto;
+
+    @include respond(tab-land) {
+      display: none;
     }
   }
 
