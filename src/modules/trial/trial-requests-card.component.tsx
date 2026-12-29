@@ -19,6 +19,7 @@ import {
 import { bookingErrorMessage } from '../../hooks/useSessions';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
+import SuggestedTimes from './suggested-times.component';
 import { formatSlot, pickAgainDraft, saveDraft } from './trial.types';
 
 import './trial-requests-card.styles.scss';
@@ -170,6 +171,9 @@ export const TrialRequestRow: FC<{
               `TRIAL.REQUESTS.REASON.${(request.unmatched_reason ?? 'no_candidates').toUpperCase()}`,
             )}
           </p>
+        )}
+        {unmatched && !request.from_team && (
+          <SuggestedTimes request={request} />
         )}
         {refused && (
           <p className="trial-req__deadline" dir="auto">

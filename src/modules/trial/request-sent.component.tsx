@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material';
 
 import type { TrialRequest } from '../../hooks/useTrial';
+import SuggestedTimes from './suggested-times.component';
 import { formatSlot } from './trial.types';
 import { DISPATCH_UI } from './dispatch-ui';
 
@@ -17,6 +18,8 @@ interface RequestSentProps {
   request: TrialRequest;
   /** Back to the tutors step, to pick another time */
   onRetry: () => void;
+  /** One of the nearest times was asked for instead */
+  onMoved?: (request: TrialRequest) => void;
 }
 
 /**
@@ -24,7 +27,7 @@ interface RequestSentProps {
  * back at the latest, and what happens next. A request nobody could take
  * (no instructor at that time) asks for another time instead.
  */
-const RequestSent: FC<RequestSentProps> = ({ request, onRetry }) => {
+const RequestSent: FC<RequestSentProps> = ({ request, onRetry, onMoved }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
 
@@ -68,6 +71,7 @@ const RequestSent: FC<RequestSentProps> = ({ request, onRetry }) => {
         </span>
         <h2 className="trial-sent__title">{t('TRIAL.SENT.UNMATCHED')}</h2>
         <p className="trial-sent__text">{t('TRIAL.SENT.UNMATCHED_TEXT')}</p>
+        <SuggestedTimes request={request} onMoved={onMoved} />
         <div className="trial-sent__actions">
           <Button className="trial__cta" variant="contained" onClick={onRetry}>
             {t('TRIAL.REQUESTS.PICK_AGAIN')}
