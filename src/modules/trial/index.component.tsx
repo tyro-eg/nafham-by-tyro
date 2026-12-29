@@ -288,6 +288,7 @@ const TrialPage: FC = () => {
           <div className="trial__card trial__card--success">
             <RequestSent
               request={sent}
+              onMoved={setSent}
               onRetry={() => {
                 setSent(null);
                 // An approved extra trial that again found no instructor is

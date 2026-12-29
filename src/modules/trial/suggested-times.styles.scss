@@ -1,0 +1,28 @@
+@import '../../assets/styles/variables.scss';
+
+.trial-times {
+  display: grid;
+  gap: $space-2;
+  margin-top: $space-2;
+
+  &__title {
+    margin: 0;
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-strong;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+}
+
+.trial-sent .trial-times {
+  justify-items: center;
+
+  &__row {
+    justify-content: center;
+  }
+}

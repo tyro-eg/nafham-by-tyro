@@ -116,6 +116,8 @@ export interface TrialRequest {
   note?: string | null;
   unmatched_reason?: 'no_candidates' | 'all_declined' | 'timed_out' | null;
   created_at: string;
+  /** Unmatched: the nearest times an instructor is free (nothing is booked) */
+  suggested_times?: string[];
   exam_board?: ExamBoardOption | null;
   /** How many instructors have been asked so far */
   offers_count: number;
@@ -482,6 +484,38 @@ export function useCancelTrialRequest() {
       return response.data.data as TrialRequest;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...trialKeys.all, 'requests'],
+      });
+    },
+    // The caller shows the backend's reason inline
+    onError: () => undefined,
+  });
+}
+
+/** Ask for one of the suggested times of a request nobody could take */
+export function useMoveTrialRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      request,
+      startTime,
+    }: {
+      request: TrialRequest;
+      startTime: string;
+    }) => {
+      const config = request.student
+        ? { headers: { 'X-Child-Id': String(request.student.id) } }
+        : {};
+      const response = await patch(
+        `/trial_requests/${request.id}/move`,
+        { start_time: startTime },
+        config,
+      );
+      return response.data.data as TrialRequest;
+    },
+    // Refused too: the time may just have been taken, so read them again
+    onSettled: () => {
       queryClient.invalidateQueries({
         queryKey: [...trialKeys.all, 'requests'],
       });

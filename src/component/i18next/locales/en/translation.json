@@ -2134,6 +2134,12 @@
       "CANCEL_ERROR": "We couldn't cancel the request. Please try again.",
       "TEAM_FINDING": "Our team is finding your instructor",
       "ASK_ONE": "Book a free trial"
+    },
+    "SUGGESTED": {
+      "TITLE": "The nearest times an instructor is free",
+      "ASK": "Ask for {{time}}",
+      "BACK": "Choose another",
+      "ERROR": "We couldn't ask for that time. Please try another."
     }
   },
   "AVAILABILITY": {
