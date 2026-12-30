@@ -942,6 +942,17 @@
     "LOADING_MORE": "Loading more courses...",
     "ERROR_TITLE": "Error Loading Courses",
     "ERROR_SUBTITLE": "Failed to load courses. Please try again.",
+    "WAITING": {
+      "TITLE": "Paid, waiting for a tutor",
+      "TEXT": "You've paid for these and we're choosing the right tutor. Each one moves to your courses, with its hours, as soon as its tutor is chosen.",
+      "STATUS": "Waiting for a tutor",
+      "HOURS": "{{hours}} hours",
+      "PRIVATE": "Private",
+      "GROUP": "Group",
+      "PAID_ON": "Paid on {{date}}",
+      "STARTS": "Expected start: {{date}}",
+      "ASK": "Ask us about it"
+    },
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
       "TITLE": "{{tutor}} has no free time at your usual times any more",
@@ -3013,6 +3024,7 @@
       "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new course with {{tutor}}, hours added.",
       "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the course with {{tutor}}.",
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
+      "LINE_MATCH_BY_TEAM": "{{hours}}h {{course}} for {{student}}: we're finding the right tutor and will tell you who it is.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
       "BACK_TO_PACKAGE": "Back to my courses",
