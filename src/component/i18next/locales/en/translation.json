@@ -3013,6 +3013,7 @@
       "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new course with {{tutor}}, hours added.",
       "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the course with {{tutor}}.",
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
+      "LINE_MATCH_BY_TEAM": "{{hours}}h {{course}} for {{student}}: we're finding the right tutor and will tell you who it is.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
       "BACK_TO_PACKAGE": "Back to my courses",
