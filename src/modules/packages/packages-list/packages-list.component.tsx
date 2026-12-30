@@ -5,7 +5,8 @@ import { Avatar, Button, Skeleton } from '@mui/material';
 import { AddShoppingCartRounded, Inventory } from '@mui/icons-material';
 
 import { useInfinitePackages } from '../../../hooks/usePackages';
-import { useFamily } from '../../../hooks/useFamily';
+import { useActiveChild, useFamily } from '../../../hooks/useFamily';
+import { useWaitingCourses } from '../../../hooks/useWaitingCourses';
 import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
 import { childColor } from '../../../lib/family-child';
@@ -121,6 +122,12 @@ const PackagesList: FC = () => {
     [data],
   );
 
+  // "No courses yet" would be wrong above a paid one that waits for its tutor
+  const { childId } = useActiveChild(family.data?.children);
+  const waiting = useWaitingCourses(renewal !== undefined).data?.some(
+    (course) => !isParent || !Number(childId) || course.student_id === childId,
+  );
+
   const renewingPackage = packages.find((pkg) => pkg.id === renewing);
   const renewingHours = renewingPackage
     ? hoursLeft(renewingPackage)
@@ -182,6 +189,8 @@ const PackagesList: FC = () => {
       </div>
     );
   }
+
+  if (packages.length === 0 && waiting) return null;
 
   if (packages.length === 0) {
     return (

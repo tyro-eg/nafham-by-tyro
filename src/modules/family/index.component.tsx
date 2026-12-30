@@ -49,6 +49,7 @@ import RenewDialog from '../payments/renew-dialog.component';
 import RenewAllSheet from '../payments/renew-all-sheet.component';
 import RenewAllBanner from '../payments/renew-all-banner.component';
 import OpenPaymentBanner from '../payments/open-payment-banner.component';
+import WaitingCourses from '../packages/waiting-courses/waiting-courses.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
 import { TrialFeedbackCards } from '../trial-feedback/trial-feedback-cards.component';
 import { ProgressReportCards } from '../lesson-feedback/lesson-feedback-cards.component';
@@ -708,6 +709,8 @@ const FamilyHome: FC = () => {
           </Alert>
         )}
         <OpenPaymentBanner />
+        {/* Paid for, still waiting for a tutor: every child's */}
+        <WaitingCourses showStudent />
         <TrialFollowUps />
         {/* The tutors' feedback after free trials, with each child's name */}
         <TrialFeedbackCards showStudent />

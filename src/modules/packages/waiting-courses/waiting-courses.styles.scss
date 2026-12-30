@@ -1,0 +1,90 @@
+@import '../../../assets/styles/variables.scss';
+
+.waiting-courses {
+  margin: 0 0 $space-4;
+  padding: 1.8rem;
+  border: 1px solid rgba($warning-500, 0.35);
+  border-radius: 1.8rem;
+  background: $warning-50;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: $text-strong;
+
+    svg {
+      color: $warning-500;
+    }
+  }
+
+  &__text {
+    margin: 0.4rem 0 1.4rem;
+    font-size: 1.4rem;
+    color: $text-body;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__card {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    justify-items: start;
+    padding: 1.4rem 1.6rem;
+    border-radius: 1.4rem;
+    background: $surface;
+    font-size: 1.4rem;
+    color: $text-body;
+  }
+
+  &__status {
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    background: $warning-50;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $color-warning-text;
+  }
+
+  &__course {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  &__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+
+    svg {
+      flex: none;
+      font-size: 1.6rem;
+      color: $text-muted;
+    }
+
+    &--paid svg {
+      color: $success-500;
+    }
+  }
+
+  &__link {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: $brand-700;
+  }
+}

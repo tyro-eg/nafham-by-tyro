@@ -942,6 +942,17 @@
     "LOADING_MORE": "Loading more courses...",
     "ERROR_TITLE": "Error Loading Courses",
     "ERROR_SUBTITLE": "Failed to load courses. Please try again.",
+    "WAITING": {
+      "TITLE": "Paid, waiting for a tutor",
+      "TEXT": "You've paid for these and we're choosing the right tutor. Each one moves to your courses, with its hours, as soon as its tutor is chosen.",
+      "STATUS": "Waiting for a tutor",
+      "HOURS": "{{hours}} hours",
+      "PRIVATE": "Private",
+      "GROUP": "Group",
+      "PAID_ON": "Paid on {{date}}",
+      "STARTS": "Expected start: {{date}}",
+      "ASK": "Ask us about it"
+    },
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
       "TITLE": "{{tutor}} has no free time at your usual times any more",
