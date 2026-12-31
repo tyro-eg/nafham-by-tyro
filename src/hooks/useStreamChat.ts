@@ -79,8 +79,8 @@ export function useOpenSupportConversation() {
  * Whether the current user may open a conversation with another user.
  * Chat must be configured, and a student may only message instructors
  * they have a package with (the backend refuses anything else with 403).
- * Tutors reach their students through pages that already list package
- * students only.
+ * For a tutor the page decides, as a student with only a free trial has no
+ * chat yet: a lesson says so itself (can_message), My Students by its hours.
  */
 export function useCanMessage(userId?: number | string): boolean {
   const currentUser = useAppSelector(selectCurrentUser);

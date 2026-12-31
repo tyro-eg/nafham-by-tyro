@@ -41,7 +41,9 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
 
   const isInstructor = !!session && session.tutor?.id === currentUser?.id;
   const counterpart = isInstructor ? session?.student : session?.tutor;
-  const canMessage = useCanMessage(counterpart?.id);
+  const allowed = useCanMessage(counterpart?.id);
+  // A free trial has no chat: it opens when the family pays
+  const canMessage = allowed && session?.can_message !== false;
   const chat = useStartConversation();
 
   if (!session) return null;

@@ -1853,7 +1853,7 @@
     "UNREAD_COUNT_other": "{{count}} unread messages",
     "EMPTY": {
       "TITLE": "No conversations yet",
-      "STUDENT_TEXT": "Message a tutor from their profile. Nafham Support joins every conversation.",
+      "STUDENT_TEXT": "The chat with a tutor opens here once you buy a course with them. Nafham Support joins every conversation.",
       "TUTOR_TEXT": "Conversations with your students will appear here. Nafham Support joins every conversation."
     },
     "PICK": {

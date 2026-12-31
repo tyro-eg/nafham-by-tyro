@@ -290,7 +290,8 @@ const StudentPage: FC = () => {
                 </Button>
               </>
             )}
-            {chat.isAvailable && (
+            {/* The chat opens when the family pays, not with a trial */}
+            {chat.isAvailable && hasCourse && (
               <Button
                 variant="outlined"
                 startIcon={<ChatBubbleOutlineRounded />}

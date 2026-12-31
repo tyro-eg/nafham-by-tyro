@@ -118,7 +118,9 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
   const [sessionName, setSessionName] = useState('');
   // The other person in the session; chat only when the backend allows it
   const counterpart = isInstructor ? session.student : session.tutor;
-  const canMessage = useCanMessage(counterpart?.id);
+  const allowed = useCanMessage(counterpart?.id);
+  // A free trial has no chat: it opens when the family pays
+  const canMessage = allowed && session.can_message !== false;
   const chat = useStartConversation();
   const [sessionDuration, setSessionDuration] = useState(0);
   // Cancelling and moving: the backend says what this viewer may do; for
