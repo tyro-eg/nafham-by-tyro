@@ -16,7 +16,7 @@ import {
   SettingsRounded,
 } from '@mui/icons-material';
 
-import { ASSISTANT_COMING_SOON } from '../../lib/features';
+import { ASSISTANT_COMING_SOON, SHOW_TUTOR_SALARY } from '../../lib/features';
 import { NavPage, NavSection, withPages } from './nav-sections';
 
 export type Section = NavSection<JSX.Element>;
@@ -181,12 +181,19 @@ export const buildNav = ({
             },
           ],
         },
-        {
-          key: 'salary',
-          label: t('NAVIGATION.MY_SALARY'),
-          icon: <PaymentsRounded />,
-          pages: [{ to: '/my_salary', label: t('NAVIGATION.MY_SALARY') }],
-        },
+        SHOW_TUTOR_SALARY
+          ? {
+              key: 'salary',
+              label: t('NAVIGATION.MY_SALARY'),
+              icon: <PaymentsRounded />,
+              pages: [{ to: '/my_salary', label: t('NAVIGATION.MY_SALARY') }],
+            }
+          : {
+              key: 'rates',
+              label: t('NAVIGATION.MY_RATES'),
+              icon: <PaymentsRounded />,
+              pages: [{ to: '/my_rates', label: t('NAVIGATION.MY_RATES') }],
+            },
         {
           key: 'profile',
           label: t('HEADER.USER.PROFILE'),
