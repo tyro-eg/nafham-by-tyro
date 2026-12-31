@@ -5,7 +5,7 @@ import AfterAuth from '../guarded-route/after-auth.component';
 import Loader from './Loader';
 import { CurrentUser } from '../../assets/types';
 import { getHomePath } from '../../assets/utils/home-path';
-import { ASSISTANT_COMING_SOON } from '../../lib/features';
+import { ASSISTANT_COMING_SOON, SHOW_TUTOR_SALARY } from '../../lib/features';
 
 const Home = lazy(() => import('../../modules/home/index'));
 const CalendarPage = lazy(
@@ -15,6 +15,9 @@ const AvailabilityPage = lazy(
   () => import('../../modules/availability/index.component'),
 );
 const MySalary = lazy(() => import('../../modules/my-salary/index.component'));
+const MyRates = lazy(
+  () => import('../../modules/my-salary/my-rates.component'),
+);
 const MyStudents = lazy(
   () => import('../../modules/my-students/index.component'),
 );
@@ -241,11 +244,21 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
           }
         />
         <Route
+          path="/my_rates"
+          element={<GuardedRoute element={<MyRates />} auth={isTutor} />}
+        />
+        <Route
           path="/my_salary"
           element={
             <GuardedRoute
-              element={<MySalary />}
-              auth={!!currentUser && currentUser.type === 'Tutor'}
+              element={
+                SHOW_TUTOR_SALARY ? (
+                  <MySalary />
+                ) : (
+                  <Navigate to="/my_rates" replace />
+                )
+              }
+              auth={isTutor}
             />
           }
         />

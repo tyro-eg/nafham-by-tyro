@@ -4,6 +4,13 @@ export type RaiseAppliesTo =
   | 'all_sessions_from_effective_date'
   | 'new_packages_only';
 
+/** A raise approved for a date still to come */
+export interface UpcomingRaise {
+  rate: number;
+  from: string;
+  applies_to: RaiseAppliesTo;
+}
+
 /** A line of GET /my_rates: courses that read the same, in EGP an hour */
 export interface MyRate {
   key: number;
@@ -19,12 +26,13 @@ export interface MyRate {
   applies_to: RaiseAppliesTo | null;
   group_rate: number | null;
   group_rate_per: 'hour' | 'student';
+  /** The same for group lessons. Missing from an older backend. */
+  group_old_rate?: number | null;
+  group_raised_on?: string | null;
+  group_applies_to?: RaiseAppliesTo | null;
+  group_upcoming?: UpcomingRaise | null;
   /** Approved, for a date still to come */
-  upcoming: {
-    rate: number;
-    from: string;
-    applies_to: RaiseAppliesTo;
-  } | null;
+  upcoming: UpcomingRaise | null;
 }
 
 /** 200 to 250 is 25 */

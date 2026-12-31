@@ -45,6 +45,7 @@
     "DASHBOARD": "Dashboard",
     "MY_STUDENTS": "My Students",
     "MY_SALARY": "My Salary",
+    "MY_RATES": "My Rates",
     "MENU": "Main menu",
     "OPEN_MENU": "Open menu",
     "CLOSE_MENU": "Close menu",
@@ -1776,6 +1777,8 @@
     "STUDENTS_TOTAL_other": "{{count}} students",
     "RATES": {
       "TITLE": "My rates",
+      "PAGE_TITLE": "My Rates",
+      "PAGE_SUBTITLE": "What you're paid an hour for each course you teach, and any raises.",
       "HINT": "Per hour, for each course you teach",
       "EMPTY": "No rates are set for you yet.",
       "COURSE": "Course",
@@ -1787,12 +1790,14 @@
       "PER_GROUP": "{{amount}} per group",
       "PER_STUDENT": "{{amount}} per student",
       "UPCOMING": "Goes up to {{amount}} on {{date}}: {{who}}",
+      "GROUP_RAISED": "Group lessons went up from {{amount}} on {{date}}: {{who}}",
+      "GROUP_UPCOMING": "Group lessons go up to {{amount}} on {{date}}: {{who}}",
       "WHO": {
         "renewals_and_new_packages": "New students and renewals",
         "all_sessions_from_effective_date": "All students",
         "new_packages_only": "New students only"
       },
-      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used. Those students are marked \"Old rate\" on the Salary tab."
+      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used."
     },
     "OLD_RATE": "Old rate",
     "GROUP_LESSONS": "Group lessons",

@@ -76,7 +76,7 @@ describe('buildNav', () => {
       'messages',
       'schoolwork',
       'availability',
-      'salary',
+      'rates',
       'profile',
     ]);
     expect(pages(tutor, 'sessions')).toEqual(['/my_sessions']);
