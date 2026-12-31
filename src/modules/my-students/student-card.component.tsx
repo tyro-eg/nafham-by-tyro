@@ -159,7 +159,7 @@ const StudentCard: FC<StudentCardProps> = ({
       </p>
 
       <div className="ms-card__actions">
-        {/* Both need a course with this student; a trial alone has none */}
+        {/* All need a course with this student; a trial alone has none */}
         {hoursPurchased > 0 && (
           <>
             <Button
@@ -178,7 +178,7 @@ const StudentCard: FC<StudentCardProps> = ({
             </Button>
           </>
         )}
-        {chat.isAvailable && (
+        {chat.isAvailable && hoursPurchased > 0 && (
           <Tooltip title={t('MESSAGES.MESSAGE_BUTTON')}>
             <span>
               <IconButton

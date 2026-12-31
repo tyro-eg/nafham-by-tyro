@@ -386,6 +386,8 @@ export type SessionType = {
   rescheduled_from?: string | null;
   /** What this viewer may do now (SessionPolicy) */
   can_cancel?: boolean;
+  /** Whether the pair may chat: once the family has paid, not after a free trial */
+  can_message?: boolean;
   can_propose_move?: boolean;
   /** The tutor may add or replace the lesson's meeting link (30 min before until the end) */
   can_set_meeting_link?: boolean;

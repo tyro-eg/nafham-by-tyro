@@ -79,10 +79,10 @@ export function useOpenSupportConversation() {
  * Whether the current user may open a conversation with another user.
  * Chat must be configured, and a student may only message instructors
  * they have a package with (the backend refuses anything else with 403).
- * Tutors reach their students through pages that already list package
- * students only.
+ * A free trial has no chat until the family pays: a lesson says so itself
+ * (`paid`, its can_message), which is what a tutor's own pages go by.
  */
-export function useCanMessage(userId?: number | string): boolean {
+export function useCanMessage(userId?: number | string, paid = true): boolean {
   const currentUser = useAppSelector(selectCurrentUser);
   const { client } = useStreamChatContext();
   const isStudent = currentUser?.type === 'Student';
@@ -90,7 +90,7 @@ export function useCanMessage(userId?: number | string): boolean {
     enabled: !!client && isStudent && !!userId,
   });
 
-  if (!client || !currentUser || !userId) return false;
+  if (!client || !currentUser || !userId || !paid) return false;
   if (!isStudent) return true;
   return (myInstructors.data?.data ?? []).some(
     (instructor) => String(instructor.id) === String(userId),

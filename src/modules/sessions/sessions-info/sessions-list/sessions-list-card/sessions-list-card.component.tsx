@@ -118,7 +118,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
   const [sessionName, setSessionName] = useState('');
   // The other person in the session; chat only when the backend allows it
   const counterpart = isInstructor ? session.student : session.tutor;
-  const canMessage = useCanMessage(counterpart?.id);
+  const canMessage = useCanMessage(counterpart?.id, session.can_message);
   const chat = useStartConversation();
   const [sessionDuration, setSessionDuration] = useState(0);
   // Cancelling and moving: the backend says what this viewer may do; for
