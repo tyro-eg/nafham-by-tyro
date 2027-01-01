@@ -4,26 +4,8 @@ import { IconButton, Tooltip } from '@mui/material';
 import { CheckRounded } from '@mui/icons-material';
 
 import type { AppNotification } from '../../hooks/useNotifications';
-import { iconOf } from './kinds';
+import { KindIcon, useNoticeWords } from './kind.component';
 import { timeAgo } from './time-ago';
-
-export const KindIcon: FC<{ category: string }> = ({ category }) => {
-  const Icon = iconOf(category);
-  return (
-    <span className={`notice-icon notice-icon--${category}`} aria-hidden="true">
-      <Icon />
-    </span>
-  );
-};
-
-/** A kind's name; a kind this page doesn't know yet is a "Notice" */
-export const useKindName = () => {
-  const { t } = useTranslation();
-  return (category: string) =>
-    t(`NOTIFICATIONS.KIND.${category}`, {
-      defaultValue: t('NOTIFICATIONS.KIND.other'),
-    });
-};
 
 interface NotificationRowProps {
   notification: AppNotification;
@@ -39,9 +21,8 @@ const NotificationRow: FC<NotificationRowProps> = ({
   onOpen,
   onRead,
 }) => {
-  const { t, i18n } = useTranslation();
-  const kindName = useKindName();
-  const lang = i18n.language === 'ar' ? 'ar' : 'en';
+  const { t } = useTranslation();
+  const { lang, kindName } = useNoticeWords();
   const unread = !notification.read_at;
   const title = notification.title[lang];
 

@@ -47,14 +47,17 @@ interface NotificationPage {
   items: AppNotification[];
   /** How many there are of each kind */
   categories: Partial<Record<NotificationCategory, number>>;
+  nextPage: number | null;
 }
 
 const PER_PAGE = 20;
+/** More than this at once are not counted one by one */
+const MOST_NEWS = 100;
 
 /**
  * How many are unread: the number on the bell. `every`: how often to ask, in
  * milliseconds; a tutor's keeps asking behind other windows, for the sounds
- * and pop-ups.
+ * and pop-ups. Coming back to the page asks at once.
  */
 export function useUnreadNotifications({
   every,
@@ -68,6 +71,7 @@ export function useUnreadNotifications({
     },
     refetchInterval: every ?? false,
     refetchIntervalInBackground: behind,
+    refetchOnWindowFocus: 'always',
   });
 }
 
@@ -95,25 +99,30 @@ export function useNotifications(filter: NotificationFilter) {
       return {
         items: response.data.data || [],
         categories: response.data.meta?.categories ?? {},
+        nextPage: response.data.meta?.next_page ?? null,
       };
     },
     initialPageParam: 1,
-    getNextPageParam: (last, pages) =>
-      last.items.length === PER_PAGE ? pages.length + 1 : undefined,
+    getNextPageParam: (last) => last.nextPage,
     staleTime: 0,
   });
 }
 
+/** Every line of the pages, each once: one that came meanwhile moves the rest down a page */
+export const itemsOf = (
+  pages: Pick<NotificationPage, 'items'>[] = [],
+): AppNotification[] => [
+  ...new Map(
+    pages.flatMap((page) => page.items).map((item) => [item.id, item]),
+  ).values(),
+];
+
 /** The unread ones that came after this one, newest first */
-export const notificationsSince = async (
-  id: number,
-): Promise<AppNotification[]> => {
+export const unreadAfter = async (id: number): Promise<AppNotification[]> => {
   const response = await get('/notifications', {
-    params: { unread: true, per_page: PER_PAGE },
+    params: { unread: true, after: id, per_page: MOST_NEWS },
   });
-  return ((response.data.data || []) as AppNotification[]).filter(
-    (item) => item.id > id,
-  );
+  return response.data.data || [];
 };
 
 /** Marks one read, or (with `upTo`) every one of the filter up to the newest known */

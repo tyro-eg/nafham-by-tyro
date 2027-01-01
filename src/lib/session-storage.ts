@@ -10,12 +10,13 @@
  *   `Lang` header of every request read it, so losing it turned an Arabic
  *   visitor's requests English at once and the page English on reload), and
  *   the buy drafts, which are filed per account (`tyro.buyDraft.<user id>`)
- *   and only ever read by that account;
+ *   and only ever read by that account, and so is a tutor's choice to turn the
+ *   bell's sounds off (`nafham.bell.sounds-off.<user id>`);
  * - gone: everything else, including the trial draft, which is not filed
  *   per account and can hold a note and a parent's phone number.
  */
 const KEEP_EXACT = ['tyro.visitorId', 'i18nextLng'];
-const KEEP_PREFIXES = ['tyro.buyDraft.'];
+const KEEP_PREFIXES = ['tyro.buyDraft.', 'nafham.bell.sounds-off.'];
 /** Not filed per account: must not outlive the session that wrote them */
 const PERSONAL_DRAFTS = ['tyro.trialDraft'];
 

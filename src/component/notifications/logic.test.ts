@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { itemsOf, type AppNotification } from '../../hooks/useNotifications';
 import { headingOf } from './headings';
 import { byVoice, mayRing, voiceOf, voiceOfAll } from './voices';
 
@@ -45,5 +46,17 @@ describe('voices', () => {
     expect(mayRing(10_000, 12_000)).toBe(false);
     expect(mayRing(10_000, 14_000)).toBe(true);
     expect(mayRing(10_000, 5_000)).toBe(true);
+  });
+});
+
+describe('itemsOf', () => {
+  const page = (...ids: number[]) => ({
+    items: ids.map((id) => ({ id }) as AppNotification),
+  });
+
+  it('shows one that moved to the next page once', () => {
+    const items = itemsOf([page(5, 4, 3), page(3, 2, 1)]);
+    expect(items.map((item) => item.id)).toEqual([5, 4, 3, 2, 1]);
+    expect(itemsOf(undefined)).toEqual([]);
   });
 });

@@ -1,9 +1,10 @@
-import { FC, Fragment, ReactNode, useEffect, useState } from 'react';
+import { FC, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '@mui/material';
 import { DoneAllRounded, NotificationsNoneRounded } from '@mui/icons-material';
 
 import {
+  itemsOf,
   useNotifications,
   useReadNotifications,
   useUnreadNotifications,
@@ -11,8 +12,8 @@ import {
   type NotificationFilter,
 } from '../../hooks/useNotifications';
 import { headingOf } from './headings';
-import { KINDS } from './kinds';
-import NotificationRow, { useKindName } from './notification-row.component';
+import NotificationFilters from './notification-filters.component';
+import NotificationRow from './notification-row.component';
 
 import './notification-list.styles.scss';
 
@@ -41,15 +42,23 @@ const NotificationList: FC<NotificationListProps> = ({
   onOpen,
 }) => {
   const { t } = useTranslation();
-  const kindName = useKindName();
   const now = useNow();
   const [picked, setPicked] = useState<NotificationFilter>('all');
   const counts = useUnreadNotifications().data;
   const list = useNotifications(picked);
   const read = useReadNotifications();
 
+  // One that comes while the list is open appears in it
+  const newest = counts?.newest_id;
+  const shown = useRef(newest);
+  const { refetch } = list;
+  useEffect(() => {
+    if (shown.current !== undefined && newest !== shown.current) void refetch();
+    shown.current = newest;
+  }, [newest, refetch]);
+
   const unread = counts?.unread ?? 0;
-  const items = list.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = itemsOf(list.data?.pages);
   // While a filter loads, the filters stay as they were
   const [categories, setCategories] = useState<Record<string, number>>({});
   const latest = list.data?.pages[0]?.categories;
@@ -58,13 +67,6 @@ const NotificationList: FC<NotificationListProps> = ({
   }, [latest]);
 
   const total = Object.values(categories).reduce((sum, n) => sum + n, 0);
-  const filters: [NotificationFilter, string][] = [
-    ['all', t('NOTIFICATIONS.FILTER.ALL', { count: total })],
-    ['unread', t('NOTIFICATIONS.FILTER.UNREAD', { count: unread })],
-    ...KINDS.filter((kind) => categories[kind]).map(
-      (kind): [NotificationFilter, string] => [kind, kindName(kind)],
-    ),
-  ];
   const whole = picked === 'all' || picked === 'unread';
   const canRead = items.some((item) => !item.read_at);
 
@@ -94,23 +96,13 @@ const NotificationList: FC<NotificationListProps> = ({
       </header>
 
       {total > 0 && (
-        <div
-          className="notice-list__filters"
-          role="group"
-          aria-label={t('NOTIFICATIONS.FILTER.LABEL')}
-        >
-          {filters.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className="notice-list__filter"
-              aria-pressed={picked === value}
-              onClick={() => setPicked(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <NotificationFilters
+          total={total}
+          unread={unread}
+          categories={categories}
+          picked={picked}
+          onPick={setPicked}
+        />
       )}
 
       <div className="notice-list__scroll">

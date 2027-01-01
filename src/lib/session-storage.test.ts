@@ -14,6 +14,8 @@ describe('what a sign-out leaves in the browser', () => {
         i18nextLng: 'ar',
         'nafham.staffView': 'staff@nafham.com',
         'nafham.child': '12',
+        'nafham.bell.sounds-off.7': '1',
+        'nafham.bell.last-sound.7': '1798750000000',
         'tyro.buyDraft.7': '{"basket":[1]}',
         'tyro.buyDraft.9': '{"basket":[2]}',
         'tyro.trialDraft': '{"note":"private","guardianPhone":"+971"}',
@@ -36,6 +38,12 @@ describe('what a sign-out leaves in the browser', () => {
     // Whose view it was and which child was picked end with the session
     expect(localStorage.getItem('nafham.staffView')).toBeNull();
     expect(localStorage.getItem('nafham.child')).toBeNull();
+  });
+
+  it('keeps a tutor’s choice of no sounds, and nothing else of the bell', () => {
+    clearLocalSession();
+    expect(localStorage.getItem('nafham.bell.sounds-off.7')).toBe('1');
+    expect(localStorage.getItem('nafham.bell.last-sound.7')).toBeNull();
   });
 
   it('keeps the language the browser was switched to', () => {
