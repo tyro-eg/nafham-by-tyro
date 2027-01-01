@@ -29,7 +29,7 @@ import { useSessionHistory } from '../../hooks/useSessions';
 import { useTrialFeedbackDue } from '../../hooks/useTrialFeedback';
 import { useFeedbackRounds } from '../../hooks/useLessonFeedback';
 import { useInstructor } from '../../hooks/useInstructors';
-import { ASSISTANT_COMING_SOON } from '../../lib/features';
+import { ASSISTANT_COMING_SOON, SHOW_TUTOR_SALARY } from '../../lib/features';
 import { targetProgress } from '../user/edit-profile/edit-profile.utils';
 import { useRtlClass } from '../../assets/utils/utils';
 import RatingSummary from '../../component/rating-summary/rating-summary.component';
@@ -230,7 +230,7 @@ const TutorDashboard: FC = () => {
       icon: <SchoolRounded />,
       value: totalsLoading ? '–' : formatHours(hoursThisMonth),
       label: t('TUTOR_DASHBOARD.STATS.HOURS_MONTH'),
-      to: '/my_salary',
+      to: SHOW_TUTOR_SALARY ? '/my_salary' : '/my_sessions',
     },
     {
       key: 'students',

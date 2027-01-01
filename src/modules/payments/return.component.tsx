@@ -291,7 +291,10 @@ const PaymentReturn: FC = () => {
       case 'top_up':
         return t('PAYMENTS.RETURN.LINE_TOP_UP', values);
       case 'match_pending':
-        return t('PAYMENTS.RETURN.LINE_MATCH', values);
+        // Only a course bought on the website is promised a tutor in two days
+        return data.origin === 'checkout'
+          ? t('PAYMENTS.RETURN.LINE_MATCH', values)
+          : t('PAYMENTS.RETURN.LINE_MATCH_BY_TEAM', values);
       default:
         return t('PAYMENTS.RETURN.LINE_NEW', values);
     }

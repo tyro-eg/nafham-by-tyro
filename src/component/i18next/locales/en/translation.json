@@ -58,6 +58,7 @@
     "DASHBOARD": "Dashboard",
     "MY_STUDENTS": "My Students",
     "MY_SALARY": "My Salary",
+    "MY_RATES": "My Rates",
     "MENU": "Main menu",
     "OPEN_MENU": "Open menu",
     "CLOSE_MENU": "Close menu",
@@ -955,6 +956,17 @@
     "LOADING_MORE": "Loading more courses...",
     "ERROR_TITLE": "Error Loading Courses",
     "ERROR_SUBTITLE": "Failed to load courses. Please try again.",
+    "WAITING": {
+      "TITLE": "Paid, waiting for a tutor",
+      "TEXT": "You've paid for these and we're choosing the right tutor. Each one moves to your courses, with its hours, as soon as its tutor is chosen.",
+      "STATUS": "Waiting for a tutor",
+      "HOURS": "{{hours}} hours",
+      "PRIVATE": "Private",
+      "GROUP": "Group",
+      "PAID_ON": "Paid on {{date}}",
+      "STARTS": "Expected start: {{date}}",
+      "ASK": "Ask us about it"
+    },
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
       "TITLE": "{{tutor}} has no free time at your usual times any more",
@@ -1778,6 +1790,8 @@
     "STUDENTS_TOTAL_other": "{{count}} students",
     "RATES": {
       "TITLE": "My rates",
+      "PAGE_TITLE": "My Rates",
+      "PAGE_SUBTITLE": "What you're paid an hour for each course you teach, and any raises.",
       "HINT": "Per hour, for each course you teach",
       "EMPTY": "No rates are set for you yet.",
       "COURSE": "Course",
@@ -1789,12 +1803,14 @@
       "PER_GROUP": "{{amount}} per group",
       "PER_STUDENT": "{{amount}} per student",
       "UPCOMING": "Goes up to {{amount}} on {{date}}: {{who}}",
+      "GROUP_RAISED": "Group lessons went up from {{amount}} on {{date}}: {{who}}",
+      "GROUP_UPCOMING": "Group lessons go up to {{amount}} on {{date}}: {{who}}",
       "WHO": {
         "renewals_and_new_packages": "New students and renewals",
         "all_sessions_from_effective_date": "All students",
         "new_packages_only": "New students only"
       },
-      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used. Those students are marked \"Old rate\" on the Salary tab."
+      "NOTE": "After a raise, a student who still has hours bought before it can stay on your old rate until those hours are used."
     },
     "OLD_RATE": "Old rate",
     "GROUP_LESSONS": "Group lessons",
@@ -1850,7 +1866,7 @@
     "UNREAD_COUNT_other": "{{count}} unread messages",
     "EMPTY": {
       "TITLE": "No conversations yet",
-      "STUDENT_TEXT": "Message a tutor from their profile. Nafham Support joins every conversation.",
+      "STUDENT_TEXT": "The chat with a tutor opens here once you buy a course with them. Nafham Support joins every conversation.",
       "TUTOR_TEXT": "Conversations with your students will appear here. Nafham Support joins every conversation."
     },
     "PICK": {
@@ -3026,6 +3042,7 @@
       "LINE_NEW": "{{hours}}h {{course}} for {{student}}: new course with {{tutor}}, hours added.",
       "LINE_TOP_UP": "{{hours}}h {{course}} for {{student}}: added to the course with {{tutor}}.",
       "LINE_MATCH": "{{hours}}h {{course}} for {{student}}: we're finding a tutor who fits your times, within two working days.",
+      "LINE_MATCH_BY_TEAM": "{{hours}}h {{course}} for {{student}}: we're finding the right tutor and will tell you who it is.",
       "NEXT_STEPS": "Our team books the first sessions from your preferred times, and the chat with the tutor opens in Messages.",
       "BACK_TO_BASKET": "Back to my basket",
       "BACK_TO_PACKAGE": "Back to my courses",

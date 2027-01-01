@@ -41,7 +41,7 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
 
   const isInstructor = !!session && session.tutor?.id === currentUser?.id;
   const counterpart = isInstructor ? session?.student : session?.tutor;
-  const canMessage = useCanMessage(counterpart?.id);
+  const canMessage = useCanMessage(counterpart?.id, session?.can_message);
   const chat = useStartConversation();
 
   if (!session) return null;

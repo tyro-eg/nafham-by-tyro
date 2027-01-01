@@ -178,6 +178,8 @@ export const queryKeys = {
     infinite: (params?: PaginationParams) =>
       [...queryKeys.packages.all, 'infinite', params] as const,
     details: () => [...queryKeys.packages.all, 'detail'] as const,
+    /** Paid courses still waiting for their tutor */
+    waiting: () => [...queryKeys.packages.all, 'waiting'] as const,
     detail: (id: number) => [...queryKeys.packages.details(), id] as const,
     /** The limits of a pause and the lessons it would cancel */
     freezeOptions: (id: number, range: unknown) =>
