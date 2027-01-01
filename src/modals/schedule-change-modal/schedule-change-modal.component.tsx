@@ -14,7 +14,11 @@ import {
   useChangeOpenings,
 } from '../../hooks/useScheduleChanges';
 import type { WeeklyEntry } from '../../hooks/useFreezes';
-import { firstChangeDay } from '../../lib/weekly-swap';
+import {
+  firstChangeDay,
+  lastChangeDay,
+  suggestedChangeDay,
+} from '../../lib/weekly-swap';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
 import { localTimeZone } from '../../modules/trial/trial.types';
 import {
@@ -60,7 +64,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
   // As they were when the window opened: a refetch does not change the picks
   const [current] = useState<WeeklyEntry[]>(packageData.usual_times ?? []);
   const [chosen, setChosen] = useState<TutorOpening[]>(currentTimes(current));
-  const [effectiveFrom, setEffectiveFrom] = useState(firstChangeDay());
+  const [effectiveFrom, setEffectiveFrom] = useState(suggestedChangeDay());
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   // The package's own list: it leaves out what the proposal is refused for
@@ -165,7 +169,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
             label={t('SESSION_CHANGES.WEEKLY.FROM')}
             value={effectiveFrom}
             onChange={(event) => setEffectiveFrom(event.target.value)}
-            inputProps={{ min: firstChangeDay() }}
+            inputProps={{ min: firstChangeDay(), max: lastChangeDay() }}
             InputLabelProps={{ shrink: true }}
           />
 
