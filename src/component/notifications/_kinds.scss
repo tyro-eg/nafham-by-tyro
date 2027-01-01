@@ -1,0 +1,58 @@
+@import '../../assets/styles/variables.scss';
+
+// Each kind's colour, and the pale one behind its icon
+$notice-kinds: (
+  'urgent': (
+    #c62534,
+    #fde8e8,
+  ),
+  'trial': (
+    #6a52d6,
+    #ebe6ff,
+  ),
+  'weekly_times': (
+    #137a9c,
+    $brand-100,
+  ),
+  'move': (
+    #137a9c,
+    $brand-100,
+  ),
+  'cancellation': (
+    #c2410c,
+    #ffedd5,
+  ),
+  'student': (
+    #2b7d2a,
+    #e1f6e1,
+  ),
+  'homework': (
+    #b0266f,
+    #fce7f3,
+  ),
+  'report': (
+    #a15c07,
+    #fdf0d5,
+  ),
+  'rate': (
+    #0f766e,
+    #d5f5f0,
+  ),
+  'pause': (
+    #4b5d74,
+    $gray-100,
+  ),
+);
+
+// --notice and --notice-pale on an element, by its kind: &--urgent, …
+@mixin notice-colours {
+  --notice: #137a9c;
+  --notice-pale: #{$brand-100};
+
+  @each $kind, $colours in $notice-kinds {
+    &--#{$kind} {
+      --notice: #{nth($colours, 1)};
+      --notice-pale: #{nth($colours, 2)};
+    }
+  }
+}

@@ -1,0 +1,56 @@
+@import '../../assets/styles/variables.scss';
+@import './kinds';
+
+// Under the top bar, so the bell stays in sight
+.notice-card-place.MuiSnackbar-root {
+  top: 8.8rem;
+}
+
+// The card in the corner when something new comes
+.notice-card {
+  @include notice-colours;
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  width: 36rem;
+  max-width: calc(100vw - 3.2rem);
+  padding: $space-3;
+  border-inline-start: 0.4rem solid var(--notice);
+  border-radius: $radius-md;
+  background-color: $surface;
+  box-shadow: $shadow-lg;
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: $gray-700;
+
+    strong {
+      display: block;
+      font-size: $font-sm;
+      color: $text-strong;
+    }
+
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .MuiButton-root {
+      margin-top: $space-2;
+      text-transform: none;
+    }
+  }
+
+  &__kind {
+    font-size: $font-xs;
+    font-weight: 700;
+    color: var(--notice);
+  }
+
+  > .MuiIconButton-root svg {
+    font-size: 2rem;
+  }
+}

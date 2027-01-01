@@ -1,81 +1,50 @@
 import { FC, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
-import { Button, IconButton, Popover, Skeleton } from '@mui/material';
+import { IconButton, Popover } from '@mui/material';
 import {
   CloseRounded,
-  DateRangeRounded,
-  EventBusyRounded,
-  EventRepeatRounded,
+  NotificationsActiveRounded,
   NotificationsNoneRounded,
-  PauseCircleOutlineRounded,
-  SchoolRounded,
-  type SvgIconComponent,
 } from '@mui/icons-material';
 
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
-import { useActiveChild } from '../../hooks/useFamily';
 import {
-  useNotifications,
-  useReadNotifications,
   useUnreadNotifications,
   type AppNotification,
-  type NotificationCategory,
 } from '../../hooks/useNotifications';
-import { ALL_CHILDREN } from '../../lib/family-child';
+import { inStaffView } from '../../lib/staff-view';
 import NavBadge from '../sidebar-layout/nav-badge.component';
-import { timeAgo } from './time-ago';
+import NotificationList from './notification-list.component';
+import SoundsAndPopUps from './sounds-and-pop-ups.component';
+import { useOpenNotification } from './use-open-notification';
 
 import './notification-bell.styles.scss';
 
-const ICONS: Record<NotificationCategory, SvgIconComponent> = {
-  cancellation: EventBusyRounded,
-  move: EventRepeatRounded,
-  weekly_times: DateRangeRounded,
-  trial: SchoolRounded,
-  pause: PauseCircleOutlineRounded,
-};
-
-interface NotificationBellProps {
-  className?: string;
-  /** Called when a notification is opened, to close the phone drawer */
-  onOpen?: () => void;
-}
+const MINUTE = 60 * 1000;
 
 /**
  * The bell: how many notifications are unread, and on a press the list of
- * them (lessons cancelled and moved, weekly times, free trials, pauses).
- * Pressing one marks it read and opens the page where it is dealt with; for
- * a parent on another child, that page shows the child it is about.
+ * them, made like Nafham System's (1 Jan 2027). A tutor's also rings and pops
+ * up: see NotificationAlerts.
  */
-const NotificationBell: FC<NotificationBellProps> = ({ className, onOpen }) => {
+const NotificationBell: FC<{ className?: string }> = ({ className }) => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const isParent = useAppSelector(selectCurrentUser)?.type === 'Parent';
-  const { childId, choose } = useActiveChild(undefined);
+  const isTutor = useAppSelector(selectCurrentUser)?.type === 'Tutor';
+  const openNotification = useOpenNotification();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  // A tutor's own page asks more often: NotificationAlerts
+  const counts = useUnreadNotifications({
+    every: isTutor && !inStaffView() ? undefined : MINUTE,
+  }).data;
 
-  const unread = useUnreadNotifications().data ?? 0;
-  const list = useNotifications(!!anchor);
-  const read = useReadNotifications();
-  const notifications = list.data?.pages.flat() ?? [];
-
-  const lang = i18n.language === 'ar' ? 'ar' : 'en';
-  const start = lang === 'ar' ? 'right' : 'left';
+  const unread = counts?.unread ?? 0;
+  const start = i18n.language === 'ar' ? 'right' : 'left';
   const close = () => setAnchor(null);
-
   const open = (notification: AppNotification) => {
-    if (!notification.read_at) read.mutate({ id: notification.id });
     close();
-    onOpen?.();
-    const child = notification.student_id;
-    if (isParent && child && childId !== ALL_CHILDREN) choose(child);
-    // What it tells of has changed since the page's data was read
-    queryClient.invalidateQueries();
-    navigate(notification.path);
+    openNotification(notification);
   };
 
   return (
@@ -91,7 +60,15 @@ const NotificationBell: FC<NotificationBellProps> = ({ className, onOpen }) => {
         aria-expanded={!!anchor}
         onClick={(e) => setAnchor(e.currentTarget)}
       >
-        <NotificationsNoneRounded />
+        {unread > 0 ? (
+          // Another key shakes it again when something new comes
+          <NotificationsActiveRounded
+            key={counts?.newest_id}
+            className="notification-bell__ringing"
+          />
+        ) : (
+          <NotificationsNoneRounded />
+        )}
         <NavBadge className="notification-bell__count" count={unread} />
       </IconButton>
 
@@ -109,113 +86,32 @@ const NotificationBell: FC<NotificationBellProps> = ({ className, onOpen }) => {
           },
         }}
       >
-        <header className="notification-panel__header">
-          <h2 className="notification-panel__title">
-            {t('NOTIFICATIONS.TITLE')}
-          </h2>
-          {unread > 0 && notifications.length > 0 && (
-            <Button
+        <NotificationList
+          title={
+            <h2 className="notification-panel__title">
+              {t('NOTIFICATIONS.TITLE')}
+            </h2>
+          }
+          end={
+            <IconButton
               size="small"
-              className="notification-panel__read-all"
-              disabled={read.isPending}
-              onClick={() => read.mutate({ upTo: notifications[0].id })}
+              className="notification-panel__close"
+              onClick={close}
+              aria-label={t('NOTIFICATIONS.CLOSE')}
             >
-              {t('NOTIFICATIONS.READ_ALL')}
-            </Button>
-          )}
-          <IconButton
-            className="notification-panel__close"
-            onClick={close}
-            aria-label={t('NOTIFICATIONS.CLOSE')}
-          >
-            <CloseRounded />
-          </IconButton>
-        </header>
-
-        {list.isLoading && (
-          <div className="notification-panel__loading">
-            {[0, 1, 2].map((row) => (
-              <Skeleton key={row} variant="rounded" height={64} />
-            ))}
-          </div>
-        )}
-
-        {list.isError && notifications.length === 0 && (
-          <div className="notification-panel__empty" role="alert">
-            <p>{t('NOTIFICATIONS.FAILED')}</p>
-            <Button onClick={() => list.refetch()}>
-              {t('NOTIFICATIONS.RETRY')}
-            </Button>
-          </div>
-        )}
-
-        {list.isSuccess && notifications.length === 0 && (
-          <div className="notification-panel__empty">
-            <NotificationsNoneRounded aria-hidden="true" />
-            <strong>{t('NOTIFICATIONS.EMPTY')}</strong>
-            <p>{t('NOTIFICATIONS.EMPTY_HINT')}</p>
-          </div>
-        )}
-
-        {notifications.length > 0 && (
-          <ul className="notification-panel__list">
-            {notifications.map((notification) => {
-              const Icon = ICONS[notification.category] ?? EventRepeatRounded;
-              return (
-                <li key={notification.id}>
-                  <button
-                    type="button"
-                    className={`notification-panel__item${
-                      notification.read_at
-                        ? ''
-                        : ' notification-panel__item--unread'
-                    }`}
-                    onClick={() => open(notification)}
-                  >
-                    <span
-                      className={`notification-panel__icon notification-panel__icon--${notification.category}`}
-                      aria-hidden="true"
-                    >
-                      <Icon />
-                    </span>
-                    <span className="notification-panel__text">
-                      <span className="notification-panel__name">
-                        {notification.title[lang]}
-                      </span>
-                      <span className="notification-panel__body">
-                        {notification.body[lang]}
-                      </span>
-                      <time
-                        className="notification-panel__time"
-                        dateTime={notification.created_at}
-                      >
-                        {timeAgo(notification.created_at, lang)}
-                      </time>
-                    </span>
-                    {!notification.read_at && (
-                      <span
-                        className="notification-panel__dot"
-                        role="img"
-                        aria-label={t('NOTIFICATIONS.UNREAD')}
-                      />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {list.hasNextPage && (
-          <Button
-            fullWidth
-            className="notification-panel__more"
-            disabled={list.isFetchingNextPage}
-            onClick={() => list.fetchNextPage()}
-          >
-            {t('NOTIFICATIONS.MORE')}
-          </Button>
-        )}
+              <CloseRounded />
+            </IconButton>
+          }
+          onOpen={open}
+        />
+        {isTutor && <SoundsAndPopUps />}
+        <Link
+          to="/notifications"
+          className="notification-panel__all"
+          onClick={close}
+        >
+          {t('NOTIFICATIONS.SEE_ALL')}
+        </Link>
       </Popover>
     </>
   );
