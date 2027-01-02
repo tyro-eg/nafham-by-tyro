@@ -12,6 +12,8 @@ import type {
   RequestBox,
   RequestTab,
 } from './useSessionChanges';
+import { onClock } from '../lib/clock';
+import { formatTime } from '../lib/format-instant';
 
 /**
  * Changing a package's weekly times by proposal: one side picks new weekly
@@ -263,14 +265,11 @@ export const weeklyEntryLabel = (
 ) => {
   // This week in UTC, as the backend works the entries out (WeeklyTime.to_utc)
   const date = weeklyEntryDate(entry);
-  const day = date.toLocaleDateString(locale, {
-    weekday: long ? 'long' : 'short',
-  });
-  const time = date.toLocaleTimeString(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${day} ${time}`;
+  const day = date.toLocaleDateString(
+    locale,
+    onClock({ weekday: long ? 'long' : 'short' }),
+  );
+  return `${day} ${formatTime(date, locale)}`;
 };
 
 /** "Mon 7:00 PM · Wed 7:00 PM (60 min)"; different lengths each say theirs */

@@ -63,6 +63,13 @@ import {
 } from './family-home.utils';
 import heroArt from '../../assets/images/newLanding/start-learning.webp';
 import emptyArt from '../../assets/images/newLanding/rafiki.svg?url';
+import { onClock, zoned } from '../../lib/clock';
+import { formatTime } from '../../lib/format-instant';
+import ClockNote from '../../component/clock-note/clock-note.component';
+import TrialCards from './trial-cards.component';
+import { nameList } from './trial-stage';
+import { useTrialCards } from './use-trial-cards';
+
 import '../dashboard/dashboard.styles.scss';
 import '../dashboard/tutor-dashboard.styles.scss';
 import './family.styles.scss';
@@ -533,6 +540,7 @@ const FamilyHome: FC = () => {
     };
   }, [children]);
 
+  const trials = useTrialCards(children);
   const next = upcoming[0];
   const later = upcoming.slice(1);
   const many = (children?.length ?? 0) > 1;
@@ -540,7 +548,7 @@ const FamilyHome: FC = () => {
     () => attentionItems<FamilyPackage, FamilyChild>(children ?? []),
     [children],
   );
-  const greeting = t(`FAMILY.HERO.${greetingKey(new Date().getHours())}`, {
+  const greeting = t(`FAMILY.HERO.${greetingKey(zoned().getHours())}`, {
     name: currentUser?.first_name ?? '',
   });
   const latestNotes = (children ?? []).filter((c) => c.latest_note_at);
@@ -559,21 +567,26 @@ const FamilyHome: FC = () => {
     return t('DASHBOARD.NEXT.IN_DAYS', { count: Math.round(hours / 24) });
   };
   const dayAndTime = (iso: string, withDate = false) =>
-    new Date(iso).toLocaleString(locale, {
-      weekday: 'short',
-      ...(withDate ? { day: 'numeric', month: 'short' } : {}),
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-  const timeOf = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+    new Date(iso).toLocaleString(
+      locale,
+      onClock({
+        weekday: 'short',
+        ...(withDate ? { day: 'numeric', month: 'short' } : {}),
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+    );
+  const timeOf = (iso: string) => formatTime(iso, locale);
 
   const heroMessage = (() => {
     if (loading) return '';
-    if (!next) return t('FAMILY.HERO.NO_NEXT');
+    if (!next) {
+      return trials.toBook.length > 0
+        ? t('FAMILY.HERO.TRIAL', {
+            names: nameList(trials.toBook, i18n.language),
+          })
+        : t('FAMILY.HERO.NO_NEXT');
+    }
     const live = next.session.status === 'open';
     return t('FAMILY.HERO.NEXT', {
       child: next.child.first_name,
@@ -660,7 +673,7 @@ const FamilyHome: FC = () => {
               )}
             </div>
             <h1 className="sd-hero__title">{greeting} 👋</h1>
-            {loading ? (
+            {loading || (trials.loading && !next) ? (
               <Skeleton className="sd-hero__skeleton" width="70%" height={28} />
             ) : (
               <p className="sd-hero__message">{heroMessage}</p>
@@ -695,6 +708,8 @@ const FamilyHome: FC = () => {
           <img src={heroArt} alt="" className="sd-hero__art" />
         </section>
 
+        <TrialCards rows={trials.rows} onOpen={open} />
+
         {family.data && !family.data.terms.accepted && (
           <Alert
             severity="warning"
@@ -710,8 +725,10 @@ const FamilyHome: FC = () => {
         )}
         <OpenPaymentBanner />
         {/* Paid for, still waiting for a tutor: every child's */}
-        <WaitingCourses showStudent />
-        <TrialFollowUps />
+        <WaitingCourses />
+        {!loading && !trials.loading && (
+          <TrialFollowUps hide={trials.followUpIds} />
+        )}
         {/* The tutors' feedback after free trials, with each child's name */}
         <TrialFeedbackCards showStudent />
         {/* Every few lessons: the tutors' progress reports, and lessons to rate */}
@@ -758,8 +775,12 @@ const FamilyHome: FC = () => {
         </div>
 
         {/* Free trials waiting for an instructor, for every child */}
-        {children && children.length > 0 && (
-          <TrialRequestsCard allChildren showStudent={many} />
+        {children && children.length > 0 && !trials.loading && (
+          <TrialRequestsCard
+            allChildren
+            showStudent={many}
+            hide={trials.requestIds}
+          />
         )}
 
         <div className="sd-grid fam-grid">
@@ -777,6 +798,7 @@ const FamilyHome: FC = () => {
                   onClick: () => choose('all'),
                 }}
               >
+                <ClockNote line />
                 {!next && (
                   <div className="sd-empty">
                     <img src={emptyArt} alt="" className="sd-empty__art" />
@@ -802,13 +824,13 @@ const FamilyHome: FC = () => {
                       <span className="sd-next__month">
                         {new Date(next.session.start_time).toLocaleDateString(
                           locale,
-                          { month: 'short' },
+                          onClock({ month: 'short' }),
                         )}
                       </span>
                       <span className="sd-next__daynum">
                         {new Date(next.session.start_time).toLocaleDateString(
                           locale,
-                          { day: 'numeric' },
+                          onClock({ day: 'numeric' }),
                         )}
                       </span>
                     </div>

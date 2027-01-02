@@ -1,5 +1,6 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clockLabel } from '../../lib/clock-names';
 import { addDays } from 'date-fns';
 import {
   Button,
@@ -388,12 +389,6 @@ const AvailabilityPage: FC = () => {
     });
     return `${format.format(weekStart)} – ${format.format(addDays(weekStart, 6))}`;
   }, [weekStart, i18n.language]);
-  const timeZone = useMemo(() => {
-    const offset = -new Date().getTimezoneOffset() / 60;
-    const sign = offset >= 0 ? '+' : '-';
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return `${zone}, GMT${sign}${Math.abs(offset)}`;
-  }, []);
   const dayLocked = (dayIndex: number) =>
     slotDate(days[dayIndex], SLOTS_PER_DAY * SLOT_MINUTES - SLOT_MINUTES) <
     editableFrom;
@@ -408,7 +403,9 @@ const AvailabilityPage: FC = () => {
           </div>
           <p className="av-header__zone">
             <InfoOutlined fontSize="inherit" aria-hidden />
-            {t('AVAILABILITY.TIMEZONE', { tz: timeZone })}
+            {t('AVAILABILITY.TIMEZONE', {
+              tz: clockLabel(i18n.language),
+            })}
           </p>
         </header>
 

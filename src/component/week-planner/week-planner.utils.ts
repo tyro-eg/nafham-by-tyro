@@ -15,6 +15,7 @@ import {
   weeklyHoursPicked,
   type TutorOpening,
 } from '../../modules/buy/pick-times';
+import { unzoned, zoned } from '../../lib/clock';
 
 export type DayPart = 'MORNING' | 'AFTERNOON' | 'EVENING';
 
@@ -32,7 +33,7 @@ export interface PlannerDay {
 
 /** The weekday of a weekly time, 0 = Sunday */
 export const weekdayOf = (time: TutorOpening) =>
-  new Date(time.next_start).getDay();
+  zoned(time.next_start).getDay();
 
 /** The opening a picked time was picked from */
 export const findOpening = (openings: TutorOpening[], time: TutorOpening) =>
@@ -40,7 +41,7 @@ export const findOpening = (openings: TutorOpening[], time: TutorOpening) =>
 
 /** Minutes past midnight a weekly time starts at */
 export const startOf = (time: TutorOpening) => {
-  const date = new Date(time.next_start);
+  const date = zoned(time.next_start);
   return date.getHours() * 60 + date.getMinutes();
 };
 
@@ -50,13 +51,16 @@ export const plannerDays = (
   now = new Date(),
 ): PlannerDay[] => {
   const open = groupOpeningsByDay(openings);
+  const today = zoned(now);
   return Array.from({ length: 7 }, (_, weekday) => ({
     weekday,
-    sample: new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + weekday - now.getDay(),
-      12,
+    sample: unzoned(
+      new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() + weekday - today.getDay(),
+        12,
+      ),
     ),
     openings: open.find((day) => day.weekday === weekday)?.openings ?? [],
   }));

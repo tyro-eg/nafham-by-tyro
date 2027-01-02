@@ -13,6 +13,7 @@ import type { TrialRequest } from '../../hooks/useTrial';
 import SuggestedTimes from './suggested-times.component';
 import { formatSlot } from './trial.types';
 import { DISPATCH_UI } from './dispatch-ui';
+import { withClock } from '../../lib/clock-names';
 
 interface RequestSentProps {
   request: TrialRequest;
@@ -41,7 +42,7 @@ const RequestSent: FC<RequestSentProps> = ({ request, onRetry, onMoved }) => {
         <h2 className="trial-sent__title">{t('TRIAL.EXCEPTION.SENT')}</h2>
         <p className="trial-sent__text">
           {request.grade_subject?.full_course_name} ·{' '}
-          {formatSlot(request.start_time, locale)}
+          {withClock(formatSlot(request.start_time, locale), locale)}
         </p>
         <ul className="trial-sent__next">
           <li>
@@ -94,12 +95,12 @@ const RequestSent: FC<RequestSentProps> = ({ request, onRetry, onMoved }) => {
       <h2 className="trial-sent__title">{title}</h2>
       <p className="trial-sent__text">
         {request.grade_subject?.full_course_name} ·{' '}
-        {formatSlot(request.start_time, locale)}
+        {withClock(formatSlot(request.start_time, locale), locale)}
       </p>
       {request.pending_until && (
         <p className="trial-sent__deadline">
           {t('TRIAL.SENT.BY', {
-            time: formatSlot(request.pending_until, locale),
+            time: withClock(formatSlot(request.pending_until, locale), locale),
           })}
         </p>
       )}

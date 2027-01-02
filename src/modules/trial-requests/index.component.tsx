@@ -30,9 +30,10 @@ import {
   useSettled,
   type Waiting,
 } from '../../component/request-card/useSettled';
-import { formatSlot, formatTime, localTimeZone } from '../trial/trial.types';
+import { formatSlot, formatTime } from '../trial/trial.types';
 import { isLateOffer } from './late-offer';
 
+import { clockLabel } from '../../lib/clock-names';
 import '../sessions/dashboard-shell.styles.scss';
 
 /**
@@ -44,7 +45,7 @@ import '../sessions/dashboard-shell.styles.scss';
  * support chat link here (/trial_requests).
  */
 const TrialRequestsPage: FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
   const [tab, setTab] = useState<TrialOfferTab>('pending');
   const pending = useTrialOffers('pending');
@@ -71,7 +72,7 @@ const TrialRequestsPage: FC = () => {
               {t('TRIAL_OFFERS.TITLE')}
             </h1>
             <p className="dashboard-header__subtitle">
-              {t('TRIAL_OFFERS.SUBTITLE', { tz: localTimeZone() })}
+              {t('TRIAL_OFFERS.SUBTITLE', { tz: clockLabel(i18n.language) })}
             </p>
           </div>
         </div>

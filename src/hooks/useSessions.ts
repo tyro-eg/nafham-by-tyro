@@ -6,6 +6,7 @@ import {
 import { get } from '../assets/utils/api';
 import { queryKeys, SessionFilters } from '../lib/queryKeys';
 import { SessionType } from '../assets/types';
+import { clockZone } from '../lib/clock';
 
 /** How often session lists re-read the server while the tab is visible */
 export const LIVE_REFRESH_MS = 30_000;
@@ -203,14 +204,6 @@ export interface SummaryStudent {
   last_course: string | null;
 }
 
-const browserZone = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    return undefined;
-  }
-};
-
 /**
  * The viewer's totals in one small answer (GET /sessions/summary). These used
  * to be added up here from every session, 100 a page: slow for a tutor with
@@ -218,11 +211,11 @@ const browserZone = () => {
  */
 export function useSessionSummary(enabled = true) {
   return useQuery({
-    queryKey: [...queryKeys.sessions.all, 'summary'] as const,
+    queryKey: [...queryKeys.sessions.all, 'summary', clockZone()] as const,
     enabled,
     queryFn: async () => {
       const response = await get(`/sessions/summary`, {
-        params: { zone: browserZone() },
+        params: { zone: clockZone() },
       });
       return response.data as SessionSummary;
     },

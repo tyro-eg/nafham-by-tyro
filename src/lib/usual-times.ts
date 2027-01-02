@@ -7,6 +7,7 @@
  * change sees this week's hour, not one from another season.
  */
 import type { WeeklyEntry } from '../hooks/useFreezes';
+import { shownZone } from './clock';
 
 const DAY_MS = 86_400_000;
 
@@ -27,7 +28,10 @@ export const weeklyEntryDate = (entry: WeeklyEntry, now: Date = new Date()) =>
   );
 
 /** Weekday (0 = Sunday) and minutes past midnight of an instant, in a zone */
-export const localParts = (instant: Date | string, timeZone?: string) => {
+export const localParts = (
+  instant: Date | string,
+  timeZone: string | undefined = shownZone(),
+) => {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     weekday: 'short',
@@ -60,7 +64,7 @@ export const sortUsualTimes = <T extends WeeklyEntry>(
 export const usualTimeLabel = (
   entry: WeeklyEntry,
   locale: string,
-  timeZone?: string,
+  timeZone: string | undefined = shownZone(),
 ) => {
   const date = weeklyEntryDate(entry);
   const day = date.toLocaleDateString(locale, { weekday: 'short', timeZone });

@@ -5,6 +5,7 @@ import {
   ALL_CHILDREN,
   getActiveChildId,
   onActiveChildChange,
+  pickChild,
   setActiveChildId,
   type ActiveChild,
 } from '../lib/family-child';
@@ -85,6 +86,9 @@ export interface FamilyChild {
   homework_due: number;
   /** Where the child's homework stands (older servers leave it out) */
   homework?: FamilyChildHomework;
+  /** No course yet: the free trial coming up, else the last one there was
+   * (older servers leave it out) */
+  latest_trial?: FamilySessionSummary | null;
   latest_note_at: string | null;
   lessons_completed: number;
   packages: FamilyPackage[];
@@ -267,17 +271,18 @@ export function useActiveChild(children: FamilyChild[] | undefined) {
     [],
   );
 
-  // With one child that child is picked without asking; with several the
-  // parent starts on all of them; a stale pick is replaced
   useEffect(() => {
-    if (!children?.length) return;
-    const valid =
-      (childId === ALL_CHILDREN && children.length > 1) ||
-      children.some((child) => child.id === childId);
-    if (!valid) {
-      setActiveChildId(children.length > 1 ? ALL_CHILDREN : children[0].id);
-    }
-  }, [children, childId]);
+    const pick = pickChild(children, childId);
+    // Nothing to change, or another switcher on the same page just did
+    if (pick === null || getActiveChildId() === pick) return;
+    setActiveChildId(pick);
+    // What was asked for before there was a pick was refused: ask again now,
+    // not after the retries, which may have run out
+    queryClient.resetQueries({
+      predicate: (q) =>
+        q.queryKey[0] !== 'family' && q.state.data === undefined,
+    });
+  }, [children, childId, queryClient]);
 
   const choose = useCallback(
     (id: ActiveChild) => {

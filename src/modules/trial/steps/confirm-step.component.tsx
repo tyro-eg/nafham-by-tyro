@@ -42,6 +42,7 @@ import {
 } from '../trial.types';
 import store from '../../../redux/store';
 import { DISPATCH_UI } from '../dispatch-ui';
+import { withClock } from '../../../lib/clock-names';
 
 interface ConfirmStepProps {
   course?: GradeSubject;
@@ -241,7 +242,7 @@ const ConfirmStep: FC<ConfirmStepProps> = ({
     {
       icon: <EventRounded />,
       label: t('TRIAL.CONFIRM.WHEN'),
-      value: `${formatSlot(startTime, locale)} · ${t('TRIAL.CONFIRM.DURATION', { minutes: SLOT_MINUTES })}`,
+      value: `${withClock(formatSlot(startTime, locale), locale)} · ${t('TRIAL.CONFIRM.DURATION', { minutes: SLOT_MINUTES })}`,
     },
   ];
 

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { TutorOpening } from '../../modules/buy/pick-times';
+import { onClock } from '../../lib/clock';
 
 type Instant = string | number | Date;
 
@@ -10,12 +11,12 @@ export const usePlannerLabels = () => {
   const locale = `${i18n.language}-u-nu-latn`;
 
   const dayName = (instant: Instant, weekday: 'long' | 'short') =>
-    new Date(instant).toLocaleDateString(locale, { weekday });
+    new Date(instant).toLocaleDateString(locale, onClock({ weekday }));
   const timeParts = (instant: Instant) =>
-    new Intl.DateTimeFormat(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    }).formatToParts(new Date(instant));
+    new Intl.DateTimeFormat(
+      locale,
+      onClock({ hour: 'numeric', minute: '2-digit' }),
+    ).formatToParts(new Date(instant));
   const timeOf = (instant: Instant) =>
     timeParts(instant)
       .map((part) => part.value)

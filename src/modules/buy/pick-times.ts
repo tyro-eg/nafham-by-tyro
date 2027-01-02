@@ -9,6 +9,7 @@
  */
 import type { WeeklyEntry } from '../../hooks/useFreezes';
 import { localParts } from '../../lib/usual-times';
+import { shownZone } from '../../lib/clock';
 
 /** One weekly time the tutor is open for, inside the payer's range */
 export interface TutorOpening extends WeeklyEntry {
@@ -176,7 +177,7 @@ export const groupOpeningsByDay = <T extends TutorOpening>(
 export const openingLabel = (
   opening: TutorOpening,
   locale: string,
-  timeZone?: string,
+  timeZone: string | undefined = shownZone(),
 ) => {
   const date = new Date(opening.next_start);
   const day = date.toLocaleDateString(locale, { weekday: 'short', timeZone });
@@ -192,7 +193,7 @@ export const openingLabel = (
 export const openingRangeLabel = (
   opening: TutorOpening,
   locale: string,
-  timeZone?: string,
+  timeZone: string | undefined = shownZone(),
 ) => {
   const end = new Date(
     Date.parse(opening.next_start) + opening.duration_minutes * 60_000,

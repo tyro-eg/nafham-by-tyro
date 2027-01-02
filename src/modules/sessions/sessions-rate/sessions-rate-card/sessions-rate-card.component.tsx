@@ -14,6 +14,7 @@ import {
 } from '@mui/icons-material';
 import { selectCurrentUser } from '../../../../redux/user/user.selectors';
 import { rtlClass } from '../../../../assets/utils/utils';
+import { zoned } from '../../../../lib/clock';
 import './sessions-rate-card.styles.scss';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
@@ -83,12 +84,12 @@ const SessionsRateCard: React.FC<SessionsRateCardProps> = ({ session }) => {
 
   const myDateFormatter = (dateStr: string) => {
     const locale = locales[i18n.language as keyof typeof locales];
-    return format(parseISO(dateStr), 'EEEE LLL d, y', { locale });
+    return format(zoned(dateStr), 'EEEE LLL d, y', { locale });
   };
 
   const myTimeFormatter = (dateStr: string) => {
     const locale = locales[i18n.language as keyof typeof locales];
-    return format(parseISO(dateStr), 'h:mm aa', { locale });
+    return format(zoned(dateStr), 'h:mm aa', { locale });
   };
 
   const openFeedbackModal = () => {

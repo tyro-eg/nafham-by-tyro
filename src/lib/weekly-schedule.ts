@@ -1,3 +1,5 @@
+import { clockZone } from './clock';
+
 /**
  * The weekly times a payer gives when buying a course: which days, which
  * part of the day, how many lessons a week, in which time zone, plus a
@@ -38,9 +40,8 @@ export interface WeeklySchedule {
   note?: string;
 }
 
-/** The browser's IANA timezone, which the backend reads the windows in */
-export const localTimeZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
+/** Whose time the windows are in, which the backend reads them in */
+export const localTimeZone = clockZone;
 
 export const emptySchedule = (): WeeklySchedule => ({
   days: [],

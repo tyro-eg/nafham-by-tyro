@@ -56,6 +56,7 @@ import {
   TutorMeetingLink,
 } from './meeting-link-panel.component';
 
+import { zoned } from '../../../../../lib/clock';
 import './sessions-list-card.styles.scss';
 
 interface SessionListCardProps {
@@ -181,7 +182,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
 
   const locale = locales[i18n.language as 'en' | 'ar'];
   const intlLocale = `${i18n.language}-u-nu-latn`;
-  const startDate = parseISO(session.start_time!);
+  const startDate = zoned(session.start_time!);
   // Ticks every 30 s so countdowns and the Join button move on their own
   const now = useNow();
   const phase = sessionPhase(session, now);
@@ -235,7 +236,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
           {phase === 'starting_soon' && (
             <span className="sessions-card__status sessions-card__status--soon">
               <Timer aria-hidden="true" />
-              {differenceInMinutes(startDate, now) > 0
+              {differenceInMinutes(new Date(session.start_time!), now) > 0
                 ? `${t('MYSESSIONS.MAIN.CARD.STARTING_SOON')} ${getRelativeSessionDate()}`
                 : t('MYSESSIONS.MAIN.CARD.STARTING_NOW')}
             </span>
@@ -608,7 +609,7 @@ const SessionListCard: React.FC<SessionListCardProps> = ({
               changeSession={{
                 id: session.id,
                 label: `${sessionName} · ${format(
-                  parseISO(session.start_time),
+                  zoned(session.start_time),
                   'EEE d MMM, h:mm a',
                   { locale },
                 )}`,

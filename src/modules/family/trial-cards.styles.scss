@@ -1,0 +1,104 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+// The free trial of each child with no course yet, first thing on the home
+.fam-trials {
+  display: grid;
+  gap: 1.2rem;
+  margin: 0 0 $space-4;
+  padding: 0;
+  list-style: none;
+}
+
+.fam-trial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.8rem 2rem;
+  border: 2px solid $accent-500;
+  border-radius: 1.8rem;
+  background: $warning-50;
+
+  &--sent {
+    border-color: rgba($brand-700, 0.4);
+    background: $brand-50;
+  }
+
+  &--done {
+    border-color: rgba($success-500, 0.5);
+    background: $success-50;
+  }
+
+  &__emoji {
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: 1.4rem;
+    background: $surface;
+    font-size: 2.6rem;
+  }
+
+  &__text {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+    min-width: 0;
+    font-size: 1.4rem;
+    color: $gray-700;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__tag {
+    padding: 0.2rem 1rem;
+    border-radius: $radius-pill;
+    background: $surface;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $gray-700;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: $text-strong;
+    overflow-wrap: anywhere;
+  }
+
+  &__note {
+    font-weight: 700;
+    color: $color-warning-text;
+  }
+
+  &__actions {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: stretch;
+
+    .MuiButton-root {
+      border-radius: $radius-pill;
+      font-weight: 700;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .MuiButton-outlined {
+      background: $surface;
+    }
+  }
+
+  @include respond(phone) {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1.6rem;
+
+    &__actions {
+      grid-column: 1 / -1;
+    }
+  }
+}

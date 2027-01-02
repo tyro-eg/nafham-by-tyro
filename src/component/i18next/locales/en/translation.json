@@ -952,7 +952,14 @@
       "GROUP": "Group",
       "PAID_ON": "Paid on {{date}}",
       "STARTS": "Expected start: {{date}}",
-      "ASK": "Ask us about it"
+      "ASK": "Ask us about it",
+      "NO_TUTOR": "Tutor not chosen yet",
+      "LEGEND": "waiting for a tutor",
+      "CHOOSING": "We are choosing your tutor",
+      "CHOOSING_TEXT": "You can set your weekly times as soon as the tutor is chosen.",
+      "BOUGHT": "{{hours}} h",
+      "PAID": "Paid on",
+      "START": "Expected start"
     },
     "NO_ROOM": {
       "YOUR_TUTOR": "Your tutor",
@@ -1988,7 +1995,6 @@
       "MORNING": "Morning (6–12)",
       "AFTERNOON": "Afternoon (12–17)",
       "EVENING": "Evening (17–23)",
-      "TIMEZONE": "Times are shown in your local timezone ({{tz}}).",
       "ANY_HINT": "Whenever a tutor is free",
       "DAY": "Day",
       "TODAY": "Today",
@@ -2165,7 +2171,7 @@
     "PAUSED_AFTER_NOTE": "Kept for {{student}}, who is paused until {{date}}: this time is booked for them when they return. Contact support to change it.",
     "HELD_STUDENT": "a student",
     "SUBTITLE": "Mark the 30-minute slots you can teach. Click a slot or drag across several; use a day name for quick presets. Students and support can only book inside these slots.",
-    "TIMEZONE": "Times are in your local time zone ({{tz}})",
+    "TIMEZONE": "All times are in {{tz}}",
     "PREV_WEEK": "Previous week",
     "NEXT_WEEK": "Next week",
     "THIS_WEEK": "This week",
@@ -2916,7 +2922,8 @@
       "GREET_AFTERNOON": "Good afternoon, {{name}}",
       "GREET_EVENING": "Good evening, {{name}}",
       "CHILDREN_one": "{{count}} child",
-      "CHILDREN_other": "{{count}} children"
+      "CHILDREN_other": "{{count}} children",
+      "TRIAL": "Start with a free session for {{names}}."
     },
     "STATS": {
       "HOURS": "Hours left",
@@ -2960,6 +2967,45 @@
       "LATE_one": "{{count}} homework past its due date",
       "LATE_other": "{{count}} homework past their due date",
       "SET_TIMES": "Set times"
+    },
+    "TRIAL": {
+      "LABEL": "Free trials",
+      "BOOK": {
+        "TAG": "Free · no payment needed",
+        "TITLE": "Book your free trial for {{name}}",
+        "TEXT": "30 minutes, one-to-one. Pick the subject, the tutor and the time.",
+        "BUTTON": "Book free trial"
+      },
+      "SENT": {
+        "TITLE": "Waiting for {{tutor}} to confirm",
+        "TITLE_FINDING": "We are finding a tutor",
+        "TITLE_TEAM": "Waiting for our team to answer",
+        "TEXT": "We message you as soon as it is confirmed.",
+        "BUTTON": "View request"
+      },
+      "BOOKED": {
+        "TITLE": "{{name}}'s free trial is confirmed",
+        "TITLE_LIVE": "{{name}}'s free trial is on now",
+        "TEXT": "To join, open My Sessions at the start time and press Join.",
+        "BUTTON": "View session",
+        "JOIN": "Go to the session"
+      },
+      "CHECKING": {
+        "TITLE": "{{name}}'s trial time has passed",
+        "TEXT": "We are checking how it went. This updates by itself."
+      },
+      "DONE": {
+        "TITLE": "How was {{name}}'s trial?",
+        "TEXT": "Continue with {{tutor}}, or try another tutor.",
+        "OTHER": "Choose another tutor"
+      },
+      "SETBACK": {
+        "UNMATCHED": "No tutor could take the time you asked for. Pick another time.",
+        "REFUSED": "Our team couldn't approve your last request.",
+        "CANCELLED": "Your last request was cancelled. You can book again.",
+        "TRIAL_CANCELLED": "The trial on {{time}} was cancelled. You can book again.",
+        "TRIAL_MISSED": "The trial on {{time}} didn't take place. You can book again."
+      }
     }
   },
   "PAYMENTS": {
@@ -3168,7 +3214,6 @@
       "LESSONS_COUNT_other": "{{count}} sessions a week",
       "NOTE": "Anything else?",
       "NOTE_HINT": "Exams coming up, days to avoid, a tutor you liked…",
-      "TIMEZONE": "Times are in your local timezone ({{tz}}).",
       "MATCH_HINT": "If you'd rather we choose the tutor, we need your times."
     },
     "TUTORS": {
@@ -3265,7 +3310,7 @@
   },
   "TRIAL_OFFERS": {
     "TITLE": "Trial requests",
-    "SUBTITLE": "Families asking you for a free trial. Times are in your timezone ({{tz}}).",
+    "SUBTITLE": "Families asking you for a free trial. All times are in {{tz}}.",
     "TABS": {
       "PENDING": "Waiting for you",
       "ANSWERED": "Answered"
@@ -3410,8 +3455,8 @@
     },
     "REQUESTS": {
       "TITLE": "Requests",
-      "SUBTITLE": "Proposals to move a session or change weekly times, and pauses. Times are in your timezone ({{tz}}).",
-      "SUBTITLE_FAMILY": "Free trials, proposals to move a session or change weekly times, and pauses. Times are in your timezone ({{tz}}).",
+      "SUBTITLE": "Proposals to move a session or change weekly times, and pauses. All times are in {{tz}}.",
+      "SUBTITLE_FAMILY": "Free trials, proposals to move a session or change weekly times, and pauses.",
       "TABS": {
         "INBOX": "Needs your answer",
         "SENT": "Sent",
@@ -3511,7 +3556,7 @@
     "WEEKLY": {
       "BUTTON": "Change weekly times",
       "TITLE": "New weekly times",
-      "TEXT": "{{course}}: change the days, the times or how long each lesson is, on times the instructor is open for every week. Once the other side approves, the booked sessions move to them. Times in your timezone ({{tz}}).",
+      "TEXT": "{{course}}: change the days, the times or how long each lesson is, on times the instructor is open for every week. Once the other side approves, the booked sessions move to them.",
       "ERROR_LOADING": "We couldn't load the instructor's weekly times. Please try again.",
       "NO_TIMES": "The instructor has no weekly time open in the coming weeks. Ask in the chat.",
       "OPEN_WEEKS": "Open {{open}} of the next {{total}} weeks",
@@ -4063,5 +4108,24 @@
   },
   "TOP_NOTICE": {
     "HIDE": "Hide this reminder"
+  },
+  "CLOCK": {
+    "ALL": "All times are in {{time}}",
+    "YOURS": "The lesson times you see here are your time in {{place}}.",
+    "CHANGE": "Change country",
+    "ERROR": "We couldn't change the country. Please try again.",
+    "ASK": {
+      "TITLE": "Which country are you in?",
+      "DIFFERENT": "Your account says {{account}}, but this device is on the time of {{device}}. Choose the time you want your lessons shown in.",
+      "MISSING": "This device is on the time of {{device}}. Choose the time you want your lessons shown in.",
+      "OTHER": "Another country"
+    },
+    "DIALOG": {
+      "TITLE": "Change country",
+      "TEXT": "Lesson times will be shown in this country's time. Your booked lessons stay at the same moment.",
+      "SEARCH": "Search for a country",
+      "NONE": "No country with this name.",
+      "CLOSE": "Close"
+    }
   }
 }
