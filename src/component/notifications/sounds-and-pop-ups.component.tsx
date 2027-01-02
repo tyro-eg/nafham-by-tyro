@@ -8,6 +8,9 @@ import {
   VolumeUpRounded,
 } from '@mui/icons-material';
 
+import { inStaffView } from '../../lib/staff-view';
+import { useAppSelector } from '../../redux/store';
+import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { turnOnPopUps, usePopUps } from './pop-ups';
 import { preview, setSounds, soundsAreOn } from './sounds';
 import { voicesFor } from './voices';
@@ -91,11 +94,17 @@ const PopUps: FC = () => {
 };
 
 /** The foot of the bell: sounds on or off, what each one means, and pop-ups */
-const SoundsAndPopUps: FC<{ isTutor: boolean }> = ({ isTutor }) => (
-  <footer className="notice-foot">
-    <Sounds isTutor={isTutor} />
-    <PopUps />
-  </footer>
-);
+const SoundsAndPopUps: FC = () => {
+  const isTutor = useAppSelector(selectCurrentUser)?.type === 'Tutor';
+  // Our team looking at someone's account hears nothing
+  if (inStaffView()) return null;
+
+  return (
+    <footer className="notice-foot">
+      <Sounds isTutor={isTutor} />
+      <PopUps />
+    </footer>
+  );
+};
 
 export default SoundsAndPopUps;

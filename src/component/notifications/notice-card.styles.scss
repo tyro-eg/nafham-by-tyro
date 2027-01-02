@@ -13,7 +13,8 @@
   align-items: flex-start;
   gap: $space-3;
   width: 36rem;
-  max-width: calc(100vw - 3.2rem);
+  // On a phone: as wide as its place, with the same space on both sides
+  max-width: 100%;
   padding: $space-3;
   border-inline-start: 0.4rem solid var(--notice);
   border-radius: $radius-md;

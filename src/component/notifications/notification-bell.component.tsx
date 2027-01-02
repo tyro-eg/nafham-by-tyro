@@ -8,8 +8,6 @@ import {
   NotificationsNoneRounded,
 } from '@mui/icons-material';
 
-import { useAppSelector } from '../../redux/store';
-import { selectCurrentUser } from '../../redux/user/user.selectors';
 import {
   useUnreadNotifications,
   type AppNotification,
@@ -31,7 +29,6 @@ const MINUTE = 60 * 1000;
  */
 const NotificationBell: FC<{ className?: string }> = ({ className }) => {
   const { t, i18n } = useTranslation();
-  const isTutor = useAppSelector(selectCurrentUser)?.type === 'Tutor';
   const openNotification = useOpenNotification();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   // NotificationAlerts asks more often, but is not there for our team
@@ -104,7 +101,7 @@ const NotificationBell: FC<{ className?: string }> = ({ className }) => {
           }
           onOpen={open}
         />
-        {!inStaffView() && <SoundsAndPopUps isTutor={isTutor} />}
+        <SoundsAndPopUps />
         <Link
           to="/notifications"
           className="notification-panel__all"
