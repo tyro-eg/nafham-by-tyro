@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useRtlClass } from '../../assets/utils/utils';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
+import { inStaffView } from '../../lib/staff-view';
 import NotificationList from '../../component/notifications/notification-list.component';
 import SoundsAndPopUps from '../../component/notifications/sounds-and-pop-ups.component';
 import { useOpenNotification } from '../../component/notifications/use-open-notification';
@@ -29,7 +30,7 @@ const Notifications: FC = () => {
             }
             onOpen={open}
           />
-          {isTutor && <SoundsAndPopUps />}
+          {!inStaffView() && <SoundsAndPopUps isTutor={isTutor} />}
         </section>
       </div>
     </div>

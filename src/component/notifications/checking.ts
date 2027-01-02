@@ -1,5 +1,5 @@
 /**
- * How often a tutor's bell asks the server: every 30 seconds in the tab in front.
+ * How often the bell asks the server: every 30 seconds in the tab in front.
  * Of the tabs behind, one keeps that pace, so a sound and a pop-up still come
  * on time, and the others ask every 5 minutes. When that one is closed,
  * another takes over by itself (the browser's locks). As Nafham System does.

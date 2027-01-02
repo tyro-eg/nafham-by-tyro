@@ -10,6 +10,7 @@ export const VOICES = [
   'cancellation',
   'student',
   'rate',
+  'payment',
   'homework',
   'report',
   'pause',
@@ -17,9 +18,21 @@ export const VOICES = [
 
 export type Voice = (typeof VOICES)[number];
 
+/** The kinds only one side gets: the other's list of sounds leaves them out */
+const TUTORS_ONLY: Voice[] = ['rate'];
+const FAMILIES_ONLY: Voice[] = ['payment'];
+
+export const voicesFor = (isTutor: boolean): Voice[] => {
+  const others = isTutor ? FAMILIES_ONLY : TUTORS_ONLY;
+  return VOICES.filter((voice) => !others.includes(voice));
+};
+
+/** A family's new tutor sounds like a tutor's new student, and files like homework */
+const ALIKE: Record<string, Voice> = { tutor: 'student', material: 'homework' };
+
 /** Moved sessions and weekly times sound alike, and so does a kind not known here */
 export const voiceOf = ({ category }: { category: string }): Voice =>
-  VOICES.find((voice) => voice === category) ?? 'request';
+  ALIKE[category] ?? VOICES.find((voice) => voice === category) ?? 'request';
 
 export const voiceOfAll = (
   items: { category: string }[],

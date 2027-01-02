@@ -19,7 +19,7 @@ import { watchForNews } from './watch';
 const POP_UPS = 3;
 
 /**
- * For a tutor, once on the page: what came since the last look rings once,
+ * Once on the page: what came since the last look rings once,
  * shows a card in the corner, and pops up on the computer when the site is
  * not in front.
  */

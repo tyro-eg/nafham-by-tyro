@@ -69,6 +69,9 @@
       "report": "Progress reports",
       "rate": "My rates",
       "pause": "Pauses",
+      "payment": "Hours and payments",
+      "material": "Files",
+      "tutor": "Your tutors",
       "other": "Notice"
     },
     "NEW": {
@@ -83,15 +86,24 @@
       "TURN_ON": "Turn sounds on",
       "TURN_OFF": "Turn sounds off",
       "VOICE": {
-        "urgent": "A session needs you now",
         "request": "A session moved, or weekly times",
         "trial": "Free trials",
         "cancellation": "Cancellations",
-        "student": "Your students",
         "rate": "A raise",
+        "pause": "Pauses",
+        "payment": "Hours and payments"
+      },
+      "TUTOR": {
+        "urgent": "A session needs you now",
+        "student": "Your students",
         "homework": "Homework",
-        "report": "A progress report to write",
-        "pause": "Pauses"
+        "report": "A progress report to write"
+      },
+      "FAMILY": {
+        "urgent": "A session that is on now",
+        "student": "A new tutor",
+        "homework": "Homework and files",
+        "report": "Progress reports"
       }
     },
     "POP_UPS": {

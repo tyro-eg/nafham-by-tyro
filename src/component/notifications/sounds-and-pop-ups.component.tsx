@@ -10,9 +10,9 @@ import {
 
 import { turnOnPopUps, usePopUps } from './pop-ups';
 import { preview, setSounds, soundsAreOn } from './sounds';
-import { VOICES } from './voices';
+import { voicesFor } from './voices';
 
-const Sounds: FC = () => {
+const Sounds: FC<{ isTutor: boolean }> = ({ isTutor }) => {
   const { t } = useTranslation();
   const [on, setOn] = useState(soundsAreOn);
   const [listed, setListed] = useState(false);
@@ -49,11 +49,14 @@ const Sounds: FC = () => {
       </div>
       <Collapse in={listed} unmountOnExit>
         <ul className="notice-foot__voices">
-          {VOICES.map((voice) => (
+          {voicesFor(isTutor).map((voice) => (
             <li key={voice}>
               <button type="button" onClick={() => preview(voice)}>
                 <PlayArrowRounded aria-hidden="true" />
-                {t(`NOTIFICATIONS.SOUNDS.VOICE.${voice}`)}
+                {t([
+                  `NOTIFICATIONS.SOUNDS.${isTutor ? 'TUTOR' : 'FAMILY'}.${voice}`,
+                  `NOTIFICATIONS.SOUNDS.VOICE.${voice}`,
+                ])}
               </button>
             </li>
           ))}
@@ -87,10 +90,10 @@ const PopUps: FC = () => {
   );
 };
 
-/** The foot of a tutor's bell: sounds on or off, what each one means, and pop-ups */
-const SoundsAndPopUps: FC = () => (
+/** The foot of the bell: sounds on or off, what each one means, and pop-ups */
+const SoundsAndPopUps: FC<{ isTutor: boolean }> = ({ isTutor }) => (
   <footer className="notice-foot">
-    <Sounds />
+    <Sounds isTutor={isTutor} />
     <PopUps />
   </footer>
 );

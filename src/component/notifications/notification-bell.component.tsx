@@ -26,17 +26,17 @@ const MINUTE = 60 * 1000;
 
 /**
  * The bell: how many notifications are unread, and on a press the list of
- * them, made like Nafham System's (1 Jan 2027). A tutor's also rings and pops
- * up: see NotificationAlerts.
+ * them, made like Nafham System's (1 Jan 2027). It also rings and pops up: see
+ * NotificationAlerts.
  */
 const NotificationBell: FC<{ className?: string }> = ({ className }) => {
   const { t, i18n } = useTranslation();
   const isTutor = useAppSelector(selectCurrentUser)?.type === 'Tutor';
   const openNotification = useOpenNotification();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  // A tutor's own page asks more often: NotificationAlerts
+  // NotificationAlerts asks more often, but is not there for our team
   const counts = useUnreadNotifications({
-    every: isTutor && !inStaffView() ? undefined : MINUTE,
+    every: inStaffView() ? MINUTE : undefined,
   }).data;
 
   const unread = counts?.unread ?? 0;
@@ -104,7 +104,7 @@ const NotificationBell: FC<{ className?: string }> = ({ className }) => {
           }
           onOpen={open}
         />
-        {isTutor && <SoundsAndPopUps />}
+        {!inStaffView() && <SoundsAndPopUps isTutor={isTutor} />}
         <Link
           to="/notifications"
           className="notification-panel__all"

@@ -174,6 +174,11 @@ const PLAY: Record<Voice, (c: AudioContext) => void> = {
     bell(c, 1568, 0.12, 0.55, 0.24);
     bell(c, 2093, 0.21, 0.65, 0.21);
   },
+  // Hours and payments: two strikes, no drawer
+  payment: (c) => {
+    bell(c, 1319, 0.01, 0.5, 0.22);
+    bell(c, 1760, 0.14, 0.7, 0.2);
+  },
   // A rising run
   student: (c) =>
     [523, 659, 784, 1046].forEach((pitch, i) =>
