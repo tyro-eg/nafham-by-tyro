@@ -22,7 +22,6 @@ import {
   firstDay,
   formatDate,
   freshWhen,
-  localTimeZone,
   openWindows,
   today,
   todayOver,
@@ -31,6 +30,7 @@ import {
   type TimeWindow,
 } from '../trial.types';
 import ChoiceChips from './choice-chips.component';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface WhenStepProps {
   day: DayChoice;
@@ -169,9 +169,7 @@ const WhenStep: FC<WhenStepProps> = ({
         onPick={(id) => change({ window: id as TimeWindow })}
       />
 
-      <p className="trial__hint">
-        {t('TRIAL.WHEN.TIMEZONE', { tz: localTimeZone() })}
-      </p>
+      <ClockNote />
 
       <div className="trial__actions">
         <Button

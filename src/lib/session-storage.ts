@@ -1,3 +1,5 @@
+import { CLOCK_PICK_KEY } from './clock-pick';
+
 /**
  * What is wiped from this browser when a session ends, and what stays.
  *
@@ -50,6 +52,7 @@ export const forgetPersonalDrafts = () => {
   try {
     PERSONAL_DRAFTS.forEach((key) => localStorage.removeItem(key));
     sessionStorage.removeItem('tyro.trialAutoSend');
+    sessionStorage.removeItem(CLOCK_PICK_KEY);
   } catch {
     // Nothing to forget
   }

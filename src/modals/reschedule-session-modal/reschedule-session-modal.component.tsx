@@ -25,6 +25,8 @@ import { dayOf, formatSlot, formatTime } from '../../modules/trial/trial.types';
 import type { SessionType } from '../../assets/types';
 import PolicyNotice from '../cancel-session-modal/policy-notice.component';
 
+import { onClock } from '../../lib/clock';
+import ClockNote from '../../component/clock-note/clock-note.component';
 import './reschedule-session-modal.styles.scss';
 
 interface RescheduleSessionModalProps {
@@ -94,7 +96,7 @@ const RescheduleSessionModal: FC<RescheduleSessionModalProps> = ({
   };
 
   const part = (iso: string, format: Intl.DateTimeFormatOptions) =>
-    new Date(iso).toLocaleDateString(locale, format);
+    new Date(iso).toLocaleDateString(locale, onClock(format));
 
   return (
     <div className="move-modal">
@@ -169,6 +171,7 @@ const RescheduleSessionModal: FC<RescheduleSessionModalProps> = ({
             })}
           </div>
 
+          <ClockNote line fixed />
           <p className="move-modal__label">{t('SESSION_CHANGES.MOVE.TIME')}</p>
           <div className="move-modal__times">
             {timesOfDay.map((item) => {

@@ -13,6 +13,8 @@ import {
   type Swaps,
 } from '../../../lib/weekly-swap';
 import { Chip, Chips, Question } from './primitives';
+import { onClock } from '../../../lib/clock';
+import { formatTime } from '../../../lib/format-instant';
 
 interface SwapPickerProps {
   packageId: number;
@@ -62,12 +64,12 @@ const SwapPicker: FC<SwapPickerProps> = ({
     );
 
   const dayName = (entry: WeeklyEntry) =>
-    weeklyEntryDate(entry).toLocaleDateString(locale, { weekday: 'long' });
+    weeklyEntryDate(entry).toLocaleDateString(
+      locale,
+      onClock({ weekday: 'long' }),
+    );
   const timeOf = (entry: WeeklyEntry) =>
-    weeklyEntryDate(entry).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+    formatTime(weeklyEntryDate(entry), locale);
   const picked = swaps[index];
 
   return (

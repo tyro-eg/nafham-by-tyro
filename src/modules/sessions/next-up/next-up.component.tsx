@@ -21,6 +21,7 @@ import { SessionFilters } from '../../../lib/queryKeys';
 import { timeUntil } from '../../../lib/time-until';
 import { canJoin, minutesSinceStart, sessionPhase } from '../session-state';
 
+import { zoned } from '../../../lib/clock';
 import './next-up.styles.scss';
 
 /**
@@ -98,8 +99,8 @@ const NextUp: FC<{ filters?: SessionFilters }> = ({ filters }) => {
           </span>
           <span className="next-up__when">
             <ScheduleRounded aria-hidden="true" />
-            {format(start, 'EEE d MMM · p', { locale })} –{' '}
-            {format(end, 'p', { locale })}
+            {format(zoned(start), 'EEE d MMM · p', { locale })} –{' '}
+            {format(zoned(end), 'p', { locale })}
           </span>
         </div>
       </div>

@@ -6,13 +6,18 @@ import { AddShoppingCartRounded, Inventory } from '@mui/icons-material';
 
 import { useInfinitePackages } from '../../../hooks/usePackages';
 import { useActiveChild, useFamily } from '../../../hooks/useFamily';
-import { useWaitingCourses } from '../../../hooks/useWaitingCourses';
+import {
+  mergeWaiting,
+  useWaitingCourses,
+  type WaitingCourse,
+} from '../../../hooks/useWaitingCourses';
 import { useAppSelector } from '../../../redux/store';
 import { selectCurrentUser } from '../../../redux/user/user.selectors';
-import { childColor } from '../../../lib/family-child';
 import type { Package } from '../../../assets/types';
 
+import { groupCourses, groupHours } from './group-courses';
 import PackageListCard from './packages-list-card/packages-list-card.component';
+import WaitingCourseCard from './packages-list-card/waiting-course-card.component';
 import RenewDialog from '../../payments/renew-dialog.component';
 import RenewAllSheet from '../../payments/renew-all-sheet.component';
 import RenewAllBanner from '../../payments/renew-all-banner.component';
@@ -25,8 +30,9 @@ import { hoursLeft } from '../../../lib/package-hours';
 const PAGE = 50;
 
 /**
- * Every package of the viewer, loaded in full. A parent looking at all the
- * children sees one group per child, in the family's colours.
+ * Every course of the viewer, loaded in full: first those paid for that wait
+ * for their tutor (in yellow), then the packages. A parent looking at all
+ * the children sees one group per child, in the family's colours.
  */
 const PackagesList: FC = () => {
   const { t } = useTranslation();
@@ -122,11 +128,28 @@ const PackagesList: FC = () => {
     [data],
   );
 
-  // "No courses yet" would be wrong above a paid one that waits for its tutor
+  // Paid for, with no tutor yet: every child's in one answer, so the chosen
+  // child's are picked here
   const { childId } = useActiveChild(family.data?.children);
-  const waiting = useWaitingCourses(renewal !== undefined).data?.some(
-    (course) => !isParent || !Number(childId) || course.student_id === childId,
+  const waitingQuery = useWaitingCourses(renewal !== undefined);
+  const waiting = useMemo(
+    () =>
+      mergeWaiting(
+        (waitingQuery.data ?? []).filter(
+          (course) =>
+            !isParent || !Number(childId) || course.student_id === childId,
+        ),
+      ),
+    [waitingQuery.data, isParent, childId],
   );
+  const waitingCards = (courses: WaitingCourse[]) =>
+    courses.map((course) => (
+      <WaitingCourseCard
+        key={`waiting-${course.id}`}
+        course={course}
+        showStudent={isParent}
+      />
+    ));
 
   const renewingPackage = packages.find((pkg) => pkg.id === renewing);
   const renewingHours = renewingPackage
@@ -136,46 +159,35 @@ const PackagesList: FC = () => {
   // Buying with another tutor starts on the board the course was learnt for
   const renewingExamBoard = renewingPackage?.grade_subject?.exam_board?.id;
 
-  // A parent's groups follow the family's order, so the colours match the calendar
-  const groups = useMemo(() => {
-    if (!isParent) return null;
-    const children = family.data?.children ?? [];
-    const byStudent = new Map<number, Package[]>();
-    packages.forEach((pkg) => {
-      const id = pkg.student?.id;
-      if (id === undefined) return;
-      byStudent.set(id, [...(byStudent.get(id) ?? []), pkg]);
-    });
-    const known = children
-      .map((child, index) => ({
-        id: child.id,
-        name: child.first_name,
-        color: childColor(index),
-        packages: byStudent.get(child.id) ?? [],
-      }))
-      .filter((group) => group.packages.length > 0);
-    const extra = [...byStudent.entries()]
-      .filter(([id]) => !children.some((child) => child.id === id))
-      .map(([id, list]) => ({
-        id,
-        name: list[0].student?.first_name ?? '',
-        color: childColor(children.length),
-        packages: list,
-      }));
-    return [...known, ...extra];
-  }, [isParent, family.data, packages]);
+  const groups = useMemo(
+    () =>
+      isParent
+        ? groupCourses(family.data?.children ?? [], packages, waiting)
+        : null,
+    [isParent, family.data, packages, waiting],
+  );
 
-  if (isError) {
+  // Nor is "No courses yet" said without knowing of a paid one
+  if (isError || (packages.length === 0 && waitingQuery.isLoadingError)) {
     return (
-      <div className="no-packages">
-        <Inventory />
-        <p className="title">{t('MYPACKAGES.ERROR_TITLE')}</p>
-        <p className="subtitle">{t('MYPACKAGES.ERROR_SUBTITLE')}</p>
-      </div>
+      <>
+        {waiting.length > 0 && (
+          <div className="pk-grid">{waitingCards(waiting)}</div>
+        )}
+        <div className="no-packages">
+          <Inventory />
+          <p className="title">{t('MYPACKAGES.ERROR_TITLE')}</p>
+          <p className="subtitle">{t('MYPACKAGES.ERROR_SUBTITLE')}</p>
+        </div>
+      </>
     );
   }
 
-  if (isLoading) {
+  // The courses don't wait for a paid list that fails and is asked for again
+  const waitingLoads =
+    waitingQuery.isLoading &&
+    (packages.length === 0 || waitingQuery.failureCount === 0);
+  if (isLoading || waitingLoads) {
     return (
       <div className="pk-grid">
         {[0, 1, 2].map((i) => (
@@ -190,9 +202,7 @@ const PackagesList: FC = () => {
     );
   }
 
-  if (packages.length === 0 && waiting) return null;
-
-  if (packages.length === 0) {
+  if (packages.length === 0 && waiting.length === 0) {
     return (
       <div className="no-packages">
         <Inventory />
@@ -227,15 +237,13 @@ const PackagesList: FC = () => {
               <h2 className="pk-group__name">{group.name}</h2>
               <span className="pk-group__sum">
                 {t('MYPACKAGES.GROUP.SUMMARY', {
-                  count: group.packages.length,
-                  hours: group.packages.reduce(
-                    (sum, pkg) => sum + hoursLeft(pkg),
-                    0,
-                  ),
+                  count: group.packages.length + group.waiting.length,
+                  hours: groupHours(group),
                 })}
               </span>
             </header>
             <div className="pk-grid">
+              {waitingCards(group.waiting)}
               {group.packages.map((pkg) => (
                 <PackageListCard
                   key={pkg.id}
@@ -267,6 +275,7 @@ const PackagesList: FC = () => {
     <>
       {sheet}
       <div className="pk-grid">
+        {waitingCards(waiting)}
         {packages.map((pkg) => (
           <PackageListCard
             key={pkg.id}

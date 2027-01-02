@@ -40,6 +40,7 @@ import {
   timesToPick,
 } from './change-times';
 
+import ClockNote from '../../component/clock-note/clock-note.component';
 import './schedule-change-modal.styles.scss';
 
 interface ScheduleChangeModalProps {
@@ -116,7 +117,6 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
           <p className="weekly-modal__subtitle">
             {t('SESSION_CHANGES.WEEKLY.TEXT', {
               course: packageData.grade_subject.full_course_name,
-              tz: localTimeZone(),
             })}
           </p>
         </div>
@@ -143,6 +143,7 @@ const ScheduleChangeModal: FC<ScheduleChangeModalProps> = ({
         <Alert severity="info">{t('SESSION_CHANGES.WEEKLY.NO_TIMES')}</Alert>
       )}
 
+      {openings.isSuccess && <ClockNote line fixed />}
       {openings.isSuccess && (
         <WeekPlanner
           openings={list}

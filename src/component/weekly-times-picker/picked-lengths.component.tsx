@@ -11,6 +11,7 @@ import {
 } from '../../modules/buy/pick-times';
 import LengthStepper from './length-stepper.component';
 
+import { clockName } from '../../lib/clock-names';
 import './picked-lengths.styles.scss';
 
 interface PickedLengthsProps {
@@ -42,7 +43,8 @@ const PickedLengths: FC<PickedLengthsProps> = ({
         {inWeekOrder(picked).map((time) => (
           <li key={openingKey(time)} className="picked-lengths__row">
             <span className="picked-lengths__time">
-              {openingRangeLabel(time, locale)}
+              {openingRangeLabel(time, locale)}{' '}
+              <small>{clockName(i18n.language)}</small>
             </span>
             <LengthStepper
               time={time}

@@ -4,7 +4,8 @@ import type {
   TrialRequest,
   TrialSlot,
 } from '../../hooks/useTrial';
-import { formatInstant } from '../../lib/format-instant';
+import { clockZone, onClock, unzoned, zoned } from '../../lib/clock';
+import { formatInstant, formatTime } from '../../lib/format-instant';
 
 /** Time-of-day windows the student can narrow the search to (local hours) */
 export type TimeWindow = 'any' | 'morning' | 'afternoon' | 'evening';
@@ -111,7 +112,7 @@ export const addDays = (yyyymmdd: string, days: number) => {
   return isoDate(date);
 };
 
-export const today = () => isoDate(new Date());
+export const today = () => isoDate(zoned());
 export const tomorrow = () => addDays(today(), 1);
 
 /** Whether the search covers today only, so time that has passed is out */
@@ -119,9 +120,13 @@ const todayOnly = (day: DayChoice, date: string) =>
   day === 'today' || (day === 'date' && date === today());
 
 /** A time window that has already ended today */
-const windowOver = (key: TimeWindow, now = new Date()) =>
-  key !== 'any' &&
-  now.getHours() + now.getMinutes() / 60 >= TIME_WINDOWS[key].end;
+const windowOver = (key: TimeWindow, now = new Date()) => {
+  const clock = zoned(now);
+  return (
+    key !== 'any' &&
+    clock.getHours() + clock.getMinutes() / 60 >= TIME_WINDOWS[key].end
+  );
+};
 
 /** No time window is left today: the last one has ended */
 export const todayOver = (now = new Date()) =>
@@ -295,32 +300,23 @@ export const takeAutoSend = (now: number = Date.now()): boolean => {
   }
 };
 
-/** The browser's IANA timezone, which the backend uses to read the time window */
-export const localTimeZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
+/** Whose time the times are in, which the backend reads the time window in */
+export const localTimeZone = clockZone;
 
 /** A slot's start as the student reads it, e.g. "Tue 3 Nov, 7:00 AM" */
 export const formatSlot = (iso: string, locale: string) =>
   formatInstant(iso, locale);
 
-export const formatTime = (iso: string, locale: string) =>
-  new Date(iso).toLocaleTimeString(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+export { formatTime };
 
 export const formatDay = (iso: string, locale: string) =>
-  new Date(iso).toLocaleDateString(locale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  new Date(iso).toLocaleDateString(
+    locale,
+    onClock({ weekday: 'long', day: 'numeric', month: 'long' }),
+  );
 
 /** Local calendar day of a slot, to group slots */
-export const dayOf = (iso: string) => {
-  const date = new Date(iso);
-  return isoDate(date);
-};
+export const dayOf = (iso: string) => isoDate(zoned(iso));
 
 /** "Tue 3 Nov", for tiles and the summary rail */
 export const formatDate = (yyyymmdd: string, locale: string) =>
@@ -348,7 +344,8 @@ export const startTimesOn = (
   ) {
     const date = new Date(`${yyyymmdd}T00:00:00`);
     date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-    if (date.getTime() >= earliest) times.push(date.toISOString());
+    const start = unzoned(date);
+    if (start.getTime() >= earliest) times.push(start.toISOString());
   }
   return times;
 };

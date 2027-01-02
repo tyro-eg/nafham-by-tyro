@@ -8,42 +8,24 @@ import {
 } from '@mui/icons-material';
 
 import { useWaitingCourses } from '../../../hooks/useWaitingCourses';
+import { onClock } from '../../../lib/clock';
 import { subjectName } from '../../dashboard/dashboard.utils';
 
 import './waiting-courses.styles.scss';
 
-interface WaitingCoursesProps {
-  /** Off for a tutor */
-  enabled?: boolean;
-  /** Only this child's; every child's when left out */
-  studentId?: number;
-  /** Whose course it is, for a parent */
-  showStudent?: boolean;
-}
-
 /**
- * The courses the family has paid for that still wait for their tutor. Each
- * leaves this list, and shows as a normal course, once the tutor is chosen.
+ * The courses the family has paid for that still wait for their tutor, every
+ * child's. Each leaves this list, and shows as a normal course, once the tutor is chosen.
  * Renders nothing when there is none.
  */
-const WaitingCourses: FC<WaitingCoursesProps> = ({
-  enabled = true,
-  studentId,
-  showStudent = false,
-}) => {
+const WaitingCourses: FC = () => {
   const { t, i18n } = useTranslation();
-  const waiting = useWaitingCourses(enabled);
-  const courses = (waiting.data ?? []).filter(
-    (course) => !studentId || course.student_id === studentId,
-  );
+  const courses = useWaitingCourses().data ?? [];
   if (courses.length === 0) return null;
 
-  const day = (date: Date) =>
-    date.toLocaleDateString(`${i18n.language}-u-nu-latn`, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+  const day = (date: Date, options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString(`${i18n.language}-u-nu-latn`, options);
+  const DATE = { day: 'numeric', month: 'short', year: 'numeric' } as const;
 
   return (
     <section className="waiting-courses" aria-labelledby="waiting-courses">
@@ -63,7 +45,7 @@ const WaitingCourses: FC<WaitingCoursesProps> = ({
             </span>
             <span className="waiting-courses__meta" dir="auto">
               {[
-                showStudent ? course.student_first_name : null,
+                course.student_first_name,
                 t('MYPACKAGES.WAITING.HOURS', { hours: course.hours }),
                 t(
                   course.package_type === 'group_course'
@@ -77,7 +59,7 @@ const WaitingCourses: FC<WaitingCoursesProps> = ({
             <span className="waiting-courses__fact waiting-courses__fact--paid">
               <CheckCircleRounded fontSize="inherit" aria-hidden="true" />
               {t('MYPACKAGES.WAITING.PAID_ON', {
-                date: day(new Date(course.paid_at)),
+                date: day(new Date(course.paid_at), onClock(DATE)),
               })}
             </span>
             {course.expected_start_on && (
@@ -85,7 +67,10 @@ const WaitingCourses: FC<WaitingCoursesProps> = ({
                 <EventRounded fontSize="inherit" aria-hidden="true" />
                 {t('MYPACKAGES.WAITING.STARTS', {
                   // The day itself, in any time zone
-                  date: day(new Date(`${course.expected_start_on}T00:00:00`)),
+                  date: day(
+                    new Date(`${course.expected_start_on}T00:00:00`),
+                    DATE,
+                  ),
                 })}
               </span>
             )}

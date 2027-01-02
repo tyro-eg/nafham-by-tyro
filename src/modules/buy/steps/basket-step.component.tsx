@@ -47,6 +47,7 @@ import {
   type BasketLine,
 } from '../buy.types';
 import { pickedTimesLabel } from '../pick-times';
+import { withClock } from '../../../lib/clock-names';
 
 interface BasketStepProps {
   lines: BasketLine[];
@@ -271,7 +272,10 @@ const BasketStep: FC<BasketStepProps> = ({
                       {who}
                       {line.times?.length
                         ? ` · ${t('BUY.BASKET.LINE_TIMES', {
-                            times: pickedTimesLabel(line.times, locale),
+                            times: withClock(
+                              pickedTimesLabel(line.times, locale),
+                              locale,
+                            ),
                           })}`
                         : line.choice.kind !== 'renewal' &&
                           !scheduleIsEmpty(line.schedule) &&

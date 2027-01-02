@@ -6,6 +6,7 @@ import {
   type WeeklySchedule,
 } from '../../lib/weekly-schedule';
 import { toPattern, type TutorOpening } from './pick-times';
+import { clockZone } from '../../lib/clock';
 
 /** The wizard's steps, in order; a parent first says which child it is for */
 export const STEPS = [
@@ -268,6 +269,17 @@ export const reconcileTimes = (prev: BuyDraft, next: BuyDraft): BuyDraft => {
   const { times: _dropped, ...rest } = next;
   return rest;
 };
+
+/**
+ * A saved range read on the clock the family is on now: "evening" is their
+ * evening after they change the country. Once times are picked it stays as
+ * it was searched, so the same openings (the same moments) are on screen,
+ * written in the new country's time.
+ */
+export const onThisClock = (draft: BuyDraft): BuyDraft =>
+  draft.times?.length || draft.schedule.time_zone === clockZone()
+    ? draft
+    : { ...draft, schedule: { ...draft.schedule, time_zone: clockZone() } };
 
 /**
  * A basket line whose tutor times are to be picked again (one was taken, or

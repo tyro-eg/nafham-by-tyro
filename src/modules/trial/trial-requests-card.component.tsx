@@ -22,6 +22,7 @@ import { selectCurrentUser } from '../../redux/user/user.selectors';
 import SuggestedTimes from './suggested-times.component';
 import { formatSlot, pickAgainDraft, saveDraft } from './trial.types';
 
+import { withClock } from '../../lib/clock-names';
 import './trial-requests-card.styles.scss';
 
 interface TrialRequestsCardProps {
@@ -30,6 +31,8 @@ interface TrialRequestsCardProps {
   /** Show the child's name on each request */
   showStudent?: boolean;
   className?: string;
+  /** Requests the page already shows elsewhere */
+  hide?: FamilyTrial['id'][];
 }
 
 /**
@@ -42,10 +45,13 @@ const TrialRequestsCard: FC<TrialRequestsCardProps> = ({
   allChildren = false,
   showStudent = false,
   className,
+  hide = [],
 }) => {
   const { t } = useTranslation();
   const requests = useTrialRequests({ allChildren });
-  const open = (requests.data ?? []).filter(isOpenTrial);
+  const open = (requests.data ?? []).filter(
+    (request) => isOpenTrial(request) && !hide.includes(request.id),
+  );
 
   if (!open.length) return null;
 
@@ -152,7 +158,8 @@ export const TrialRequestRow: FC<{
         </p>
         <p className="trial-req__meta">
           {[
-            request.start_time && formatSlot(request.start_time, locale),
+            request.start_time &&
+              withClock(formatSlot(request.start_time, locale), locale),
             !refused && request.status !== 'cancelled' && asked,
           ]
             .filter(Boolean)
@@ -161,7 +168,10 @@ export const TrialRequestRow: FC<{
         {!awaiting && pending && request.pending_until && (
           <p className="trial-req__deadline">
             {t('TRIAL.SENT.BY', {
-              time: formatSlot(request.pending_until, locale),
+              time: withClock(
+                formatSlot(request.pending_until, locale),
+                locale,
+              ),
             })}
           </p>
         )}

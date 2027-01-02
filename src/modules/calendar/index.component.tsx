@@ -8,6 +8,7 @@ import { useFamily } from '../../hooks/useFamily';
 import { childColor } from '../../lib/family-child';
 import SessionsCalendarContainer from '../sessions/sessions-info/sessions-calendar-container/sessions-calendar-container.component';
 
+import ClockNote from '../../component/clock-note/clock-note.component';
 import './calendar.styles.scss';
 
 type CalendarFilter = 'scheduled' | 'all';
@@ -81,6 +82,8 @@ const CalendarPage: FC = () => {
             ))}
           </div>
         </header>
+
+        <ClockNote line />
 
         <section className="cal-card">
           <ul className="cal-legend">

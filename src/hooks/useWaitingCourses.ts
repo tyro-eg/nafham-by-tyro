@@ -30,3 +30,33 @@ export function useWaitingCourses(enabled = true) {
     staleTime: 60 * 1000,
   });
 }
+
+/**
+ * One row per course and child: hours of the same course paid for twice, and
+ * both still without a tutor, are one course to the family
+ */
+export const mergeWaiting = (courses: WaitingCourse[]): WaitingCourse[] => {
+  const merged = new Map<string, WaitingCourse>();
+  courses.forEach((course) => {
+    const key = [
+      course.student_id,
+      course.course_name.trim(),
+      course.package_type,
+    ].join('|');
+    const before = merged.get(key);
+    merged.set(
+      key,
+      before
+        ? {
+            ...before,
+            hours: Number(before.hours) + Number(course.hours),
+            paid_at:
+              before.paid_at > course.paid_at ? before.paid_at : course.paid_at,
+            expected_start_on:
+              before.expected_start_on ?? course.expected_start_on,
+          }
+        : course,
+    );
+  });
+  return [...merged.values()];
+};

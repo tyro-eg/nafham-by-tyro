@@ -15,6 +15,7 @@ import {
 } from '../../hooks/useAssignments';
 import type { NewRubricFormData } from '../../schemas/assignmentSchemas';
 import type { AssignmentFilters } from '../../lib/queryKeys';
+import { zoned } from '../../lib/clock';
 import { formatInstant } from '../../lib/format-instant';
 
 const DATE_FNS_LOCALES = { ar: arSA, en: enUS } as const;
@@ -74,7 +75,7 @@ export const formatRelative = (
   now = new Date(),
 ) => {
   const due = new Date(iso);
-  const days = differenceInCalendarDays(due, now);
+  const days = differenceInCalendarDays(zoned(due), zoned(now));
   if (days !== 0) {
     return new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, {
       numeric: 'auto',

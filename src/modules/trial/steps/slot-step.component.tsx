@@ -6,6 +6,8 @@ import { ArrowBackRounded, ArrowForwardRounded } from '@mui/icons-material';
 import type { BusyTime, TrialSlot, TrialTutor } from '../../../hooks/useTrial';
 import { busyAt, dayOf, formatTime } from '../trial.types';
 import BusyNote from './busy-note.component';
+import { onClock } from '../../../lib/clock';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface SlotStepProps {
   tutor?: TrialTutor;
@@ -55,13 +57,15 @@ const SlotStep: FC<SlotStepProps> = ({
   }
 
   const part = (iso: string, options: Intl.DateTimeFormatOptions) =>
-    new Date(iso).toLocaleDateString(locale, options);
+    new Date(iso).toLocaleDateString(locale, onClock(options));
 
   return (
     <div className="trial__step">
       <h2 className="trial__step-title">
         {t('TRIAL.SLOT.TITLE', { name: tutor.first_name })}
       </h2>
+
+      <ClockNote />
 
       <div className="trial-choice">
         <p className="trial-choice__label">{t('TRIAL.SLOT.DAY')}</p>

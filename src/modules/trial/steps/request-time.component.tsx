@@ -9,10 +9,10 @@ import {
   daysBetween,
   formatDate,
   formatTime,
-  localTimeZone,
   startTimesOn,
 } from '../trial.types';
 import BusyNote from './busy-note.component';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface RequestTimeProps {
   /** The search's first and last local day, yyyy-mm-dd */
@@ -115,9 +115,7 @@ const RequestTime: FC<RequestTimeProps> = ({
         </TextField>
       </div>
       <BusyNote times={entry.times} busy={busy} />
-      <p className="trial-ask__zone">
-        {t('TRIAL.WHEN.TIMEZONE', { tz: localTimeZone() })}
-      </p>
+      <ClockNote line />
     </div>
   );
 };

@@ -35,6 +35,7 @@ import {
   stepsFor,
   clearDraft,
   formatDate,
+  emptyDraft,
   formatSlot,
   loadDraft,
   localTimeZone,
@@ -93,6 +94,16 @@ const TrialPage: FC = () => {
         wantTutorId,
         step: saved.courseId === undefined ? 'course' : 'when',
       };
+    }
+    // From the home's card (/trial?child=8): for that child. Another child's
+    // half-filled draft starts again; the same child's carries on.
+    const forChild = Number(params.get('child'));
+    if (
+      isParent &&
+      currentUser?.children?.some((c) => c.id === forChild) &&
+      saved.childId !== forChild
+    ) {
+      saved = { ...emptyDraft(), childId: forChild };
     }
     // A parent starts by saying which child; a student never sees that step
     if (isParent && saved.childId === undefined)
@@ -168,7 +179,8 @@ const TrialPage: FC = () => {
 
   // The link's tutor is in the draft now; keep the address clean
   useEffect(() => {
-    if (params.has('tutor')) setParams({}, { replace: true });
+    if (params.has('tutor') || params.has('child'))
+      setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

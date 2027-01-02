@@ -8,9 +8,9 @@ import {
 } from '@mui/icons-material';
 
 import type { PurchaseTutor } from '../../../hooks/usePurchases';
-import { localTimeZone } from '../../../lib/weekly-schedule';
 import type { TutorOpening } from '../pick-times';
 import WeeklyTimesPicker from '../../../component/weekly-times-picker/weekly-times-picker.component';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface TimesStepProps {
   /** Who teaches: only a chosen tutor's times are picked here */
@@ -151,6 +151,7 @@ const TimesStep: FC<TimesStepProps> = ({
 
       {!nothingToPick && (
         <>
+          <ClockNote />
           <p className="trial-choice__label buy-times__count">
             {t('BUY.TIMES.PICKED', { count: picked.length, max: required })}
           </p>
@@ -166,7 +167,6 @@ const TimesStep: FC<TimesStepProps> = ({
             takenText={takenText}
           />
           <p className="trial__hint">
-            {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}{' '}
             {t('BUY.TIMES.AFTER_PAY', { name: tutor.first_name })}
           </p>
         </>
