@@ -144,8 +144,8 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
         drawerOpen ? ' side-layout--open' : ''
       }${collapsed ? ' side-layout--collapsed' : ''}`}
     >
-      {/* Our team looking at a tutor's account: the bell counts, and stays quiet */}
-      {isTutor && !inStaffView() && <NotificationAlerts key={currentUser.id} />}
+      {/* Our team looking at someone's account: the bell counts, and stays quiet */}
+      {!inStaffView() && <NotificationAlerts key={currentUser.id} />}
 
       {/* Small screens: top bar that opens the sidebar as a drawer */}
       <header className="side-layout__topbar">

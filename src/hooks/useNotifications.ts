@@ -14,12 +14,16 @@ export type NotificationCategory =
   | 'weekly_times'
   | 'trial'
   | 'pause'
-  // A tutor's own
   | 'urgent'
-  | 'student'
   | 'homework'
   | 'report'
-  | 'rate';
+  // A tutor's own
+  | 'student'
+  | 'rate'
+  // A family's own
+  | 'payment'
+  | 'material'
+  | 'tutor';
 
 /** What the list is narrowed to */
 export type NotificationFilter = 'all' | 'unread' | NotificationCategory;
@@ -56,8 +60,8 @@ const MOST_NEWS = 100;
 
 /**
  * How many are unread: the number on the bell. `every`: how often to ask, in
- * milliseconds; a tutor's keeps asking behind other windows, for the sounds
- * and pop-ups. Coming back to the page asks at once.
+ * milliseconds; `behind`: also behind other windows, for the sounds and
+ * pop-ups. Coming back to the page asks at once.
  */
 export function useUnreadNotifications({
   every,

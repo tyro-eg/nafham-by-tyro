@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itemsOf, type AppNotification } from '../../hooks/useNotifications';
 import { headingOf } from './headings';
-import { byVoice, mayRing, voiceOf, voiceOfAll } from './voices';
+import { byVoice, mayRing, voiceOf, voiceOfAll, voicesFor } from './voices';
 
 describe('headingOf', () => {
   const now = new Date(2027, 0, 6, 9);
@@ -40,6 +40,21 @@ describe('voices', () => {
 
   it('rings for a kind it does not know', () => {
     expect(voiceOf({ category: 'something_new' })).toBe('request');
+  });
+
+  it('sounds alike for a new tutor and a new student, files and homework', () => {
+    expect(of('tutor', 'material', 'payment').map(voiceOf)).toEqual([
+      'student',
+      'homework',
+      'payment',
+    ]);
+  });
+
+  it('lists to each side the sounds it can hear', () => {
+    expect(voicesFor(true)).toContain('rate');
+    expect(voicesFor(true)).not.toContain('payment');
+    expect(voicesFor(false)).toContain('payment');
+    expect(voicesFor(false)).not.toContain('rate');
   });
 
   it('waits between two sounds, unless the clock was put back', () => {

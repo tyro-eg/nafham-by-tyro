@@ -8,11 +8,14 @@ import {
   VolumeUpRounded,
 } from '@mui/icons-material';
 
+import { inStaffView } from '../../lib/staff-view';
+import { useAppSelector } from '../../redux/store';
+import { selectCurrentUser } from '../../redux/user/user.selectors';
 import { turnOnPopUps, usePopUps } from './pop-ups';
 import { preview, setSounds, soundsAreOn } from './sounds';
-import { VOICES } from './voices';
+import { voicesFor } from './voices';
 
-const Sounds: FC = () => {
+const Sounds: FC<{ isTutor: boolean }> = ({ isTutor }) => {
   const { t } = useTranslation();
   const [on, setOn] = useState(soundsAreOn);
   const [listed, setListed] = useState(false);
@@ -49,11 +52,14 @@ const Sounds: FC = () => {
       </div>
       <Collapse in={listed} unmountOnExit>
         <ul className="notice-foot__voices">
-          {VOICES.map((voice) => (
+          {voicesFor(isTutor).map((voice) => (
             <li key={voice}>
               <button type="button" onClick={() => preview(voice)}>
                 <PlayArrowRounded aria-hidden="true" />
-                {t(`NOTIFICATIONS.SOUNDS.VOICE.${voice}`)}
+                {t([
+                  `NOTIFICATIONS.SOUNDS.${isTutor ? 'TUTOR' : 'FAMILY'}.${voice}`,
+                  `NOTIFICATIONS.SOUNDS.VOICE.${voice}`,
+                ])}
               </button>
             </li>
           ))}
@@ -87,12 +93,18 @@ const PopUps: FC = () => {
   );
 };
 
-/** The foot of a tutor's bell: sounds on or off, what each one means, and pop-ups */
-const SoundsAndPopUps: FC = () => (
-  <footer className="notice-foot">
-    <Sounds />
-    <PopUps />
-  </footer>
-);
+/** The foot of the bell: sounds on or off, what each one means, and pop-ups */
+const SoundsAndPopUps: FC = () => {
+  const isTutor = useAppSelector(selectCurrentUser)?.type === 'Tutor';
+  // Our team looking at someone's account hears nothing
+  if (inStaffView()) return null;
+
+  return (
+    <footer className="notice-foot">
+      <Sounds isTutor={isTutor} />
+      <PopUps />
+    </footer>
+  );
+};
 
 export default SoundsAndPopUps;
