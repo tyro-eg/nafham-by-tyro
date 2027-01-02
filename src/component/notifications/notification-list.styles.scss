@@ -1,0 +1,351 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+@import './kinds';
+
+.notice-icon {
+  @include notice-colours;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  color: var(--notice);
+  background-color: var(--notice-pale);
+
+  svg {
+    font-size: 2rem;
+  }
+}
+
+.notice-list {
+  &__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: $space-2;
+    min-height: 5.2rem;
+    padding-block: $space-2;
+    padding-inline: $space-4 $space-2;
+  }
+
+  &__read-all.MuiButton-root,
+  &__more.MuiButton-root {
+    font-size: $font-xs;
+    font-weight: 700;
+    text-transform: none;
+  }
+
+  &__read-all.MuiButton-root {
+    flex: none;
+    color: #137a9c;
+  }
+
+  &__more.MuiButton-root {
+    padding-block: $space-3;
+    color: #137a9c;
+  }
+
+  &__filters {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0 $space-4 $space-3;
+  }
+
+  &__filter {
+    padding: 0.5rem 1.1rem;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background-color: $surface;
+    font: inherit;
+    font-size: $font-xs;
+    font-weight: 700;
+    color: $gray-700;
+    cursor: pointer;
+    transition: background-color $transition;
+
+    &:hover {
+      background-color: $gray-50;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: $navy-900;
+      background-color: $navy-900;
+      color: $text-on-dark;
+    }
+  }
+
+  &__scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid $border;
+  }
+
+  &__loading {
+    display: grid;
+    gap: $space-3;
+    padding: $space-4;
+  }
+
+  &__empty {
+    display: grid;
+    justify-items: center;
+    gap: $space-2;
+    padding: $space-6 $space-5;
+    font-size: $font-sm;
+    text-align: center;
+    color: $text-body;
+
+    svg {
+      font-size: 4rem;
+      color: $gray-300;
+    }
+
+    strong {
+      color: $text-strong;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.6rem $space-4;
+    border-bottom: 1px solid $border;
+    background-color: $gray-50;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: $text-muted;
+  }
+}
+
+.notice-row {
+  @include notice-colours;
+  position: relative;
+  border-bottom: 1px solid $border;
+
+  &:hover {
+    background-color: $gray-50;
+  }
+
+  // The bar of its colour at the side of what is unread
+  &--unread::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.8rem;
+    inset-inline-start: 0;
+    width: 0.4rem;
+    border-start-end-radius: 0.4rem;
+    border-end-end-radius: 0.4rem;
+    background-color: var(--notice);
+  }
+
+  &--unread#{&}--urgent {
+    background-color: $danger-50;
+  }
+
+  &__open {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+    width: 100%;
+    padding: $space-3 $space-4;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -2px;
+    }
+  }
+
+  &--unread &__open {
+    padding-inline-end: 5.2rem;
+  }
+
+  &__text {
+    display: grid;
+    flex: 1;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: $font-sm;
+    font-weight: 600;
+    color: $text-strong;
+  }
+
+  &--unread &__title {
+    font-weight: 800;
+  }
+
+  &__body {
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: $gray-700;
+    overflow-wrap: anywhere;
+  }
+
+  &__foot {
+    font-size: $font-xs;
+    color: $text-muted;
+  }
+
+  &__kind {
+    font-weight: 700;
+    color: var(--notice);
+  }
+
+  &__tick.MuiIconButton-root {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+
+    svg {
+      font-size: 2rem;
+    }
+
+    // A mouse sees the tick on the row it is over; a finger sees it always
+    @media (hover: hover) {
+      opacity: 0;
+    }
+  }
+
+  &:hover &__tick.MuiIconButton-root,
+  &__tick.MuiIconButton-root:focus-visible {
+    opacity: 1;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// Sounds and pop-ups, under a tutor's list
+.notice-foot {
+  flex: none;
+
+  &__part {
+    border-top: 1px solid $border;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    padding-inline: $space-2;
+
+    svg {
+      font-size: 2rem;
+    }
+  }
+
+  &__toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-2;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: $font-xs;
+    font-weight: 700;
+    color: $text-muted;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    svg {
+      transition: transform $transition;
+    }
+
+    &[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__voices {
+    max-height: 18rem;
+    margin: 0;
+    padding: 0 $space-2 $space-2;
+    overflow-y: auto;
+    list-style: none;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      width: 100%;
+      padding: 0.6rem $space-2;
+      border: 0;
+      border-radius: $radius-sm;
+      background: none;
+      font: inherit;
+      font-size: 1.35rem;
+      text-align: start;
+      color: $gray-700;
+      cursor: pointer;
+
+      &:hover {
+        background-color: $gray-50;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+
+    svg {
+      font-size: 1.8rem;
+      color: $brand-800;
+    }
+  }
+
+  &__pop-ups {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    padding: $space-2 $space-4;
+    font-size: $font-xs;
+    color: $text-muted;
+
+    .MuiButton-root {
+      flex: none;
+      font-size: $font-xs;
+      font-weight: 700;
+      text-transform: none;
+      color: #137a9c;
+    }
+  }
+}

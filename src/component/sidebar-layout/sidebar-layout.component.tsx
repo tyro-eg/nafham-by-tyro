@@ -16,6 +16,7 @@ import { useStreamChat } from '../../hooks/useStreamChat';
 import { useTrialOffers } from '../../hooks/useTrial';
 import { useRescheduleRequests } from '../../hooks/useSessionChanges';
 import { useScheduleChangeRequests } from '../../hooks/useScheduleChanges';
+import { inStaffView } from '../../lib/staff-view';
 import { useRtlClass } from '../../assets/utils/utils';
 import useDocumentDirection from '../i18next/useDocumentDirection';
 import ChildSwitcher from '../../modules/family/child-switcher.component';
@@ -34,6 +35,8 @@ import NewCourseMenu from './new-course-menu.component';
 import SectionTabs from './section-tabs.component';
 import './sidebar-layout.styles.scss';
 import StaffBanner from '../staff-banner/staff-banner.component';
+import NotificationBell from '../notifications/notification-bell.component';
+import NotificationAlerts from '../notifications/notification-alerts.component';
 import NextSessionBanner from '../next-session-banner/next-session-banner.component';
 import NextWeekBanner from '../next-week-banner/next-week-banner.component';
 
@@ -141,6 +144,9 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
         drawerOpen ? ' side-layout--open' : ''
       }${collapsed ? ' side-layout--collapsed' : ''}`}
     >
+      {/* Our team looking at a tutor's account: the bell counts, and stays quiet */}
+      {isTutor && !inStaffView() && <NotificationAlerts key={currentUser.id} />}
+
       {/* Small screens: top bar that opens the sidebar as a drawer */}
       <header className="side-layout__topbar">
         <IconButton
@@ -155,6 +161,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
         <Link to={homeLink} className="side-layout__logo">
           <img src={logo} alt="Nafham by Tyro" />
         </Link>
+        <NotificationBell />
         <Avatar
           src={currentUser.avatar}
           alt={currentUser.first_name}
@@ -175,6 +182,7 @@ const SidebarLayout: FC<SidebarLayoutProps> = ({ children }) => {
           <Link to={homeLink} className="side-layout__logo">
             <img src={logo} alt="Nafham by Tyro" />
           </Link>
+          <NotificationBell className="side-layout__bell" />
           <IconButton
             className="side-layout__close"
             onClick={() => setDrawerOpen(false)}

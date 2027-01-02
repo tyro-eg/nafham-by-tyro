@@ -5,6 +5,8 @@ import {
   groupByLocalDay,
   canUndo,
   firstChangeDay,
+  lastChangeDay,
+  suggestedChangeDay,
   initialSwapState,
   patternKey,
   overlaps,
@@ -108,6 +110,18 @@ describe('the first day new times can start', () => {
     expect(firstChangeDay(new Date('2026-12-20T21:00:00Z'))).toBe('2026-12-22');
     // Egypt's summer clock (UTC+3): 00:30 on 11 July in Cairo
     expect(firstChangeDay(new Date('2027-07-10T21:30:00Z'))).toBe('2027-07-13');
+  });
+
+  it('suggests the first Saturday new times can start, and allows 90 days', () => {
+    // Friday 1 January: the 3rd is the earliest, the 9th a whole week
+    const friday = new Date('2027-01-01T12:00:00Z');
+    expect(firstChangeDay(friday)).toBe('2027-01-03');
+    expect(suggestedChangeDay(friday)).toBe('2027-01-09');
+    // Thursday: the earliest day is a Saturday itself
+    expect(suggestedChangeDay(new Date('2026-12-31T12:00:00Z'))).toBe(
+      '2027-01-02',
+    );
+    expect(lastChangeDay(friday)).toBe('2027-04-01');
   });
 
   it('tells patterns apart whatever their order', () => {

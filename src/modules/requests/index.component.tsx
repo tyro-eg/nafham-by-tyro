@@ -793,9 +793,12 @@ const WeeklyCard: FC<CardProps<ScheduleChangeRequest>> = ({
             {request.can_answer && (
               <AnswerBar
                 acceptLabel={
-                  first && !asked
-                    ? t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
-                    : t('SESSION_CHANGES.WEEKLY.APPROVE')
+                  // The same word as the line above the buttons
+                  !first
+                    ? t('SESSION_CHANGES.WEEKLY.APPROVE')
+                    : asked
+                      ? t('TRIAL_OFFERS.ACCEPT')
+                      : t('SESSION_CHANGES.FIRST_TIMES.ACCEPT')
                 }
                 onAccept={() => act('approve')}
                 onDecline={(reason) => act('decline', reason)}

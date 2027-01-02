@@ -26,6 +26,17 @@ export type SwapOpening = WeeklyEntry & { student_busy?: string | null };
 
 /** The soonest new times can start (ScheduleChangeRequest::MIN_LEAD) */
 export const MIN_LEAD_HOURS = 48;
+/** ... and the latest (ScheduleChangeRequest::MAX_LEAD) */
+const MAX_LEAD_DAYS = 90;
+const SATURDAY = 6;
+
+const cairoDayIn = (hours: number, now: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(now.getTime() + hours * 3_600_000));
 
 /**
  * The first day new times can apply, YYYY-MM-DD, as the server counts it:
@@ -34,12 +45,21 @@ export const MIN_LEAD_HOURS = 48;
  * test, 20 Dec 2026) and the proposal was refused.
  */
 export const firstChangeDay = (now: Date = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Africa/Cairo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(now.getTime() + MIN_LEAD_HOURS * 3_600_000));
+  cairoDayIn(MIN_LEAD_HOURS, now);
+
+/** The latest first day (ScheduleChangeRequest::MAX_LEAD) */
+export const lastChangeDay = (now: Date = new Date()) =>
+  cairoDayIn(MAX_LEAD_DAYS * 24, now);
+
+/**
+ * The day the change window suggests: the first Saturday new times can start,
+ * so no week is half old times and half new ones. The app asks for the same.
+ */
+export const suggestedChangeDay = (now: Date = new Date()) => {
+  const day = new Date(`${firstChangeDay(now)}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + ((SATURDAY - day.getUTCDay() + 7) % 7));
+  return day.toISOString().slice(0, 10);
+};
 
 /** The same times, whatever their order: for telling patterns apart */
 export const patternKey = (pattern: WeeklyEntry[]) =>
