@@ -34,6 +34,23 @@ export const onActiveChildChange = (listener: () => void) => {
   return () => window.removeEventListener(EVENT, listener);
 };
 
+/**
+ * The pick to make for the parent, or null when theirs stands. An only child is
+ * picked without asking; with several the parent starts on all of them; a
+ * stale pick is replaced.
+ */
+export const pickChild = (
+  children: { id: number }[] | undefined,
+  childId: ActiveChild | null,
+): ActiveChild | null => {
+  if (!children?.length) return null;
+  const valid =
+    (childId === ALL_CHILDREN && children.length > 1) ||
+    children.some((child) => child.id === childId);
+  if (valid) return null;
+  return children.length > 1 ? ALL_CHILDREN : children[0].id;
+};
+
 /** One colour per child, by their position in the family (sorted by name) */
 export const CHILD_COLORS = [
   '#1792ba',

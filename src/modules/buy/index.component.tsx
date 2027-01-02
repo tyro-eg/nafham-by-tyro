@@ -38,6 +38,7 @@ import {
   sameFieldLine,
   takenReason,
   draftFrom,
+  onThisClock,
   loadDraft,
   reconcileTimes,
   reopenLineTimes,
@@ -67,6 +68,7 @@ import {
 import HoursStep from './steps/hours-step.component';
 import BasketStep from './steps/basket-step.component';
 
+import { clockZone } from '../../lib/clock';
 import '../trial/trial.styles.scss';
 // The size cards and price summary are shared with the renew dialog
 import '../payments/payments.styles.scss';
@@ -104,7 +106,9 @@ const BuyPage: FC = () => {
   const userId = currentUser?.id ?? 0;
   const [params, setParams] = useSearchParams();
   const initial = useRef(draftFrom(loadDraft(userId), isParent, params));
-  const [draft, setDraft] = useState<BuyDraft>(initial.current.draft);
+  const [draft, setDraft] = useState<BuyDraft>(() =>
+    onThisClock(initial.current.draft),
+  );
   const steps = stepsFor(isParent);
 
   // The link's picks are in the draft now; keep the address clean
@@ -553,7 +557,10 @@ const BuyPage: FC = () => {
             {draft.step === 'when' && (
               <WhenStep
                 schedule={draft.schedule}
-                onChange={(schedule) => update({ schedule })}
+                onChange={(schedule) =>
+                  // The hours are those on the family's clock now
+                  update({ schedule: { ...schedule, time_zone: clockZone() } })
+                }
                 onBack={() => goTo('what')}
                 onNext={() => goTo('tutors')}
               />

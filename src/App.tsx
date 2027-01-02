@@ -12,6 +12,8 @@ import RoutesComponent from './component/app/Routes';
 import { useRefreshCurrentUser } from './hooks/useAuth';
 import { StreamChatProvider } from './component/stream-chat/stream-chat-provider';
 
+import { setClockZone } from './lib/clock';
+import { useClock, useClockVersion, useKeepClockPick } from './hooks/useClock';
 import './assets/styles/main.scss';
 import './App.scss';
 
@@ -37,6 +39,10 @@ import './App.scss';
 const App: React.FC = () => {
   const currentUser = useAppSelector(selectCurrentUser);
   useRefreshCurrentUser();
+  // Before any page is drawn: whose time their lesson times are in
+  setClockZone(useClock().zone);
+  useKeepClockPick();
+  const clockVersion = useClockVersion();
 
   // Update Sentry user context and GA user ID when user logs in/out
   useEffect(() => {
@@ -56,7 +62,8 @@ const App: React.FC = () => {
         <StreamChatProvider>
           <AnalyticsTracker />
           <Layout>
-            <RoutesComponent currentUser={currentUser} />
+            {/* A changed country draws the page anew, in that country's time */}
+            <RoutesComponent key={clockVersion} currentUser={currentUser} />
           </Layout>
         </StreamChatProvider>
       </NotistackProvider>

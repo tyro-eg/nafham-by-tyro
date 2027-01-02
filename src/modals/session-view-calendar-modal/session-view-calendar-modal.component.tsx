@@ -1,6 +1,7 @@
 import { FC, useEffect, useState } from 'react';
 import { differenceInMinutes, format, parseISO } from 'date-fns';
 
+import { zoned } from '../../lib/clock';
 import './session-view-calendar-modal.styles.scss';
 import SessionListCard from '../../modules/sessions/sessions-info/sessions-list/sessions-list-card/sessions-list-card.component';
 import { SessionType } from '../../assets/types';
@@ -31,7 +32,7 @@ const SessionViewCalendarModal: FC<SessionViewCalendarModalProps> = ({
   }, [sessions]);
 
   const myDateFormatter = (dateStr: string) =>
-    format(parseISO(dateStr), 'EEEE LLLL d, y');
+    format(zoned(dateStr), 'EEEE LLLL d, y');
 
   return (
     <div className="session-view-calendar-modal">

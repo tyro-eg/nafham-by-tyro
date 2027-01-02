@@ -20,6 +20,7 @@ import {
   type ScheduleWindow,
   type WeeklySchedule,
 } from '../../../lib/weekly-schedule';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface WhenStepProps {
   schedule: WeeklySchedule;
@@ -92,6 +93,8 @@ const WhenStep: FC<WhenStepProps> = ({
         </div>
       </div>
 
+      <ClockNote />
+
       <div className="trial-choice">
         <p className="trial-choice__label">{t('BUY.WHEN.WINDOWS')}</p>
         <div className="trial-choice__list trial-choice__list--tiles">
@@ -161,10 +164,7 @@ const WhenStep: FC<WhenStepProps> = ({
         fullWidth
       />
 
-      <p className="trial__hint">
-        {t('BUY.WHEN.TIMEZONE', { tz: schedule.time_zone })}
-        {empty && ` ${t('BUY.WHEN.MATCH_HINT')}`}
-      </p>
+      {empty && <p className="trial__hint">{t('BUY.WHEN.MATCH_HINT')}</p>}
 
       <div className="trial__actions">
         <Button

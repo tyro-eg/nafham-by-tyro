@@ -17,6 +17,7 @@ import {
 import FreezePackageModal from '../../../../modals/freeze-package-modal/freeze-package-modal.component';
 import ScheduleChangeModal from '../../../../modals/schedule-change-modal/schedule-change-modal.component';
 import SetWeeklyTimesModal from '../../../../modals/set-weekly-times-modal/set-weekly-times-modal.component';
+import HoursRing from './hours-ring.component';
 import NoRoomNotice from './no-room-notice.component';
 import CourseFilesDialog, {
   type CourseFilesTab,
@@ -44,6 +45,7 @@ import {
 
 import { usePackageWeeklyOpenings } from '../../../../hooks/useScheduleChanges';
 import { openingsState } from '../../../../lib/no-room';
+import { zoned } from '../../../../lib/clock';
 import './packages-list-card.styles.scss';
 
 interface PackageListCardProps {
@@ -62,29 +64,6 @@ interface PackageListCardProps {
 
 const LOCALES = { ar: arSA, en: enUS };
 const LOW_HOURS = 2;
-
-/** Hours left as a ring, with the figure in the middle */
-const Ring: FC<{ value: number; label: string }> = ({ value, label }) => {
-  const radius = 26;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.min(1, Math.max(0, value));
-  return (
-    <span className="pk-ring" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <circle className="pk-ring__track" cx="32" cy="32" r={radius} />
-        <circle
-          className="pk-ring__value"
-          cx="32"
-          cy="32"
-          r={radius}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - clamped)}
-        />
-      </svg>
-      <span className="pk-ring__label">{label}</span>
-    </span>
-  );
-};
 
 /**
  * One package: the course and the hours left up top, the person it is with,
@@ -223,7 +202,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
           </p>
         </div>
         <div className="pk-card__left">
-          <Ring
+          <HoursRing
             value={hoursLeftShare(packageData)}
             label={t('MYPACKAGES.CARD.HOURS_SHORT', { hours: hoursLeft })}
           />
@@ -484,7 +463,7 @@ const PackageListCard: FC<PackageListCardProps> = ({
             <strong>
               {t('PAYMENTS.RENEW.HOLD_TITLE', {
                 count: renewalHoldDays(renewalHold),
-                date: format(parseISO(renewalHold.expires_at), 'PPp', {
+                date: format(zoned(renewalHold.expires_at), 'PPp', {
                   locale,
                 }),
               })}

@@ -10,6 +10,9 @@ import {
   type TutorOpening,
 } from '../../modules/buy/pick-times';
 import PickedLengths from './picked-lengths.component';
+import { clockZone, onClock } from '../../lib/clock';
+import { formatTime } from '../../lib/format-instant';
+import { zoneShortName } from '../../lib/clock-names';
 
 /** The buy wizard's chips, or the "set weekly times" window's */
 type Look = 'wizard' | 'modal';
@@ -74,17 +77,15 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
   const locale = `${i18n.language}-u-nu-latn`;
   const days = useMemo(() => groupOpeningsByDay(openings), [openings]);
   const css = LOOKS[look];
+  // "6:00 PM UAE": whose time each one is, as the box above says
+  const place = zoneShortName(clockZone(), i18n.language);
   const DayName = look === 'wizard' ? 'p' : 'span';
 
   if (days.length === 0) return null;
 
   const dayName = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, { weekday: 'long' });
-  const timeOf = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+    new Date(iso).toLocaleDateString(locale, onClock({ weekday: 'long' }));
+  const timeOf = (iso: string) => formatTime(iso, locale);
 
   const list = (
     <div className={css.days}>
@@ -136,7 +137,8 @@ const WeeklyTimesPicker: FC<WeeklyTimesPickerProps> = ({
                       <span className={css.timeLabel}>{time}</span>
                     ) : (
                       time
-                    )}
+                    )}{' '}
+                    <small className="weekly-times__place">{place}</small>
                     {someWeeks && (
                       <span className="weekly-modal__weeks" aria-label={weeks}>
                         {opening.open_weeks}/{opening.published_weeks}

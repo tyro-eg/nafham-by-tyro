@@ -27,6 +27,7 @@ import SessionsCalendarContainer from './sessions-info/sessions-calendar-contain
 import NextUp from './next-up/next-up.component';
 import TutorSessions from './tutor-sessions.component';
 
+import ClockNote from '../../component/clock-note/clock-note.component';
 import './dashboard-shell.styles.scss';
 import './index.styles.scss';
 
@@ -178,6 +179,7 @@ const FamilySessions: FC = () => {
       </header>
 
       <div className="sessions__container container dashboard-page__body">
+        <ClockNote line />
         {isParent && <ChildTabs />}
 
         {/* Free trials still waiting for an instructor to confirm */}

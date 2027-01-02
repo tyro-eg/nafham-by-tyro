@@ -4,6 +4,7 @@ import {
   GENERATING_TIMEOUT_MS,
   type CoachStudentRow,
 } from '../../hooks/useCoach';
+import { onClock } from '../../lib/clock';
 
 export type AssistantTab = 'insights' | 'plan' | 'homework' | 'coach';
 export const TABS: AssistantTab[] = ['insights', 'plan', 'homework', 'coach'];
@@ -19,11 +20,10 @@ export const subjectName = (course?: string) =>
 
 export const formatDate = (iso: string | null | undefined, language: string) =>
   iso
-    ? new Date(iso).toLocaleDateString(`${language}-u-nu-latn`, {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-      })
+    ? new Date(iso).toLocaleDateString(
+        `${language}-u-nu-latn`,
+        onClock({ weekday: 'short', day: 'numeric', month: 'short' }),
+      )
     : '';
 
 export const formatDateTime = (
@@ -31,12 +31,15 @@ export const formatDateTime = (
   language: string,
 ) =>
   iso
-    ? new Date(iso).toLocaleString(`${language}-u-nu-latn`, {
-        day: 'numeric',
-        month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
+    ? new Date(iso).toLocaleString(
+        `${language}-u-nu-latn`,
+        onClock({
+          day: 'numeric',
+          month: 'short',
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      )
     : '';
 
 export const percent = (ratio: number | null | undefined) =>

@@ -8,6 +8,7 @@ import { getNameInitials } from '../../assets/utils/utils';
 import { useTrialFollowUps } from '../../hooks/usePurchases';
 import { subjectName } from '../dashboard/dashboard.utils';
 import { formatSlot } from '../trial/trial.types';
+import { withClock } from '../../lib/clock-names';
 import './buy.styles.scss';
 
 /**
@@ -15,11 +16,17 @@ import './buy.styles.scss';
  * with a tutor the child has no package with yet. The button opens the buy
  * wizard with the child, course and tutor already picked.
  */
-const TrialFollowUps: FC<{ enabled?: boolean }> = ({ enabled = true }) => {
+const TrialFollowUps: FC<{
+  enabled?: boolean;
+  /** Trials (session ids) the page already shows elsewhere */
+  hide?: number[];
+}> = ({ enabled = true, hide = [] }) => {
   const { t, i18n } = useTranslation();
   const locale = `${i18n.language}-u-nu-latn`;
   const followUps = useTrialFollowUps(enabled);
-  const rows = followUps.data ?? [];
+  const rows = (followUps.data ?? []).filter(
+    (row) => !hide.includes(row.session_id),
+  );
   if (rows.length === 0) return null;
 
   return (
@@ -46,7 +53,7 @@ const TrialFollowUps: FC<{ enabled?: boolean }> = ({ enabled = true }) => {
               {t('BUY.CONTINUE.META', {
                 student: row.student_first_name,
                 course: subjectName(row.course_name),
-                date: formatSlot(row.trial_on, locale),
+                date: withClock(formatSlot(row.trial_on, locale), locale),
               })}
             </span>
           </div>

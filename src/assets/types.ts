@@ -314,6 +314,10 @@ export type CurrentUser = {
   type: 'Tutor' | 'Student' | 'Parent';
   updated_at: string;
   email_confirmed?: boolean;
+  /** Families: the country picked for lesson times (IANA), null until then */
+  time_zone?: string | null;
+  /** The zone of the account's country */
+  account_time_zone?: string | null;
   /** Parents: the family and the children they can pick */
   family_id?: number;
   children?: Array<{

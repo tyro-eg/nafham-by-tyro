@@ -14,6 +14,7 @@ import SessionsAgenda, {
 } from '../sessions-agenda/sessions-agenda.component';
 import SessionListCard from './sessions-list-card/sessions-list-card.component';
 
+import { onClock, zoned } from '../../../../lib/clock';
 import './sessions-list.styles.scss';
 
 interface SessionsListProps {
@@ -29,7 +30,7 @@ interface SessionsListProps {
 }
 
 const dayKey = (iso: string) => {
-  const d = new Date(iso);
+  const d = zoned(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
@@ -82,11 +83,11 @@ const SessionsList: FC<SessionsListProps> = ({
                 ? t('MYSESSIONS.GROUP.YESTERDAY')
                 : new Date(session.start_time).toLocaleDateString(
                     `${i18n.language}-u-nu-latn`,
-                    {
+                    onClock({
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
-                    },
+                    }),
                   );
         map.set(key, { label, items: [] });
       }

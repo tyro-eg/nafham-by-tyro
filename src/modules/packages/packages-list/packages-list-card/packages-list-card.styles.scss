@@ -19,6 +19,35 @@
     opacity: 0.8;
   }
 
+  // Paid for, its tutor not chosen yet: the same card in yellow
+  &--waiting {
+    --kid: #{$accent-500};
+    // Shorter than the cards beside it: keep its parts together
+    align-content: start;
+
+    .pk-card__type {
+      background: $warning-50;
+      color: $color-warning-text;
+    }
+
+    .pk-card__avatar.MuiAvatar-root {
+      color: $navy-900;
+    }
+
+    .pk-card__for {
+      color: $color-warning-text;
+    }
+
+    .pk-card__set {
+      border-color: $accent-500;
+      background: $warning-50;
+    }
+
+    .pk-card__set-icon {
+      color: $warning-500;
+    }
+  }
+
   // The 14-day renewal hold: how long the family has to renew
   &__hold {
     display: flex;
@@ -328,6 +357,10 @@
       background: #2f9a3a;
     }
 
+    &--waiting {
+      background: $accent-500;
+    }
+
     &--other {
       background: $gray-300;
     }
@@ -367,6 +400,10 @@
 
     &--free::before {
       background: #2f9a3a;
+    }
+
+    &--waiting::before {
+      background: $accent-500;
     }
   }
 
@@ -439,6 +476,22 @@
       &:hover {
         background: $brand-800;
       }
+    }
+  }
+
+  // "Ask us about it", on the yellow card
+  &__set-ask.MuiButton-root {
+    grid-column: 1 / -1;
+    border-color: $accent-500;
+    border-radius: 1.2rem;
+    background: $surface;
+    color: $color-warning-text;
+    font-weight: 700;
+    text-transform: none;
+
+    &:hover {
+      border-color: $warning-500;
+      background: $warning-50;
     }
   }
 

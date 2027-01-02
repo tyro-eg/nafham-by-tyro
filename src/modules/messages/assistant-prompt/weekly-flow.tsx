@@ -39,6 +39,7 @@ import {
   dayChips,
 } from './primitives';
 import SwapPicker from './swap-picker';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 interface TimeRowProps {
   entry: WeeklyEntry;
@@ -228,6 +229,7 @@ const SwapForm: FC<PackageFlowProps & { current: WeeklyEntry[] }> = ({
   return (
     <>
       <Question>{named('YOUR_TIMES', 'YOUR_TIMES_PLAIN')}</Question>
+      <ClockNote line fixed />
       {current.length > 1 &&
         state.editing === null &&
         !Object.keys(state.swaps).length && (

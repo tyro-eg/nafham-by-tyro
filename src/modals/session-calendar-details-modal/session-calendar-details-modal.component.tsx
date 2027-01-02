@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { arSA } from 'date-fns/locale/ar-SA';
 import { enUS } from 'date-fns/locale/en-US';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,8 @@ import {
   useNow,
 } from '../../modules/sessions/session-state';
 
+import { zoned } from '../../lib/clock';
+import { clockName } from '../../lib/clock-names';
 import './session-calendar-details-modal.styles.scss';
 
 /**
@@ -77,12 +79,12 @@ const SessionCalendarDetailsModal: FC<SessionCalendarDetailsModalProps> = ({
   const locale = i18n.language === 'ar' ? arSA : enUS;
 
   // Format date and time
-  const startDate = parseISO(session.start_time);
-  const endDate = parseISO(session.end_time);
+  const startDate = zoned(session.start_time);
+  const endDate = zoned(session.end_time);
   const formattedDate = format(startDate, 'EEEE, MMMM d, yyyy', { locale });
   const formattedStartTime = format(startDate, 'h:mm a', { locale });
   const formattedEndTime = format(endDate, 'h:mm a', { locale });
-  const timeRange = `${formattedStartTime} - ${formattedEndTime}`;
+  const timeRange = `${formattedStartTime} - ${formattedEndTime} (${clockName(i18n.language)})`;
 
   // Get session participants
   const tutorName = session.tutor

@@ -28,7 +28,7 @@ import { buyWithPath, useNoRoom } from '../../hooks/useNoRoom';
 import { usePackageWeeklyOpenings } from '../../hooks/useScheduleChanges';
 import { openingsState, tooFewTimes } from '../../lib/no-room';
 import NoRoomMovePanel from '../packages/packages-list/packages-list-card/no-room-move-panel.component';
-import { localTimeZone } from '../../lib/weekly-schedule';
+import ClockNote from '../../component/clock-note/clock-note.component';
 import { WEEKLY_COUNTS } from '../../lib/usual-times';
 import { toPattern, type TutorOpening } from '../buy/pick-times';
 import WeeklyTimesPicker from '../../component/weekly-times-picker/weekly-times-picker.component';
@@ -384,6 +384,7 @@ const RenewDialog: FC<RenewDialogProps> = ({
             max: count,
           })}
         </p>
+        <ClockNote line fixed />
         <WeeklyTimesPicker
           look="modal"
           openings={freeTimes}
@@ -394,9 +395,6 @@ const RenewDialog: FC<RenewDialogProps> = ({
             setPicked(next);
           }}
         />
-        <p className="renew-secure">
-          {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}
-        </p>
         {movable ? (
           <>
             <Button

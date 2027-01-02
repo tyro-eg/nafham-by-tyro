@@ -44,6 +44,9 @@ import {
   weeklyHours,
 } from './dashboard.utils';
 
+import { onClock } from '../../lib/clock';
+import { formatTime } from '../../lib/format-instant';
+import ClockNote from '../../component/clock-note/clock-note.component';
 import './dashboard.styles.scss';
 import {
   hoursBought,
@@ -186,17 +189,12 @@ const Dashboard: FC = () => {
 
   const tutorName = (s: SessionType) =>
     `${s.tutor?.first_name || ''} ${s.tutor?.last_name || ''}`.trim();
-  const formatTime = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+  const timeOf = (iso: string) => formatTime(iso, locale);
   const formatDay = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
+    new Date(iso).toLocaleDateString(
+      locale,
+      onClock({ weekday: 'long', day: 'numeric', month: 'long' }),
+    );
 
   const startsIn = (iso: string) => {
     const diffMs = new Date(iso).getTime() - now.getTime();
@@ -386,6 +384,7 @@ const Dashboard: FC = () => {
               title={t('DASHBOARD.NEXT.TITLE')}
               action={{ to: '/my_sessions', label: t('DASHBOARD.VIEW_ALL') }}
             >
+              <ClockNote line />
               {loading && <Skeleton variant="rounded" height={140} />}
               {!loading && !nextSession && (
                 <Empty
@@ -407,13 +406,13 @@ const Dashboard: FC = () => {
                     <span className="sd-next__month">
                       {new Date(nextSession.start_time).toLocaleDateString(
                         locale,
-                        { month: 'short' },
+                        onClock({ month: 'short' }),
                       )}
                     </span>
                     <span className="sd-next__daynum">
                       {new Date(nextSession.start_time).toLocaleDateString(
                         locale,
-                        { day: 'numeric' },
+                        onClock({ day: 'numeric' }),
                       )}
                     </span>
                   </div>
@@ -429,8 +428,8 @@ const Dashboard: FC = () => {
                     </h3>
                     <p className="sd-next__when">
                       {formatDay(nextSession.start_time)} ·{' '}
-                      {formatTime(nextSession.start_time)} –{' '}
-                      {formatTime(nextSession.end_time)}
+                      {timeOf(nextSession.start_time)} –{' '}
+                      {timeOf(nextSession.end_time)}
                     </p>
                     <span className="sd-next__tutor">
                       <Avatar
@@ -471,13 +470,13 @@ const Dashboard: FC = () => {
                             <span className="sd-timeline__meta">
                               {new Date(s.start_time).toLocaleDateString(
                                 locale,
-                                {
+                                onClock({
                                   weekday: 'short',
                                   day: 'numeric',
                                   month: 'short',
-                                },
+                                }),
                               )}{' '}
-                              · {formatTime(s.start_time)}
+                              · {timeOf(s.start_time)}
                             </span>
                           </div>
                           <span className="sd-timeline__tutor">

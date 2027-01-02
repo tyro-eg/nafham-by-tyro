@@ -8,10 +8,9 @@ import { useRtlClass } from '../../assets/utils/utils';
 import { useAppSelector } from '../../redux/store';
 import { selectCurrentUser } from '../../redux/user/user.selectors';
 import ChildTabs from '../family/child-tabs.component';
-import { useActiveChild, useFamily } from '../../hooks/useFamily';
+import ClockNote from '../../component/clock-note/clock-note.component';
 
 import PackagesList from './packages-list/packages-list.component';
-import WaitingCourses from './waiting-courses/waiting-courses.component';
 import TrialFollowUps from '../buy/trial-follow-ups.component';
 
 import './index.styles.scss';
@@ -29,7 +28,6 @@ const Packages: FC = () => {
   const rtlClass = useRtlClass();
   const currentUser = useAppSelector(selectCurrentUser);
   const isParent = currentUser?.type === 'Parent';
-  const { childId } = useActiveChild(useFamily(isParent).data?.children);
   // A parent or an adult student buys; a child with a login asks the parent
   const canBuy =
     isParent || (currentUser?.type === 'Student' && !currentUser.family_id);
@@ -56,12 +54,7 @@ const Packages: FC = () => {
           )}
         </header>
         {isParent && <ChildTabs />}
-        {/* Paid for, but with no tutor yet: not a course card below until then */}
-        <WaitingCourses
-          enabled={isParent || currentUser?.type === 'Student'}
-          studentId={isParent ? Number(childId) || undefined : undefined}
-          showStudent={isParent}
-        />
+        <ClockNote line />
         <TrialFollowUps enabled={canBuy} />
         <PackagesList />
       </div>

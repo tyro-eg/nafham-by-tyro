@@ -4,6 +4,7 @@ import { Avatar } from '@mui/material';
 import { Star } from '@mui/icons-material';
 import { weeklyPatternLabel } from '../../../../hooks/useScheduleChanges';
 import type { NoRoomTutor } from '../../../../hooks/useNoRoom';
+import { onClock } from '../../../../lib/clock';
 
 interface Props {
   tutors: NoRoomTutor[];
@@ -32,11 +33,10 @@ const NoRoomTutors: FC<Props> = ({ tutors, action }) => {
       .slice(0, 3)
       .map((opening) =>
         // Latin digits, like the rest of the page
-        new Date(opening.next_start as string).toLocaleString(numbers, {
-          weekday: 'short',
-          hour: 'numeric',
-          minute: '2-digit',
-        }),
+        new Date(opening.next_start as string).toLocaleString(
+          numbers,
+          onClock({ weekday: 'short', hour: 'numeric', minute: '2-digit' }),
+        ),
       );
     return near.length
       ? t('MYPACKAGES.NO_ROOM.FREE_NEAR', { times: near.join(' · ') })

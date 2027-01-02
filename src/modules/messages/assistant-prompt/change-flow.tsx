@@ -32,6 +32,7 @@ import {
   SubmitRow,
   type FlowProps,
 } from './primitives';
+import ClockNote from '../../../component/clock-note/clock-note.component';
 
 /**
  * Can't make a lesson: which one, move or cancel, then the details (a
@@ -104,6 +105,7 @@ const ChangeFlow: FC<FlowProps> = ({
       {step === 'lesson' && (
         <>
           <Question>{t('SESSION_CHANGES.CHAT.PROMPT.WHICH_LESSON')}</Question>
+          <ClockNote line fixed />
           <Chips>
             {eligible.map((s) => (
               <Chip key={s.id} onClick={() => setLessonId(s.id)}>

@@ -15,6 +15,7 @@ import { useAppSelector } from '../../../../redux/store';
 import { missedLabel, returnDay, sessionPhase } from '../../session-state';
 import SessionCalendarDetailsModal from '../../../../modals/session-calendar-details-modal/session-calendar-details-modal.component';
 
+import { zoned } from '../../../../lib/clock';
 import './sessions-calendar-container.styles.scss';
 
 interface SessionsCalendarContainerProps {
@@ -137,8 +138,9 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
       return {
         id: session.id.toString(),
         title,
-        start: session.start_time,
-        end: session.end_time,
+        // Cells and hours of the family's clock, whatever the device is on
+        start: zoned(session.start_time),
+        end: zoned(session.end_time),
         backgroundColor,
         borderColor: backgroundColor,
         textColor: '#ffffff',
@@ -230,6 +232,8 @@ const SessionsCalendarContainer: React.FC<SessionsCalendarContainerProps> = ({
               buttonText: t('CALENDAR.BUTTONS.MONTH'),
             },
           }}
+          // Today, on the same clock
+          now={() => zoned()}
           scrollTime="08:00:00"
           allDaySlot={false}
           initialView="dayGridAhead"

@@ -12,7 +12,7 @@ import {
   useSetFirstTimes,
 } from '../../hooks/useScheduleChanges';
 import { changeErrorMessage } from '../../hooks/useSessionChanges';
-import { localTimeZone } from '../../lib/weekly-schedule';
+import ClockNote from '../../component/clock-note/clock-note.component';
 import { MAX_SWAP_TIMES as MOST_TIMES } from '../../lib/weekly-swap';
 import {
   inWeekOrder,
@@ -152,6 +152,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
         </Alert>
       )}
 
+      {list.length > 0 && <ClockNote line fixed />}
       {list.length > 0 && (
         <WeekPlanner
           openings={list}
@@ -172,8 +173,7 @@ const SetWeeklyTimesModal: FC<SetWeeklyTimesModalProps> = ({
         >
           <LostTimes lost={lost} />
           <p className="weekly-modal__hours">
-            {t('SESSION_CHANGES.SET_TIMES.AFTER', { name: tutorName })}{' '}
-            {t('BUY.WHEN.TIMEZONE', { tz: localTimeZone() })}
+            {t('SESSION_CHANGES.SET_TIMES.AFTER', { name: tutorName })}
           </p>
         </WeekPlanner>
       )}

@@ -381,6 +381,17 @@ $gold-fg: #b07800;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: $space-2;
+
+    // "6:00 PM UAE" stays on one line
+    &:has(.weekly-times__place) {
+      grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+
+      .trial-choice__item {
+        justify-content: center;
+        padding-inline: 1rem;
+        white-space: nowrap;
+      }
+    }
   }
 
   &__empty {

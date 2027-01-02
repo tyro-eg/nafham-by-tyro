@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, Button, CircularProgress, Skeleton } from '@mui/material';
 import {
   CalendarMonthRounded,
@@ -42,7 +42,7 @@ import {
 } from '../../hooks/useFreezes';
 import PauseActions from '../../component/pause-status/pause-actions.component';
 import PauseResult from '../../component/pause-status/pause-result.component';
-import { formatSlot, localTimeZone } from '../trial/trial.types';
+import { formatSlot } from '../trial/trial.types';
 import { isOpenTrial, useTrialRequests } from '../../hooks/useTrial';
 import LineTabs from '../../component/line-tabs/line-tabs.component';
 import RequestCard, {
@@ -55,6 +55,8 @@ import {
 } from '../../component/request-card/useSettled';
 import { TrialRequestRow } from '../trial/trial-requests-card.component';
 
+import { clockLabel } from '../../lib/clock-names';
+import ClockNote from '../../component/clock-note/clock-note.component';
 import '../sessions/dashboard-shell.styles.scss';
 import '../trial/trial-requests-card.styles.scss';
 
@@ -117,9 +119,13 @@ const useHistory = (enabled: boolean) => {
  * paused, for both sides: a pause needs no answer, so it has a tab of its own.
  */
 const RequestsPage: FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rtlClass = useRtlClass();
-  const [chosen, setChosen] = useState<View | null>(null);
+  // `?view=trials`: the home's card opens the free trials
+  const [params] = useSearchParams();
+  const [chosen, setChosen] = useState<View | null>(() =>
+    params.get('view') === 'trials' ? 'trials' : null,
+  );
   const currentUser = useAppSelector(selectCurrentUser);
   const isFamily = !!currentUser && currentUser.type !== 'Tutor';
   const isParent = currentUser?.type === 'Parent';
@@ -189,7 +195,7 @@ const RequestsPage: FC = () => {
                 isFamily
                   ? 'SESSION_CHANGES.REQUESTS.SUBTITLE_FAMILY'
                   : 'SESSION_CHANGES.REQUESTS.SUBTITLE',
-                { tz: localTimeZone() },
+                { tz: clockLabel(i18n.language) },
               )}
             </p>
           </div>
@@ -197,6 +203,7 @@ const RequestsPage: FC = () => {
       </header>
 
       <div className="container dashboard-page__body">
+        {isFamily && <ClockNote line />}
         <LineTabs
           label={t('SESSION_CHANGES.REQUESTS.TITLE')}
           value={view}
