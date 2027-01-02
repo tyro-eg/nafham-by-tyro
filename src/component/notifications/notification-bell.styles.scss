@@ -1,0 +1,104 @@
+@import '../../assets/styles/variables.scss';
+@import '../../assets/styles/mixins.scss';
+
+.notification-bell.MuiIconButton-root {
+  position: relative;
+  color: $gray-500;
+
+  svg {
+    font-size: 2.6rem;
+  }
+}
+
+.notification-bell__ringing {
+  transform-origin: top center;
+  animation: notification-bell-shake 300ms ease-in-out 4;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes notification-bell-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  25% {
+    transform: rotate(14deg);
+  }
+
+  75% {
+    transform: rotate(-14deg);
+  }
+}
+
+.notification-bell__count {
+  @include badge($danger-500, #fff);
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  justify-content: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.notification-panel.MuiPaper-root {
+  display: flex;
+  flex-direction: column;
+  width: 42rem;
+  max-width: calc(100vw - 3.2rem);
+  max-height: min(64rem, calc(100vh - 3.2rem));
+  overflow: hidden;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+}
+
+.notification-panel {
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-size: $font-base;
+    font-weight: 700;
+    color: $text-strong;
+  }
+
+  // One line that scrolls sideways: the list needs the height
+  .notice-list__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .notice-list__filter {
+    flex: none;
+  }
+
+  &__close svg {
+    font-size: 2.2rem;
+  }
+
+  &__all {
+    flex: none;
+    padding: $space-3;
+    border-top: 1px solid $border;
+    font-size: $font-sm;
+    font-weight: 700;
+    text-align: center;
+    color: #137a9c;
+
+    &:hover {
+      background-color: $gray-50;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}

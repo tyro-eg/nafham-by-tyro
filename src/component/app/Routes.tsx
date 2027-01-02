@@ -48,6 +48,9 @@ const EditProfile = lazy(() => import('../../modules/user/edit-profile'));
 const MyInstructors = lazy(
   () => import('../../modules/my-instructors/index.component'),
 );
+const Notifications = lazy(
+  () => import('../../modules/notifications/index.component'),
+);
 const Sessions = lazy(() => import('../../modules/sessions/index.component'));
 const Messages = lazy(() => import('../../modules/messages/index.component'));
 const Homework = lazy(() => import('../../modules/homework/index.component'));
@@ -274,6 +277,13 @@ const RoutesComponent: React.FC<RoutesProps> = ({ currentUser }) => {
         <Route
           path="/my_students/:id"
           element={<GuardedRoute element={<StudentPage />} auth={isTutor} />}
+        />
+        {/* The bell's "See all notifications", for everyone signed in */}
+        <Route
+          path="/notifications"
+          element={
+            <GuardedRoute element={<Notifications />} auth={!!currentUser} />
+          }
         />
         <Route
           path="/my_profile"

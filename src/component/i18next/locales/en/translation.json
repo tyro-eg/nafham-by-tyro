@@ -29,6 +29,80 @@
       "LOGOUT": "Logout"
     }
   },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "OPEN": "Notifications",
+    "OPEN_UNREAD": "Notifications, {{count}} unread",
+    "UNREAD": "Unread",
+    "READ_ALL": "Mark all as read",
+    "READ_THESE": "Mark these as read",
+    "READ_ONE": "Mark as read",
+    "READ_THIS": "Mark as read: {{title}}",
+    "SEE_ALL": "See all notifications",
+    "EMPTY": "No notifications yet",
+    "EMPTY_HINT": "Sessions cancelled or moved, requests, free trials and more will show here.",
+    "ALL_READ": "You have read everything",
+    "FAILED": "Your notifications could not be loaded.",
+    "RETRY": "Try again",
+    "MORE": "Show older",
+    "CLOSE": "Close",
+    "FILTER": {
+      "LABEL": "Show",
+      "ALL": "All {{count}}",
+      "UNREAD": "Unread {{count}}"
+    },
+    "HEADING": {
+      "NEW": "New",
+      "TODAY": "Today",
+      "YESTERDAY": "Yesterday",
+      "THIS_WEEK": "This week",
+      "EARLIER": "Earlier"
+    },
+    "KIND": {
+      "urgent": "Happening now",
+      "trial": "Free trials",
+      "weekly_times": "Weekly times",
+      "move": "Moved sessions",
+      "cancellation": "Cancellations",
+      "student": "Students",
+      "homework": "Homework",
+      "report": "Progress reports",
+      "rate": "My rates",
+      "pause": "Pauses",
+      "other": "Notice"
+    },
+    "NEW": {
+      "OPEN": "Open",
+      "AND_MORE": "and {{count}} more",
+      "MORE_TITLE": "{{count}} more notifications",
+      "MORE_BODY": "Open Nafham to see them."
+    },
+    "SOUNDS": {
+      "ON": "Sounds are on: one for each kind",
+      "OFF": "Sounds are off",
+      "TURN_ON": "Turn sounds on",
+      "TURN_OFF": "Turn sounds off",
+      "VOICE": {
+        "urgent": "A session needs you now",
+        "request": "A session moved, or weekly times",
+        "trial": "Free trials",
+        "cancellation": "Cancellations",
+        "student": "Your students",
+        "rate": "A raise",
+        "homework": "Homework",
+        "report": "A progress report to write",
+        "pause": "Pauses"
+      }
+    },
+    "POP_UPS": {
+      "default": "A pop-up on your computer when something new comes",
+      "denied": "Pop-ups are blocked for this site. Allow notifications in the browser’s site settings.",
+      "unsupported": "This browser can’t show pop-ups.",
+      "TURN_ON": "Turn on",
+      "FIRST_TITLE": "Pop-ups are on",
+      "FIRST_BODY": "You get one like this when something new comes."
+    }
+  },
   "NAVIGATION": {
     "HOME": "Home",
     "MY_INSTRUCTORS": "My Tutors",

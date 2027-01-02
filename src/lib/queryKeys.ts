@@ -116,6 +116,15 @@ export const queryKeys = {
       [...queryKeys.rescheduleRequests.all, 'list', box, tab] as const,
   },
 
+  // The lines under the bell
+  notifications: {
+    all: ['notifications'] as const,
+    lists: () => [...queryKeys.notifications.all, 'list'] as const,
+    list: (filter: string) =>
+      [...queryKeys.notifications.lists(), filter] as const,
+    unread: () => [...queryKeys.notifications.all, 'unread'] as const,
+  },
+
   // Pauses on packages
   freezes: {
     all: ['freezes'] as const,
